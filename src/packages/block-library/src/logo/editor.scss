@@ -1,0 +1,21 @@
+.logo-properties {
+	.kubio-media-picker-base-control {
+		.components-base-control {
+			margin-top: 10px;
+		}
+	}
+
+	.kubio-media-picker-container {
+		padding-top: 56.75%;
+
+		> img[src$="logo-fallback.png"] {
+			max-height: 50%;
+		}
+	}
+}
+
+@include c(logo) {
+	&::after {
+		position: absolute;
+	}
+}

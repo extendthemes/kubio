@@ -1,0 +1,217 @@
+.kubio-dropdown-menu {
+	&.bordered-active-item {
+		// default
+		@include kubio-menu-effect-default {
+			position: relative;
+
+			&::before,
+			&::after {
+				content: ' ';
+				display: block;
+
+				//background: #ffffff;
+				width: 100%;
+				left: 0;
+				height: 2px;
+				position: absolute;
+				z-index: 0;
+				opacity: 0;
+			}
+
+			&::before {
+				top: 0em;
+			}
+
+			&::after {
+				bottom: 0em;
+			}
+		}
+
+		/////
+		&.effect-borders-in {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					opacity: 0;
+					transition: all 0.3s;
+				}
+
+				&::before {
+					margin-top: -10px;
+				}
+
+				&::after {
+					margin-bottom: -10px;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&::before,
+				&::after {
+					opacity: 1;
+					margin-top: 0;
+					margin-bottom: 0;
+				}
+			}
+		}
+
+		/////
+		&.effect-borders-out {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					opacity: 0;
+					transition: all 0.3s;
+				}
+
+				&::before {
+					margin-top: 10px;
+				}
+
+				&::after {
+					margin-bottom: 10px;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&::before,
+				&::after {
+					opacity: 1;
+					margin-bottom: 0;
+					margin-top: 0;
+				}
+			}
+		}
+
+		/////
+		&.effect-borders-grow {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					opacity: 0;
+					width: 0;
+					content: '';
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+				}
+
+				&::before {
+					left: 0em;
+					right: auto;
+				}
+
+				&::after {
+					right: 0em;
+					left: auto;
+				}
+			}
+			@include kubio-menu-effect-hover {
+				&::before,
+				&::after {
+					opacity: 1;
+					width: 100%;
+				}
+			}
+		}
+
+		/////
+		&.effect-none {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					opacity: 0;
+					-webkit-transition: none;
+					transition: none;
+				}
+
+				@include kubio-menu-effect-hover {
+					&::before,
+					&::after {
+						opacity: 1;
+					}
+				}
+			}
+		}
+
+		/////
+		&.grow-from-left {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					left: 0 !important;
+					right: auto !important;
+				}
+			}
+		}
+
+		/////
+		&.grow-from-right {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					right: 0 !important;
+					left: auto !important;
+				}
+			}
+		}
+
+		/////
+		&.grow-from-center {
+			@include kubio-menu-effect {
+				&::before,
+				&::after {
+					left: 50% !important;
+					right: auto !important;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&::before,
+				&::after {
+					left: 0 !important;
+					right: auto !important;
+				}
+			}
+		}
+
+		/////
+		&.bordered-active-item--top {
+			@include kubio-menu-effect-default {
+				&::after {
+					visibility: hidden;
+				}
+			}
+			@include kubio-menu-effect-selected {
+				&::before,
+				&::after {
+					opacity: 1;
+				}
+			}
+		}
+
+		/////
+		&.bordered-active-item--bottom {
+			@include kubio-menu-effect-default {
+				&::before {
+					visibility: hidden;
+				}
+			}
+			@include kubio-menu-effect-selected {
+				&::before,
+				&::after {
+					opacity: 1;
+				}
+			}
+		}
+
+		/////
+		&.bordered-active-item--top-and-bottom {
+			@include kubio-menu-effect-selected {
+				&::before,
+				&::after {
+					opacity: 1;
+				}
+			}
+		}
+	}
+}

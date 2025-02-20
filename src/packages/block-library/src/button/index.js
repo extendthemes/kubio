@@ -1,0 +1,37 @@
+import NamesOfBlocks from '../blocks-list';
+import { BlockIcons } from '@kubio/icons';
+import edit from './edit';
+import { elementsByName } from './elements';
+import './filters';
+import metadata from './block.json';
+
+const { BUTTON_GROUP, VIDEO, DOWN_ARROW } = NamesOfBlocks;
+
+import { __ } from '@wordpress/i18n';
+import { extendBlockMeta } from '@kubio/colibri';
+import { RichText } from '@wordpress/block-editor';
+
+const settings = extendBlockMeta( metadata, {
+	title: __( 'Button', 'kubio' ),
+	icon: BlockIcons.Button,
+	keywords: [
+		__( 'button', 'kubio' ),
+		__( 'cta', 'kubio' ),
+		__( 'call to action', 'kubio' ),
+	],
+	parent: [ BUTTON_GROUP, VIDEO, DOWN_ARROW ],
+	apiVersion: 2,
+	supports: {
+		kubio: {
+			elementsByName,
+		},
+		reusable: false,
+		html: false,
+	},
+
+	edit,
+
+	save: ( { attributes } ) => <RichText.Content value={ attributes.text } />,
+} );
+
+export { metadata, settings };

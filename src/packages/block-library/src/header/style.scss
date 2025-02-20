@@ -1,0 +1,4 @@
+
+@include c(header) {
+	@include full-width-this-block-and-descendants();
+}

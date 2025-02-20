@@ -1,0 +1,46 @@
+#kubio {
+	@include c(search-form) {
+		form {
+			flex-wrap: nowrap;
+			margin-bottom: 0;
+			overflow: hidden;
+		}
+		label {
+			flex: 0 0 100%;
+		}
+
+		@include e(input) {
+			border: 0px;
+			flex: auto;
+			width: auto;
+			height: 40px;
+			min-width: 0;
+			margin: 0;
+			margin-bottom: 0;
+		}
+
+		@include e(button) {
+			border: 0px;
+			height: 40px;
+			float: right;
+			padding: 0;
+			white-space: nowrap;
+
+			span {
+				margin: 0;
+				height: auto !important;
+
+				svg {
+					width: 100%;
+					height: 100%;
+					max-width: 100%;
+					max-height: 100%;
+				}
+			}
+		}
+
+		.search-input:focus::placeholder {
+			color: transparent;
+		}
+	}
+}

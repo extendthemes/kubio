@@ -1,0 +1,123 @@
+$gutentag-menu-editor-effects: false !default;
+
+@mixin kubio-frontend-menu-effect-default() {
+	.kubio-menu > ul > li {
+		@content;
+	}
+}
+
+@mixin kubio-editor-menu-effect-default() {
+	.kubio-menu > ul > li  > .kubio-menu-item-link > .kubio-menu-item-link-editor-before-after {
+		@content;
+	}
+}
+
+/////////////////////////
+
+@mixin kubio-frontend-menu-effect-selected() {
+	.kubio-menu > ul > li {
+		&.current_page_item,
+		&.current-menu-item {
+			@content;
+		}
+	}
+}
+
+@mixin kubio-editor-menu-effect-selected() {
+	.kubio-menu > ul > li {
+		&.current_page_item,
+		&.current-menu-item {
+			> .kubio-menu-item-link > .kubio-menu-item-link-editor-before-after {
+				@content;
+			}
+		}
+	}
+}
+
+/////////////////////////
+
+@mixin kubio-frontend-menu-effect() {
+	.kubio-menu > ul > li:not(.current_page_item):not(.current-menu-item) {
+		@content;
+	}
+}
+
+@mixin kubio-editor-menu-effect() {
+	.kubio-menu > ul > li:not(.current_page_item):not(.current-menu-item) {
+		> .kubio-menu-item-link > .kubio-menu-item-link-editor-before-after {
+			@content;
+		}
+	}
+}
+
+/////////////////////////
+
+@mixin kubio-frontend-menu-effect-hover() {
+	.kubio-menu > ul > li:not(.current_page_item):not(.current-menu-item) {
+		&:hover,
+		&.hover {
+			@content;
+		}
+	}
+}
+
+@mixin kubio-editor-menu-effect-hover() {
+	.kubio-menu > ul > li:not(.current_page_item):not(.current-menu-item) {
+		&:hover,
+		&.hover {
+			> .kubio-menu-item-link > .kubio-menu-item-link-editor-before-after {
+				@content;
+			}
+		}
+	}
+}
+
+///////////////////////// WRAPPERS /////////////////////////
+
+@mixin kubio-menu-effect-default() {
+	@if $gutentag-menu-editor-effects {
+		@include kubio-editor-menu-effect-default {
+			@content;
+		}
+	} @else {
+		@include kubio-frontend-menu-effect-default {
+			@content;
+		}
+	}
+}
+
+@mixin kubio-menu-effect-selected() {
+	@if $gutentag-menu-editor-effects {
+		@include kubio-editor-menu-effect-selected {
+			@content;
+		}
+	} @else {
+		@include kubio-frontend-menu-effect-selected {
+			@content;
+		}
+	}
+}
+
+@mixin kubio-menu-effect() {
+	@if $gutentag-menu-editor-effects {
+		@include kubio-editor-menu-effect {
+			@content;
+		}
+	} @else {
+		@include kubio-frontend-menu-effect {
+			@content;
+		}
+	}
+}
+
+@mixin kubio-menu-effect-hover() {
+	@if $gutentag-menu-editor-effects {
+		@include kubio-editor-menu-effect-hover {
+			@content;
+		}
+	} @else {
+		@include kubio-frontend-menu-effect-hover {
+			@content;
+		}
+	}
+}

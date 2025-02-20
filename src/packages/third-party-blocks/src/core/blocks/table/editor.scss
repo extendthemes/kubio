@@ -1,0 +1,18 @@
+.block-editor-block-list__layout {
+  .wp-block-table {
+	table {
+		font-size: inherit !important;
+		font-weight: inherit !important;
+		font-style: inherit !important;
+	}
+
+	.components-button.blocks-table__placeholder-button, .components-button.is-primary {
+	  margin-bottom: 10px;
+	}
+
+	.components-base-control.blocks-table__placeholder-input {
+	  margin-top: 0;
+	  margin-bottom: auto;
+	}
+  }
+}

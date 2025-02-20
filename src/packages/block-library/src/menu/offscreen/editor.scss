@@ -1,0 +1,83 @@
+.kubio-offscreen-holder {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	//   margin-top: 60px;
+	z-index: 50000;
+
+	> * {
+		pointer-events: all;
+	}
+
+	.kubio-offscreen-overlay {
+		position: absolute;
+		z-index: 5;
+		width: 100%;
+		height: 100%;
+		top: 0;
+		left: 0;
+		display: block;
+	}
+
+	.kubio-offscreen {
+		z-index: 6;
+		position: absolute;
+
+		.kubio-offscreen .wp-block-kubio-row__center {
+			display: flex;
+			flex-grow: 1;
+		}
+
+		> .block-editor-inner-blocks {
+			min-height: 100%;
+			display: flex;
+			flex-basis: 100%;
+			width: 100%;
+			flex-direction: column;
+			margin: 0;
+
+			> .block-editor-block-list__layout {
+				min-height: 100%;
+				flex-grow: 1;
+				margin: 0;
+				display: flex;
+				flex-direction: column;
+
+				[data-type='kubio/accordion-menu'] {
+					width: 100%;
+					display: flex;
+					flex-direction: column;
+					flex-grow: 1;
+				}
+
+				//> .wp-block-kubio-row {
+				//  display: flex;
+				//  > .wp-block-kubio-row__center {
+				//	display: flex;
+				//	flex-grow: 1;
+				//  }
+				//
+				//}
+			}
+		}
+	}
+}
+
+.wp-admin .kubio-offscreen-holder {
+	position: fixed;
+    width: 100%;
+    height: calc(100% - 86px);
+    pointer-events: none;
+    z-index: 50000;
+    top: 61px;
+    right: 298px;
+    left: unset;
+
+	//remove the appender for when the offscreen menu is selected as it adds scroll and it's not that usefull anyway
+	.wp-block-kubio-menu-offscreen__offscreen .block-list-appender {
+		display: none !important
+	}
+}

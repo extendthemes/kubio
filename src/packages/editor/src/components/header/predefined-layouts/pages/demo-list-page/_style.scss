@@ -1,0 +1,12 @@
+.kubio-predefined-layouts__modal .kubio-predefined-layouts__demo-list-page {
+  .kubio-predefined-layouts__modal-layout__list {
+	overflow: hidden;
+  }
+  /* Compensate for the pack extra layers to make the gap look like the horizontal gap*/
+  .kubio-predefined-layouts__screenshot-preview__outer {
+	margin-top: 14px;
+  }
+  .kubio-predefined-layouts__screenshot-list.kubio-predefined-layouts__screenshot-list--infinite-list {
+	padding-left: 6px;
+  }
+}

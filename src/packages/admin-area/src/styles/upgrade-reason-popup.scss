@@ -1,0 +1,234 @@
+.kubio--modal {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	position: fixed;
+	left: 0;
+	top: 0;
+	height: 100%;
+	width: 100%;
+	background-color: rgba(0, 0, 0, 0.5);
+
+	.kubio--popup__close {
+		position: absolute;
+		right: 10px;
+		top: 10px;
+
+		button {
+			border-radius: 4px;
+			border: 1px solid rgba(240, 240, 240, 1);
+			display: inline-block;
+			background-color: transparent;
+			min-height: 0;
+			padding: 0;
+			&:before {
+				background: 0 0;
+				color: #787c82;
+				content: "\f335";
+				display: block;
+				font: normal 16px/20px dashicons;
+				speak: never;
+				height: 20px;
+				text-align: center;
+				width: 20px;
+				-webkit-font-smoothing: antialiased;
+			}
+		}
+	}
+
+	&.kubio--modal-hidden {
+		display: none;
+	}
+
+	.kubio--modal__content {
+		width: 675px;
+	}
+
+	.kubio--popup__wrapper {
+		position: relative;
+		border-radius: 4px;
+		border: 1px solid rgba(221, 221, 221, 1);
+		box-shadow: 0px 3px 30px rgba(25, 30, 35, 0.1);
+		opacity: 1;
+		background-color: rgba(255, 255, 255, 1);
+
+		.kubio--popup__content {
+			display: flex;
+		}
+
+		.kubio--popup__left {
+			max-width: 315px;
+			width: 100%;
+			overflow: hidden;
+			margin-top: -1px;
+			margin-bottom: -1px;
+			margin-left: -1px;
+
+			img {
+				width: 100%;
+			}
+		}
+
+		.kubio--popup__right {
+			padding: 45px 25px 0px 40px;
+		}
+
+		h2 {
+			color: rgba(44, 51, 56, 1);
+			font-size: 18px;
+			font-weight: 700;
+			letter-spacing: 0px;
+			line-height: 1.4;
+			margin: 0 0 20px 0;
+		}
+
+		p {
+			color: rgba(44, 51, 56, 1);
+			font-size: 14px;
+			font-weight: 400;
+			line-height: 17px;
+			margin: 0 0 10px 0;
+		}
+
+		img {
+			display: block;
+		}
+
+        .kubio--popup__form {
+            transition: all 0.5s ease-in;
+            label {
+				display: block;                
+                color: rgba(44,51,56,1);
+                font-size: 13px;
+                margin-bottom: 7px;
+                padding: 10px 10px 5px 8px;
+                position: relative;
+                border-radius: 2px;
+                border: 1px solid transparent; 
+                transition: all 0.2s ease-in; 
+
+				&:last-of-type {
+					margin-bottom: 0;
+				}
+
+                span {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    bottom: 0;
+                    width: 210px;                    
+                    padding: 8px 5px 5px 30px;
+                    z-index: 1;
+                    transition: all 0.3s ease-in-out;
+                }
+
+                input[type=radio] {
+                    z-index: 2;
+                    position: relative;
+                    opacity: 0;
+                    display: none;
+
+                } 
+                
+                em {
+                    display: inline-block;
+                    background-color: #fff;
+                    width: 12px;
+                    height: 12px;
+                    border: 1px solid #8C8F94;
+                    border-radius: 50%;
+                    position: relative;
+                    z-index: 2;                      
+                }                
+
+                em:after {
+                    content: "";
+                    position: absolute;
+                    width: 6px;
+                    height: 6px;
+                    background-color: #fff;
+                    border-radius: 50%;
+                    top: 50%;
+                    left: 50%;
+                    margin-top: -3px;
+                    margin-left: -3px;
+                }                
+
+                &:hover {
+                    border-color: rgba(34,113,177, 1);
+                    background-color: rgba(34,113,177, 0.1);
+
+                    em {
+                        background-color: transparent;
+                        &:after {
+                            background-color: transparent;
+                        }
+                    }
+                }
+
+                &.kubio--popup__form--checked {
+                    background-color: rgba(34,113,177, 1);
+                    color: #fff;
+                }
+            }            
+
+			input[type="radio"]:checked + em {
+				border-color: rgba(34, 113, 177, 1);
+				background-color: #fff;
+				&:after {
+					background-color: rgba(34, 113, 177, 1);
+				}
+			}
+
+            input[type=radio]:checked {
+                box-shadow: 0 0 0 1px #fff;
+            }
+
+            label.kubio--popup__form--checked {
+                input[type=radio]:checked {
+                    box-shadow: 0 0 0 1px #fff;
+                }
+
+                input[type=radio]:checked+em {
+                    border-color: #fff;
+                    background-color: #2271B1;
+
+                    &:after {
+                        background-color: #fff;
+                    }
+                }
+            }
+
+			&.kubio--popup__form-has-errors {
+				background-color: rgb(185 33 71 / 13%);
+			}
+		}
+
+		.kubio--popup__form-message {
+			font-size: 10px;
+			line-height: 12px;
+		}
+		.kubio--popup__form-message--success {
+			color: rgb(18, 99, 18);
+		}
+
+		.kubio--popup__form-message--error {
+			color: rgba(232, 61, 61, 1);
+		}
+
+		.kubio--popup--hidden {
+			display: none;
+		}
+
+		.kubio--popup__submit {
+			min-height: 40px;
+			min-width: 130px;
+		}
+
+		.kubio--popup__form-actions {
+			display: flex;
+			gap: 15px;
+			margin-top: 20px;
+		}
+	}
+}

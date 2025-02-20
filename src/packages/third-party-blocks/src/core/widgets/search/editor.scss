@@ -1,0 +1,13 @@
+[data-kubio] .components-resizable-box__handle:after {
+  display: block;
+  content: "";
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--wp-admin-theme-color);
+  border-radius: 50%;
+  background: #fff;
+  cursor: inherit;
+  position: absolute;
+  top: calc(50% - 8px);
+  right: calc(50% - 8px);
+}

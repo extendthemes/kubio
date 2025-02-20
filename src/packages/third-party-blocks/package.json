@@ -1,0 +1,23 @@
+{
+    "name": "@kubio/third-party-blocks",
+    "version": "1.0.0",
+    "author": "Extend Themes",
+    "license": "GPL-3.0-or-later",
+    "main": "build/index.js",
+    "module": "build-module/index.js",
+    "dependencies": {
+        "@kubio/colibri": "file:../colibri",
+        "@kubio/controls": "file:../controls",
+        "@kubio/core": "file:../core",
+        "@kubio/inspectors": "file:../inspectors",
+        "@kubio/style-manager": "file:../style-manager"
+    },
+    "devDependencies": {
+        "@wordpress/api-fetch": "7.8.2",
+        "@wordpress/components": "28.8.4",
+        "@wordpress/element": "6.8.1",
+        "@wordpress/i18n": "5.8.2",
+        "@wordpress/url": "4.8.1",
+        "lodash": "4.17.21"
+    }
+}

@@ -1,0 +1,12 @@
+.wp-block-social-links{
+	&:after, &:before{
+		content: none !important;
+	}
+}
+
+.wp-block-social-link{
+	.wp-block-social-link-anchor{
+		line-height: 0;
+	}
+}
+

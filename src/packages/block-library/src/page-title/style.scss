@@ -1,0 +1,13 @@
+@include c(page-title) {
+  word-break: break-word;
+
+  .components-select-control__input {
+	line-height: unset !important;
+
+  }
+
+  .kubio-alternate-logo-image {
+	display: none;
+  }
+
+}

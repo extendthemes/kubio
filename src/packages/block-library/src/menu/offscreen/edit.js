@@ -1,0 +1,151 @@
+import { CanvasIcon } from '@kubio/controls';
+import {
+	getActiveMediaFromRegistry,
+	useDeepMemo,
+	withColibriData,
+	withStyledElements,
+	AncestorContext,
+	useDataHelperDefaultOptionsContext,
+	DataHelperDefaultOptionsContext,
+} from '@kubio/core';
+import { compose } from '@wordpress/compose';
+import { useDispatch, withSelect } from '@wordpress/data';
+import _, { find, get } from 'lodash';
+import NamesOfBlocks from '../../blocks-list';
+import { useKubioInnerBlockProps } from '../../common/hooks/use-kubio-inner-block-props';
+import { useOffscreenContext } from '../dropdown-menu/offscreen-menu-context';
+import { isMobileMenuVisibleOnMedia } from '../is-mobile-menu-visible';
+import { ElementsEnum } from './elements';
+import { Content } from './inspector/content';
+import { Style } from './inspector/style';
+import { OffScreenFill } from './slot';
+
+const Component = ( {
+	StyledElements,
+	activeMedia,
+	dropdownMenuOffcanvasSetting,
+	dropdownMenuClientId,
+	dataHelper,
+} ) => {
+	const icon = dataHelper.getAttribute( 'icon' );
+
+	const {
+		displayOffScreen,
+		toggleDisplayOffscreen: setDisplayOffscreenMenu,
+	} = useOffscreenContext();
+
+	const { selectBlock } = useDispatch( 'core/block-editor' );
+
+	const toggleDisplayOffscreen = ( nextValue ) => {
+		if ( dropdownMenuClientId ) {
+			if (
+				! isMobileMenuVisibleOnMedia(
+					dropdownMenuOffcanvasSetting,
+					activeMedia
+				)
+			) {
+				selectBlock( dropdownMenuClientId );
+			}
+		}
+		setDisplayOffscreenMenu( nextValue );
+	};
+
+	const innerBlocksProps = useKubioInnerBlockProps(
+		{},
+		{
+			templateLock: false,
+		}
+	);
+
+	const style = {
+		display: displayOffScreen ? undefined : 'none',
+	};
+
+	const overwrite = {
+		defaultOptions: { ancestor: '' },
+	};
+	const defaultsValueOptionsContext =
+		useDataHelperDefaultOptionsContext( overwrite );
+
+	return (
+		<StyledElements.Container>
+			<StyledElements.Align>
+				<StyledElements.IconWrapper>
+					<StyledElements.Icon tag={ CanvasIcon } name={ icon } />
+				</StyledElements.IconWrapper>
+			</StyledElements.Align>
+			<OffScreenFill>
+				{ displayOffScreen && (
+					<>
+						<StyledElements.OffscreenOverlay
+							onClick={ () => toggleDisplayOffscreen( false ) }
+							className={
+								displayOffScreen ? 'h-offcanvas-opened' : ''
+							}
+						/>
+						<DataHelperDefaultOptionsContext.Provider
+							value={ defaultsValueOptionsContext }
+						>
+							<StyledElements.Offscreen
+								{ ...innerBlocksProps }
+								style={ style }
+							/>
+						</DataHelperDefaultOptionsContext.Provider>
+					</>
+				) }
+			</OffScreenFill>
+		</StyledElements.Container>
+	);
+};
+
+const stylesMapper = () => {
+	return {
+		[ ElementsEnum.OFFSCREEN_OVERLAY ]: {
+			className: [ 'kubio-offscreen-overlay' ].join( ' ' ),
+		},
+		[ ElementsEnum.ICON_WRAPPER ]: {
+			className: [ 'kubio-offscreen-icon-wrapper' ],
+		},
+	};
+};
+
+const OffscreenEdit_ = ( props ) => {
+	return (
+		<>
+			<Content { ...props } />
+			<Style { ...props } />
+			<Component { ...props } />
+		</>
+	);
+};
+
+const OffscreenEdit = compose(
+	withColibriData(),
+	withStyledElements( stylesMapper ),
+	withSelect( ( select, ownProps ) => {
+		const { getBlockParents, getBlocksByClientId } =
+			select( 'core/block-editor' );
+		const { clientId } = ownProps;
+
+		const parents = getBlockParents( clientId );
+		const dropdownMenu = find( getBlocksByClientId( parents ), {
+			name: NamesOfBlocks.DROPDOWN_MENU,
+		} );
+
+		const media = getActiveMediaFromRegistry( select );
+
+		const data = {
+			dropdownMenuOffcanvasSetting: get(
+				dropdownMenu,
+				'attributes.showOffscreenMenuOn',
+				'has-offcanvas-mobile'
+			),
+			dropdownMenuClientId: dropdownMenu?.clientId,
+			activeMedia: media,
+		};
+
+		return useDeepMemo( () => data, [ data ] );
+	} )
+)( OffscreenEdit_ );
+
+export default OffscreenEdit;

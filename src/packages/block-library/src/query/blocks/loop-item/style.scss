@@ -1,0 +1,9 @@
+@import '../../../column/generators/column-style-generator';
+
+@include columnStyleGenerator(query-loop-item);
+
+.wp-block-kubio-post-featured-image {
+	.block-list-appender {
+		margin-left: 0px;
+	}
+}

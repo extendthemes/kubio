@@ -1,0 +1,18 @@
+.kubio-predefined-layouts__demo-part-list-page {
+
+  &__item {
+
+	//padding: 10px;
+	&__pack-label {
+	  text-transform: uppercase;
+	  margin-top: 10px;
+	  font-size: 10px;
+	  color: rgba(69, 69, 69, 0.4);
+	}
+  }
+
+  //.kubio-predefined-layouts__modal-layout__list {
+	//padding: 0 !important;
+	//padding-left: 40px !important;
+  //}
+}

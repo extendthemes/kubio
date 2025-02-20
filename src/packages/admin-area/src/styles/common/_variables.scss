@@ -1,0 +1,17 @@
+$assets_base_url: "../../static/admin-pages";
+
+// colors
+$main-bg-color: #f4f4f7;
+$kubio-secondary-color: #eb7449;
+$kubio-secondary-color-hover: darken($kubio-secondary-color, 10%);
+
+$primary-color: rgba(var(--kubio-admin-page-color-3), 1);
+$primary-color-hover: rgba(var(--kubio-admin-page-color-4), 1);
+
+$secondary-color: #171927;
+$main-text-color: #171927;
+
+:root {
+	--kubio-secondary-color: #{$kubio-secondary-color};
+	--kubio-secondary-color-hover: #{$kubio-secondary-color-hover};
+}

@@ -1,0 +1,57 @@
+.kubio-predefined-layouts__modal .kubio-predefined-layouts__sections-page {
+  .kubio-predefined-layouts__modal-layout__list {
+	overflow: hidden;
+
+	.kubio-predefined-layouts__screenshot-list {
+	  display: flex;
+	  gap: 10px;
+	  flex-direction: column;
+	  --gap: 30px;
+	  --number-columns: 5;
+	  overflow-x: hidden;
+
+	  @media only screen and (max-width: 1980px) {
+		--number-columns: 4;
+	  }
+	  @media only screen and (max-width: 1400px) {
+		--number-columns: 3;
+	  }
+	  @media only screen and (max-width: 1200px) {
+		--number-columns: 2;
+	  }
+	  @media only screen and (max-width: 1000px) {
+		--number-columns: 1;
+	  }
+
+	  > div:first-child {
+		order: 2;
+		margin: -15px;
+		grid-gap: unset !important;
+		 > * {
+		   padding: 15px;
+		   transition: 0.3s ease;
+		   transition-property: top, left;
+		 }
+	  }
+	  .kubio-inserter-section-tags {
+		margin-bottom: 0;
+	  }
+
+	  .kubio-predefined-layouts__img__outer {
+		width: 100%;
+	  }
+	}
+  }
+  .kubio-predefined-layouts__screenshot-preview__parent {
+	overflow: hidden;
+  }
+
+  .kubio-predefined-layouts__modal-layout__list--empty-content {
+	.kubio-inserter-section-tags {
+	  font-size: 14px;
+	  position: absolute;
+	  left: 40px;
+	  top: 30px;
+	}
+  }
+}

@@ -1,0 +1,19 @@
+.kubio-wizard-footer {
+	padding: 0 10px;
+	border-top: 1px solid #eaeaea;
+}
+
+ul.kubio-wizard-dots {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	justify-content: center;
+}
+
+ul.kubio-wizard-dots .components-button {
+	color: rgba(0, 124, 186, 0.4);
+}
+
+ul.kubio-wizard-dots li[aria-current="step"] .components-button {
+	color: rgba(0, 124, 186, 1);
+}

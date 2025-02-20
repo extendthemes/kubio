@@ -1,0 +1,97 @@
+$library-prefix: 'h-';
+$prefix: 'h';
+
+//colors start
+$theme-controls-primary-color: #007cba;
+$theme-controls-primary-color-hover: #00a0d2;
+$theme-controls-primary-color-background: #d4e7fc;
+
+$theme-controls-border-color: #dcdfe6;
+
+$theme-controls-disabled-color: $theme-controls-border-color;
+
+$theme-controls-text-color-with-primary-color-bg: white;
+$theme-controls-text-color-with-background-color-bg: $theme-controls-primary-color;
+$theme-controls-text-color-with-disabled-bg: white;
+//colors end
+
+$layout-color: $theme-controls-primary-color;
+$transition-duration: 0.5s;
+
+$transition: opacity $transition-duration ease-in;
+
+$outline-width: 2px;
+$faded-opacity: 0.3;
+
+$components-ui-color: #f79007;
+$layout-ui-color: $layout-color;
+
+$resize-handle-color: $layout-color;
+
+$header-color: #fca017;
+$header-color-hover: #f69f28;
+$hover-color: #f79007;
+$hover-color-faded: #f79007;
+$hovered-outline: $outline-width dotted $hover-color;
+$hovered-outline-none: $outline-width dotted $hover-color;
+
+$layout-hover-color: $layout-color;
+
+$layout-hovered-outline-none: $outline-width dotted rgba(40, 53, 147, 0);
+$layout-hovered-outline: $outline-width dotted $layout-hover-color;
+
+$ui-overlay-scale: 0.8;
+$ui-overlay-radius: 10px;
+$ui-overlay-transition: 0.7s;
+
+$ui-menu-border-width: 2px;
+$ui-light-gray: #f5f6f7;
+$ui-menu-item: #1e1e1e;
+$ui-menu-item-light: #cccccc;
+$ui-menu-active: #007cba;
+$ui-menu-active-low-opacity: #e5f1f8;
+$ui-medium-gray: #454545;
+$border-width-focus-fallback: 2px; // This exists as a fallback, and is ideally overridden by var(--wp-admin-border-width-focus) unless in some SASS math cases.
+@mixin overlay-menu-border() {
+	border: $ui-menu-border-width rgba(255, 255, 255, 0.5) solid;
+}
+
+@mixin hovered-shadow() {
+	box-shadow: inset 0 0 0 1px white;
+}
+
+@mixin enable-overlay() {
+	opacity: 1;
+	* {
+		pointer-events: all;
+	}
+}
+
+$theme-transition-properties: background, padding, margin, border, transform, filter,
+	box-shadow, opacity, color, fill, font, border-radius, max-height, max-width;
+
+//box shadow start
+$theme-controls-box-shadow-active: inset 0 0 6px 3px rgba(0, 0, 0, 0.125),
+	0 1px 0 0 #fff;
+//box shadow end
+$theme-controls-disabled-opacity: 0.6;
+
+$theme-controls-red: #ff4040;
+$theme-controls-red-hover: #f78989;
+
+//Interface
+
+$interface-colors-gray: #eff0f2;
+$interface-colors-gray-border: #e2e4e7;
+$interface-colors-dark-gray: #1d1d1d;
+$interface-colors-light-gray-border: #cccccc;
+$interface-menu-hover-color: #39b54a;
+
+//Text colors
+
+$theme-descriptive-text: $ui-medium-gray;
+
+:root {
+  --kubio-system-fonts: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+

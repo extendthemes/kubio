@@ -1,0 +1,60 @@
+@import "./mixins";
+@import "./pages/style";
+
+.kubio-predefined-layouts {
+	&__button {
+		--text-color: white;
+		margin-left: 12px;
+		justify-content: center;
+		color: var(--text-color);
+
+		&:not(.kubio-predefined-layouts__button--icon-only) {
+			padding-left: 25px !important;
+			padding-right: 25px !important;
+		}
+
+		&.kubio-predefined-layouts__button--icon-only {
+			padding-left: 10px !important;
+		}
+	}
+
+	&__modal {
+		@import "./common/_style.scss";
+		@import "./modal-layout/_style.scss";
+		@import "./pages/_style.scss";
+
+		// width: 90vw;
+		// height: 90vh;
+		font-weight: 500;
+		max-height: 100%;
+		line-height: normal;
+		.components-modal {
+			&__header {
+				display: none;
+			}
+			&__content {
+				margin-top: 0;
+				padding: 0;
+
+				&:before {
+					display: none;
+				}
+
+				.kubio-predefined-layouts__pages-container {
+					height: 90vh;
+					width: 90vw;
+					max-height: 100%;
+				}
+			}
+		}
+		#eKIDzSscbEO1 {
+			fill: var(--wp-admin-theme-color);
+			width: 90px;
+			height: 90px;
+		}
+
+		.invisible {
+			visibility: hidden;
+		}
+	}
+}

@@ -1,0 +1,23 @@
+@include c(menu-offscreen-content) {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  > {
+	@include c(row) {
+	  flex-basis: unset;
+	  flex-grow: 0;
+	}
+
+	@include c(accordion-menu) {
+	  display: flex;
+	  flex-grow: 1;
+	  width: 100%;
+
+	  @include c(menu-items) {
+		width: 100%;
+	  }
+
+	}
+  }
+}

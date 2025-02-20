@@ -1,0 +1,111 @@
+.kubio-editor-ai-post-generate-interface__wizard__list {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	overflow-y: auto;
+	overflow-x: hidden;
+
+	padding-left: var(--horizontal-padding);
+	padding-right: var(--horizontal-padding);
+
+	&::-webkit-scrollbar-thumb {
+		background: rgba(244, 244, 247, 0.3);
+	}
+
+	&.kubio-has-scrollbar {
+		padding-right: calc(var(--horizontal-padding) - 8px);
+	}
+
+	.kubio-style-preset-list {
+		gap: 20px;
+		padding-bottom: 10px;
+
+		&__container {
+			overflow: visible;
+			margin-right: 0;
+			padding-right: 0;
+		}
+	}
+
+	&__after-first {
+		margin-top: 20px;
+		margin-bottom: 20px;
+	}
+
+	.kubio-style-preset-list__typography__custom {
+		display: none;
+	}
+}
+.kubio-style-preset-list__item  {
+	.kubio-style-preset-list__typography {
+		color: #cccccc;
+		p, h2 {
+			color: inherit !important;
+		}
+
+
+	}
+  &--active,
+  &:hover {
+	.kubio-style-preset-list__typography {
+	  color: var(--primary-color);
+	}
+  }
+}
+.kubio-style-preset-list__container {
+	padding-right: 0;
+
+	.kubio-style-preset-list__item {
+		border-color: rgb(69, 69, 69);
+
+		&__title {
+			color: var(--secondary-color);
+		}
+
+		&:hover,
+		&--active {
+			border-color: var(--primary-color);
+			background-color: rgba(244, 244, 247, 0.1);
+			.kubio-style-preset-list {
+				&__item {
+					&__title {
+						color: var(--primary-color);
+					}
+				}
+
+				&__check {
+					border-bottom-color: var(--primary-color);
+
+					svg {
+						fill: var(--wp-admin-theme-color);
+					}
+				}
+			}
+		}
+	}
+}
+
+.kubio-editor-ai-post-generate-interface__wizard__image-step {
+	.kubio-style-preset-list__item:not(#extra-1) {
+		padding: 0;
+		overflow: hidden;
+		img {
+			width: 100%;
+		}
+		.kubio-style-preset-list__check {
+			top: -4px;
+		}
+	}
+
+	.kubio-editor-ai-post-generate-interface__wizard__image-step__image-list:not(#extra-1) {
+		.kubio-style-preset-list {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 10px;
+
+			&__item {
+				justify-content: center;
+			}
+		}
+	}
+}

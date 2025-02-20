@@ -1,0 +1,17 @@
+.kubio-predefined-layouts__free-pro-toggle {
+  display: inline-block;
+  margin-bottom: 10px;
+  .components-base-control__field {
+	margin: 0 !important;
+  }
+  .components-button-group {
+	height: auto;
+	margin: 0 !important;
+  }
+  button {
+	padding: 2px 12px;
+	height: auto;
+	font-size: 10px;
+	font-weight: 500;
+  }
+}

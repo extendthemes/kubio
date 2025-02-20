@@ -1,0 +1,56 @@
+.kubio-accordion-menu {
+	.wp-block {
+		max-width: none !important;
+	}
+
+	.menu-item-has-children {
+		&.is-selected {
+			> ul {
+				display: block;
+			}
+		}
+
+		ul.is-parent-of-selected-block {
+			display: block;
+		}
+	}
+
+	ul > ul > li {
+		position: relative;
+		z-index: 10;
+	}
+
+	li ul > li > .kubio-menu-item-link {
+		justify-content: flex-start;
+	}
+
+	li ul > li > .kubio-menu-item-link > span {
+		flex-grow: 1;
+	}
+
+	li ul > li > .kubio-menu-item-link:before {
+		content: ' ';
+		display: block;
+		position: static;
+		width: calc(
+			var(--kubio-accordion-menu-offset, 0) *
+				var(--kubio-menu-item-depth, 0)
+		);
+		min-width: calc(
+			var(--kubio-accordion-menu-offset, 0) *
+				var(--kubio-menu-item-depth, 0)
+		);
+		height: 3px;
+		order: 0;
+		flex-grow: 0;
+		flex-shrink: 0;
+	}
+
+	.h-block-placeholder .h-select-control__menu li.h-select-control__item {
+		flex-direction: row;
+	}
+
+	.wp-block-navigation-placeholder__actions {
+	  	height: auto;
+	}
+}

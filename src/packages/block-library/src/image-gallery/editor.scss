@@ -1,0 +1,17 @@
+$grid__cols: 12;
+@include c(image-gallery) {
+
+  @include m(_gallery) {
+
+	&.image-gallery-grid {
+	  @for $i from 1 through 12 {
+		&__col-#{$i} figure.wp-block-kubio-image-gallery-item__image-container {
+		  flex: 0 0 ( math.div(100 , $i) * 1%);
+		  width: math.div(100 , $i) * 1%;
+		  max-width: math.div(100 , $i) * 1%;
+		  margin: 0;
+		}
+	  }
+	}
+  }
+}

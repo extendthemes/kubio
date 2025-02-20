@@ -1,0 +1,14 @@
+form.checkout.woocommerce-checkout {
+	text-align: initial;
+
+	.wc-block-components-radio-control .wc-block-components-radio-control__input:not(#extra-1) {
+		border-radius: 50%;
+		position: absolute;
+	}
+}
+
+.cart_totals {
+	a.checkout-button.button.alt.wc-forward {
+		font-size: 1.125rem !important;
+	}
+}

@@ -1,0 +1,220 @@
+.kubio-menu {
+	li:hover,
+	li.is-hovered {
+		&::after {
+			transition: none !important;
+			height: 100% !important;
+			position: absolute;
+		}
+	}
+
+	.wp-block-navigation-placeholder__button {
+		margin-top: 1em;
+	}
+
+	.kubio-menu-item-link {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-grow: 1;
+	}
+
+	.kubio-link-placeholder {
+		display: block;
+	}
+
+	li.block-list-appender {
+		.block-editor-inserter {
+			margin: 6px 0px;
+		}
+	}
+
+	ul > li.is-hovered:hover:after,
+	ul > li.is-hovered:after {
+		width: 100% !important;
+		height: 100% !important;
+		left: 0 !important;
+		top: 0 !important;
+		bottom: 0 !important;
+		right: 0 !important;
+	}
+
+	input.components-input-control__input {
+		border-radius: 0 !important;
+		border: 1px solid #cccccc !important;
+		height: 30px;
+		padding: 0 8px;
+	}
+}
+
+.kubio-menu-placeholder {
+	padding: 1em !important;
+
+	.kubio-menu-placeholder-label {
+		font-size: 1.2em;
+		margin-bottom: 1em;
+	}
+
+	.components-custom-select-control > label {
+		display: none;
+	}
+
+	.components-custom-select-control > button {
+		margin-bottom: 0;
+	}
+
+	input.components-input-control__input {
+		min-height: 36px !important;
+		width: auto !important;
+		display: block !important;
+		border-radius: 0 !important;
+		border: 1px solid #cccccc;
+	}
+}
+
+.kubio-inspector-menu-tree {
+	.kubio-inspector-menu-item-label {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		display: block;
+	}
+
+	.nestable-item {
+		.nestable-item-handler {
+			cursor: move;
+		}
+
+		.nestable-item-name {
+			.components-base-control,
+			.components-base-control__field {
+				margin: 0 !important;
+				display: block;
+			}
+
+			&:hover {
+				.kubio-inspector-menu-remove-item {
+					display: flex !important;
+				}
+			}
+		}
+
+		.kubio-inspector-menu-items-settings {
+			margin: -3px 0px;
+
+			button.components-button.is-small.has-icon {
+				padding: 0;
+				width: auto;
+				height: auto;
+				min-width: unset;
+				margin: 0;
+				display: flex;
+				border: none;
+
+				svg {
+					width: 14px;
+					height: 14px;
+				}
+
+				&.kubio-inspector-menu-remove-item {
+					display: none;
+				}
+
+				&.kubio-inspector-menu-remove-item svg {
+					width: 18px;
+					height: 18px;
+				}
+			}
+		}
+
+		&.nestable-is-dragging {
+			> .nestable-item-name .nestable-item-container {
+				background-color: #ffffff;
+				border: 1px solid #1e1e1e;
+				box-shadow: 0px 3px 30px 0px rgba(30, 30, 30, 0.25);
+				z-index: 1;
+			}
+
+			.kubio-inspector-menu-items-settings {
+				display: none !important;
+			}
+		}
+	}
+
+	.nestable-drag-layer .kubio-inspector-menu-items-settings {
+		display: none !important;
+	}
+
+	.kubio-menu-loader {
+		padding: 10px 20px;
+
+		p {
+			margin-bottom: 0;
+		}
+	}
+}
+
+.kubio-options-popover.kubio-menu-edit-popover {
+	.kubio-menu-item-options {
+		width: 100%;
+	}
+
+	.components-popover__content {
+		width: 300px;
+		max-width: 300px;
+
+		.block-editor-link-control {
+			width: 100%;
+		}
+	}
+
+	.components-popover__content:has(.kubio-menu-item-options) {
+		width: 320px;
+		max-width: 320px;
+	}
+}
+
+// TODO: This does not seems to be related to the menu it should be moved
+.kubio-options-popover .kubio-range-with-unit {
+	&:last-of-type {
+		> .components-base-control__field {
+			//   margin-bottom: 0;
+
+			.components-base-control:last-of-type {
+				.components-base-control__field:last-of-type {
+					margin-bottom: 0;
+				}
+			}
+		}
+	}
+}
+
+.kubio-options-popover .kubio-typography-container-control-container {
+	> .components-base-control__field {
+		margin-bottom: 0;
+
+		.components-base-control:last-of-type {
+			.components-base-control__field:last-of-type {
+				margin-bottom: 0;
+			}
+		}
+	}
+}
+
+.nestable-drag-layer .kubio-inspector-menu-items-settings {
+	/*display: none;*/
+}
+
+.wp-block-kubio-menu-items__outer .wp-block-navigation-placeholder__actions {
+	.components-base-control__field {
+		margin: 0;
+	}
+
+	.components-flex {
+		&:before,
+		&:after {
+			display: none;
+		}
+	}
+}

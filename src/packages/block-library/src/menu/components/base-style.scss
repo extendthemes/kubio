@@ -1,0 +1,68 @@
+.kubio-menu {
+	ul {
+		margin: 0;
+		padding: 0;
+	}
+
+	ul,
+	ul li {
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		text-align: initial;
+	}
+
+	a {
+		flex-grow: 1;
+		//white-space: nowrap;
+		white-space: break-spaces;
+		color: inherit;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	> ul > li {
+		margin: unset;
+	}
+
+	ul li {
+		&,
+		&:hover,
+		&.current-menu-item {
+			> a {
+				color: inherit;
+			}
+		}
+	}
+
+	.is-selected {
+		svg.kubio-menu-item-icon {
+			transform: rotate(0deg);
+		}
+	}
+
+	svg.kubio-menu-item-icon {
+		height: 1em;
+		width: 1em;
+		box-sizing: content-box;
+		min-height: 1em;
+		min-width: 1em;
+
+	}
+
+	svg.kubio-menu-item-icon path {
+		fill: currentColor;
+	}
+}
+.kubio-dropdown-menu {
+  svg.kubio-menu-item-icon {
+	padding-right: 0 !important;
+	margin-right: 0 !important;
+  }
+}
+.mobile-menu-button {
+	margin-top: 10px;
+}

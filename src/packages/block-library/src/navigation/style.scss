@@ -1,0 +1,77 @@
+@include c(navigation-section) {
+	position: relative;
+	transition: all 0.5s;
+	z-index: 20;
+	backface-visibility: hidden;
+
+}
+
+@include c(navigation) {
+	@include full-width-this-block-and-descendants();
+	padding-left: inherit;
+	padding-right: inherit;
+
+	&.h-navigation_overlap {
+		position: absolute !important;
+		left: 0;
+		right: 0;
+		z-index: 10001; // 41849; more z-index than the block outline.
+	}
+
+	[data-nav-normal] {
+		transition: all 0.5s;
+	}
+
+	.h-hide-normal {
+		display: none;
+	}
+
+	.h-navigation_sticky {
+		// needed after import of logo-above-menu layout because navigation has only two columns, no spacer present
+		.wp-block-kubio-row__inner {
+			display: grid;
+			grid-template-columns: auto auto;
+			justify-content: space-between !important;
+
+			&:has(> :nth-child(3)){
+				display: flex;
+			}
+		}
+
+		.h-hide-normal {
+			display: flex;
+		}
+
+		.h-hide-sticky {
+			display: none;
+		}
+	}
+
+	@include e(outer) {
+		position: relative;
+	}
+
+	@include m(container-in-sticky) {
+		z-index: 9999;
+	}
+}
+
+@keyframes slideOutDownNavigation {
+	0% {
+		-webkit-transform: translateZ(0);
+		transform: translateZ(0);
+	}
+	to {
+		-webkit-transform: translate3d(0, -100%, 0);
+		transform: translate3d(0, -100%, 0);
+		visibility: hidden;
+	}
+}
+
+.slideOutDownNavigation {
+	animation-name: slideOutDownNavigation;
+}
+
+.fade-animation-without-other-transitions {
+	transition-property: opacity !important;
+}

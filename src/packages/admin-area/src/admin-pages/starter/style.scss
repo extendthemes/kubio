@@ -1,0 +1,93 @@
+#kubio-website-starter {
+	position: fixed;
+	inset: 0;
+	z-index: 100000;
+	background-color: #ffffff;
+	background-position: bottom left;
+	background-size: cover;
+}
+
+.kubio-ai-starter-step.kubio-ai-welcome-step {
+	.kubio-ai-welcome-step__content-column__content {
+		max-width: unset;
+		padding: 50px 60px;
+	}
+
+	.kubio-ai-welcome-step__bg-column {
+		--width: 460px;
+		min-width: var(--width);
+		width: var(--width);
+		max-width: var(--width);
+		height: 100%;
+	}
+
+	.kubio-ai-welcome-step__content-column {
+		svg {
+			margin-bottom: 30px;
+		}
+
+		.kubio-ai-welcome-step__content-column__content h1 {
+			margin-bottom: 28px;
+		}
+
+		.kubio-ai-welcome-step__content-column__content h2 {
+			margin: 0px 0px 0.5em;
+		}
+
+		button {
+			margin-top: 0;
+
+			&.components-button.is-link {
+				padding: 0;
+				max-width: 240px;
+			}
+		}
+		ul {
+			margin-bottom: 40px;
+		}
+
+		li {
+			display: flex;
+			align-items: center;
+		}
+
+		li svg {
+			fill: #5748ed;
+			width: 1em;
+			height: 1em;
+			margin: 0;
+			font-size: 26px;
+			margin-left: -7px;
+		}
+	}
+}
+
+.kubio-starter-loader {
+	position: fixed;
+	width: 100%;
+	height: 100%;
+	z-index: 10;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-direction: column;
+	background: #f4f4f7;
+
+	.kubio-starter-loader_content-wrapper {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 20px;
+	}
+
+	svg {
+		margin: auto;
+		display: block;
+	}
+
+	p {
+		font-size: 1.6em;
+		margin: 0;
+		color: #a4afb7;
+	}
+}

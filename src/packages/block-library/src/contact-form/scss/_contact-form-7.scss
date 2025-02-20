@@ -1,0 +1,80 @@
+// contact form 7 custom style
+.wpcf7 {
+  input:not([type='file']):not([type='radio']):not([type='checkbox']):not([type='submit']),
+  select,
+  textarea {
+	display: block;
+	width: 100%;
+  }
+
+  label {
+	display: block;
+	text-align: inherit;
+
+	> span {
+	  display: block;
+	}
+  }
+  .wpcf7-spinner {
+	display: none;
+  }
+  form.submitting .wpcf7-spinner {
+	display: inline-block;
+  }
+  .wpcf7-submit{
+	margin-bottom: 16px;
+  }
+
+  .wpcf7-response-output {
+	padding: 0.2em 1em;
+	margin: 0;
+	margin-top: 15px;
+	text-align: left;
+  }
+
+  .screen-reader-response {
+	position: absolute;
+	overflow: hidden;
+	clip: rect(1px, 1px, 1px, 1px);
+	height: 1px;
+	width: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+  }
+
+  .ajax-loader {
+	display: none;
+  }
+
+  .wpcf7-select {
+	//fix for ios mobile to look ok.
+	-webkit-appearance: listbox;
+  }
+
+  .wpcf7-checkbox,
+  .wpcf7-radio {
+	.wpcf7-list-item {
+	  margin-bottom: 1em;
+	  display: block;
+
+	  label {
+		text-align: inherit !important;
+
+		> * {
+		  display: inline-block;
+		}
+	  }
+
+	  .wpcf7-list-item-label {
+		margin: auto 8px;
+	  }
+	}
+  }
+}
+
+.wpforms-container {
+  .wpform-error {
+	color: #990000 !important;
+  }
+}

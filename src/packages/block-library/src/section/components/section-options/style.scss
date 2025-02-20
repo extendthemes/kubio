@@ -1,0 +1,52 @@
+.kubio-sections-options-container {
+	position: absolute;
+	top: 10px;
+	right: 20px;
+	z-index: 100 !important;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.3s ease-in;
+	border-radius: 3px;
+	border: 1px solid #15192b;
+	padding: 10px;
+	display: flex;
+	gap: 5px;
+	flex-direction: row !important;
+	background: white;
+
+	&--hovered {
+		opacity: 1;
+		visibility: visible;
+	}
+	button:not(#extra-1) {
+		border-radius: 2px !important;
+		height: 30px !important;
+	}
+}
+.components-button.kubio-section-options-button {
+	& {
+		$bg-color: #007cba;
+		padding: 4px !important;
+		background-color: $bg-color;
+		border-color: $bg-color;
+		border-radius: 100px;
+		min-width: unset !important;
+		height: auto !important;
+		width: auto !important;
+		line-height: 1 !important;
+
+		&:hover {
+			$bg-color: #005f8f;
+			background-color: $bg-color;
+			border-color: $bg-color;
+		}
+	}
+
+	&:not(.kubio-ai-button) {
+		svg {
+			width: 23px !important;
+			height: 23px !important;
+			fill: white;
+		}
+	}
+}

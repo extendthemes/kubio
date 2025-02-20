@@ -1,0 +1,63 @@
+@include c(accordion) {
+	@include c(accordionitem__title) {
+		text-decoration: none;
+		cursor: pointer;
+		text-align: left;
+
+		@include c(accordionitem__titleText) {
+			word-break: break-word;
+			order: 2;
+			flex: 1;
+		}
+
+		.h-accordion-item-title-icon {
+			display: inline-flex;
+			width: 16px;
+			height: 16px;
+			text-align: center;
+			&--left {
+				order: 1;
+			}
+
+			&--right {
+				order: 3;
+				margin-right: auto;
+				// margin-left: 5px;
+			}
+		}
+
+		~ .h-accordion-item-content__container {
+			// max-height: 0;
+			//  transition: max-height 0.2s ease-out;
+			display: none;
+			//overflow: hidden;
+		}
+
+		.h-accordion-item-title {
+			&-active-icon {
+				display: none;
+			}
+
+			&-normal-icon {
+				display: inline-block;
+			}
+		}
+
+		&.accordion-active {
+			~ .h-accordion-item-content__container {
+				/// overflow: visible;
+				display: block;
+			}
+
+			.h-accordion-item-title {
+				&-active-icon {
+					display: inline-block;
+				}
+
+				&-normal-icon {
+					display: none;
+				}
+			}
+		}
+	}
+}

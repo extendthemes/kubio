@@ -1,0 +1,11 @@
+@import './blocks/tab-navigation/editor';
+
+.kubio-is-default-editor {
+	.components-flex.components-input-control {
+	  	height: auto;
+	}
+}
+
+.h-tabs-horizontal > .h-tabs-navigation > div:not([class]) {
+  display: none;
+}

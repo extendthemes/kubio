@@ -1,0 +1,67 @@
+.kubio-ai-info-tab {
+	.kubio-ai-account-info {
+		align-items: center;
+	}
+
+	.spinner-holder {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		flex-wrap: nowrap;
+
+		.spinner {
+			visibility: visible;
+			display: block;
+			margin-top: 0px;
+		}
+	}
+
+	.kubio-ai-account-info {
+		h3 {
+			font-size: 1.2rem;
+			margin-bottom: 0;
+		}
+
+		i {
+			font-weight: 500;
+		}
+	}
+
+	.tablenav.bottom {
+		display: flex;
+		width: 100%;
+		align-items: center;
+		justify-content: flex-end;
+	}
+
+	.tablenav-pages {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	span.pagination-links {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+	}
+
+	td.no-data {
+		text-align: center;
+		padding: 20px;
+	}
+
+	.kubio-ai-info-actions {
+		gap: 10px;
+		align-items: center;
+		
+		&__login {
+			width: 100%;
+
+			iframe {
+				width: 100%;
+			}
+		}
+		
+	}
+}

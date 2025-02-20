@@ -1,0 +1,86 @@
+@include c(post-featured-image) {
+  margin: 0;
+ //We can't add overflow hidden here because the outline when the blocks is selected will not be visible
+  //overflow: hidden;
+  > img {
+	height: 100%;
+	width: 100%;
+	display: block;
+    border-radius: inherit;
+  }
+  .block-list-appender {
+	width: 100%;
+  }
+  &:not(.kubio-post-featured-image--natural-size) {
+	&.h-aspect-ratio--16-9,
+	&.h-aspect-ratio--4-3,
+	&.h-aspect-ratio--1-1 {
+	  height: 0 !important;
+	 > img {
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		right: 0;
+	  }
+	}
+	&.h-aspect-ratio {
+	  &--16-9 {
+		padding: 0 !important;
+		padding-top: 56.25% !important;
+	  }
+	  &--4-3 {
+		padding: 0 !important;
+		padding-top: 75% !important;
+	  }
+	  &--1-1 {
+		padding: 0 !important;
+		padding-top: 100% !important;
+	  }
+	}
+  }
+
+  //transparent background overwrites advanced panel bg & placeholder
+  //&.kubio-post-featured-image--has-image {
+	//background: transparent !important;
+  //}
+  &.kubio-post-featured-image--has-image.kubio-post-featured-image--image-missing {
+	display: none;
+  }
+
+  &.kubio-post-featured-image--natural-size.kubio-post-featured-image--has-image {
+	height: auto !important;
+	> img {
+	  height: auto;
+	  object-position: center center !important;
+	}
+  }
+  @include e(inner) {
+	display: flex;
+	flex: 1 0 auto;
+	pointer-events: none;
+	position: absolute;
+	height: 100%;
+	width: 100%;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	right: 0;
+
+	//We can't add overflow because of box shadow on blocks inside the featured image block.
+	//If the content is bigger than the image it will overflow
+	//overflow: hidden;
+
+	* {
+	  pointer-events: all;
+	  z-index: 1;
+	  //position: relative;
+	}
+  }
+  @include e(align) {
+	width: 100%;
+  }
+}
+
+
+

@@ -1,0 +1,67 @@
+@include c(hero) {
+	@include full-width-this-block-and-descendants();
+
+	.kubio-sections-options-container {
+		margin-top: var(--kubio-navigation-padding);
+	}
+
+	@include e(inner) {
+		position: static !important;
+	}
+}
+
+.h-down-arrow {
+	position: absolute !important;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+}
+
+.h-scroll-to__outer {
+	-webkit-animation-duration: 2s;
+	animation-duration: 2s;
+	-webkit-animation-iteration-count: infinite;
+	animation-iteration-count: infinite;
+	z-index: 2;
+}
+
+.h-scroll-to__outer > * {
+	cursor: pointer;
+}
+
+.move-down-bounce {
+	-webkit-animation-name: move-down-bounce;
+	animation-name: move-down-bounce;
+}
+
+@-webkit-keyframes move-down-bounce {
+	0%,
+	100%,
+	20%,
+	50%,
+	80% {
+		transform: translateY(0);
+	}
+	40% {
+		transform: translateY(-20px);
+	}
+	60% {
+		transform: translateY(-10px);
+	}
+}
+
+@keyframes move-down-bounce {
+	0%,
+	100%,
+	20%,
+	50%,
+	80% {
+		transform: translateY(0);
+	}
+	40% {
+		transform: translateY(-20px);
+	}
+	60% {
+		transform: translateY(-10px);
+	}
+}

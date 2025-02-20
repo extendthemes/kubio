@@ -1,0 +1,20 @@
+@include c(post-tags) {
+	@include e(container) {
+		justify-content: center;
+
+		a {
+			white-space: pre;
+		}
+	}
+
+	@include e(tags) {
+		& > div {
+			word-break: break-all;
+
+			a {
+				white-space: normal;
+				display: inline-block;								
+			}
+		}
+	}
+}

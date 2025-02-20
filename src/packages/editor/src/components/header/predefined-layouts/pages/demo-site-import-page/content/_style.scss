@@ -1,0 +1,30 @@
+.kubio-predefined-layouts__demo-site-import-page {
+  &__plugins-list {
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+
+	hr {
+	  margin: 0;
+	  border: none;
+	  border-bottom: 1px solid var(--border-color);
+	  width: calc(100% + 20px);
+	  margin-left: -20px;
+
+	  &:last-child {
+		display: none;
+	  }
+	}
+  }
+
+  &__plugin {
+	margin-bottom: 0;
+	padding-top: 20px;
+	padding-bottom: 20px;
+
+
+	&__status {
+	  background: rgba(0, 124, 186, 0.1);
+	  padding: 4px 10px;
+	}
+  }
+}

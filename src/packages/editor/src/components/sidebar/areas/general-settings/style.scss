@@ -1,0 +1,27 @@
+.kubio-core-global-styles {
+	background: #fff;
+	padding: 10px 0px 0px 0px;
+
+	.edit-site-global-styles-color-palette-panel {
+		padding: 1em;
+	}
+}
+
+.notice-general-settings {
+	padding: 10px;
+	background-color: #ffffff;
+
+	&.no-padding {
+		padding: 0px;
+	}
+}
+.kubio-generate-color-scheme-button {
+  width: 100%;
+
+  button {
+	width: 100%;
+	border-radius: 4px;
+	display: flex;
+	justify-content: center !important;
+  }
+}

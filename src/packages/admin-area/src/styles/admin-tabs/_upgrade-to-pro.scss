@@ -1,0 +1,174 @@
+.kubio-upgrade-to-pro-page {
+
+	strong {
+		font-weight: 700;
+	}
+
+	.kubio-admin-page-section-content {
+		padding: 40px;
+	}
+
+	.kubio-upgrade-to-pro-columns {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: 50px;
+
+		@media screen and (max-width: 1200px) {
+			gap: 20px;
+		}
+
+		@media screen and (max-width: 768px) {
+			flex-direction: column;
+		}
+	}
+
+	.kubio-text-primary {
+		color: var(--wp-admin-theme-color);
+	}
+
+	.kubio-text-700 {
+		font-weight: 700;
+	}
+
+	* {
+		font-size: 16px;
+		line-height: 1.375;
+	}
+
+	h3 {
+		font-size: 20px;
+		font-weight: 700;
+	}
+
+	.kubio-upgrade-to-pro-features-column {
+		border-radius: 6px;
+		background-position: bottom left;
+		background-size: cover;
+		flex-grow: 1;
+		width: 100%;
+		max-width: 432px;
+		position: relative;
+		padding: 50px;
+		gap: 20px;
+		display: flex;
+		flex-direction: column;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(255, 255, 255, 0.05);
+			border-radius: 6px;
+			z-index: 0;
+		}
+
+		&,
+		* {
+			color: #fff;
+			position: relative;
+			margin-top: 0;
+			margin-bottom: 0;
+			z-index: 1;
+		}
+
+		ul {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		li {
+			font-size: 14px;
+		}
+
+		p {
+			opacity: 0.7;
+			font-size: 16px;
+		}
+
+
+		@media screen and (max-width: 1200px) {
+			padding: 20px;
+		}
+
+		@media screen and (max-width: 768px) {
+			max-width: unset;
+			width: unset;
+		}
+	}
+
+	.kubio-upgrade-to-pro-upgrade-column {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		flex-grow: 1;
+		gap: 40px;
+
+		* {
+			flex-grow: 0;
+			margin-top: 0;
+			margin-bottom: 0;
+		}
+
+		h3 {
+			margin-bottom: 15px;
+		}
+
+		ol {
+			display: flex;
+			flex-direction: column;
+			gap: 15px;
+			counter-reset: kubio-upgrade-steps-counter;
+
+			>li {
+				position: relative;
+				list-style: none;
+				line-height: 1.5;
+
+				&::before {
+					position: absolute;
+					counter-increment: kubio-upgrade-steps-counter;
+					content: counter(kubio-upgrade-steps-counter);
+					top: 0%;
+					left: 0;
+					width: 24px;
+					height: 24px;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					flex-grow: 0;
+					border-radius: 100%;
+					color: #fff;
+					font-size: 14px;
+					transform: translateX(calc(-100% - 10px));
+					background: var(--wp-admin-theme-color);
+					;
+				}
+			}
+		}
+
+		.upgrade-to-pro-button {
+			flex-grow: 1;
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			justify-content: flex-end;
+		}
+
+		@media screen and (max-width: 1200px) {
+			max-width: 400px;
+		}
+
+		@media screen and (max-width: 768px) {
+			max-width: unset;
+		}
+	}
+
+
+
+
+}

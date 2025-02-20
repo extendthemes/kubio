@@ -1,0 +1,11 @@
+.wp-block-kubio-post-title__link {
+  word-break: break-word;
+
+  > {
+	@for $i from 1 through 6 {
+	  h#{$i} {
+		margin: 0;
+	  }
+	}
+  }
+}

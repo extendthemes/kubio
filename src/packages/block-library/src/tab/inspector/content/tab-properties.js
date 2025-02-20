@@ -1,0 +1,191 @@
+import {
+	KubioPanelBody,
+	SelectControlWithPath,
+	SeparatorHorizontalLine,
+	SortableCollapseGroupWithData,
+	ToggleControlWithPath,
+	ToggleGroup,
+} from '@kubio/controls';
+import {
+	useOwnerDocumentContext,
+	withComputedData,
+	WithDataPathTypes,
+} from '@kubio/core';
+import { DataHelperContextFromClientId } from '@kubio/inspectors';
+import { generateSlug } from '@kubio/utils';
+import { compose } from '@wordpress/compose';
+import { withSelect } from '@wordpress/data';
+import { useCallback, useMemo } from '@wordpress/element';
+import { sprintf, __ } from '@wordpress/i18n';
+import { properties } from '../../config';
+import { useTabContext } from '../../context';
+import { getTabsBlockInfo } from '../../hooks';
+import { TabItemProperties } from './tab-item-properties';
+
+const Component_ = ( {
+	computed,
+	tabItemsClientId,
+	activeItems,
+	onItemSelect,
+	afterDeleteHook,
+} ) => {
+	const {
+		tabsItemWidth,
+		layout,
+		afterAddHook,
+		afterDuplicateHook,
+		iconGetter,
+		useIcons,
+	} = computed;
+
+	return (
+		<KubioPanelBody title={ __( 'Tab Properties', 'kubio' ) }>
+			<SelectControlWithPath
+				className={ 'kubio-tab-layout-select-control' }
+				label={ __( 'Tab layout', 'kubio' ) }
+				type={ WithDataPathTypes.PROP }
+				options={ properties.layout.options }
+				path="layout"
+			/>
+
+			<ToggleGroup
+				options={ properties.tabsItemsWidth.options[ layout ] }
+				label={ __( 'Tab items width', 'kubio' ) }
+				{ ...tabsItemWidth }
+			/>
+
+			<ToggleControlWithPath
+				label={ __( 'Use icons', 'kubio' ) }
+				type={ WithDataPathTypes.PROP }
+				path="icons.show"
+			/>
+
+			<SeparatorHorizontalLine />
+			<DataHelperContextFromClientId clientId={ tabItemsClientId }>
+				<SortableCollapseGroupWithData
+					activeItems={ activeItems }
+					titlePath={ 'title' }
+					iconGetter={ iconGetter }
+					afterAddHook={ afterAddHook }
+					afterDuplicateHook={ afterDuplicateHook }
+					afterDeleteHook={ afterDeleteHook }
+					onSelect={ onItemSelect }
+					allowMultipleExpanded={ false }
+					label={ __( 'Tab items', 'kubio' ) }
+				>
+					{ ( item ) => {
+						return (
+							<DataHelperContextFromClientId
+								clientId={ item.clientId }
+							>
+								<TabItemProperties useIcons={ useIcons } />
+							</DataHelperContextFromClientId>
+						);
+					} }
+				</SortableCollapseGroupWithData>
+			</DataHelperContextFromClientId>
+		</KubioPanelBody>
+	);
+};
+
+const useComputed = ( dataHelper ) => {
+	const layout = dataHelper.getProp( 'layout', 'horizontal' );
+	const { ownerDocument } = useOwnerDocumentContext();
+
+	const tabsItemWidth = {
+		value: dataHelper.getPropInMedia( `tabItemsWidth.${ layout }` ),
+		onChange: ( event ) =>
+			dataHelper.setPropInMedia( `tabItemsWidth.${ layout }`, event ),
+	};
+
+	const useIcons = dataHelper.getProp( 'icons.show' );
+
+	const iconGetter = ( itemDataHelper ) => {
+		if ( ! useIcons ) {
+			return false;
+		}
+
+		return itemDataHelper.getAttribute( 'icon' );
+	};
+
+	const titleGetter = ( item, index ) => {
+		return sprintf(
+			// translators: %d is the new number of tabs this block has.
+			__( 'Tab title %d', 'kubio' ),
+			index + 1
+		);
+	};
+	const afterAddHook = ( itemDataHelper, items ) => {
+		const title = titleGetter( {}, items.length );
+		const newSlug = generateSlug( title, ownerDocument );
+		itemDataHelper.setAttribute( 'title', title );
+		itemDataHelper.setAttribute( 'slug', newSlug );
+	};
+
+	const afterDuplicateHook = ( itemDataHelper, items, item ) => {
+		const { title } = item;
+		const newSlug = generateSlug( title, ownerDocument );
+		itemDataHelper.setAttribute( 'slug', newSlug );
+	};
+
+	return {
+		useIcons,
+		layout,
+		tabsItemWidth,
+		afterAddHook,
+		afterDuplicateHook,
+		iconGetter,
+		titleGetter,
+	};
+};
+
+const Component = compose(
+	withSelect( ( select, ownProps ) => {
+		const {
+			setCurrentTabClientId,
+			currentTabClientId: activeItem,
+			selectTabBlock,
+		} = useTabContext();
+
+		const onItemSelect = useCallback(
+			( item ) => {
+				setCurrentTabClientId( item.id );
+			},
+			[ setCurrentTabClientId ]
+		);
+
+		const {
+			tabItemsClientId,
+			firstTabItemClientId,
+			secondTabItemClientId,
+		} = getTabsBlockInfo( ownProps, select );
+
+		const afterDeleteHook = useCallback(
+			( item ) => {
+				if ( item.id === activeItem ) {
+					setCurrentTabClientId(
+						activeItem === firstTabItemClientId
+							? secondTabItemClientId
+							: firstTabItemClientId
+					);
+				}
+				selectTabBlock();
+			},
+			[ setCurrentTabClientId, activeItem ]
+		);
+
+		const activeItems = useMemo( () => {
+			return activeItem ? [ activeItem ] : [];
+		}, [ activeItem ] );
+
+		return {
+			tabItemsClientId,
+			activeItems,
+			onItemSelect,
+			afterDeleteHook,
+		};
+	} ),
+	withComputedData( useComputed )
+)( Component_ );
+
+export default Component;

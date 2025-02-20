@@ -1,0 +1,9 @@
+@mixin grid-number-of-elements {
+  --number-columns: 3;
+  @media only screen and (max-width: 1400px) {
+	--number-columns: 2;
+  }
+  @media only screen and (max-width: 1200px) {
+	--number-columns: 1;
+  }
+}

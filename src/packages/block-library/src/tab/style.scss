@@ -1,0 +1,162 @@
+@import 'style/tab-items-width-layout';
+
+
+
+.h-tabs {
+	display: flex;
+	flex-direction: column;
+	z-index: 0;
+
+	.h-tabs-item {
+		min-height: 100px;
+	}
+
+	.h-tabs-navigation-item {
+		align-items: center;
+		line-height: 1.15em;
+	}
+
+	.h-tabs-item-content {
+		display: none;
+		text-align: left;
+		flex: 1;
+		justify-content: center;
+		max-width: 100% !important;
+	}
+
+	.h-tabs-item-content__container {
+		width: 100%;
+	}
+
+	.h-tabs-content-vertical {
+		@media (min-width: 767px) {
+			flex-basis: 0;
+			flex-grow: 1;
+		}
+	}
+
+	.h-tabs-content-active {
+		display: flex;
+		flex-direction: column;
+	}
+
+	&-horizontal {
+		flex-direction: column;
+
+		>.h-tabs-navigation {
+			margin-right: 0 !important;
+
+			.h-tabs-navigation-item {
+				display: flex;
+
+				&.position-relative.wp-block[data-kubio] {
+					margin-bottom: 0;
+				}
+			}
+		}
+
+
+		.h-tabs-navigation {
+			display: flex;
+			text-align: left;
+			flex-wrap: wrap;
+
+			align-items: center;
+
+			//backward compatible start
+			>* {
+				flex-basis: 100%;
+
+				@media (min-width: 767px) {
+					flex-basis: auto;
+				}
+			}
+		}
+
+		//backward compatible end
+	}
+
+	&-vertical {
+		flex-direction: column;
+		align-items: stretch;
+
+		//backward compatible start
+		@media (min-width: 767px) {
+			flex-direction: row;
+		}
+
+		//backward compatible end
+
+		&>.h-tabs-navigation {
+			margin: 0;
+			text-align: center;
+
+			.h-tabs-navigation-item {
+				display: flex;
+			}
+
+			//backward compatible start
+			flex-direction: column;
+
+			//backward compatible end
+			@media (min-width: 767px) {
+				//backward compatible start
+				flex-grow: 0;
+				flex-basis: auto;
+				//backward compatible end
+				max-width: 33%;
+				width: auto;
+			}
+		}
+	}
+
+	&-navigation {
+		z-index: 1;
+		margin-left: 0px;
+		margin-bottom: 0px;
+
+		&-item {
+			text-decoration: none;
+
+			>.h-tabs-navigation-item__text {
+				flex: 0 0 auto;
+				max-width: 100%;
+			}
+		}
+
+		&-item,
+		&-active-item {
+			cursor: pointer;
+		}
+
+		&-active-item {
+			position: relative;
+			z-index: 1;
+		}
+
+		.h-svg-icon {
+			width: 1em;
+			height: 1em;
+
+			svg {
+				width: 100%;
+			}
+		}
+	}
+
+	&-title {
+		&-icon {
+			margin-right: 12px;
+			fill: currentColor;
+			width: 1em;
+			height: 1em;
+		}
+	}
+}
+
+.components-input-control__label {
+	cursor: default !important;
+	text-transform: initial;
+	font-size: 13px;
+	font-weight: 400;
+}

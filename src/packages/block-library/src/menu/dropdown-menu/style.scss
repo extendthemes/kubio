@@ -1,0 +1,225 @@
+.kubio-dropdown-menu {
+	display: flex;
+	flex-grow: 1;
+
+	.wp-block-kubio-mobile-menu-icon {
+		display: none;
+	}
+
+	.kubio-menu {
+		display: flex;
+		width: 100%;
+
+		li {
+			display: flex;
+			align-items: center;
+
+		   ul.open-reverse:not(#extra-1) {
+			 right: 100%;
+			 left: initial;
+		   }
+		}
+
+		& ul:not(.h-select-control__menu) li,
+		ul {
+			margin: 0;
+			padding: 0;
+			position: relative;
+		}
+
+
+
+		> ul {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			flex-grow: 1;
+
+			&:before,
+			&:after {
+				display: none;
+			}
+		}
+
+
+		> ul > li > ul {
+			margin-left: 0 !important;
+		}
+
+
+		> ul > li > ul:before {
+			display: block;
+			content: "";
+			position: absolute;
+			width: 100%;
+			bottom: 100%;
+		}
+
+		// use the after element to preseve focus on blank area between submenus lists
+		> ul > li > ul li.menu-item-has-children:hover {
+		  &:after,
+		  &:before {
+			content: "";
+			position: absolute;
+			width: 50px;
+			z-index: -1;
+			height: 100%;
+			top: 0;
+		  }
+		  &:after {
+			left: 100%;
+			right: initial;
+		  }
+		  &:before {
+			left: initial;
+			right: 100%;
+		  }
+		}
+
+		li {
+			> ul {
+				position: absolute;
+				left: 0;
+				top: -100000px; // to much 0s for Safari
+				width: fit-content;
+				z-index: 2;
+				opacity: 0;
+				transition: opacity 0.1s linear;
+				min-width: 200px;
+
+				&:empty {
+					display: none;
+				}
+
+				.kubio-menu-item-icon {
+					transform: rotate(-90deg);
+				}
+
+				> li:last-of-type {
+					border-bottom: none !important;
+				}
+			}
+
+			&:hover,
+			&.hover,
+			&.open {
+				z-index: 30;
+
+				> ul {
+					opacity: 1;
+					top: 100%;
+				}
+			}
+
+			> ul ul {
+				// 	top: 0;
+				// 	left: 100%;
+
+				&.reverse-directon {
+					left: -100%;
+				}
+			}
+		}
+
+		> ul > li li {
+			&:hover,
+			&.hover,
+			&.open {
+				z-index: 30;
+
+				> ul {
+					opacity: 1;
+					top: 0;
+					left: 100%;
+				}
+			}
+		}
+	}
+
+	.h-block-placeholder {
+		font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+			Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+		font-weight: normal;
+		text-transform: none;
+		font-style: normal;
+		letter-spacing: normal;
+		text-decoration: none;
+	}
+}
+
+// hamburger menu display rules
+.kubio-dropdown-menu {
+	.kubio-offscreen-icon-wrapper {
+		display: none;
+
+		border: none;
+		margin: 0;
+		padding: 0;
+		line-height: 1;
+
+		&,
+		&:hover,
+		&:focus {
+			background: none;
+		}
+	}
+
+	@include c(menu-offscreen) {
+		display: none;
+	}
+
+	@media (max-width: 767px) {
+		&.has-offcanvas-mobile {
+			.kubio-menu {
+				display: none;
+			}
+
+			.kubio-offscreen-icon-wrapper {
+				display: inline-block;
+			}
+
+			@include c(menu-offscreen) {
+				display: block;
+			}
+		}
+	}
+
+	@media (max-width: 1023px) {
+		&.has-offcanvas-tablet {
+			.kubio-menu {
+				display: none;
+			}
+
+			.kubio-offscreen-icon-wrapper {
+				display: inline-block;
+			}
+
+			@include c(menu-offscreen) {
+				display: block;
+			}
+		}
+	}
+
+	&.has-offcanvas-desktop {
+		.kubio-menu {
+			display: none;
+		}
+
+		.kubio-offscreen-icon-wrapper {
+			display: inline-block;
+		}
+
+		@include c(menu-offscreen) {
+			display: block;
+		}
+	}
+}
+
+@import "menu-effects/index";
+
+/**
+For wpml to fix a br they add
+*/
+html[lang] .wp-block-kubio-dropdown-menu > .kubio-menu > .menu > .menu-item > a > br {
+    display: none !important;
+}

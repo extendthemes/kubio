@@ -1,0 +1,63 @@
+@mixin kubio-black-wizard-industry-css-vars {
+	--category-color: rgb(167, 170, 173);
+	--category-color-hover: rgb(244, 244, 247);
+	--industry-color: rgb(167, 170, 173);
+	--industry-color-hover: rgb(244, 244, 247);
+	--error-color: #d63638;
+	--border-color: rgb(114, 114, 114);
+	--background-color: #1e1e20;
+	--background-color-hover: #4b4b4d;
+}
+
+.kubio-black-wizard-onboarding__control--with-error {
+	.industry-virtualized-select__control {
+		border-color: var(--error-color) !important;
+	}
+}
+
+.kubio-black-wizard-onboarding__control:not(#extra-1):not(#extra-2) {
+	.industry-virtualized-select {
+		&__container {
+			@include kubio-black-wizard-industry-css-vars;
+		}
+
+
+
+	}
+}
+
+.wp-admin:not(#extra-1):not(#extra-2):has(.kubio-black-wizard-onboarding__industry__menu) {
+	.industry-virtualized-select {
+
+		&__menu {
+			@include kubio-black-wizard-industry-css-vars;
+
+			.ReactVirtualized__List {
+
+				scrollbar-color: var(--industry-color) transparent;
+				/* thumb color, track color */
+				scrollbar-width: thin;
+
+				&::-webkit-scrollbar-thumb {
+					background-color: var(--industry-color);
+					border-radius: 10px;
+				}
+
+				&::-webkit-scrollbar-track {
+					background-color: transparent;
+					/* Set scrollbar track color */
+				}
+
+			}
+
+
+		}
+
+
+		&__menu-input:not(#extra-1) {
+
+			background: var(--background-color);
+		}
+	}
+
+}

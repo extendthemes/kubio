@@ -1,0 +1,77 @@
+
+// Floating Language Selector
+#kubio-language-selector {
+	position: fixed;
+	top: 150px;
+	right: 0;
+	z-index: 12345;
+
+	.--is-editor .kubio-language-selector {
+
+		a,
+		select {
+			pointer-events: none;
+		}
+	}
+
+	.kubio-language-selector {
+
+		background-color: white;
+		border-radius: 5px 0 0 5px;
+		box-shadow: 0 0 5px black;
+
+		// * {
+		// 	padding: 0;
+		// }
+
+		select {
+			margin: 0;
+		}
+
+		li {
+			list-style: none;
+			margin-bottom: 0;
+		}
+
+		/* WPML */
+		.wpml-ls {
+			border: none;
+			padding: 0;
+
+			.wpml-ls-link {
+				padding: 0;
+			}
+
+			&.wpml-ls-legacy-dropdown-click {
+				width: auto;
+			}
+
+			.wpml-ls-item {
+				padding-top: 14px;
+				padding-bottom: 14px;
+				padding-left: 18px;
+				padding-right: 18px;
+
+				&:not(.wpml-ls-current-language) {
+					display: none;
+				}
+
+				a {
+					//padding: 14px 18px;
+					line-height: 0;
+
+					span {
+						display: none;
+					}
+				}
+			}
+
+			&:hover {
+				.wpml-ls-item {
+					display: inline-block;
+				}
+			}
+		}
+	}
+
+}

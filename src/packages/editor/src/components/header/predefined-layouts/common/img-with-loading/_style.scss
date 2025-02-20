@@ -1,0 +1,117 @@
+.kubio-predefined-layouts__img {
+  z-index: 4;
+
+  &--with-animation {
+	opacity: 0;
+	transition: opacity 0.4s ease;
+	&[data-is-loaded] {
+	  opacity: 1;
+	}
+	&:not([data-is-loaded]) {
+	  max-height: 100%;
+	}
+  }
+
+  &__outer {
+	position: absolute;
+	top: 0;
+	left: 0;
+	bottom: 0;
+	right: 0;
+	z-index: 10;
+	overflow: hidden;
+	background: #F0F0F0;
+	border-top-left-radius: var(--border-radius);
+	border-top-right-radius: var(--border-radius);
+
+
+	&--with-placeholder {
+	  background: white;
+	}
+
+	img {
+	  top: 0;
+	  //the transition looks ugly
+	  //transition: transform, top var(--transition-duration);
+	}
+
+	&[data-type="landscape"] {
+	  background-image: linear-gradient(45deg, #ddd 25%, transparent 0), linear-gradient(-45deg, #ddd 25%, transparent 0), linear-gradient(45deg, transparent 75%, #ddd 0), linear-gradient(-45deg, transparent 75%, #ddd 0);
+	  background-size: 10px 10px;
+	  background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+
+	  img {
+		top: 50%;
+		transform: translateY(-50%);
+	  }
+	}
+	&[data-type="portrait"] {
+	  //align-items: flex-start;
+	}
+  }
+
+  &.kubio-stop-transition {
+	transition: none !important;
+  }
+
+  &__placeholder {
+
+
+  }
+
+  &__placeholder {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	top: 0;
+	z-index: 2;
+	overflow: hidden;
+	border-top-left-radius: var(--border-radius);
+	border-top-right-radius: var(--border-radius);
+
+	background-color: #F0F0F0;
+	animation: skeleton-loading 2s infinite;
+	transition: opacity 0.5s ease-in-out;
+
+	//shimmer
+	//&::after {
+	//  position: absolute;
+	//  top: 0;
+	//  right: 0;
+	//  bottom: 0;
+	//  left: 0;
+	//  transform: translateX(-100%);
+	//  background-image: linear-gradient(
+	//				  90deg,
+	//				  rgba(#fff, 0) 0,
+	//				  rgba(#fff, 0.2) 20%,
+	//				  rgba(#fff, 0.5) 60%,
+	//				  rgba(#fff, 0)
+	//  );
+	//  animation: shimmer 2s infinite;
+	//  content: '';
+	//}
+
+	//@keyframes shimmer {
+	//  100% {
+	//	transform: translateX(100%);
+	//  }
+	//}
+
+	@keyframes skeleton-loading {
+	  0% {
+		opacity: 1;
+	  }
+
+	  50% {
+		opacity: 0.5;
+	  }
+
+	  100% {
+		opacity: 1;
+	  }
+	}
+
+  }
+}

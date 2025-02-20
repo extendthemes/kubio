@@ -1,0 +1,16 @@
+@include kubio-resizable-section-start();
+@import 'styles/style';
+@import 'blocks-style';
+
+// aos effects - //TODO THIS SHOULD BE MOVED IN FUTURE
+@import '../../scripts/src/aos/aos';
+
+
+
+@include kubio-resizable-section-end();
+
+@media screen and (max-width: 600px) {
+	#wpadminbar {
+		position: fixed;
+	}
+}

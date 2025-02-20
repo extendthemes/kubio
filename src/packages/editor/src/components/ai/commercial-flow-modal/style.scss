@@ -1,0 +1,121 @@
+.kubio-ai-commercial-flow-modal{
+    width: 1450px;
+    min-width: 1450px;
+    min-height: 550px;
+
+	@media (min-width: 960px) {
+		max-height: 75%;
+	}
+
+    .components-modal__content{
+        padding: 0;
+        > div{
+            height: 100%;
+        }
+    }
+
+    &__close-modal{
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        button.has-icon{
+            height: unset;
+            min-width: unset;
+            padding: 6px;
+        }
+    }
+
+    &__content{
+        display: grid;
+		grid-template-columns: 12fr 5.9fr;
+        height: 100%;
+
+        &__video{
+            display: grid;
+            place-items: center;
+            background-color: #F6F7F7;
+            padding: 10px;
+
+            iframe{
+                aspect-ratio: 16/9;
+            }
+        }
+
+        &__text{
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+            padding: 40px 55px;
+
+            .kubio-ai-logo-colored{
+                width: 40px;
+                height: 40px;
+            }
+
+            h3{
+                font-weight: 700;
+                font-size: 24px;
+                line-height: 1.25;
+                color: rgb(21, 25, 43);
+            }
+
+            p{
+                font-size: 14px;
+                color: rgb(114, 114, 114);
+				margin: 0;
+				line-height: 1.3;
+
+				a{
+					margin-left: 5px;
+					text-decoration: underline;
+				}
+            }
+
+            ul{
+                margin: 15px 0;
+                padding: 0;
+
+                li{
+                    color: rgb(21, 25, 43);
+                    font-size: 14px;
+					font-weight: 600;
+                    line-height: 25px;
+					margin: 0;
+
+					&:last-of-type{
+						line-height: 19px;
+						margin: 0;
+					}
+
+					span{
+						color: rgb(235, 116, 66);
+
+						&::after{
+							content: ":";
+							color: rgb(21, 25, 43);
+							margin-right: 5px;
+						}
+					}
+                }
+            }
+
+            &__buttons-container{
+                display: flex;
+                gap: 15px;
+				margin: 15px 0;
+
+                .kubio-ai-button{
+                    height: 40px;
+                    padding-left: 25px;
+                    padding-right: 25px;
+                    font-size: 14px;
+                }
+            }
+
+			&__footer{
+				display: flex;
+				gap: 4px;
+			}
+        }
+    }
+}

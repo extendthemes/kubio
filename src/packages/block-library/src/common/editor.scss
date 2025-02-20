@@ -1,0 +1,152 @@
+@import "./template-part/editor";
+@import "./form-block/style";
+@import "./filters/right-click-menu/style";
+@import "./filters/with-save-block-preset/editor";
+
+.components-menu-group .kubio-block-settings-control {
+	&:not(:first-of-type) {
+		border-top: none;
+	}
+
+	&:not(:last-of-type) {
+		border-bottom: 1px solid #cccccc !important;
+	}
+
+	+ .components-menu-group.kubio-block-settings-control {
+		border-top: none;
+	}
+
+	&.kubio-block-settings-ai-desc {
+		padding-top: 0;
+		padding-bottom: 8px !important;
+	}
+
+	&.kubio-block-settings-save-preset {
+		padding-top: 8px;
+		padding-bottom: 8px !important;
+	}
+}
+
+// due the CopyStyle grouping we need to handle the distance between CopyStyle and Group menu items in the toolbar dropdown.
+.components-menu-group .kubio-block-settings-control:not(:only-child) {
+	padding-bottom: 0;
+}
+
+.is-alternate {
+	.components-popover__content {
+		box-shadow: 0 0 0 1px #ccc, 0 0.7px 1px rgba(0, 0, 0, 0.1),
+			0 1.2px 1.7px -0.2px rgba(0, 0, 0, 0.1),
+			0 2.3px 3.3px -0.5px rgba(0, 0, 0, 0.1);
+	}
+}
+.is-alternate
+	.components-dropdown-menu__menu
+	.components-menu-group
+	+ .components-menu-group {
+	border-color: #cccccc;
+}
+
+:root {
+	--kubio-block-icon-color-primary: rgb(0, 124, 186);
+	--kubio-block-icon-color-secondary: rgb(128, 208, 199);
+}
+
+svg.kubio-block-icon {
+	fill: var(--kubio-block-icon-color-primary);
+	.kubio-block-icon-background-part {
+		fill: #ffffff;
+		display: none; // without drop shadow we don't need this. hiding it increases render time
+	}
+}
+.components-toolbar-group,
+.components-panel__header {
+	svg.kubio-block-icon {
+		filter: unset;
+	}
+}
+.kubio-block-icon--map {
+	height: 21px;
+}
+
+.block-editor-block-draggable-chip {
+	svg.kubio-block-icon {
+		.kubio-block-icon-background-part {
+			fill: transparent !important;
+		}
+
+		.kubio-block-icon-gradient-part {
+			fill: currentColor;
+		}
+	}
+}
+
+.editor-styles-wrapper [data-kubio] [data-kubio] {
+	margin-top: 0;
+}
+
+.kubio-focus-animation {
+	position: relative;
+
+	&::before {
+		content: "" !important;
+		display: block !important;
+		position: absolute;
+		z-index: 100;
+		width: 100%;
+		height: 100%;
+		top: 0;
+		left: 0;
+		background-color: rgba($theme-controls-primary-color-hover, 0);
+		animation: kubio-focus-animation-blink 1s;
+		animation-iteration-count: 2;
+		pointer-events: none;
+	}
+}
+
+@keyframes kubio-focus-animation-blink {
+	50% {
+		background-color: rgba($theme-controls-primary-color-hover, 0.4);
+	}
+}
+
+.components-popover.components-dropdown__content {
+	.kubio-toolbar-container-width.components-menu-group {
+		.components-flex-block.components-flex-item {
+			text-align: left;
+		}
+	}
+}
+
+// overlay selected items
+[data-kubio][data-block].is-selected::after {
+	position: absolute;
+	top: 0;
+	left: 0;
+	outline: 2px solid #007cba;
+	box-shadow: inset 0 0 0 2px white;
+	border-radius: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.kubio-block-wrapper .block-list-appender.wp-block {
+	margin: auto;
+	width: 100%;
+	max-width: unset;
+}
+
+[data-kubio] .components-placeholder__fieldset {
+	position: relative;
+	z-index: 1000;
+}
+
+.block-editor-block-icon:has(.kubio-block-icon){
+	color: #007cba;
+}
+
+[data-kubio^="kubio/"] .components-placeholder{
+	.block-editor-block-icon{
+		color: #007cba;
+	}
+}

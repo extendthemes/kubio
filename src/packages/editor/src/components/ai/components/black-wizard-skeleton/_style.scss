@@ -1,0 +1,23 @@
+.kubio-will-have-black-wizard-onboarding,
+body:has( .kubio-editor-ai-post-generate-interface--show-wizard),
+body:has( .kubio-editor-ai-post-generate-interface--hide-sidebar) {
+	&:not(#extra-1):not(#extra-2) {
+		.interface-interface-skeleton__secondary-sidebar,
+		.interface-interface-skeleton__sidebar {
+			display: none;
+		}
+
+		.edit-site-header,
+		.interface-interface-skeleton__drawer,
+		.edit-site-navigation-toggle,
+		.edit-site-header_start,
+		.interface-interface-skeleton__footer,
+		.edit-site-header_end {
+			display: none;
+		}
+
+		.has-footer .interface-interface-skeleton__body {
+			padding: 0 !important;
+		}
+	}
+}

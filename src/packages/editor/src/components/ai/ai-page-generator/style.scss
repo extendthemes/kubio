@@ -1,0 +1,43 @@
+.kubio-ai-page-generator-overlay {
+	position: absolute;
+	z-index: 10000000;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	left: 0;
+	background-color: rgba(0, 0, 0, 0.7);
+	backdrop-filter: blur(3px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px;
+
+	* {
+		color: #fff;
+		text-align: center;
+	}
+
+	svg {
+		--size: 80px;
+		width: var(--size);
+		height: var(--size);
+		fill: #fff;
+	}
+
+	a:focus,
+	a:active,
+	a:hover {
+		color: currentColor;
+	}
+
+	&__footer {
+		* {
+			color: #c7c7c7;
+		}
+
+		position: absolute;
+		bottom: 0;
+		right: 0;
+		left: 0;
+	}
+}

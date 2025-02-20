@@ -1,0 +1,25 @@
+
+.wp-block-search {
+  .wp-block-search__button {
+	margin-bottom: 10px;
+  }
+  //.wp-block-search__button-outside .wp-block-search__input{}
+  &.wp-block-search__button-inside  {
+
+	.wp-block-search__inside-wrapper{
+	  border-radius: 6px;
+	  background-color: rgba(var(--kubio-color-5),1);
+
+	  .wp-block-search__input {
+		background-color: transparent;
+		color: inherit;
+
+		&::placeholder{
+		  color: inherit;
+		}
+	  }
+	}
+  }
+}
+
+

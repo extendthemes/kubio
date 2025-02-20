@@ -1,0 +1,33 @@
+{
+    "name": "@kubio/admin-area",
+    "version": "1.0.0",
+    "author": "Extend Themes",
+    "license": "GPL-3.0-or-later",
+    "main": "build/index.js",
+    "module": "build-module/index.js",
+    "dependencies": {
+        "@kubio/ai": "file:../ai",
+        "@kubio/block-patterns": "file:../block-patterns",
+        "@kubio/controls": "file:../controls",
+        "@kubio/core": "file:../core",
+        "@kubio/core-hooks": "file:../core-hooks",
+        "@kubio/editor": "file:../editor",
+        "@kubio/icons": "file:../icons",
+        "@kubio/log": "file:../log",
+        "@kubio/pro": "file:../pro",
+        "@kubio/utils": "file:../utils"
+    },
+    "devDependencies": {
+        "@wordpress/api-fetch": "7.8.2",
+        "@wordpress/components": "28.8.4",
+        "@wordpress/core-data": "7.8.4",
+        "@wordpress/data": "10.8.3",
+        "@wordpress/element": "6.8.1",
+        "@wordpress/i18n": "5.8.2",
+        "@wordpress/icons": "10.8.2",
+        "@wordpress/url": "4.8.1",
+        "jquery": "3.7.1",
+        "lodash": "4.17.21",
+        "react-iframe": "1.8.0"
+    }
+}

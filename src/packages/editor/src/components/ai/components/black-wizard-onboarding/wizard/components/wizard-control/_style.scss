@@ -1,0 +1,54 @@
+.kubio-black-wizard-onboarding__control {
+
+    label {
+        color: var(--heading-color);
+        display: block;
+        margin-bottom: 15px;
+        font-size: 16px;
+    }
+
+    input:not(.extra-1):not(.extra-2):not([type="checkbox"]) {
+        height: 40px;
+        color: var(--heading-color) !important;
+        border-radius: var(--border-radius);
+        border-color: rgb(114, 114, 114);
+
+        &::placeholder {
+            color: var(--text-color) !important;
+        }
+
+        &:focus+.components-input-control__backdrop:not(#extra-1) {
+            border-color: var(--hover-color) !important;
+            box-shadow: none;
+        }
+    }
+
+    &--with-error {
+        input:not(.extra-1):not(.extra-2):not([type="checkbox"]) {
+            border-color: var(--error-color) !important;
+        }
+        .components-input-control__backdrop:not(#extra-1):not(#extra-2) {
+            border-color: var(--error-color) !important;
+        }
+    }
+
+    .components-input-control__container {
+        color: var(--heading-color);
+        background-color: transparent;
+    }
+
+    .components-input-control__backdrop:not(#extra-1) {
+        border-radius: var(--border-radius);
+        border-color: var(--border-color) !important;
+    }
+
+    &__error {
+
+        margin-top: 5px;
+        color: var(--error-color);
+        font-size: 90%;
+        font-weight: 500;
+
+
+    }
+}

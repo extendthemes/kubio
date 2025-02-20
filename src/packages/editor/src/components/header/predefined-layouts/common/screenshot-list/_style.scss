@@ -1,0 +1,47 @@
+.kubio-predefined-layouts__screenshot-list {
+  --number-columns: 3;
+  --gap: 40px;
+  display: grid;
+  padding: 4px;
+  padding-bottom: 30px;
+  margin-left: -4px;
+  margin-right: -4px;
+  //padding-right: 15px;
+  grid-gap: var(--gap);
+  grid-auto-rows: auto;
+  grid-template-columns: repeat(var(--number-columns), 1fr);
+
+  &.kubio-predefined-layouts__screenshot-list--infinite-list {
+	display: block;
+	grid-gap: unset;
+	grid-auto-rows: unset;
+	grid-template-columns: unset;
+	height: calc(100% + 30px);
+	overflow-y: auto;
+	margin-right: -40px;
+	padding-right: 40px;
+	margin-top: -30px;
+	padding-top: 34px;
+
+	> div:first-child {
+	  position: relative;
+	  display: grid;
+	  grid-gap: var(--gap);
+	  grid-auto-rows: auto;
+	  grid-template-columns: repeat(var(--number-columns), 1fr);
+	}
+  }
+
+
+  @media only screen and (max-width: 1400px) {
+	--number-columns: 2;
+  }
+  @media only screen and (max-width: 1200px) {
+	--number-columns: 2;
+  }
+  @media only screen and (max-width: 1000px) {
+	--number-columns: 1;
+  }
+
+
+}

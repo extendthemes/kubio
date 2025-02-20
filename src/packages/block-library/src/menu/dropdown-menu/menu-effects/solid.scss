@@ -1,0 +1,355 @@
+.kubio-dropdown-menu {
+	&.solid-active-item {
+		.kubio-menu > ul > li {
+			> a,
+			> .kubio-menu-item-link {
+				z-index: 1;
+				color: #ffffff;
+				-webkit-transition: all 0.2s;
+				transition: all 0.2s;
+			}
+		}
+
+		@include kubio-menu-effect-default {
+			position: relative;
+
+			&:before,
+			&:after {
+				content: ' ';
+				display: block;
+				width: 100%;
+				left: 0;
+				height: 100%;
+				position: absolute;
+				z-index: 0;
+				opacity: 0;
+				-webkit-transition: all 0.2s;
+				transition: all 0.2s;
+			}
+			&:before {
+				top: 0;
+			}
+			&:after {
+				bottom: 0;
+			}
+		}
+
+		&.effect-pull-down {
+			@include kubio-menu-effect {
+				&:before {
+					height: 0;
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+				}
+
+				&:after {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:before {
+					height: 100%;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					opacity: 1 !important;
+				}
+				&:after {
+					visibility: hidden;
+				}
+			}
+		}
+
+		&.effect-pull-up {
+			@include kubio-menu-effect {
+				&:after {
+					height: 0;
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+				}
+
+				&:before {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:after {
+					height: 100%;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					visibility: hidden;
+				}
+				&:after {
+					opacity: 1 !important;
+				}
+			}
+		}
+
+		&.effect-pull-up-down {
+			@include kubio-menu-effect {
+				&:before,
+				&:after {
+					height: 0;
+					opacity: 1 !important;
+					-webkit-transition: all 0.4s;
+					transition: all 0.4s;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:before,
+				&:after {
+					height: 100%;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					opacity: 1 !important;
+				}
+				&:after {
+					opacity: 1 !important;
+				}
+			}
+		}
+
+		&.effect-pull-up-down-reverse {
+			@include kubio-menu-effect {
+				&:before {
+					height: 0%;
+					width: 100%;
+					top: 50%;
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+				}
+
+				&:after {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:before {
+					top: 0;
+					height: 100%;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					opacity: 1 !important;
+				}
+				&:after {
+					opacity: 1 !important;
+				}
+			}
+		}
+
+		&.effect-pull-right {
+			@include kubio-menu-effect {
+				&:after {
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+					transform: scaleX(0);
+					transform-origin: 100% 50%;
+				}
+
+				&:before {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:after {
+					transform: scaleX(1);
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					visibility: hidden;
+				}
+				&:after {
+					opacity: 1 !important;
+				}
+			}
+		}
+
+		&.effect-pull-left {
+			@include kubio-menu-effect {
+				&:after {
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+					transform: scaleX(0);
+					-webkit-transform-origin: 0 50%;
+					transform-origin: 0 50%;
+				}
+
+				&:before {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:after {
+					transform: scaleX(1);
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					visibility: hidden;
+				}
+				&:after {
+					opacity: 1 !important;
+				}
+			}
+		}
+
+		&.effect-pull-left-right {
+			@include kubio-menu-effect {
+				&:after {
+					height: 100%;
+					width: 0;
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+					border-top-left-radius: 0px;
+					border-bottom-left-radius: 0px;
+					right: 0;
+					left: auto;
+				}
+
+				&:before {
+					height: 100%;
+					width: 0;
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+					left: 0;
+					right: auto;
+					border-top-right-radius: 0px;
+					border-bottom-right-radius: 0px;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:after,
+				&:before {
+					width: 100%;
+					border: inherit;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					opacity: 1 !important;
+				}
+				&:after {
+					visibility: hidden;
+				}
+			}
+		}
+
+		&.effect-pull-left-right-reverse {
+			@include kubio-menu-effect {
+				&:before {
+					height: 100%;
+					width: 0;
+					left: 50%;
+					opacity: 1 !important;
+					-webkit-transition: all 0.3s;
+					transition: all 0.3s;
+				}
+
+				&:after {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:after,
+				&:before {
+					left: 0;
+					width: 100%;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					opacity: 1 !important;
+				}
+				&:after {
+					visibility: hidden;
+				}
+			}
+		}
+
+		&.effect-none {
+			@include kubio-menu-effect {
+				&:before {
+					height: 100%;
+					width: 0;
+					left: 50%;
+					opacity: 1 !important;
+					-webkit-transition: none;
+					transition: none;
+				}
+
+				&:after {
+					opacity: 0 !important;
+					visibility: hidden;
+					-webkit-transition: none;
+					transition: none;
+				}
+			}
+
+			@include kubio-menu-effect-hover {
+				&:after,
+				&:before {
+					left: 0;
+					width: 100%;
+				}
+			}
+
+			@include kubio-menu-effect-selected {
+				&:before {
+					opacity: 1 !important;
+				}
+				&:after {
+					visibility: hidden;
+				}
+			}
+		}
+	}
+}

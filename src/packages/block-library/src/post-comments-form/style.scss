@@ -1,0 +1,40 @@
+.comment-respond {
+	text-align: initial;
+
+	label {
+		display: block;
+	}
+
+	.comment-reply-title {
+		text-align: left;
+	}
+
+	input,
+	textarea {
+		max-width: 100%;
+	}
+
+	p {
+		text-align: left;
+	}
+
+	textarea {
+		width: 100%;
+		min-height: 200px;
+		resize: vertical;
+	}
+
+	input[type='checkbox'] + label {
+		display: inline;
+	}
+
+	input[type='submit'] {
+		display: inline;
+		appearance: none;
+		cursor: pointer;
+	}
+
+	.form-submit {
+		display: block;
+	}
+}

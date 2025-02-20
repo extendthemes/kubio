@@ -1,0 +1,76 @@
+@include c(menu-offscreen) {
+	@include e(container) {
+		width: 100%;
+	}
+
+	@include e(inner) {
+		height: 100%;
+	}
+
+	@include e(iconWrapper){
+		&:focus:focus-visible{
+			outline: auto;
+		}
+	}
+}
+
+.kubio-offscreen {
+	position: fixed;
+	z-index: 2000001;
+	right: 0;
+	top: 0;
+	margin: 0;
+	min-height: 100%;
+	height: 100%;
+	overflow: hidden auto;
+	width: 300px;
+	// max-width: 80vw;
+	animation-duration: 250ms;
+
+	// .wp-block-kubio-row__inner {
+	// 	flex-direction: column;
+	// 	position: relative;
+	// }
+
+	// .wp-block-kubio-row__inner > div {
+	// 	min-height: 100px;
+	// 	flex-grow: 0;
+	// }
+
+	// .wp-block-kubio-row__inner > div:nth-of-type(2) {
+	// 	flex-grow: 1;
+	// }
+}
+
+.kubio-offscreen-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	cursor: pointer;
+	display: block;
+	z-index: -1000;
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.25s linear;
+}
+
+.h-offcanvas-opened {
+	display: block;
+	z-index: 20000;
+	visibility: visible;
+	opacity: 1;
+}
+
+//.admin-bar .kubio-offscreen {
+//	padding-top: 32px;
+//	margin-top: 0;
+//}
+//
+//@media screen and (max-width: 782px) {
+//	.admin-bar .kubio-offscreen {
+//		padding-top: 45px;
+//		margin-top: 0;
+//	}
+//}

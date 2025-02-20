@@ -1,0 +1,25 @@
+{
+    "name": "@kubio/block-patterns",
+    "version": "1.0.0",
+    "author": "Extend Themes",
+    "license": "GPL-3.0-or-later",
+    "main": "build/index.js",
+    "module": "build-module/index.js",
+    "dependencies": {
+        "@kubio/admin-panel": "file:../admin-panel",
+        "@kubio/block-library": "file:../block-library",
+        "@kubio/constants": "file:../constants",
+        "@kubio/core": "file:../core",
+        "@kubio/editor-data": "file:../editor-data",
+        "@kubio/pro": "file:../pro",
+        "@kubio/utils": "file:../utils"
+    },
+    "devDependencies": {
+        "@wordpress/blocks": "13.8.4",
+        "@wordpress/data": "10.8.3",
+        "@wordpress/element": "6.8.1",
+        "@wordpress/hooks": "4.8.2",
+        "@wordpress/i18n": "5.8.2",
+        "lodash": "4.17.21"
+    }
+}

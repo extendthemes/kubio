@@ -1,0 +1,45 @@
+@include c(post-meta) {
+	line-height: 1em;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+
+	.metadata-item {
+		display: inline-flex;
+		align-items: center;
+	  	column-gap: 4px;
+
+		.h-svg-icon {
+			line-height: inherit;
+			vertical-align: middle;
+			display: inline-block !important;
+		}
+		svg {
+			box-sizing: content-box;
+		}
+		.meta-separator {
+			display: inline-block;
+		}
+
+		a {
+			text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+		}
+	}
+
+	.shortcode-placeholder {
+		display: inline-block;
+	}
+}
+
+.kubio-sortable-accordion-title .toggle-control-wrapper {
+	margin-right: 32px;
+}
+
+.kubio-sortable-accordion-title
+	.components-toggle-control
+	.components-base-control__field
+	.components-form-toggle {
+	margin-right: 0;
+}

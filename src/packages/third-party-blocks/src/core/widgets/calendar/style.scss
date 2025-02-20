@@ -1,0 +1,17 @@
+.wp-block-calendar {
+  .wp-calendar-table, .wp-calendar-table td, .wp-calendar-table tbody, .wp-calendar-table caption {
+	color: inherit;
+	text-decoration: inherit;
+	text-align: inherit;
+	font-style: inherit;
+	font-size: inherit;
+	font-weight: inherit;
+	line-height: inherit;
+  	text-transform: inherit;
+	letter-spacing: inherit;
+  }
+
+  #today a {
+	color: inherit;
+  }
+}

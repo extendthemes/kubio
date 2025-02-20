@@ -1,0 +1,36 @@
+.kubio-predefined-layouts__inner-modal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+  font-weight: 400;
+
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.1);
+  background: white;
+
+  .components-modal__content {
+	min-width: 360px;
+	margin-top: 60px;
+	padding: 20px 30px;
+  }
+
+  p {
+	margin-top: 0;
+  }
+
+  .components-modal__header {
+	padding: 0 30px !important;
+	display: flex !important;
+  }
+
+  &__overlay {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	top: 0;
+	z-index: 99999999;
+	background-color: rgba(0, 0, 0, 0.35);
+  }
+}

@@ -1,0 +1,23 @@
+@mixin section-style($blockName) {
+	@include component($blockName) {
+		@include full-width-this-block-and-descendants();
+
+		> div {
+			z-index: 1;
+			display: flex;
+			flex-direction: column;
+
+			&.h-separator {
+				z-index: 1;
+			}
+		}
+
+		// move from post content style to applied this on query-layout too
+		.entry-content > * {
+			max-width: unset;
+		}
+	}
+
+}
+@import './components/between-sections-inserter-wrapper/style';
+@include section-style('section');

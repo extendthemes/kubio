@@ -1,0 +1,8 @@
+
+.h-template-part-modal__button-group {
+  display: flex;
+  justify-content: flex-end;
+  > *:not(:first-child) {
+	 margin-left: 10px !important;
+  }
+}

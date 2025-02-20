@@ -1,0 +1,65 @@
+.kubio-ai-logo-animated {
+	.kubio-ai-logo-start-top {
+		transform-origin: 120px 120px;
+		animation: kubio-ai-logo-animated-pulse 2s linear infinite;
+	}
+
+	.kubio-ai-logo-start-left {
+		transform-origin: 47px 249px;
+		animation: kubio-ai-logo-animated-pulse 2s 0.5s linear infinite;
+	}
+
+	.kubio-ai-logo-start-right {
+		transform-origin: 150px 234px;
+		animation: kubio-ai-logo-animated-pulse2 2s 1.2s linear infinite;
+	}
+}
+
+.kubio-ai-logo-colored {
+	.kubio-ai-logo-start-top,
+	.kubio-ai-logo-start-left,
+	.kubio-ai-logo-start-right {
+		fill: #eb7442;
+	}
+}
+
+.block-editor-block-types-list__list-item{
+	button[class*="editor-block-list-item-kubio"]{
+		.block-editor-block-types-list__item-icon{
+			color: #007cba;
+		}
+	}
+}
+
+.block-editor-block-icon .kubio-block-icon{
+	color: #007cba;
+}
+
+
+@keyframes kubio-ai-logo-animated-pulse {
+	0% {
+		transform: scale(1);
+	}
+
+	50% {
+		transform: scale(0.3);
+	}
+
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes kubio-ai-logo-animated-pulse2 {
+	0% {
+		transform: scale(1);
+	}
+
+	50% {
+		transform: scale(2);
+	}
+
+	100% {
+		transform: scale(1);
+	}
+}

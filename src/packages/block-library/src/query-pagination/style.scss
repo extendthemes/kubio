@@ -1,0 +1,40 @@
+@include component(query-pagination) {
+	.components-placeholder:not(.extra-1) {
+	  	background: #f5f7f7;
+	  	padding: 30px 40px;
+	}
+
+  	.components-placeholder__label {
+		font-weight: 500 !important;
+		font-size: 24px !important;
+	  	color: #454545;
+		margin-bottom: 5px;
+		line-height: 1.2;
+	}
+
+  	.kubio-block-icon {
+	  	display: none;
+	}
+	.block-editor-block-variation-picker__variations {
+		justify-content: flex-start !important;
+		margin-left: -8px !important;
+		margin-top: 0 !important;
+	}
+  	.block-editor-block-variation-picker__variation:not(.extra-1) {
+	  	color: #1e1e1e;
+	  	border: 1px solid #cccccc;
+	  	box-shadow: none;
+	
+	
+		svg {
+			width: 40px;
+			height: 40px;
+		}
+
+	  	&:hover {
+		  	border-color: #007CBA;
+		  	color: #007CBA;
+		  	background-color: #E5F1F8 !important;
+		}
+	}
+}

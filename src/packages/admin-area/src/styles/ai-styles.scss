@@ -1,0 +1,156 @@
+.kubio-logs-main-container {
+	width: calc(100% - 40px);
+	max-width: 1400px;
+	margin: auto;
+}
+
+.kubio-ai-logs {
+	pre {
+		white-space: pre-wrap;
+	}
+
+	.kubio-ai-section-title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		h2 {
+			span {
+				font-weight: normal;
+				font-size: 80%;
+				background: #000;
+				color: #fff;
+				padding: 8px 10px;
+				border-radius: 8px;
+			}
+
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+	}
+
+	.kubio-ai-logs-wrapper {
+		display: flex;
+		gap: 20px;
+		flex-direction: column;
+	}
+
+	summary {
+		padding: 20px;
+		position: relative;
+		list-style: none;
+		cursor: pointer;
+		background: #fafafa;
+		display: flex;
+		gap: 10px;
+		align-items: center;
+	}
+
+	details {
+		border: 1px solid #2571ae;
+	}
+
+	summary {
+		>,
+		.kubio-ai-log-tags > {
+			span:not(.kubio-ai-log-code) {
+				display: block;
+				padding: 4px 8px;
+				border-radius: 8px;
+			}
+		}
+	}
+	span.kubio-ai-log-type {
+		background: #000;
+		color: #fff;
+		text-transform: uppercase;
+		font-size: 10px;
+
+		&.kubio-ai-log-type--error {
+			background: darkred;
+		}
+	}
+
+	span.kubio-ai-log-code {
+		font-weight: 700;
+		letter-spacing: 0.1px;
+		font-size: 18px;
+		display: flex;
+		gap: 10px;
+		justify-content: space-between;
+		flex-grow: 1;
+	}
+
+	.kubio-ai-log-call-id {
+		font-size: 12px;
+		background: darkslategray;
+		padding: 6px 10px;
+		color: #fff;
+		display: inline-block;
+		border-radius: 90px;
+		line-height: 1;
+		font-weight: normal;
+	}
+
+	.kubio-ai-log-tags {
+		margin-right: 0;
+		margin-left: auto;
+		display: flex;
+		gap: 10px;
+		align-items: center;
+	}
+
+	span.kubio-ai-log-date {
+		background: #e3f2fd;
+	}
+
+	span.kubio-ai-log-tokens {
+		background: #009688;
+		color: #fff;
+	}
+
+	.kubio-ai-log-prompts {
+		padding: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.kubio-ai-log-prompt {
+		border: 1px solid #999999;
+	}
+
+	.kubio-ai-log-role {
+		padding: 10px;
+		border-bottom: 1px solid #999999;
+		background: #fafafa;
+		text-transform: uppercase;
+		font-size: 11px;
+		line-height: 1.6;
+		font-weight: bold;
+	}
+
+	.kubio-ai-log-content {
+		padding: 10px;
+	}
+
+	.kubio-ai-log-response {
+		padding: 10px;
+		margin: 0 20px;
+		background: #000;
+		color: #fff;
+		margin-bottom: 10px;
+	}
+
+	.kubio-ai-log-usage {
+		padding: 10px;
+		margin: 0 20px;
+		background: #636363;
+		color: #fff;
+		margin-bottom: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+}

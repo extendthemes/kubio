@@ -1,0 +1,115 @@
+.kubio-ai-wizard-sidebar-steps {
+	display: flex;
+	position: relative;
+	justify-content: space-around;
+}
+
+.kubio-ai-wizard-sidebar-step {
+	display: flex;
+	flex: 1;
+	gap: 10px;
+	flex-wrap: nowrap;
+	position: relative;
+	flex-direction: column;
+	align-items: center;
+	width: 270px;
+
+	&:last-of-type {
+		&.kubio-ai-wizard-sidebar-step--current {
+			.kubio-ai-wizard-sidebar-step-number {
+				background: var(--kubio-ai-wizard--text-color) !important;
+			}
+		}
+
+		.kubio-ai-wizard-sidebar-step-number-container::after {
+			display: none;
+		}
+	}
+
+	&--passed {
+		cursor: pointer;
+	}
+
+	&--passed .kubio-ai-wizard-sidebar-step-number {
+		background: #3be376;
+		cursor: pointer;
+	}
+
+	&--current .kubio-ai-wizard-sidebar-step-number {
+		opacity: 1;
+		background: #eb7442;
+	}
+
+	&--passed .kubio-ai-wizard-sidebar-step-text,
+	&--current .kubio-ai-wizard-sidebar-step-text {
+		opacity: 1;
+	}
+}
+
+.kubio-ai-wizard-sidebar-step-number {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	flex-direction: column;
+	align-content: center;
+	flex-shrink: 0;
+	background-color: var(--kubio-ai-wizard--text-color-50);
+	color: #fff;
+	width: 26px;
+	height: 26px;
+	text-align: center;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	border-radius: 26px;
+}
+
+.kubio-ai-wizard-sidebar-step-text {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 5px;
+	color: var(--kubio-ai-wizard--text-color);
+	text-align: center;
+	opacity: 0.5;
+
+	h4,p {
+		margin: 0;
+	}
+	h4 {
+		font-size: 14px;
+	}
+	p {
+		font-size: 10px;
+		line-height: 1.4;
+		color: var(--kubio-ai-wizard--text-color-60);
+	}
+}
+
+.kubio-ai-wizard-sidebar-step{
+	--step-dashline-offset: 30px;
+
+	.kubio-ai-wizard-sidebar-step-number-container{
+		position: relative;
+		display: flex;
+		justify-content: center;
+		width: 100%;
+
+		&::after{
+			position: absolute;
+			width: calc(100% - calc(2 * var(--step-dashline-offset)));
+			border-bottom: 1px dashed var(--kubio-ai-wizard--text-color);
+			content: " ";
+			z-index: 1;
+			left: calc(50% + var(--step-dashline-offset));
+			opacity: .1;
+			top: 50%;
+		}
+	}
+}
+
+.kubio-ai-wizard-sidebar {
+	background-color: var(--kubio-ai-wizard--tertiary-color);
+	padding: 24px 0;
+	width: 100%;
+}

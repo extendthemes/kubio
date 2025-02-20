@@ -1,0 +1,33 @@
+.block-editor-autocompleters__block {
+	white-space: nowrap;
+
+	.block-editor-block-icon {
+		margin-right: $grid-unit-10;
+	}
+
+	&[aria-selected="true"] .block-editor-block-icon {
+		color: inherit !important;
+	}
+}
+
+.block-editor-autocompleters__link {
+	white-space: nowrap;
+
+	.block-editor-block-icon {
+		margin-right: $grid-unit-10;
+	}
+}
+
+.toplevel_page_kubio  {
+   .components-autocomplete__result:not(#extra-1) {
+	 padding: 0;
+	.kubio-autocomplete-item {
+	  display: flex;
+	  height: auto;
+	  text-align: left;
+	  padding: 6px 12px;
+	  width: 100%;
+	  align-items: center;
+	}
+  }
+}

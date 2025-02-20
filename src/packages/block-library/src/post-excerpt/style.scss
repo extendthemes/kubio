@@ -1,0 +1,15 @@
+@include c(post-excerpt) {
+	p {
+		margin: 0;
+	}
+}
+
+.interface-complementary-area {
+  &.edit-post-sidebar {
+	.excerpt-length-wrapper {
+	  .kubio-range-control {
+		margin-left: 0;
+	  }
+	}
+  }
+}

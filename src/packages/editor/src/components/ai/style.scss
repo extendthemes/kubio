@@ -1,0 +1,256 @@
+@import "./filters/text-ai-toolbar/style";
+@import "./filters/section-ai-options/style";
+@import "./ai-page-generator/style";
+@import "./filters/image-controls-ai-options/image-editor/style";
+@import "./components/style";
+@import "./zero-credits-modal/style";
+@import './commercial-flow-modal/style';
+
+.kubio-nav-menu-heading--page h2.components-navigation__menu-title-heading {
+	margin-top: 50px;
+	position: relative;
+}
+
+.kubio-ai-generator {
+	position: fixed;
+	z-index: 10000000;
+	background: rgba(255, 255, 255, 0.8);
+	top: 0;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+
+[data-block].kubio-ai-is-generating {
+	pointer-events: none;
+
+	&:before {
+		--stripe-size: 80px;
+		--opacity: 0.4;
+
+		content: "";
+		position: absolute;
+		z-index: 100000;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		right: 0;
+
+		animation: kubio-ai-busy-animation 10s linear infinite;
+
+		background-image: repeating-linear-gradient(-45deg,
+				rgb(255, 255, 255, var(--opacity)),
+				rgb(255, 255, 255, var(--opacity)) var(--stripe-size),
+				rgb(0, 0, 0, var(--opacity)) var(--stripe-size),
+				rgb(0, 0, 0, var(--opacity)) calc(var(--stripe-size) * 2));
+		background-size: 200% 200%;
+	}
+}
+
+@keyframes kubio-ai-busy-animation {
+	0% {
+		background-position: 100% 100%;
+	}
+}
+
+.kubio-ai-generating-section-overlay {
+	position: absolute;
+	z-index: 10000000 !important;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	left: 0;
+	background-color: rgba(0, 0, 0, 0.7);
+	backdrop-filter: blur(4px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 10px;
+}
+
+.kubio-ai-generating-section-overlay svg {
+	fill: #fff;
+	--size: 90%;
+	width: var(--size);
+	height: var(--size);
+	max-width: 120px;
+}
+
+.kubio-ai-language-style-select-item {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px 0px 10px 0px;
+
+	>span {
+		&:nth-child(1) {
+			display: block;
+			//font-weight: 500;
+		}
+
+		&:nth-child(2) {
+			font-size: 90%;
+		}
+	}
+}
+
+.kubio-toolbar-ai-button {
+	.components-button svg {
+		width: 18px;
+		height: 18px;
+	}
+}
+
+.kubio-ai-button:not(#extra-1) {
+	@include kubio-ai-button();
+}
+
+.kubio-ai-button-secondary:not(#extra-1) {
+	@include kubio-ai-button-secondary();
+}
+
+.kubio-ai-button-tertiary:not(#extra-1) {
+	@include kubio-ai-button-tertiary();
+}
+
+.kubio-ai-button-link:not(#extra-1) {
+	@include kubio-ai-button-link();
+
+	&.is-small {
+		height: auto;
+	}
+}
+
+.kubio-navigation-new-page {
+	&__button:not(#extra-1) {
+		@include kubio-ai-button();
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: -50px;
+		text-align: center;
+		align-items: center;
+		justify-content: center;
+
+		svg {
+			margin-top: 2px;
+		}
+	}
+
+	&__modal {
+		width: 1030px;
+		color: #15192b;
+
+		.components-modal__header-heading-container {
+			visibility: hidden;
+		}
+
+		.components-modal__content>*:nth-child(2) {
+			display: flex;
+			justify-content: center;
+		}
+
+		&__content {
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			flex-direction: column;
+			margin-left: auto;
+			margin-right: auto;
+			padding: 25px 65px 70px 65px;
+		}
+
+		&__title {
+			font-weight: 700;
+			margin: 0;
+			margin-bottom: 15px;
+			font-size: 30px;
+		}
+
+		&__description {
+			font-size: 14px;
+			margin-bottom: 40px;
+			text-align: center;
+		}
+
+		&__cards {
+			display: flex;
+			gap: 15px;
+		}
+
+		&__card {
+			flex: 1 0 0;
+			border-radius: 4px;
+			border: 1px solid transparent;
+			padding: 50px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			flex-direction: column;
+			background-color: #f4f4f7;
+
+			&:hover {
+				cursor: pointer;
+				border-color: #15192b;
+			}
+
+			&__icon {
+				margin-bottom: 40px;
+				pointer-events: none;
+
+				svg {
+					width: 35px;
+					height: 35px;
+				}
+			}
+
+			&__title {
+				font-size: 18px;
+				margin-bottom: 10px;
+				font-weight: 700;
+				margin-top: 0;
+			}
+
+			&__description {
+				color: rgba(21, 25, 43, 0.6);
+				font-size: 12px;
+				text-align: center;
+			}
+
+			svg {
+				width: 35px;
+				height: 35px;
+			}
+
+			&:first-child {
+				svg {
+					fill: #5246f1;
+				}
+			}
+		}
+	}
+
+}
+
+body.kubio-ai-is-page-generating {
+	&:not(#extra-1):not(#extra-2) {
+
+		.interface-interface-skeleton__secondary-sidebar,
+		.interface-interface-skeleton__sidebar {
+			display: none;
+		}
+
+		.edit-site-header,
+		.interface-interface-skeleton__drawer,
+		.edit-site-navigation-toggle,
+		.edit-site-header_start,
+		.edit-site-header_end {
+			display: none;
+		}
+	}
+}

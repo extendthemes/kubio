@@ -1,0 +1,93 @@
+.kubio-black-wizard-onboarding__logo {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+    transition: var(--transition);
+    transition-property: height;
+    overflow: hidden;
+    
+    &--hidden {
+        height: 0;
+       
+    }
+    &--visible {
+        height: 50px;
+    }
+
+    &__control {
+        margin-top: 10px;
+        border: 1px solid var(--border-color);
+        height: 40px;
+        display: flex;
+        padding: 5px;
+        gap: 5px;
+        align-items: center;
+        border-radius: var(--border-radius);
+
+        img {
+            height: calc(100% - 10px);
+        }
+    }
+
+    &__button:not(#extra-1) {
+        width: 100px;
+        flex: 0 0 auto;
+
+        button {
+            margin: -5px;
+            color: var(--heading-color);
+            background-color: rgba(255, 255, 255, 0.1);
+            height: 40px;
+            font-weight: 500;
+            border-right: 1px solid var(--border-color);
+            transition: background-color 0.3s ease-in-out;
+            border-top-left-radius: var(--border-radius);
+            border-bottom-left-radius: var(--border-radius);
+            box-shadow: none !important;
+            width: 100%;
+
+            &:hover {
+                background-color: var(--hover-color);
+                color: rgb(30, 30, 30);;
+            }
+        }
+    }
+
+    &__text {
+        color: var(--heading-color);
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        flex: 1;
+    }
+
+    &__remove {
+        color: var(--heading-color);
+        cursor: pointer;
+        width: 15px !important;
+        height: 15px !important;
+        font-size: 15px !important;
+    }
+
+    &__errors {
+        color: #d63638;
+    }
+
+    &__toggler {
+        color: var(--text-color);
+        font-size: 13px;
+        margin-top: 10px;
+        text-decoration: underline;
+        cursor: pointer;
+        transition: var(--transition);
+        transition-property: color;
+        display: inline-flex;
+        align-items: center;
+  
+
+        &:hover {
+            color: var(--hover-color)
+        }
+
+    }
+}

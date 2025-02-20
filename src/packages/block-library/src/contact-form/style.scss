@@ -1,0 +1,76 @@
+@include c(contact) {
+  .h-block-placeholder{
+	  font-weight: normal;
+	  text-transform: none;
+	  font-style: normal;
+	  letter-spacing: normal;
+	  text-decoration: none;
+  }
+
+  @include e(formContainer) {
+	&.kubio-use-style {
+
+	  //some contact forms from colibri are aligned by using the column text align so we need to have this off
+	  //text-align: left;
+
+	  textarea,
+	  select,
+	  input {
+		max-width: 100%;
+		line-height: normal;
+	  }
+
+	  form select {
+		height: auto !important;
+	  }
+
+	  textarea {
+		overflow: auto;
+	  }
+
+	  p {
+		margin: 0;
+	  }
+
+	  button,
+	  input:not([type='file']):not([type='radio']):not([type='checkbox']):not([type='submit']),
+	  input[type='submit'] {
+		-webkit-appearance: none;
+		-moz-appearance: none;
+		appearance: none;
+	  }
+
+	  @import 'scss/contact-form-7';
+	  @import 'scss/forminator';
+	  @import 'scss/wpforms';
+
+
+	  [type='submit'] {
+		display: block;
+		margin-left: 0;
+		margin-right: auto;
+		text-align: left;
+		cursor: pointer;
+	  }
+	}
+	&.kubio-no-style {
+	  text-align: left;
+
+	  form.forminator-ui {
+		display: block !important;
+	  }
+	}
+
+	.wp-block form p {
+	  font-size: inherit;
+	  font-family: inherit;
+	  font-weight: inherit;
+	  line-height: inherit;
+	  letter-spacing: inherit;
+	  text-transform: inherit;
+	  text-decoration: inherit;
+	  font-style: inherit;
+	  color: inherit;
+	}
+  }
+}

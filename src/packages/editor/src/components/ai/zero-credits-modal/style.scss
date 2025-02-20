@@ -1,0 +1,244 @@
+.kubio-ai-zero-credits-upgrade-modal {
+	.components-modal__content.hide-header {
+		margin-top: 0px;
+	}
+}
+
+.kubio-comparison-tooltip {
+	flex-direction: column;
+	max-width: 300px;
+	text-align: left;
+	display: flex;
+	gap: 0.5em;
+	padding: 1em;
+
+	* {
+		font-size: 11px;
+	}
+
+	ul {
+		list-style: initial;
+		margin-left: 2em;
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	h4 {
+		font-size: 14px;
+		margin: 0;
+		line-height: 1;
+	}
+
+	p {
+		margin: 0;
+	}
+}
+
+.kubio-ai-zero-credits-upgrade {
+	width: 100vw;
+	max-width: 1100px;
+	background: #fff;
+
+	--table-border-radius: 4px;
+
+	.kubio-ai-wizard-confirmation {
+		.components-popover__content {
+			width: 390px;
+		}
+
+		.kubio-ai-wizard-confirmation__message {
+			svg {
+				width: 16px;
+				margin-bottom: 0;
+				height: 16px;
+				margin-top: 0.25em;
+			}
+
+			p {
+				margin-bottom: 10px;
+			}
+		}
+
+		&.is-positioned {
+			margin-left: 20px;
+		}
+	}
+
+	.kubio-ai-zero-credits-upgrade__content {
+		top: 0px;
+		background: #fff;
+		z-index: 100;
+		width: 100%;
+
+		.kubio-ai-zero-credits-upgrade__close-modal {
+			position: absolute;
+			right: 10px;
+			top: 10px;
+			height: unset;
+		}
+	}
+
+	.kubio-ai-zero-credits-upgrade__bg-column {
+		background: #f5f9fc;
+		padding: 40px;
+	}
+
+	.kubio-ai-zero-credits-upgrade__content-column {
+		display: flex;
+		justify-content: center;
+
+		&__content {
+			max-width: 350px;
+		}
+
+		svg {
+			--icon-size: 40px;
+			margin-bottom: 20px;
+			width: var(--icon-size);
+			height: var(--icon-size);
+		}
+
+		h1 {
+			margin-top: 0;
+			margin-bottom: 28px;
+			font-size: 24px;
+			line-height: 1.25;
+			font-weight: bold;
+		}
+
+		p {
+			margin-top: 0px;
+			margin-bottom: 1em;
+			font-size: 14px;
+			line-height: 1.5;
+		}
+
+		button {
+			padding-left: 27px;
+			padding-right: 27px;
+			white-space: nowrap;
+		}
+
+		.buttons-wrapper {
+			margin-top: 30px;
+			gap: 16px;
+		}
+	}
+
+	table {
+		border-spacing: 0;
+		border-collapse: collapse;
+		margin: auto;
+
+		th,
+		td {
+			padding: 10px 16px;
+			font-size: 12px;
+			line-height: 1.15;
+			white-space: nowrap;
+
+			&.clear-border {
+				border-color: transparent !important;
+			}
+		}
+
+		svg {
+			max-width: 9px;
+			height: auto;
+		}
+
+		svg.kubio-comparison-close-icon {
+			fill: #e83d3d;
+		}
+
+		svg.kubio-comparison-check-icon {
+			fill: #3be376;
+		}
+
+		.item-has-tooltip {
+			cursor: pointer;
+		}
+
+		.tooltip-icon {
+			max-width: 15px;
+			fill: currentColor;
+			margin-left: 0.4em;
+			height: 15px;
+			margin-bottom: -3px;
+			opacity: 0.5;
+		}
+
+		.content-column {
+			text-align: center;
+
+			&--pro {
+				letter-spacing: 0.1px;
+				font-weight: 500;
+			}
+		}
+
+		th.label-column {
+			background: #e2f1fc;
+			// background: #5246f1;
+			// color: #fff;
+			border: 1px solid rgba(255, 255, 255, 0.5);
+			text-align: left;
+
+			letter-spacing: 0.1px;
+			font-weight: 500;
+		}
+
+		th.kubio-comparison-header-free {
+			background: #5246f1;
+			color: #fff;
+			letter-spacing: 0.1px;
+			font-weight: 500;
+			border-top-left-radius: var(--table-border-radius);
+		}
+
+		th.kubio-comparison-header-pro {
+			background: #eb7442;
+			color: #fff;
+			letter-spacing: 0.1px;
+			font-weight: 500;
+			border-top-right-radius: var(--table-border-radius);
+		}
+
+		tr td,
+		tr th {
+			border: 1px solid #f4f4f7;
+		}
+
+		td {
+			font-size: 11px;
+			background-color: #fff;
+		}
+
+		// borders
+		thead > tr:first-of-type th.label-column {
+			border-top-left-radius: var(--table-border-radius);
+		}
+
+		tbody > tr:first-of-type th.label-column {
+			border-top-left-radius: var(--table-border-radius);
+		}
+
+		tbody > tr:last-of-type th.label-column {
+			border-bottom-left-radius: var(--table-border-radius);
+		}
+
+		tbody > tr:last-of-type td:last-of-type {
+			border-bottom-right-radius: var(--table-border-radius);
+		}
+	}
+
+	.kubio-ai-activate-pro {
+		padding: 0 !important;
+	}
+
+	.kubio-zero-credits-already-purchased-wrapper {
+		margin-top: 10px !important;
+		justify-content: flex-start;
+		font-size: 12px;
+	}
+}

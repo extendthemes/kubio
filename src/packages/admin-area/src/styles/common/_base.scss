@@ -1,0 +1,245 @@
+body[class*="kubio_page_kubio-"] {
+	background: $main-bg-color;
+
+	#wpcontent {
+		padding: 0;
+		background: #f4f4f7;
+	}
+
+	.wrap {
+		margin: 0 !important;
+	}
+}
+
+.kubio-admin-row {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 10px;
+
+	&.nowrap {
+		flex-wrap: nowrap;
+	}
+}
+
+.kubio-admin-col {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+
+	&.grow {
+		flex-grow: 1;
+	}
+}
+
+.kubio-admin-col-1 {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	margin: 0;
+	flex: 1;
+}
+
+.kubio-admin-row-items-end {
+	align-items: flex-end;
+}
+
+.kubio-admin-row-items-center {
+	align-items: center;
+}
+
+#kubio-admin-page {
+	width: 100%;
+	margin: 40px auto;
+	margin-top: 0;
+	clear: both;
+	color: $main-text-color;
+
+	.description {
+		display: block;
+		font-size: 0.9em;
+		font-style: italic;
+	}
+
+	.danger-text {
+		color: #c50f1f;
+		font-weight: 500;
+		font-style: italic;
+	}
+
+	table {
+		tbody {
+			td {
+				vertical-align: middle;
+			}
+		}
+	}
+
+	.button {
+		&.button-try-online {
+			background-color: var(--kubio-secondary-color);
+			border-color: var(--kubio-secondary-color);
+			color: #fff;
+
+			&:hover,
+			&:focus,
+			&:active {
+				background-color: var(--kubio-secondary-color-hover);
+				border-color: var(--kubio-secondary-color-hover);
+				color: #fff;
+			}
+
+			&:focus {
+				box-shadow: 0 0 0 1px #fff,
+					0 0 0 3px var(--kubio-secondary-color-hover);
+			}
+		}
+	}
+}
+
+.kubio-admin-page-section {
+	margin: auto;
+	//margin-top: 1rem;
+	padding-top: 30px;
+}
+
+.kubio-admin-page-header {
+	margin: auto;
+	padding: 65px 60px;
+	background-color: #fff;
+	border-radius: 4px;
+
+	.notice,
+	div.fs-notice {
+		display: none !important;
+	}
+
+	* {
+		font-weight: 400;
+	}
+
+	.kubio-admin-page-header-logo {
+		//empty
+	}
+
+	.kubio-admin-page-header-start-editing {
+		margin: 0;
+		padding: 0;
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	.kubio-admin-page-header-start-editing-button {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		font-size: 14px;
+		font-weight: 600;
+		height: 50px;
+		padding: 0 40px;
+		line-height: 20px;
+	}
+}
+
+.kubio-admin-page-tabs {
+	background-color: #fff;
+	padding: 0px 60px;
+
+	ul {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		width: 100%;
+		gap: 10px 42px;
+		background: #fff;
+		margin: 0;
+
+		li {
+			text-align: center;
+			min-width: fit-content;
+			margin-bottom: 0;
+
+			&:last-of-type {
+				margin-right: 0;
+			}
+
+			&.active {
+				border-bottom: 3px solid $primary-color;
+
+				a {
+					font-weight: 600;
+				}
+			}
+
+			&:hover {
+				border-bottom: 3px solid $primary-color;
+			}
+
+			.link-tab {
+				color: #eb7442;
+			}
+
+			a {
+				display: flex;
+				color: inherit;
+				text-decoration: none;
+				font-size: 14px;
+				padding: 0 0 12px;
+			}
+		}
+	}
+}
+
+.kubio-admin-page-header-subtitle {
+	display: flex;
+	color: #454545;
+	font-size: 18px;
+	align-items: flex-end;
+	min-height: 40px;
+	line-height: 33px;
+}
+.kubio-admin-page-section-header {
+	background-color: #fff;
+	padding: 21px 30px;
+	font-weight: 600;
+	font-size: 18px;
+	max-width: 1000px !important;
+	border-bottom: 1px solid #f4f4f7;
+}
+
+.kubio-admin-page-section-content {
+	padding: 20px 30px 30px 30px;
+	background-color: #fff;
+}
+
+.kubio-admin-page-section-title {
+	font-size: 1.5rem;
+	line-height: 115%;
+	margin: 0;
+}
+
+@mixin admin_page_class($page_name) {
+	.kubio-admin-page--#{$page_name} {
+		@content;
+	}
+}
+
+@mixin admin_page_component_class($component) {
+	.kubio-admin-page-component--#{$component} {
+		@content;
+	}
+}
+
+.kubio-d-flex {
+	display: flex;
+}
+
+.kubio-admin-page-header-title {
+	padding: 0 !important;
+
+	svg {
+		display: block;
+		width: 140px;
+	}
+}

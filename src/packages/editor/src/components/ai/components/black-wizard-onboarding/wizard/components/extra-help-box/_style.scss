@@ -1,0 +1,22 @@
+.kubio-black-wizard-onboarding__extra-help-box:not(#extra-1) {
+    border: 1px solid var(--border-color);
+    padding: 15px;
+    border-radius: var(--border-radius);
+    background-color: rgba(244, 244, 247, 0.1);
+    h3 {
+        color: var(--heading-color);
+        margin: 0;
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 500;
+    }
+    p {
+        font-size: 12px;
+        color: var(--text-color);
+        margin: 0;
+    }
+    a {
+        color: var(--heading-color);
+        text-decoration: underline;
+    }
+}

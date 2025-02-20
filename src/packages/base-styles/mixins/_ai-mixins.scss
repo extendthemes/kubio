@@ -1,0 +1,122 @@
+@mixin kubio-ai-button() {
+	$bg-color: #eb7442;
+	$text-color: #f4f4f7;
+	background-color: $bg-color;
+	border-color: $bg-color;
+	box-shadow: none;
+	color: $text-color;
+
+	.kubio-pro-item__badge {
+	  display: none;
+	}
+	&:hover {
+		background-color: darken($bg-color, 10%);
+		border-color: darken($bg-color, 10%);
+	}
+
+	&:disabled,
+	&[disabled] {
+		background-color: #EB7442;
+		border-color: #EB7442;
+		color: rgba(244,244,247,0.40);
+		opacity: 1;
+
+		&:hover {
+			background-color: #EB7442;
+			border-color: #EB7442;
+		}
+	}
+	svg {
+		fill: $text-color;
+		width: 18px;
+		height: 18px;
+	}
+
+	&.kubio-ai-button__disabled,
+	&.kubio-ai-button__disabled:hover {
+		background-color: #cccccc;
+		cursor: initial;
+
+		> svg {
+			fill: #d8d8d8;
+		}
+	}
+
+	&.is-busy {
+		--opacity: 0.4;
+		background-image: linear-gradient(
+			-45deg,
+			rgba(250, 250, 250, var(--opacity)) 33%,
+			rgba(224, 224, 224, var(--opacity)) 0,
+			rgba(224, 224, 224, var(--opacity)) 70%,
+			rgba(250, 250, 250, var(--opacity)) 0
+		);
+	}
+}
+
+@mixin kubio-ai-base-button($bg-color: #eb7442, $text-color: #f4f4f7) {
+	background-color: $bg-color;
+	color: $text-color;
+	height: 40px;
+	padding-left: 25px;
+	padding-right: 25px;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35rem;
+	border-color: $bg-color;
+	box-shadow: none;
+
+	&:hover {
+		background-color: darken($bg-color, 6%);
+		color: $text-color;
+		border-color: darken($bg-color, 6%);
+	}
+	svg {
+		fill: $text-color;
+		width: 18px;
+		height: 18px;
+	}
+
+	&.kubio-ai-button__disabled,
+	&.kubio-ai-button__disabled:hover,
+	&[disabled] {
+		background-color: $bg-color;
+		color: transparentize($text-color, 0.6);
+		cursor: initial;
+		opacity: 1;
+
+		> svg {
+			fill: transparentize($text-color, 0.6);
+		}
+	}
+}
+
+@mixin kubio-ai-button-secondary() {
+	$bg-color: #007cba;
+	$text-color: #f4f4f7;
+	@include kubio-ai-base-button($bg-color, $text-color);
+}
+
+@mixin kubio-ai-button-tertiary() {
+	$bg-color: #f4f4f7;
+	$text-color: rgb(21, 25, 43);
+	@include kubio-ai-base-button($bg-color, $text-color);
+}
+
+@mixin kubio-ai-button-link() {
+	$color: #eb7442;
+	color: $color;
+	background: transparent;
+	border: transparent;
+	box-shadow: none;
+
+	svg {
+		fill: $color;
+	}
+
+	&:hover {
+		background: transparent;
+		border: transparent;
+		color: darken($color, 10%);
+	}
+}

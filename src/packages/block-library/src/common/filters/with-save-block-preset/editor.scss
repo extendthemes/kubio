@@ -1,0 +1,95 @@
+.kubio-save-snippet-popup {
+	max-height: 90% !important;
+	@include e(content) {
+		width: 470px;
+
+		> *:not(:last-child) {
+			margin-bottom: 15px;
+		}
+		> *:last-child {
+			margin-bottom: 0 !important;
+		}
+		.kubio-input-control-container {
+			width: 100%;
+		}
+		.components-base-control__field {
+			margin-bottom: 0 !important;
+		}
+		.kubio-streched-radio-group {
+			margin-top: 0 !important;
+		}
+	}
+
+	@include e(option) {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 15px;
+
+		&-header {
+			margin: 0 -30px 15px;
+			background: #f6f7f7;
+			padding: 24px 30px;
+		}
+	}
+
+	@include e(snippet-name) {
+		width: 330px;
+		height: 30px;
+		color: #454545;
+		border: 1px solid #ccc;
+		border-radius: 2px;
+		text-indent: 5px;
+
+		&::placeholder {
+			opacity: 0.5;
+		}
+	}
+
+	.components-input-control__label {
+		width: 130px;
+	}
+
+	@include e(account) {
+		font-size: 17px;
+		font-weight: 500;
+	}
+
+	@include e(connect-button) {
+		width: 100%;
+		margin-bottom: 15px;
+		justify-content: center;
+		padding: 25px 0;
+	}
+
+	@include e(save-disabled) {
+		border-radius: 2px;
+		border: 1px solid rgba(220, 220, 222, 1) !important;
+		background-color: rgba(246, 247, 247, 1) !important;
+		color: #a7aaad !important;
+	}
+
+	@include e(media-placeholder) {
+		min-width: 370px;
+		min-height: 250px;
+		justify-content: center;
+		align-items: center;
+		display: flex;
+	}
+
+	@include e(screenshot_preview) {
+		max-width: 400px;
+		max-height: 400px;
+	}
+
+	@include e(name-error) {
+		width: 100%;
+		display: block;
+		text-align: right;
+		color: red;
+	}
+
+	.components-input-control__container {
+		max-width: 200px !important;
+	}
+}

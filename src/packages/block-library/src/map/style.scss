@@ -1,0 +1,27 @@
+@include c(map) {
+
+  @include e(outer) {
+
+  }
+
+  @include e(wrapper) {
+	pointer-events: none;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: inherit;
+
+	&.frontend-wrapper {
+	  pointer-events: all;
+	}
+  }
+
+  @include e(iframe) {
+	  max-width: 100%;
+	  width: 100%;
+	  height: 100%;
+	  margin: 0;
+	  line-height: initial;
+	  border: none;
+  }
+}

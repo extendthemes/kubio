@@ -1,0 +1,174 @@
+.kubio-predefined-layouts__modal-layout__sidebar {
+  &.kubio-predefined-layouts__preview-page__sidebar {
+	width: 35%;
+	min-width: 400px;
+	max-width: 600px;
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+	--horizontal-spacing: 40px;
+	--sidebar-horizontal-padding: 40px;
+	overflow: hidden;
+
+	@media only screen and (max-width: 1366px) {
+	  width: 50%;
+	}
+
+	.kubio-predefined-layouts__img {
+	  &__outer {
+		overflow-x: hidden;
+		overflow-y: auto;
+	  }
+	}
+
+	.kubio-predefined-layouts__screenshot-preview {
+	  padding-top: 0;
+	  height: calc(100% - 60px);
+
+	  border: none;
+	  overflow: auto;
+
+	  &__parent {
+		&:hover {
+		  box-shadow: 0 0 4px 0 rgba(25, 30, 35, 0.2);
+
+		  .kubio-predefined-layouts__screenshot-preview__label {
+			bottom: 0;
+		  	background: white;
+			color: var(--text-color);
+			border-top-color: var(--border-color);
+
+		  }
+		}
+	  }
+
+	  img {
+		border-radius: 0 !important;
+	  }
+
+
+	  &__label {
+		padding-bottom: 20px;
+		padding-top: 20px;
+		border-radius: 0;
+	//	bottom: -60px;
+		transition: bottom var(--transition-duration) ease-in-out;
+	  }
+
+
+	  &__parent,
+	  &__outer {
+		height: 100%;
+		width: 100%;
+	  }
+	}
+
+	.kubio-predefined-layouts__modal-layout__sidebar__footer {
+
+	  padding-top: 20px;
+	  padding-bottom: 20px;
+	  display: flex;
+	  justify-content: flex-end;
+	  align-items: center;
+	  gap: 15px;
+	  flex: 0 0 auto;
+	  flex-wrap: wrap;
+	  min-height: 76px;
+
+	  > * {
+		white-space: nowrap;
+	  }
+
+	  @media only screen and (max-width: 1400px) {
+		align-items: flex-end;
+		flex-direction: column;
+	  }
+
+	  .kubio-predefined-layouts__disabled-notice {
+		background: rgba(214, 54, 56, 0.1);
+		color: #D63638;
+		padding: 15px var(--sidebar-horizontal-padding);
+
+		//compensate for scrollbar that will be present in most of the demo sites
+		gap: 8px;
+		padding-right: 48px;
+		display: flex;
+		justify-content: center;
+		flex-direction: column;
+		min-height: var(--min-height);
+		a{
+		  color: var(--wp-admin-theme-color);
+		}
+		&__outer {
+		  --min-height: 76px;
+		  margin-left: calc(-1 * var(--sidebar-horizontal-padding));
+		  margin-right: calc(-1 * var(--sidebar-horizontal-padding));
+		  margin-top: calc(-1 * var(--sidebar-vertical-padding));
+		  margin-bottom: calc(-1 * var(--sidebar-vertical-padding));
+		  width: calc(100% + (2 * var(--sidebar-horizontal-padding)));
+		  min-height: var(--min-height);
+		  flex: 0 0 auto;
+		}
+	  }
+	}
+
+	.kubio-predefined-layouts__preview-page__sidebar {
+
+	  &__back {
+		padding-left: 0 !important;
+		font-size: 14px;
+		font-weight: 500;
+
+		.dashicon {
+		  transform: rotate(180deg);
+		}
+	  }
+
+
+	  &__preview-button {
+		position: absolute;
+		z-index: 200;
+		background: white;
+		padding: 7px;
+		width: 28px;
+		height: 28px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		top: 50%;
+		right: 20px;
+		transform: translateY(-50%);
+		border: 1px solid var(--text-color);
+
+		svg {
+		  width: 16px;
+		  height: 16px;
+		  display: flex;
+		  align-items: center;
+		  fill: var(--text-color);
+		}
+	  }
+
+	  &__content {
+		&--is-loading {
+		  width: 100%;
+		  height: 100%;
+		  display: flex;
+		  align-items: center;
+		  justify-content: center;
+
+		  #eKIDzSscbEO1 {
+			width: 80px;
+			height: 80px;
+		  }
+		}
+	  }
+	}
+
+	.kubio-predefined-layouts__screenshot-preview {
+	  cursor: initial;
+	}
+  }
+
+}
+

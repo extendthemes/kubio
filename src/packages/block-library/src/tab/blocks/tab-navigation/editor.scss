@@ -1,0 +1,8 @@
+@include c(tabnavigation) {
+	@include e(outer) {
+		width: 100%;
+	}
+  .block-list-appender.wp-block {
+	margin-top: 0;
+  }
+}

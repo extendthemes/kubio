@@ -1,0 +1,92 @@
+@import './bootstrap-dependecies';
+
+@mixin tabs-horizontal-nav-item-selector {
+	&.h-tabs-horizontal > .h-tabs-navigation > * {
+		@content;
+	}
+}
+
+@mixin tabs-vertical-nav-selector {
+	&.h-tabs-vertical > .h-tabs-navigation {
+		@content;
+	}
+}
+
+@mixin tabs-nav-items-auto() {
+	flex-basis: auto;
+	flex-grow: 0;
+}
+
+@mixin tabs-nav-items-stretch() {
+	flex-basis: auto;
+	flex-grow: 1;
+}
+
+@mixin tabs-nav-items-full() {
+	flex-basis: 100%;
+	flex-grow: 0;
+}
+
+@each $breakpoint in map-keys($grid-breakpoints) {
+	$infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+	@include media-breakpoint-up($breakpoint, $grid-breakpoints) {
+		/*
+     horizontal
+     */
+		.h-tabs--horizontal--auto#{$infix} {
+			@include tabs-horizontal-nav-item-selector() {
+				@include tabs-nav-items-auto();
+			}
+		}
+		.h-tabs--horizontal--stretch#{$infix} {
+			@include tabs-horizontal-nav-item-selector() {
+				@include tabs-nav-items-stretch();
+			}
+		}
+		.h-tabs--horizontal--full#{$infix} {
+			@include tabs-horizontal-nav-item-selector() {
+				@include tabs-nav-items-full();
+			}
+		}
+		/*
+     vertical
+     */
+		.h-tabs--vertical--auto#{$infix} {
+			&.h-tabs-vertical {
+				flex-direction: row;
+
+				> .h-tabs-navigation {
+					max-width: 33%;
+					flex: 0 0 auto;
+					> * {
+						@include tabs-nav-items-auto();
+					}
+				}
+
+				.h-tabs-item-content__container {
+					flex-grow: 1;
+					flex-basis: 0;
+				}
+			}
+		}
+		.h-tabs--vertical--full#{$infix} {
+			&.h-tabs-vertical {
+				flex-direction: column;
+
+				> .h-tabs-navigation {
+					max-width: 100%;
+
+					> * {
+						@include tabs-nav-items-full();
+					}
+				}
+
+				.h-tabs-item-content__container {
+					flex-grow: 0;
+					flex-basis: auto;
+
+				}
+			}
+		}
+	}
+}

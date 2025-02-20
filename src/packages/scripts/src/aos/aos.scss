@@ -1,0 +1,24 @@
+[data-kubio-aos].force-hide:not([data-kubio-aos="none"]) {
+	visibility: none !important;
+}
+
+[data-kubio-aos]:not([data-kubio-aos="none"]) {
+	visibility: hidden !important;
+	&:not([class*="fade"]) {
+		opacity: 1 !important;
+	}
+}
+
+[data-kubio-aos].animated {
+	&:not(.force-hide) {
+		visibility: visible !important;
+	}
+	&:not([class*="fade"]) {
+		opacity: 1 !important;
+	}
+}
+
+.kubio-aos-hide-animation {
+	animation-name: unset !important;
+	animation-delay: 0 !important;
+}

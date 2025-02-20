@@ -1,0 +1,8 @@
+@import './core/blocks/table/editor';
+@import './core/widgets/search/editor';
+@import './core/widgets/archives/editor';
+
+// posts list block - image it's to big and overflows the block row
+.wp-block-kubio-column__inner .wp-block-post-featured-image a {
+    height: auto;
+}

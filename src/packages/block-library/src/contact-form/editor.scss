@@ -1,0 +1,99 @@
+
+.cf-overlay {
+	position: absolute;
+	top: -10px;
+	left: -20px;
+	height: 100%;
+	width: calc(100% + 40px);
+	z-index: 1000;
+	background: rgba(255, 255, 255, 0.9);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 30px;
+	text-align: center;
+	font-size: 18px;
+}
+
+//in editor forminator has another sibling div with the clas forminator-ui because of this the form is not the first element
+//this style adds margin-top to forminator as it is when it's in the frontend
+div.forminator-ui + .forminator-ui.forminator-custom-form[data-design=default]:not(.forminator-size--small):nth-child(2) {
+	margin-top: 0;
+}
+
+
+@include c(contact) {
+  &.kubio-use-style {
+	.forminator-error-message {
+	  display: block !important;
+	}
+  }
+
+  // prevent form submission on the editor side.
+  @include c(shortcode) {
+	@include e(outer) {
+	  input[type=submit]:active {
+		pointer-events: none;
+	  }
+	}
+  }
+}
+
+.h-form-placeholder__notice a {
+	white-space: nowrap;
+}
+
+/*
+ * Usually, for preserving UI elements we use the .kubio-ui-reset class.
+ * But in this case we cannot add that class on TextareaControl since WordPress manages it internally.
+ * This means that we need to use a custom version on it on the Contact Form block.
+ */
+.editor-styles-wrapper .kubio-ui-reset .components-textarea-control__input {
+  azimuth: revert;
+  border-collapse: revert;
+  border-spacing: revert;
+  caption-side: revert;
+  color: revert;
+  cursor: revert;
+  direction: revert;
+  elevation: revert;
+  empty-cells: revert;
+  font-family: revert;
+  font-size: revert;
+  font-style: revert;
+  font-variant: revert;
+  font-weight: revert;
+  font: revert;
+  letter-spacing: revert;
+  line-height: revert;
+  list-style-image: revert;
+  list-style-position: revert;
+  list-style-type: revert;
+  list-style: revert;
+  orphans: revert;
+  pitch-range: revert;
+  pitch: revert;
+  quotes: revert;
+  richness: revert;
+  speak-header: revert;
+  speak-numeral: revert;
+  speak-punctuation: revert;
+  speak: revert;
+  speech-rate: revert;
+  stress: revert;
+  text-align: revert;
+  text-indent: revert;
+  text-transform: revert;
+  visibility: revert;
+  voice-family: revert;
+  volume: revert;
+  white-space: revert;
+  widows: revert;
+  word-spacing: revert;
+}
+
+.kubio-editing-header {
+  margin-top: 8px;
+  margin-bottom: 0;
+}

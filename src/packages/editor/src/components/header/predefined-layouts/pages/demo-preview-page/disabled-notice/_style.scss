@@ -1,0 +1,18 @@
+.kubio-predefined-layouts__disabled-notice {
+  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+
+  @at-root .kubio-predefined-layouts__inner-modal & {
+	width: 300px;
+  }
+
+  a {
+	cursor: pointer;
+  }
+
+  &__action {
+	text-decoration: underline;
+  }
+}

@@ -1,0 +1,114 @@
+import { StatesPresetsEnum, StylesEnum } from '@kubio/style-manager';
+
+import metadata from './block.json';
+import { __ } from '@wordpress/i18n';
+import { BackgroundUiUtils } from '@kubio/controls';
+
+const ElementsEnum = metadata.supports.kubio.elementsEnum;
+
+const elementsByName = {
+	[ ElementsEnum.COMMENT_FORM_CONTAINER ]: {
+		label: __( 'Container', 'kubio' ),
+		supports: {
+			styles: [
+				StylesEnum.BACKGROUND,
+				StylesEnum.BORDER,
+				StylesEnum.SPACING,
+			],
+			states: StatesPresetsEnum.BASIC,
+			filters: {
+				[ StylesEnum.SPACING ]:
+					BackgroundUiUtils.FiltersPreset.MARGINLESS_SPACING,
+			},
+		},
+	},
+	[ ElementsEnum.COMMENT_FORM_TITLE ]: {
+		label: __( 'Title', 'kubio' ),
+		supports: {
+			styles: [
+				StylesEnum.BACKGROUND,
+				StylesEnum.BORDER,
+				StylesEnum.SPACING,
+				StylesEnum.TYPOGRAPHY,
+			],
+			states: StatesPresetsEnum.NONE,
+			filters: {
+				[ StylesEnum.SPACING ]:
+					BackgroundUiUtils.FiltersPreset.MARGINLESS_SPACING,
+			},
+		},
+	},
+	[ ElementsEnum.COMMENT_FORM_LABELS ]: {
+		label: __( 'Labels', 'kubio' ),
+		supports: {
+			styles: [
+				StylesEnum.BACKGROUND,
+				StylesEnum.BORDER,
+				StylesEnum.SPACING,
+				StylesEnum.TYPOGRAPHY,
+			],
+			states: StatesPresetsEnum.NONE,
+			filters: {
+				[ StylesEnum.SPACING ]:
+					BackgroundUiUtils.FiltersPreset.MARGINLESS_SPACING,
+			},
+		},
+	},
+	[ ElementsEnum.COMMENT_FORM_INPUTS ]: {
+		label: __( 'Inputs', 'kubio' ),
+		supports: {
+			styles: [
+				StylesEnum.BACKGROUND,
+				StylesEnum.BORDER,
+				StylesEnum.SPACING,
+				StylesEnum.TYPOGRAPHY,
+			],
+			states: StatesPresetsEnum.BUTTON,
+			filters: {
+				[ StylesEnum.SPACING ]:
+					BackgroundUiUtils.FiltersPreset.MARGINLESS_SPACING,
+			},
+		},
+	},
+	[ ElementsEnum.COMMENT_FORM_BUTTON_WRAPPER ]: {
+		label: __( 'Button wrapper', 'kubio' ),
+		internal: true,
+	},
+	[ ElementsEnum.COMMENT_FORM_BUTTON ]: {
+		label: __( 'Button', 'kubio' ),
+		supports: {
+			styles: [
+				StylesEnum.BACKGROUND,
+				StylesEnum.BORDER,
+				StylesEnum.SPACING,
+				StylesEnum.TYPOGRAPHY,
+			],
+			states: StatesPresetsEnum.BUTTON,
+			filters: {
+				[ StylesEnum.SPACING ]:
+					BackgroundUiUtils.FiltersPreset.MARGINLESS_SPACING,
+			},
+		},
+	},
+	[ ElementsEnum.COMMENT_FORM_NOTES ]: {
+		label: __( 'Notes', 'kubio' ),
+		supports: {
+			styles: [
+				StylesEnum.BACKGROUND,
+				StylesEnum.BORDER,
+				StylesEnum.SPACING,
+				StylesEnum.TYPOGRAPHY,
+			],
+			states: StatesPresetsEnum.NONE,
+			filters: {
+				[ StylesEnum.SPACING ]:
+					BackgroundUiUtils.FiltersPreset.MARGINLESS_SPACING,
+				border: {
+					supportsBoxShadow: false,
+				},
+			},
+		},
+	},
+};
+
+export { ElementsEnum, elementsByName };

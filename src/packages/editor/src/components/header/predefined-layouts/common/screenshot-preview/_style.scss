@@ -1,0 +1,209 @@
+.kubio-predefined-layouts__screenshot-preview {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  padding-top: 85%;
+  width: 100%;
+  height: 0;
+  z-index: 10;
+  transition: border-color var(--transition-duration) ease;
+  line-height: 0;
+  //background: white;
+
+
+  &__outer {
+	--border-radius: 4px;
+	--selected-width: 3px;
+	position: relative;
+  }
+
+  &__parent {
+	position: relative;
+	box-shadow: 0 0 4px 0 rgba(25, 30, 35, 0.2);
+	transition: box-shadow var(--transition-duration);
+	border-radius: var(--border-radius);
+
+	//hide the pro badge added by the pro item. We add a different one
+	> .kubio-pro-item__badge {
+	  display: none;
+	}
+	&--with-pack {
+	  &:hover {
+		box-shadow: 0 3px 8px -1px var(--wp-admin-theme-color);
+	  }
+	}
+
+	&:not(.kubio-predefined-layouts__screenshot-preview__parent--with-pack) {
+	  &:hover {
+		box-shadow: 0 0 0 var(--selected-width) var(--wp-admin-theme-color);
+
+		.kubio-predefined-layouts__screenshot-preview__label {
+		  border-radius: 0;
+		}
+	  }
+	}
+
+
+	&--is-landscape.kubio-predefined-layouts__screenshot-preview__parent {
+	  .kubio-predefined-layouts__screenshot-preview {
+		height: auto;
+		padding-top: unset;
+		min-height: 100px;
+		background: white;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		img {
+		  position: relative;
+		  height: auto;
+		  width: 100%;
+		  border-radius: unset;
+
+
+		}
+
+		.kubio-predefined-layouts__img {
+		  &__outer {
+			position: relative;
+			top: unset;
+			left: unset;
+			bottom: unset;
+			right: unset;
+			&--with-placeholder {
+			  height: 0;
+			  width: 100%;
+			  padding-top: 40%;
+
+			}
+		  }
+		  &__placeholder svg {
+			width: 10% !important;
+		  }
+		}
+	  }
+	}
+
+
+	&:hover {
+	  .kubio-predefined-layouts__screenshot-preview__label {
+		background-color: var(--wp-admin-theme-color);
+		color: white;
+		border-top-color: transparent;
+
+		.kubio-predefined-layouts__favorite-button svg {
+		  fill: white;
+		}
+	  }
+	}
+
+  }
+
+  &__label {
+	position: relative;
+	background-color: white;
+	padding: 10px;
+	font-size: 14px;
+	height: auto;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	z-index: 20;
+	transition: var(--transition-duration) ease;
+	transition-property: background-color, color, border-color;
+	border-bottom-left-radius: var(--border-radius);
+	border-bottom-right-radius: var(--border-radius);
+	border-top: 1px solid var(--border-color);
+
+	&__with-badge {
+	  min-height: 16px;
+	}
+
+	.kubio-pro-item__badge {
+	  background-color: #d0021b;
+	  color: white;
+	  border-radius: 3px;
+	  position: static;
+	  padding: 0 7px;
+	  font-size: 9px;
+	  height: 16px;
+	  line-height: 16px;
+	  margin-right: 10px;
+	}
+
+
+  }
+
+
+  img {
+	position: absolute;
+	//top: 0;
+	//left: 0;
+	//bottom: 0;
+	//width: 100%;
+	//min-height: 100%;
+	max-width: 100%;
+
+	border-top-left-radius:  var(--border-radius);
+	border-top-right-radius:  var(--border-radius);
+
+  }
+
+  &__pack {
+	&__layer {
+	  position: absolute;
+	  height: 100%;
+	  width: 100%;
+	  top: 0;
+	  left: 50%;
+	  border-radius: var(--border-radius);
+	  background: rgba(255, 255, 255, 0.9);
+	  box-shadow: 0 0 4px 0 rgba(25, 30, 35, 0.15);
+	}
+
+	&--layer-1 {
+	  z-index: 2;
+	  width: 95%;
+	  transform: translate(-50%, -7px);
+	}
+
+	&--layer-2 {
+	  z-index: 1;
+	  width: 90%;
+	  transform: translate(-50%, -14px);
+	}
+  }
+
+}
+
+.kubio-predefined-layouts__preview-page__item--selected {
+  .kubio-predefined-layouts__screenshot-preview {
+	&__label {
+	  background-color: var(--wp-admin-theme-color);
+	  color: white;
+	  border-top-color: transparent;
+
+	  .kubio-predefined-layouts__favorite-button svg {
+		fill: white;
+	  }
+	}
+
+	&__parent {
+	  &--with-pack {
+		box-shadow: 0 3px 8px -1px var(--wp-admin-theme-color);
+	  }
+
+	  &:not(.kubio-predefined-layouts__screenshot-preview__parent--with-pack) {
+		box-shadow: 0 0 0 var(--selected-width) var(--wp-admin-theme-color);
+
+		.kubio-predefined-layouts__screenshot-preview__label {
+		  border-radius: 0;
+		}
+	  }
+	}
+
+
+
+  }
+
+}

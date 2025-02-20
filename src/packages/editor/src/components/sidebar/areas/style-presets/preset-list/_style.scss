@@ -1,0 +1,49 @@
+.kubio-style-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__item {
+	position: relative;
+	width: 100%;
+	border: 1px solid #DCDCDE;
+	padding: 10px;
+	display: flex;
+	flex-direction: column;
+	cursor: pointer;
+	transition-property: border-color;
+	transition: 0.3s ease-in-out;
+	border-radius: 4px;
+	&__title {
+	  font-size: 10px;
+	  color: #CCCCCC;
+	  font-weight: 600;
+	  text-transform: uppercase;
+	}
+	&--active,
+	&:hover {
+	  border-color: var( --wp-admin-theme-color );
+	}
+  }
+  &__check{
+	position: absolute;
+	top: -3px;
+	right: -14px;
+	width: 0;
+	height: 0;
+	--border-width: 20px;
+	border-left: var(--border-width) solid transparent;
+	border-right: var(--border-width) solid transparent;
+	border-bottom: var(--border-width) solid var(--wp-admin-theme-color);
+	transform: rotate(45deg);
+
+	svg {
+	  transform: rotate(-45deg);
+	  position: absolute;
+	  top: 0px;
+	  left: -9px;
+	  width: 17px;
+	  fill: white;
+	}
+  }
+}

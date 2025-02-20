@@ -1,0 +1,7 @@
+@include c('post-meta') {
+  @include e('metaDataContainer') {
+	a {
+	  pointer-events: none;
+	}
+  }
+}

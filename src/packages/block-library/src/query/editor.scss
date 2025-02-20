@@ -1,0 +1,143 @@
+@import "./blocks/loop-item/editor";
+
+// preview
+.kubio-loop-preview-block-list {
+	pointer-events: none;
+
+	.block-list-appender.wp-block {
+		display: none !important;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	*,
+	[data-kubio="kubio/row"] {
+		pointer-events: none;
+	}
+}
+.kubio-loop-item-editor-preview {
+	.kubio-loop-item-overlay-wrapper {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		align-items: center;
+		justify-content: center;
+		display: flex;
+
+		pointer-events: all;
+
+		* {
+			pointer-events: all;
+		}
+
+		.kubio-loop-item-overlay {
+			opacity: 0;
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			@supports (backdrop-filter: blur(5px)) {
+				backdrop-filter: blur(5px);
+			}
+			background-color: rgba(202, 202, 202, 0.2);
+			transition: opacity 0.1s linear;
+			z-index: 2;
+		}
+
+		.kubio-loop-item-overlay-controls {
+			display: none;
+			position: relative;
+			z-index: 10;
+			color: #ffffff;
+		}
+	}
+
+	&:after {
+		display: none !important;
+	}
+
+	&:hover {
+		@supports not (backdrop-filter: blur(5px)) {
+			.wp-block-kubio-query-loop-item__inner
+				> .block-editor-block-list__layout {
+				filter: blur(3px);
+			}
+		}
+		.kubio-loop-item-overlay-wrapper {
+			.kubio-loop-item-overlay-controls {
+				display: inline-flex;
+			}
+
+			.kubio-loop-item-overlay {
+				opacity: 1;
+			}
+		}
+	}
+
+	.block-list-appender {
+		display: none !important;
+	}
+
+	[data-block] {
+		&,
+		* {
+			pointer-events: none;
+		}
+	}
+}
+
+// editing
+.kubio-loop-editing-wrapper {
+	padding: 20px;
+	background-color: #eff0f2;
+}
+
+// inspector controls
+.kubio-query-control--inline {
+	margin-bottom: 10px;
+
+	.components-input-control__container {
+		max-width: calc(50% - 4px);
+		flex-basis: 50%;
+		width: 50%;
+		flex-grow: 0;
+
+		.components-select-control__input {
+			text-overflow: ellipsis;
+		}
+	}
+
+	.components-flex {
+		flex-direction: row;
+		align-items: center;
+		width: 100%;
+
+		> .components-base-control {
+			width: 100%;
+		}
+	}
+
+	.components-form-token-field__label {
+		text-transform: unset;
+		font-weight: normal;
+		font-size: 13px;
+	}
+}
+
+[data-kubio="kubio-preview-loop"] {
+	pointer-events: all !important;
+}
+
+.kubio-section-posts-filtering {
+	.components-form-token-field__label {
+		margin-bottom: 10px;
+	}
+
+	.components-form-token-field__input-container,
+	.components-text-control__input {
+		border-color: #cccccc;
+	}
+}

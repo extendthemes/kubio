@@ -1,0 +1,3 @@
+@import '../../../column/generators/column-editor-style-generator';
+
+@include columnEditorStyleGenerator(query-loop-item);

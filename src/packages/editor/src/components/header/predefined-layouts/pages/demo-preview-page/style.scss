@@ -1,0 +1,46 @@
+@import './pages-list/style';
+@import './preview-sidebar/style';
+@import './advanced-settings/style';
+@import './content/syle';
+@import './import-popup/style';
+@import './disabled-notice/style';
+
+.kubio-predefined-layouts__preview-page {
+  z-index: 100;
+  position: absolute !important;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+
+  &__footer {
+	&__buttons {
+	  display: flex;
+	  button {
+		display: flex;
+		justify-content: center;
+		min-width: 150px;
+	  }
+	  .kubio-pro-item__badge {
+		//hide the pro badge
+		display: none !important;
+		//top: -6px !important;
+		//right: -6px !important;
+	  }
+	  > *:not(:last-child) {
+		margin-right: 20px;
+	  }
+	}
+
+  }
+
+  .kubio-predefined-layouts {
+
+	&__screenshot-list {
+		@include grid-number-of-elements;
+	}
+
+
+  }
+}
+

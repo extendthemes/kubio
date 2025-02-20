@@ -1,0 +1,35 @@
+.kubio-right-click-menu {
+	position: absolute;
+	z-index: 99999999999 !important;
+}
+
+.entry-content>.kubio-right-click-menu {
+	margin: 0 auto;
+}
+.kubio-right-click {
+  opacity: 0;
+}
+.kubio-right-click-menu__popover {
+	&__content {
+		margin: 0 -8px;
+		padding: 0 8px;
+		min-width: 200px;
+
+		.components-menu-group+.components-menu-group {
+			margin-top: 3px !important;
+			padding-top: 3px !important;
+			border-color: #e4e7ed !important;		
+		}
+
+		.components-menu-item__item {
+			min-width: unset !important;
+		}
+	}
+
+	&__popover {
+		.components-popover__content {
+			min-width: 80px !important;
+			margin-right: -12px !important;
+		}
+	}
+}

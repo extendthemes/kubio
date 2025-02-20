@@ -1,0 +1,15 @@
+.kubio-predefined-layouts__virtual-grid{
+  --item-gap: 20px;
+
+  @include grid-number-of-elements;
+  .kubio-predefined-layouts__demo-part-list-page__item {
+	margin: var(--item-gap);
+  }
+  .ReactVirtualized__Grid__innerScrollContainer {
+	//those extra 4px are for the overlay of the elements that are in the first column and first row to be visible at hover
+	margin: calc(-1 * var(--item-gap) + 4px);
+  }
+  //.ReactVirtualized__Grid {
+	//padding-top: 30px;
+  //}
+}
