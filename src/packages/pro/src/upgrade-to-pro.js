@@ -5,54 +5,60 @@ import { useCallback, useMemo } from '@wordpress/element';
 import { DISABLE_TRY_ONLY, getStringValueWithId } from './strings-by-id';
 import { upgradeToPro, tryOnline } from './utils';
 
-import { SHOW_ADVANCED_IN_PRO } from '@kubio/utils';
+import { getCanShowAdvanced } from '@kubio/utils';
 
-let isProOnly = false;
+let isFreeBuild = true;
 
 
-const UpgradeToProOverlay = ({ show, message, urlArgs, flag = SHOW_ADVANCED_IN_PRO }) => {
-	let isFreeBuild = !isProOnly;
-	const showProBadgeForAdvanced = isFreeBuild && flag || show;
-
+const UpgradeToProOverlay = ( {
+	show,
+	message,
+	urlArgs,
+	flag = ! getCanShowAdvanced(),
+} ) => {
+	const showProBadgeForAdvanced = ( isFreeBuild && flag ) || show;
 
 	const onClickUpgrade = useCallback(
-		(event) => {
+		( event ) => {
 			event.preventDefault();
-			upgradeToPro(urlArgs);
+			upgradeToPro( urlArgs );
 		},
-		[urlArgs]
+		[ urlArgs ]
 	);
 	const onClickTry = useCallback(
-		(event) => {
+		( event ) => {
 			event.preventDefault();
-			tryOnline(urlArgs);
+			tryOnline( urlArgs );
 		},
-		[urlArgs]
+		[ urlArgs ]
 	);
 
-	if (isProOnly) {
+	if ( ! isFreeBuild ) {
 		return <></>;
 	}
-	
-	return showProBadgeForAdvanced && <div className="kubio-feature-upgrade-to-pro-overlay">
-		<div className="kubio-feature-upgrade-to-pro">
-			<div className={'upgrade-to-pro__content'}>
-				<p className="label-title">
-					{message || getStringValueWithId('pro.try.msg')}
-				</p>
-				<div className="upgrade-to-pro__content-buttons">
-					<Button
-						className={'btn-upgrade'}
-						onMouseUp={onClickUpgrade}
-					>
-						{getStringValueWithId('pro.upgrade.label')}
-					</Button>
+
+	return (
+		showProBadgeForAdvanced && (
+			<div className="kubio-feature-upgrade-to-pro-overlay">
+				<div className="kubio-feature-upgrade-to-pro">
+					<div className={ 'upgrade-to-pro__content' }>
+						<p className="label-title">
+							{ message || getStringValueWithId( 'pro.try.msg' ) }
+						</p>
+						<div className="upgrade-to-pro__content-buttons">
+							<Button
+								className={ 'btn-upgrade' }
+								onMouseUp={ onClickUpgrade }
+							>
+								{ getStringValueWithId( 'pro.upgrade.label' ) }
+							</Button>
+						</div>
+					</div>
 				</div>
 			</div>
-		</div>
-
-	</div>
-}
+		)
+	);
+};
 
 const UpgradeToPro = ( { urlArgs = {}, message = null } ) => {
 	const onClickUpgrade = useCallback(
@@ -70,7 +76,7 @@ const UpgradeToPro = ( { urlArgs = {}, message = null } ) => {
 		[ urlArgs ]
 	);
 
-	if ( isProOnly ) {
+	if ( ! isFreeBuild ) {
 		return <></>;
 	}
 	return (

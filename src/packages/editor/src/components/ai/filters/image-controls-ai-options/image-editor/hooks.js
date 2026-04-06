@@ -1,6 +1,7 @@
 import { useAIServiceInfo } from '@kubio/ai';
 import { useRef, useState } from '@wordpress/element';
 import { EDITOR_SECTIONS, EDITOR_TABS } from './image-editor-data';
+import { getBackendData } from '@kubio/utils';
 
 const BASE_WIDTH = 1024;
 const BASE_HEIGHT = 1024;
@@ -18,11 +19,18 @@ const useImageEditorData = (
 	onSelectImage,
 	onClose
 ) => {
+	const showFreeImagesTab = getBackendData( 'showFreeImagesTab' );
+
+	//if the free images logic is enabled we don't show the ai tabs with free iamges
 	const [ editorSection, setEditorSection ] = useState(
-		EDITOR_SECTIONS.imageSearch
+		showFreeImagesTab
+			? EDITOR_SECTIONS.generate
+			: EDITOR_SECTIONS.imageSearch
 	);
 	const [ editorTab, setEditorTab ] = useState(
-		EDITOR_TABS.imageSearch.slug
+		showFreeImagesTab
+			? EDITOR_TABS.imageGenerate.slug
+			: EDITOR_TABS.imageSearch.slug
 	);
 	const [ imagePrompt, setImagePrompt ] = useState( '' );
 	const [ isGenerating, setIsGenerating ] = useState( false );

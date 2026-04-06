@@ -75,11 +75,16 @@ const kebabCaseProp = ( prop ) => {
 const propertyValueToParts = ( value ) => {
 	let priority = '';
 	if ( isString( value ) ) {
-		priority =
-			value.toLowerCase().indexOf( 'important' ) !== -1
-				? 'important'
-				: '';
-		value = value.toLowerCase().replace( '!important', '' ).trim();
+		value = value.trim();
+
+		const importantString = '!important';
+		priority = value.toLowerCase().endsWith( importantString )
+			? 'important'
+			: '';
+
+		if ( priority ) {
+			value = value.slice( 0, -1 * importantString.length ).trim();
+		}
 	}
 
 	return { value, priority };

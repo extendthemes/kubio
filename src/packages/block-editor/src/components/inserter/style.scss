@@ -147,11 +147,12 @@ $block-inserter-tabs-height: 44px;
 		background: $white;
 		z-index: 1;
 
-		border-bottom: $border-width solid $gray-300;
+		border-bottom: 1px solid $gray-300;
 
 		.components-tab-panel__tabs-item {
 			flex-grow: 1;
 			margin-bottom: -$border-width;
+
 		}
 	}
 

@@ -24,7 +24,6 @@ export default function BlockActions( {
 		canCopyStyles,
 		canDuplicate,
 		canInsertDefaultBlock,
-		canMove,
 		canRemove,
 		getGroupingBlockName,
 		rootClientId,
@@ -35,7 +34,7 @@ export default function BlockActions( {
 				canInsertBlockType,
 				getBlockRootClientId,
 				getBlocksByClientId,
-				canMoveBlocks,
+
 				canRemoveBlocks,
 			} = select( blockEditorStore );
 
@@ -68,14 +67,13 @@ export default function BlockActions( {
 				_rootClientId
 			);
 
-			const _canMove = canMoveBlocks( clientIds, _rootClientId );
 			const _canRemove = canRemoveBlocks( clientIds, _rootClientId );
 
 			return {
 				canCopyStyles: _canCopyStyles,
 				canDuplicate: _canDuplicate,
 				canInsertDefaultBlock: _canInsertDefaultBlock,
-				canMove: _canMove,
+
 				canRemove: _canRemove,
 				getGroupingBlockName: _getGroupingBlockName,
 				rootClientId: _rootClientId,
@@ -104,7 +102,7 @@ export default function BlockActions( {
 		canCopyStyles,
 		canDuplicate,
 		canInsertDefaultBlock,
-		canMove,
+
 		canRemove,
 		rootClientId,
 		blocks,
@@ -126,11 +124,7 @@ export default function BlockActions( {
 				: clientId;
 			insertAfterBlock( clientId );
 		},
-		onMoveTo() {
-			setNavigationMode( true );
-			selectBlock( clientIds[ 0 ] );
-			setBlockMovingClientId( clientIds[ 0 ] );
-		},
+
 		onGroup() {
 			if ( ! blocks.length ) {
 				return;
@@ -166,7 +160,6 @@ export default function BlockActions( {
 			if ( blocks.length === 1 ) {
 				flashBlock( selectedBlockClientIds[ 0 ] );
 			}
-			notifyCopy( 'copy', selectedBlockClientIds );
 		},
 		async onPasteStyles() {
 			await pasteStyles( blocks );

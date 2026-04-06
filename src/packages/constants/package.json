@@ -5,11 +5,5 @@
     "license": "GPL-3.0-or-later",
     "main": "build/index.js",
     "module": "build-module/index.js",
-    "types": "build-types/index.d.ts",
-    "dependencies": {
-        "@kubio/icons": "file:../icons"
-    },
-    "devDependencies": {
-        "@wordpress/i18n": "5.8.2"
-    }
+    "types": "build-types/index.d.ts"
 }

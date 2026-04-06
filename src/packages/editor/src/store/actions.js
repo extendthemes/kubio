@@ -2,6 +2,7 @@ import { controls } from '@wordpress/data';
 import { apiFetch } from '@wordpress/data-controls';
 import { addQueryArgs, getPathAndQueryString } from '@wordpress/url';
 import { STORE_KEY } from '../store/constants';
+import { findTemplate } from '../utils';
 const { select, dispatch } = controls;
 
 /**
@@ -166,11 +167,15 @@ export function* setPage( page, template, fseTemplate = true ) {
 	}
 	let templateForLink;
 	if ( ! template && fseTemplate ) {
-		templateForLink = yield controls.resolveSelect(
-			'core',
-			'__experimentalGetTemplateForLink',
-			addQueryArgs( page.path, { _: Date.now() } )
-		);
+		const link = addQueryArgs( page.path, { _: Date.now() } );
+		try {
+			const templateForLinkResult = yield apiFetch( {
+				url: addQueryArgs( link, { '_wp-find-template': true } ),
+			} );
+			templateForLink = templateForLinkResult?.data;
+		} catch ( e ) {
+			console.error( e );
+		}
 
 		if ( ! templateForLink ) {
 			// yield {
@@ -420,7 +425,7 @@ export function updateExcludedSectionCategories( value ) {
 	};
 }
 
-export function updateFlagSettings({path, value}){
+export function updateFlagSettings( { path, value } ) {
 	return {
 		type: 'UPDATE_FLAG_SETTINGS',
 		path,

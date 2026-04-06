@@ -52,6 +52,25 @@ const alignMenu = ( dataHelper, byMedia, state ) => {
 	alignColumnParent( dataHelper.withParent(), byMedia, state );
 };
 
+const onAddButtonsSpacing = ( dataHelper, state ) => {
+	const value = {
+		left: {
+			unit: 'px',
+			value: 20,
+		},
+		right: {
+			unit: 'px',
+			value: 0,
+		},
+	};
+	[ 'mobile', 'tablet', 'desktop' ].forEach( ( media ) => {
+		dataHelper.setStyle( 'margin', value, {
+			media,
+			ancestor: state === 'sticky' ? 'sticky' : '',
+		} );
+	} );
+};
+
 const alignColumnParent = ( dataHelper, byMedia, state ) => {
 	_.each( byMedia, ( value, media ) => {
 		dataHelper.setStyle( 'textAlign', value, {
@@ -202,6 +221,7 @@ const modificationsByLayoutType = {
 			state = 'normal',
 			dataHelper
 		) {
+			onAddButtonsSpacing( dataHelper, state );
 			alignButtons(
 				dataHelper,
 				{

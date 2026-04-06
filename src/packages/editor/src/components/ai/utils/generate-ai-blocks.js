@@ -63,6 +63,7 @@ const generateSectionBlocks = async ( {
 	isGuest,
 	sectionParams,
 	pregeneratedStructure,
+	shouldUpdateAnchorAndName,
 } ) => {
 	const labelBase = sectionCategoryToLabel( section.category );
 
@@ -83,6 +84,7 @@ const generateSectionBlocks = async ( {
 			isGuest,
 			sectionParams,
 			pregeneratedStructure,
+			shouldUpdateAnchorAndName,
 		} );
 
 		blocks = transformTemplateToBlocks( template );
@@ -107,6 +109,7 @@ const rephraseSectionBlocks = async ( {
 	isGuest,
 	sectionParams,
 	pregeneratedStructure,
+	shouldUpdateAnchorAndName,
 } ) => {
 	const labelBase = section.category.replaceAll( '.', '' );
 
@@ -125,6 +128,7 @@ const rephraseSectionBlocks = async ( {
 		isGuest,
 		sectionParams,
 		pregeneratedStructure,
+		shouldUpdateAnchorAndName,
 	} );
 
 	let blocks = transformTemplateToBlocks( template );

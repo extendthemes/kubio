@@ -1,28 +1,26 @@
 /**
  * External dependencies
  */
-import classnames from 'classnames';
-//modified in kubio
-import { debounce, noop } from 'lodash';
+import clsx from 'clsx';
 
 /**
  * WordPress dependencies
  */
+import { useState } from '@wordpress/element';
+import { debounce, useViewportMatch } from '@wordpress/compose';
 import {
 	Button,
-	Popover,
 	__experimentalTruncate as Truncate,
+	Popover,
 } from '@wordpress/components';
-import { useViewportMatch } from '@wordpress/compose';
-import deprecated from '@wordpress/deprecated';
-import { useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
  */
 import BlockStylesPreviewPanel from './preview-panel';
 import useStylesForBlocks from './use-styles-for-block';
+
+const noop = () => {};
 
 // Block Styles component for the Settings Sidebar.
 function BlockStyles( { clientId, onSwitch = noop, onHoverClassName = noop } ) {
@@ -61,19 +59,16 @@ function BlockStyles( { clientId, onSwitch = noop, onHoverClassName = noop } ) {
 		onHoverClassName( item?.name ?? null );
 	};
 
-	//modified in kubio
 	return (
 		<div className="block-editor-block-styles">
 			<div className="block-editor-block-styles__variants">
 				{ stylesToRender.map( ( style ) => {
-					const buttonText = style.isDefault
-						? __( 'Default', 'kubio' )
-						: style.label || style.name;
+					const buttonText = style.label || style.name;
 
 					return (
 						<Button
 							__next40pxDefaultSize
-							className={ classnames(
+							className={ clsx(
 								'block-editor-block-styles__item',
 								{
 									'is-active':
@@ -124,12 +119,3 @@ function BlockStyles( { clientId, onSwitch = noop, onHoverClassName = noop } ) {
 }
 
 export default BlockStyles;
-
-BlockStyles.Slot = () => {
-	deprecated( 'BlockStyles.Slot', {
-		version: '6.4',
-		since: '6.2',
-	} );
-
-	return null;
-};

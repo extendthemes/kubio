@@ -3,15 +3,17 @@ import { Content } from './inspector/content';
 import { Style } from './inspector/style';
 import { compose } from '@wordpress/compose';
 import { withComputedData, withPropsChecker } from '@kubio/core';
-import { WithRefreshOnFormListChange } from '../common/form-block/hocs';
+
 import { storeKey as contactFormStoreKey } from './use-contact-form-api';
 import { BlockInspectorTopControls } from '@kubio/inspectors';
 import { ControlNotice } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
+import { useRefreshOnFormListChange } from '../common/form-block/hooks';
 
 function Edit_( { computed, ...props } ) {
 	const { usePluginStyle } = computed;
-
+	const { isLoading, formOptions } =
+		useRefreshOnFormListChange( contactFormStoreKey );
 	return (
 		<>
 			{ usePluginStyle && (
@@ -29,7 +31,11 @@ function Edit_( { computed, ...props } ) {
 
 			<Content />
 			<Style />
-			<ContactForm { ...props } />
+			<ContactForm
+				{ ...props }
+				isLoading={ isLoading }
+				formOptions={ formOptions }
+			/>
 		</>
 	);
 }
@@ -46,7 +52,7 @@ const useComputed = ( dataHelper ) => {
 
 const Edit = compose(
 	withComputedData( useComputed ),
-	WithRefreshOnFormListChange( contactFormStoreKey ),
+
 	withPropsChecker
 )( Edit_ );
 export default Edit;

@@ -18,6 +18,8 @@ import { store as blockEditorStore } from '../../store';
 import { BlockListItems } from '../block-list';
 import { ExperimentalBlockEditorProvider } from '../provider';
 import AutoHeightBlockPreview from './auto';
+import { Async } from './async';
+
 
 const EMPTY_ADDITIONAL_STYLES = [];
 
@@ -59,6 +61,7 @@ export function BlockPreview( {
 			...originalSettings,
 			focusMode: false, // Disable "Spotlight mode".
 			__unstableIsPreviewMode: true,
+      isPreviewMode: true,
 		} ),
 		[ originalSettings ]
 	);
@@ -85,6 +88,9 @@ export function BlockPreview( {
 	);
 }
 
+const MemoizedBlockPreview = memo( BlockPreview );
+
+MemoizedBlockPreview.Async = Async;
 /**
  * BlockPreview renders a preview of a block or array of blocks.
  *
@@ -96,7 +102,7 @@ export function BlockPreview( {
  *
  * @return {Component} The component to be rendered.
  */
-export default memo( BlockPreview );
+export default MemoizedBlockPreview;
 
 /**
  * This hook is used to lightly mark an element as a block preview wrapper
@@ -125,7 +131,12 @@ export function useBlockPreview( {
 		[]
 	);
 	const settings = useMemo(
-		() => ( { ...originalSettings, __unstableIsPreviewMode: true } ),
+		() => ( { ...originalSettings, 		
+    styles: undefined, // Clear styles included by the parent settings, as they are already output by the parent's EditorStyles.
+			focusMode: false, // Disable "Spotlight mode".
+			isPreviewMode: true,
+       __unstableIsPreviewMode: true 
+       } ),
 		[ originalSettings ]
 	);
 	const disabledRef = useDisabled();

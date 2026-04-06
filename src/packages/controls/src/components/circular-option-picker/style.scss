@@ -23,7 +23,7 @@ $color-palette-circle-spacing: 10px;
 		grid-template-columns: repeat(6, 1fr); // 6 columns
 		justify-items: center;
 		width: 100%;
-		margin-right: -$color-palette-circle-spacing;
+		margin-right: 0;
 	}
 
 	// we have only 5 variants for now

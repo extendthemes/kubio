@@ -91,6 +91,22 @@ export function TemplatePanel() {
 		}
 	}
 
+	//in case the template assigned to the page does not exist anymore we fallback to a different value
+	const currentTemplateValueWithFallback = useDeepMemo( () => {
+		let currentTemplateValueIsInOptions = false;
+		templateOptions.forEach( ( item ) => {
+			const items = item?.items || [];
+			items.forEach( ( templateOption ) => {
+				if ( templateOption.value === currentTemplate ) {
+					currentTemplateValueIsInOptions = true;
+				}
+			} );
+		} );
+		if ( currentTemplateValueIsInOptions ) {
+			return currentTemplate;
+		}
+		return '';
+	}, [ currentTemplate, templateOptions ] );
 	if (
 		currentPostType !== 'page' ||
 		currentTemplate?.replace( '.php', '' ) === 'front-page'
@@ -109,7 +125,7 @@ export function TemplatePanel() {
 			<GutentagSelectControl
 				hideLabelFromVision
 				label={ __( 'Template:', 'kubio' ) }
-				value={ currentTemplate }
+				value={ currentTemplateValueWithFallback }
 				onChange={ onTemplateChange }
 				options={ templateOptions }
 			/>

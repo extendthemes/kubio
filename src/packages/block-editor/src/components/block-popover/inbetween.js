@@ -31,8 +31,6 @@ const MAX_POPOVER_RECOMPUTE_COUNTER = Number.MAX_SAFE_INTEGER;
 // eslint-disable-next-line camelcase
 const isBelowWp6_3 = wpVersionCompare( '6.3', '<' );
 
-export const InsertionPointOpenRef = createContext();
-
 function BlockPopoverInbetween( {
 	previousClientId,
 	nextClientId,

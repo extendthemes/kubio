@@ -23,6 +23,7 @@ import classNames from 'classnames';
 import { handleLoadScript } from '../../utils/load-scripts';
 import { AIBlockShortDescription } from '../ai/filters/ai-block-description';
 import { getShowInternalFeatures } from '@kubio/utils';
+import { SiteLeadsPreviewer } from '../site-leads-previewer';
 
 const IframeContent = ( props ) => {
 	const { children, className } = props;
@@ -81,6 +82,7 @@ const IframeContent = ( props ) => {
 				) }
 				{ children }
 			</WritingFlow>
+			<SiteLeadsPreviewer />
 			<MediaUploadCheck>
 				<MediaUpload
 					allowedTypes={ [ 'image', 'video' ] }

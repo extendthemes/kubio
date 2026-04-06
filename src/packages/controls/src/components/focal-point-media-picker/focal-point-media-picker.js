@@ -111,6 +111,7 @@ const FocalPointMediaPicker = ( {
 												url,
 												type: 'image',
 												onChange: onMediaSelect,
+												open,
 										  } )
 										: otherProps.secondaryButton }
 								</Flex>

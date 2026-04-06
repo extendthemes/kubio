@@ -131,7 +131,11 @@ const REPLACE_SECTION = {
 		if ( ! top.isKubioBlockEditor ) {
 			return false;
 		}
+		const { getEditedPostType } = globalSelect( 'kubio/edit-site' );
 
+		const postType = getEditedPostType();
+
+		const isEditingTemplatePart = postType === 'wp_template_part';
 		const { getBlockHierarchyRootClientId, getBlock } =
 			globalSelect( 'core/block-editor' );
 
@@ -139,7 +143,9 @@ const REPLACE_SECTION = {
 			dataHelper?.clientId
 		);
 		const parentBlock = getBlock( parentClientId );
-		if ( parentBlock?.name === 'kubio/footer' ) {
+
+		//if editing template part disable this functionality
+		if ( parentBlock?.name === 'kubio/footer' || isEditingTemplatePart ) {
 			return false;
 		}
 

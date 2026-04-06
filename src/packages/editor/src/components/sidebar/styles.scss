@@ -169,6 +169,7 @@ $kubio-sidebar-transition: none;
 				box-shadow: unset;
 				border: 1px solid transparent;
 				border-bottom: 3px solid transparent;
+				height: auto !important;
 
 				&.is-active {
 					background-color: rgba(0, 124, 186, 0.1);

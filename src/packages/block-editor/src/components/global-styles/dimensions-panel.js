@@ -10,7 +10,8 @@ import { __ } from '@wordpress/i18n';
 import {
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
-	__experimentalBoxControl as BoxControl,
+	BoxControl as NewBoxControl,
+	__experimentalBoxControl as ExperimetanBoxControl,
 	__experimentalUnitControl as UnitControl,
 	__experimentalUseCustomUnits as useCustomUnits,
 	__experimentalInputControlPrefixWrapper as InputControlPrefixWrapper,
@@ -21,12 +22,7 @@ import { useCallback, useState, Platform } from '@wordpress/element';
 /**
  * Internal dependencies
  */
- import {
-	getValueFromVariable,
-  useToolsPanelDropdownMenuProps,
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from './utils';
+import { getValueFromVariable } from './utils';
 
 import SpacingSizesControl from '../spacing-sizes-control';
 import HeightControl from '../height-control';
@@ -36,6 +32,7 @@ import { cleanEmptyObject } from '../../hooks/utils';
 import { setImmutably } from '../../utils/object';
 import { useUIVersion } from '@kubio/core-hooks';
 
+const BoxControl = NewBoxControl || ExperimetanBoxControl;
 const AXIAL_SIDES = [ 'horizontal', 'vertical' ];
 
 export function useHasDimensionsPanel( settings ) {
@@ -154,24 +151,30 @@ function splitStyleValue( value ) {
 	return value;
 }
 
-function splitGapValue( value ) {
+function splitGapValue( value, isAxialGap ) {
+	if ( ! value ) {
+		return value;
+	}
+
 	// Check for shorthand value (a string value).
-	if ( value && typeof value === 'string' ) {
-		// If the value is a string, treat it as a single side (top) for the spacing controls.
-		return {
-			top: value,
-		};
+	if ( typeof value === 'string' ) {
+		/*
+		 * Map the string value to appropriate sides for the spacing control depending
+		 * on whether the current block has axial gap support or not.
+		 *
+		 * Note: The axial value pairs must match for the spacing control to display
+		 * the appropriate horizontal/vertical sliders.
+		 */
+		return isAxialGap
+			? { top: value, right: value, bottom: value, left: value }
+			: { top: value };
 	}
 
-	if ( value ) {
-		return {
-			...value,
-			right: value?.left,
-			bottom: value?.top,
-		};
-	}
-
-	return value;
+	return {
+		...value,
+		right: value?.left,
+		bottom: value?.top,
+	};
 }
 
 function DimensionsToolsPanel( {
@@ -181,24 +184,16 @@ function DimensionsToolsPanel( {
 	panelId,
 	children,
 } ) {
-
 	const resetAll = () => {
 		const updatedValue = resetAllFilter( value );
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
-
 	return (
 		<ToolsPanel
-			label={ __( 'Dimensions' ) }
+			label={ __( 'Dimensions', 'kubio' ) }
 			resetAll={ resetAll }
 			panelId={ panelId }
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			{ children }
 		</ToolsPanel>
@@ -338,13 +333,13 @@ export default function DimensionsPanel( {
 
 	// Block Gap
 	const showGapControl = useHasGap( settings );
-	const gapValue = decodeValue( inheritedValue?.spacing?.blockGap );
-	const gapValues = splitGapValue( gapValue );
 	const gapSides = Array.isArray( settings?.spacing?.blockGap )
 		? settings?.spacing?.blockGap
 		: settings?.spacing?.blockGap?.sides;
 	const isAxialGap =
 		gapSides && gapSides.some( ( side ) => AXIAL_SIDES.includes( side ) );
+	const gapValue = decodeValue( inheritedValue?.spacing?.blockGap );
+	const gapValues = splitGapValue( gapValue, isAxialGap );
 	const setGapValue = ( newGapValue ) => {
 		onChange(
 			setImmutably( value, [ 'spacing', 'blockGap' ], newGapValue )
@@ -451,17 +446,6 @@ export default function DimensionsPanel( {
 
 	const onMouseLeaveControls = () => onVisualize( false );
 
-	const inputProps = {
-		min: minMarginValue,
-		onDragStart: () => {
-			//Reset to 0 in case the value was negative.
-			setMinMarginValue( 0 );
-		},
-		onDragEnd: () => {
-			setMinMarginValue( minimumMargin );
-		},
-	};
-
 	return (
 		<Wrapper
 			resetAllFilter={ resetAllFilter }
@@ -471,12 +455,12 @@ export default function DimensionsPanel( {
 		>
 			{ ( showContentSizeControl || showWideSizeControl ) && (
 				<span className="span-columns">
-					{ __( 'Set the width of the main content area.' ) }
+					{ __( 'Set the width of the main content area.', 'kubio' ) }
 				</span>
 			) }
 			{ showContentSizeControl && (
 				<ToolsPanelItem
-					label={ __( 'Content width' ) }
+					label={ __( 'Content width', 'kubio' ) }
 					hasValue={ hasUserSetContentSizeValue }
 					onDeselect={ resetContentSizeValue }
 					isShownByDefault={
@@ -487,7 +471,7 @@ export default function DimensionsPanel( {
 				>
 					<UnitControl
 						__next40pxDefaultSize
-						label={ __( 'Content width' ) }
+						label={ __( 'Content width', 'kubio' ) }
 						labelPosition="top"
 						value={ contentSizeValue || '' }
 						onChange={ ( nextContentSize ) => {
@@ -504,7 +488,7 @@ export default function DimensionsPanel( {
 			) }
 			{ showWideSizeControl && (
 				<ToolsPanelItem
-					label={ __( 'Wide width' ) }
+					label={ __( 'Wide width', 'kubio' ) }
 					hasValue={ hasUserSetWideSizeValue }
 					onDeselect={ resetWideSizeValue }
 					isShownByDefault={
@@ -514,7 +498,7 @@ export default function DimensionsPanel( {
 				>
 					<UnitControl
 						__next40pxDefaultSize
-						label={ __( 'Wide width' ) }
+						label={ __( 'Wide width', 'kubio' ) }
 						labelPosition="top"
 						value={ wideSizeValue || '' }
 						onChange={ ( nextWideSize ) => {
@@ -532,7 +516,7 @@ export default function DimensionsPanel( {
 			{ showPaddingControl && (
 				<ToolsPanelItem
 					hasValue={ hasPaddingValue }
-					label={ __( 'Padding' ) }
+					label={ __( 'Padding', 'kubio' ) }
 					onDeselect={ resetPaddingValue }
 					isShownByDefault={
 						defaultControls.padding ?? DEFAULT_CONTROLS.padding
@@ -547,20 +531,22 @@ export default function DimensionsPanel( {
 							__next40pxDefaultSize
 							values={ paddingValues }
 							onChange={ setPaddingValues }
-							label={ __( 'Padding' ) }
+							label={ __( 'Padding', 'kubio' ) }
 							sides={ paddingSides }
 							units={ units }
 							allowReset={ false }
 							splitOnAxis={ isAxialPadding }
-							onMouseOver={ onMouseOverPadding }
-							onMouseOut={ onMouseLeaveControls }
+							inputProps={ {
+								onMouseOver: onMouseOverPadding,
+								onMouseOut: onMouseLeaveControls,
+							} }
 						/>
 					) }
 					{ showSpacingPresetsControl && (
 						<SpacingSizesControl
 							values={ paddingValues }
 							onChange={ setPaddingValues }
-							label={ __( 'Padding' ) }
+							label={ __( 'Padding', 'kubio' ) }
 							sides={ paddingSides }
 							units={ units }
 							allowReset={ false }
@@ -573,7 +559,7 @@ export default function DimensionsPanel( {
 			{ showMarginControl && (
 				<ToolsPanelItem
 					hasValue={ hasMarginValue }
-					label={ __( 'Margin' ) }
+					label={ __( 'Margin', 'kubio' ) }
 					onDeselect={ resetMarginValue }
 					isShownByDefault={
 						defaultControls.margin ?? DEFAULT_CONTROLS.margin
@@ -588,14 +574,23 @@ export default function DimensionsPanel( {
 							__next40pxDefaultSize
 							values={ marginValues }
 							onChange={ setMarginValues }
-							inputProps={ inputProps }
-							label={ __( 'Margin' ) }
+							inputProps={ {
+								min: minMarginValue,
+								onDragStart: () => {
+									// Reset to 0 in case the value was negative.
+									setMinMarginValue( 0 );
+								},
+								onDragEnd: () => {
+									setMinMarginValue( minimumMargin );
+								},
+								onMouseOver: onMouseOverMargin,
+								onMouseOut: onMouseLeaveControls,
+							} }
+							label={ __( 'Margin', 'kubio' ) }
 							sides={ marginSides }
 							units={ units }
 							allowReset={ false }
 							splitOnAxis={ isAxialMargin }
-							onMouseOver={ onMouseOverMargin }
-							onMouseOut={ onMouseLeaveControls }
 						/>
 					) }
 					{ showSpacingPresetsControl && (
@@ -603,7 +598,7 @@ export default function DimensionsPanel( {
 							values={ marginValues }
 							onChange={ setMarginValues }
 							minimumCustomValue={ -Infinity }
-							label={ __( 'Margin' ) }
+							label={ __( 'Margin', 'kubio' ) }
 							sides={ marginSides }
 							units={ units }
 							allowReset={ false }
@@ -616,7 +611,7 @@ export default function DimensionsPanel( {
 			{ showGapControl && (
 				<ToolsPanelItem
 					hasValue={ hasGapValue }
-					label={ __( 'Block spacing' ) }
+					label={ __( 'Block spacing', 'kubio' ) }
 					onDeselect={ resetGapValue }
 					isShownByDefault={
 						defaultControls.blockGap ?? DEFAULT_CONTROLS.blockGap
@@ -633,7 +628,7 @@ export default function DimensionsPanel( {
 						( isAxialGap ? (
 							<BoxControl
 								__next40pxDefaultSize
-								label={ __( 'Block spacing' ) }
+								label={ __( 'Block spacing', 'kubio' ) }
 								min={ 0 }
 								onChange={ setGapValues }
 								units={ units }
@@ -645,7 +640,7 @@ export default function DimensionsPanel( {
 						) : (
 							<UnitControl
 								__next40pxDefaultSize
-								label={ __( 'Block spacing' ) }
+								label={ __( 'Block spacing', 'kubio' ) }
 								min={ 0 }
 								onChange={ setGapValue }
 								units={ units }
@@ -654,7 +649,7 @@ export default function DimensionsPanel( {
 						) ) }
 					{ showSpacingPresetsControl && (
 						<SpacingSizesControl
-							label={ __( 'Block spacing' ) }
+							label={ __( 'Block spacing', 'kubio' ) }
 							min={ 0 }
 							onChange={ setGapValues }
 							showSideInLabel={ false }
@@ -680,7 +675,7 @@ export default function DimensionsPanel( {
 			{ showMinHeightControl && (
 				<ToolsPanelItem
 					hasValue={ hasMinHeightValue }
-					label={ __( 'Minimum height' ) }
+					label={ __( 'Minimum height', 'kubio' ) }
 					onDeselect={ resetMinHeightValue }
 					isShownByDefault={
 						defaultControls.minHeight ?? DEFAULT_CONTROLS.minHeight
@@ -688,7 +683,7 @@ export default function DimensionsPanel( {
 					panelId={ panelId }
 				>
 					<HeightControl
-						label={ __( 'Minimum height' ) }
+						label={ __( 'Minimum height', 'kubio' ) }
 						value={ minHeightValue }
 						onChange={ setMinHeightValue }
 					/>

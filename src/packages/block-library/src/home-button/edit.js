@@ -5,12 +5,7 @@ const HomeButton = ( props ) => {
 	const { StyledElements } = props;
 	return (
 		<StyledElements.Spacing>
-			<ButtonEdit
-				{ ...props }
-				dynamicLink={ true }
-				withToolbar={ false }
-				withAlign={ true }
-			/>
+			<ButtonEdit { ...props } withToolbar={ false } withAlign={ true } />
 		</StyledElements.Spacing>
 	);
 };

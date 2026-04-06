@@ -18,7 +18,7 @@ import { KubioAI } from '@kubio/icons';
 import { WizardContent } from './components';
 import { useDispatch } from '@wordpress/data';
 import { useAIData } from '@kubio/ai';
-import { ExtraHelpBox } from './components/extra-help-box';
+
 import { kubioCloneDeep } from '@kubio/utils';
 import { BlackWizardGenerator } from './black-wizard-generator';
 import {
@@ -40,10 +40,6 @@ let autoStartBlackWizardOnboardingFinished = false;
 
 const onFinishedAutoStartBlackWizard = () => {
 	autoStartBlackWizardOnboardingFinished = false;
-	apiFetch( {
-		path: '/kubio/v1/remove-auto-start-black-wizard-flag',
-		method: 'POST',
-	} );
 };
 const Wizard = ( { onFinish, overlayClicked } ) => {
 	const [ localAIData, setLocalAIData ] = useAIData();
@@ -199,20 +195,28 @@ const Wizard = ( { onFinish, overlayClicked } ) => {
 
 	//Scroll to the first validation error you encounter when the finish button is clicked
 	const onScrollToError = () => {
+		const containerNode = ref.current;
+		if ( ! containerNode ) {
+			return;
+		}
 		const getNodeIsInViewport = ( node ) => {
 			if ( ! node ) {
-				return false;
+				return;
 			}
-			const rect = node.getBoundingClientRect();
-			const inViewport =
-				rect.top < window.innerHeight &&
-				rect.bottom > 0 &&
-				rect.left < window.innerWidth &&
-				rect.right > 0;
+			// Get the bounding rectangles of both the container and the element
+			const containerRect = containerNode.getBoundingClientRect();
+			const elementRect = node.getBoundingClientRect();
 
-			return inViewport;
+			// Check if the element is within the visible bounds of the container
+			const isVisible =
+				elementRect.top >= containerRect.top &&
+				elementRect.left >= containerRect.left &&
+				elementRect.bottom <= containerRect.bottom &&
+				elementRect.right <= containerRect.right;
+
+			return isVisible;
 		};
-		const containerNode = ref.current;
+
 		const firstErrorNode = containerNode.querySelector(
 			'.kubio-black-wizard-onboarding__control__error'
 		);

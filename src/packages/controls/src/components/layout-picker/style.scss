@@ -8,6 +8,9 @@
 	clear: both; // some theme has float left for content
 	margin-top: 0 !important;
 
+	&:has( .layout-structures--hidden) {
+		display: none !important;
+	}
 	.structures-list.is-hero {
 		display: inline-flex;
 		width: auto;
@@ -354,4 +357,12 @@
 	50% {
 		transform: translateY(calc(-100% + 240px));
 	}
+}
+
+.hero-layout-structures-close-button {
+	position: absolute;
+	right: 25px;
+	top: 25px;
+	cursor: pointer;
+	pointer-events: initial !important;
 }

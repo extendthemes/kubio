@@ -1,7 +1,10 @@
 import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { useCurrentInspectorTab } from '@kubio/inspectors';
 import { UpgradeToPro } from '@kubio/pro';
-import { showSupplementaryUpgradeToPRO, getCanShowTab } from '@kubio/utils';
+import {
+	showSupplementaryUpgradeToPRO,
+	getCanShowProNotice,
+} from '@kubio/utils';
 import { createSlotFill } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { Fragment } from '@wordpress/element';
@@ -31,7 +34,7 @@ export const UpgradeToProWithArgs = () => {
 	let canShow =
 		showSupplementaryUpgradeToPRO() || currentSidebar === 'document';
 
-	canShow = getCanShowTab( canShow, 'advanced');
+	canShow = getCanShowProNotice( canShow, currentTab );
 
 
 	if ( ! canShow ) {

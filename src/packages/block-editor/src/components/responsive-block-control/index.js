@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import classnames from 'classnames';
+import clsx from 'clsx';
 
 /**
  * WordPress dependencies
@@ -26,20 +26,20 @@ function ResponsiveBlockControl( props ) {
 		isResponsive = false,
 		defaultLabel = {
 			id: 'all',
-			label: _x( 'All', 'screen sizes', 'kubio' ),
+			label: _x( 'All', 'screen sizes' ),
 		},
 		viewports = [
 			{
 				id: 'small',
-				label: __( 'Small screens', 'kubio' ),
+				label: __( 'Small screens' ),
 			},
 			{
 				id: 'medium',
-				label: __( 'Medium screens', 'kubio' ),
+				label: __( 'Medium screens' ),
 			},
 			{
 				id: 'large',
-				label: __( 'Large screens', 'kubio' ),
+				label: __( 'Large screens' ),
 			},
 		],
 	} = props;
@@ -52,13 +52,12 @@ function ResponsiveBlockControl( props ) {
 		toggleLabel ||
 		sprintf(
 			/* translators: %s: Property value for the control (eg: margin, padding, etc.). */
-			__( 'Use the same %s on all screensizes.', 'kubio' ),
+			__( 'Use the same %s on all screen sizes.' ),
 			property
 		);
 
 	const toggleHelpText = __(
-		'Toggle between using the same value for all screen sizes or using a unique value per screen size.',
-		'kubio'
+		'Choose whether to use the same value for all screen sizes or a unique value for each screen size.'
 	);
 
 	const defaultControl = renderDefaultControl(
@@ -99,7 +98,7 @@ function ResponsiveBlockControl( props ) {
 					help={ toggleHelpText }
 				/>
 				<div
-					className={ classnames(
+					className={ clsx(
 						'block-editor-responsive-block-control__group',
 						{
 							'is-responsive': isResponsive,

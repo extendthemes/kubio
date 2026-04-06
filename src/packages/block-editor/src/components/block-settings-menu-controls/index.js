@@ -4,12 +4,9 @@
 import {
 	createSlotFill,
 	MenuGroup,
-	MenuItem,
 	__experimentalStyleProvider as StyleProvider,
 } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { pipe } from '@wordpress/compose';
-import { __ } from '@wordpress/i18n';
 
 /**
  * Internal dependencies
@@ -23,13 +20,17 @@ import { store as blockEditorStore } from '../../store';
 import BlockModeToggle from '../block-settings-menu/block-mode-toggle';
 import { ModifyContentLockMenuItem } from '../content-lock';
 import { BlockRenameControl, useBlockRename } from '../block-rename';
+import { BlockVisibilityMenuItem } from '../block-visibility';
+import { hasBlockSupport } from '@wordpress/blocks';
 
 const { Fill, Slot } = createSlotFill( 'BlockSettingsMenuControls' );
 
 const BlockSettingsMenuControlsSlot = ( {
 	fillProps,
+	//isContentOnly,
 	clientIds = null,
 	__unstableDisplayLocation,
+	canToggleSelectedBlocksVisibility,
 } ) => {
 	const { selectedBlocks, selectedClientIds, isContentOnly } = useSelect(
 		( select ) => {
@@ -37,6 +38,7 @@ const BlockSettingsMenuControlsSlot = ( {
 				getBlockNamesByClientId,
 				getSelectedBlockClientIds,
 				getBlockEditingMode,
+				getBlocksByClientId,
 			} = select( blockEditorStore );
 			const ids =
 				clientIds !== null ? clientIds : getSelectedBlockClientIds();
@@ -45,14 +47,22 @@ const BlockSettingsMenuControlsSlot = ( {
 				selectedClientIds: ids,
 				isContentOnly:
 					getBlockEditingMode( ids[ 0 ] ) === 'contentOnly',
+				canToggleSelectedBlocksVisibility: getBlocksByClientId(
+					ids
+				).every( ( block ) =>
+					hasBlockSupport( block.name, 'blockVisibility', true )
+				),
 			};
 		},
 		[ clientIds ]
 	);
 
 	const { canLock } = useBlockLock( selectedClientIds[ 0 ] );
-	const showLockButton = selectedClientIds.length === 1 && canLock  && ! isContentOnly;;
+	const showLockButton =
+		selectedClientIds.length === 1 && canLock && ! isContentOnly;
 	const showRenameButton = false; // MODIFIED IN KUBIO selectedClientIds.length === 1 && canRename;
+	const showVisibilityButton =
+		canToggleSelectedBlocksVisibility && ! isContentOnly;
 
 	// Check if current selection of blocks is Groupable or Ungroupable
 	// and pass this props down to ConvertToGroupButton.
@@ -100,25 +110,18 @@ const BlockSettingsMenuControlsSlot = ( {
 									clientId={ selectedClientIds[ 0 ] }
 								/>
 							) }
-							{ fills }
-						{ fillProps?.canMove &&
-							! fillProps?.onlyBlock &&
-							! isContentOnly && (
-								<MenuItem
-									onClick={ pipe(
-										fillProps?.onClose,
-										fillProps?.onMoveTo
-									) }
-								>
-									{ __( 'Move to' ) }
-								</MenuItem>
+							{ showVisibilityButton && (
+								<BlockVisibilityMenuItem
+									clientIds={ selectedClientIds }
+								/>
 							) }
-						{ selectedClientIds.length === 1 && (
-							<ModifyContentLockMenuItem
-								clientId={ selectedClientIds[ 0 ] }
-								onClose={ fillProps?.onClose }
-							/>
-						) }
+							{ fills }
+							{ selectedClientIds.length === 1 && (
+								<ModifyContentLockMenuItem
+									clientId={ selectedClientIds[ 0 ] }
+									onClose={ fillProps?.onClose }
+								/>
+							) }
 							{ fillProps?.count === 1 && (
 								<BlockModeToggle
 									clientId={ fillProps?.firstBlockClientId }

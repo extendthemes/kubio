@@ -59,6 +59,10 @@
 	  form.forminator-ui {
 		display: block !important;
 	  }
+
+		.wpcf7 input {
+			max-width: 100%;
+		}
 	}
 
 	.wp-block form p {

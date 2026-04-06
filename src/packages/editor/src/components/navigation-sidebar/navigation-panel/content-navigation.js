@@ -48,7 +48,10 @@ export default function ContentNavigation( { onActivateMenu, activeMenu } ) {
 				title: __( 'Categories', 'kubio' ),
 			},
 			...( window?.kubioEditSiteSettings?.postTypes.filter(
-				( postType ) => postType.entity !== 'kubio_section'
+				( postType ) =>
+					postType.entity !== 'kubio_section' &&
+					postType.entity !== 'product' &&
+					! postType?.entity?.includes?.( 'kubio' )
 			) || [] ),
 		],
 		[]

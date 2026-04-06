@@ -21,12 +21,12 @@ const Industry = ( {
 		getSiteContextValue( 'industry', null )
 	);
 
-	const { websiteLanguage } = useGetLanguage( {
+	useGetLanguage( {
 		getSiteContextValue,
 		updateLocalAIDataPath,
 	} );
 
-	const { websiteType } = useGetWebsiteType( {
+	useGetWebsiteType( {
 		getSiteContextValue,
 		updateLocalAIDataPath,
 	} );

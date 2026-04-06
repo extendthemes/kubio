@@ -1,0 +1,90 @@
+@import './mixins';
+
+/** Loaded by themes */
+
+/** wp6.9 fixes*/
+.has-fit-text.wp-block-paragraph,
+.has-fit-text.wp-block-heading {
+	max-width:100%;
+	overflow: hidden;
+
+}
+
+h1.has-fit-text.wp-block-heading {
+	line-height: 4rem
+}
+h2.has-fit-text.wp-block-heading {
+	line-height: 3rem;
+}
+
+h3.has-fit-text.wp-block-heading {
+	line-height: 2.25rem
+}
+
+h4.has-fit-text.wp-block-heading {
+	line-height: 1.75rem;
+}
+h5.has-fit-text.wp-block-heading {
+	line-height: 1.5rem
+}
+h6.has-fit-text.wp-block-heading {
+	line-height: 1.25rem
+}
+p.has-fit-text.wp-block-paragraph {
+	line-height: 1.5rem;
+}
+/*end*/
+/** wp7.0 fixes start*/
+
+
+:where(.control-panel-colibri_panel),
+:where(.kubio-customizer-panel),
+:where(.el-popover),
+:where(.add-elements-base-panel-container),
+:where(.el-color-picker__panel),
+:where(.wp-full-overlay-sidebar #colibri-main-section-content) {
+	@include wp7-css-vars-resetter-css--theme;
+
+	@include wp7-inputs-resetter-css--theme;
+}
+
+
+/**
+reset buttons style
+ */
+.wp-core-ui {
+	:where(.control-panel-colibri_panel),
+	:where(.kubio-customizer-panel),
+	:where(.el-popover),
+	:where(.add-elements-base-panel-container),
+	:where(.el-color-picker__panel),
+	:where(.wp-full-overlay-sidebar #colibri-main-section-content) {
+		@include wp7-buttons-resetter-css--theme;
+
+	}
+}
+
+
+body:not(#extra-1):not(#extra-2) {
+	.kubio-customizer-panel.control-section,
+	.control-section-colibri_section.control-section {
+		.accordion-section-title:focus:after,
+		.accordion-section-title:hover:after,
+		&.open .accordion-section-title:after,
+		&:hover > .accordion-section-title:after,
+		.accordion-section-title:focus:after,
+		.accordion-section-title:hover:after,
+		&.open .accordion-section-title:after,
+		&:hover > .accordion-section-title:after {
+			color: #2271b1
+		}
+	}
+}
+.control-section-colibri_section {
+	.accordion-section-title:not(#extra-1):not(#extra-2) {
+		color: #000;
+	}
+}
+
+
+/*end*/

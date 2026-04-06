@@ -5,7 +5,7 @@ import {
 	useGlobalSessionProp,
 } from '@kubio/editor-data';
 import { useSiteLogoImages } from '@kubio/global-data';
-import { getBackendData } from '@kubio/utils';
+import { getBackendData, kubioCloneDeep } from '@kubio/utils';
 import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
@@ -180,10 +180,14 @@ export const AIDataProvider = ( { children } ) => {
 	const setData = useCallback(
 		( updates, path = null ) => {
 			setLocalData( ( prevData ) => {
-				const next = cloneDeep( updates );
+				const next = kubioCloneDeep( updates );
 
 				if ( path ) {
-					const newValue = set( cloneDeep( prevData ), path, next );
+					const newValue = set(
+						kubioCloneDeep( prevData ),
+						path,
+						next
+					);
 					stateRef.current = newValue;
 					return newValue;
 				}

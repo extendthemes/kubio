@@ -5,6 +5,7 @@ import { ExperimentalBlockCanvas } from './components/block-canvas';
 import { useBlockEditingMode } from './components/block-editing-mode';
 import BlockInfo from './components/block-info-slot-fill';
 import { LayoutStyle } from './components/block-list/layout';
+import BlockManager from './components/block-manager';
 import BlockQuickNavigation from './components/block-quick-navigation';
 import { BlockRemovalWarningModal } from './components/block-removal-warning-modal';
 import DimensionsTool from './components/dimensions-tool';
@@ -24,7 +25,11 @@ import { PrivateRichText } from './components/rich-text/';
 import { usesContextKey } from './components/rich-text/format-edit';
 import { getRichTextValues } from './components/rich-text/get-rich-text-values';
 import { useFlashEditableBlocks } from './components/use-flash-editable-blocks';
-import { 	setBackgroundStyleDefaults, useLayoutClasses, useLayoutStyles } from './hooks';
+import {
+	setBackgroundStyleDefaults,
+	useLayoutClasses,
+	useLayoutStyles,
+} from './hooks';
 import { cleanEmptyObject, useStyleOverride } from './hooks/utils';
 import { lock, unlock } from './lock-unlock';
 import { useCanBlockToolbarBeFocused } from './utils/use-can-block-toolbar-be-focused';
@@ -36,12 +41,22 @@ import { PrivatePublishDateTimePicker } from './components/publish-date-time-pic
 import useSpacingSizes from './components/spacing-sizes-control/hooks/use-spacing-sizes';
 import TextAlignmentControl from './components/text-alignment-control';
 import { requiresWrapperOnCopy } from './components/writing-flow/utils';
+import CommentIconSlotFill from './components/collab/block-comment-icon-slot';
+import CommentIconToolbarSlotFill from './components/collab/block-comment-icon-toolbar-slot';
+import HTMLElementControl from './components/html-element-control';
+import {
+	useBlockElementRef,
+	useBlockElement,
+} from './components/block-list/use-block-props/use-block-refs';
+
 import {
 	globalStylesDataKey,
 	reusableBlocksSelectKey,
 	selectBlockPatternsKey,
 	globalStylesLinksDataKey,
 	sectionRootClientIdKey,
+	mediaEditKey,
+	essentialFormatKey,
 } from './store/private-keys';
 import TabbedSidebar from './components/tabbed-sidebar';
 /**
@@ -64,6 +79,7 @@ lock( experiments, {
 	useStyleOverride,
 	BlockQuickNavigation,
 	LayoutStyle,
+	BlockManager,
 	BlockRemovalWarningModal,
 	useLayoutClasses,
 	useLayoutStyles,
@@ -75,6 +91,7 @@ lock( experiments, {
 	useReusableBlocksRenameHint,
 	usesContextKey,
 	useFlashEditableBlocks,
+	HTMLElementControl,
 	globalStylesDataKey,
 	globalStylesLinksDataKey,
 	selectBlockPatternsKey,
@@ -89,6 +106,12 @@ lock( experiments, {
 	useBlockEditingMode,
 	setBackgroundStyleDefaults,
 	sectionRootClientIdKey,
+	CommentIconSlotFill,
+	CommentIconToolbarSlotFill,
+	mediaEditKey,
+	essentialFormatKey,
+	useBlockElement,
+	useBlockElementRef,
 } );
 
 const privateApis = experiments;

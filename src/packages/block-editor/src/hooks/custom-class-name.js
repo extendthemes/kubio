@@ -50,14 +50,14 @@ function CustomClassNameControlsPure( { className, setAttributes } ) {
 				__nextHasNoMarginBottom
 				__next40pxDefaultSize
 				autoComplete="off"
-				label={ __( 'Additional CSS class(es)', 'kubio' ) }
+				label={ __( 'Additional CSS class(es)' ) }
 				value={ className || '' }
 				onChange={ ( nextValue ) => {
 					setAttributes( {
 						className: nextValue !== '' ? nextValue : undefined,
 					} );
 				} }
-				help={ __( 'Separate multiple classes with spaces.', 'kubio' ) }
+				help={ __( 'Separate multiple classes with spaces.' ) }
 			/>
 		</InspectorControls>
 	);
@@ -123,7 +123,8 @@ export function addTransforms( result, source, index, results ) {
 	// if source N does not exists we do nothing.
 	if ( source[ index ] ) {
 		const originClassName = source[ index ]?.attributes.className;
-		if ( originClassName ) {
+		// Avoid overriding classes if the transformed block already includes them.
+		if ( originClassName && result.attributes.className === undefined ) {
 			return {
 				...result,
 				attributes: {
@@ -145,5 +146,10 @@ addFilter(
 addFilter(
 	'blocks.switchToBlockType.transformedBlock',
 	'core/color/addTransforms',
+	addTransforms
+);
+addFilter(
+	'blocks.switchToBlockType.transformedBlock',
+	'core/customClassName/addTransforms',
 	addTransforms
 );

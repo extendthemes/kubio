@@ -4,25 +4,5 @@
     "author": "Extend Themes",
     "license": "GPL-3.0-or-later",
     "main": "build/index.js",
-    "module": "build-module/index.js",
-    "dependencies": {
-        "@kubio/block-library": "file:../block-library",
-        "@kubio/constants": "file:../constants",
-        "@kubio/core": "file:../core",
-        "@kubio/global-data": "file:../global-data",
-        "@kubio/log": "file:../log",
-        "@kubio/style-manager": "file:../style-manager",
-        "@kubio/utils": "file:../utils"
-    },
-    "devDependencies": {
-        "@wordpress/api-fetch": "7.8.2",
-        "@wordpress/blocks": "13.8.4",
-        "@wordpress/data": "10.8.3",
-        "@wordpress/url": "4.8.1",
-        "axios": "1.6.0",
-        "hash-sum": "^2.0.0",
-        "lodash": "4.17.21",
-        "shortid": "^2.2.15",
-        "tinycolor2": "^1.4.1"
-    }
+    "module": "build-module/index.js"
 }

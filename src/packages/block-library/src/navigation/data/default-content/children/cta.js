@@ -12,20 +12,6 @@ const ctaDefault = () => {
 	const newAttributes = _.merge(
 		{
 			text: __( 'Start Now!', 'kubio' ),
-			kubio: {
-				style: {
-					descendants: {
-						link: {
-							margin: {
-								left: {
-									unit: 'px',
-									value: 10,
-								},
-							},
-						},
-					},
-				},
-			},
 		},
 		attributes
 	);

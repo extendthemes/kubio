@@ -10,10 +10,11 @@ import { parse as grammarParse } from '@wordpress/block-serialization-default-pa
 import { selectBlockPatternsKey } from './private-keys';
 import { unlock } from '../lock-unlock';
 import { STORE_NAME } from './constants';
-import {transformTemplateToBlock} from "@kubio/utils";
+import { transformTemplateToBlock } from '@kubio/utils';
+import { getSectionRootClientId } from './private-selectors';
 
 export const withRootClientIdOptionKey = Symbol( 'withRootClientId' );
-
+export const isFiltered = Symbol( 'isFiltered' );
 const parsedPatternCache = new WeakMap();
 const grammarMapCache = new WeakMap();
 
@@ -48,18 +49,17 @@ export function getParsedPattern( pattern ) {
 }
 
 export function getGrammar( pattern ) {
-	let grammarMap = grammarMapCache.get( pattern );
+	const grammarMap = grammarMapCache.get( pattern );
 	if ( ! grammarMap ) {
 		let grammarMap = [];
 
-		if(pattern.isGutentagPattern) {
-			if(pattern?.isProOnFree) {
-				grammarMap = []
+		if ( pattern.isGutentagPattern ) {
+			if ( pattern?.isProOnFree ) {
+				grammarMap = [];
 			} else {
-				let block = transformTemplateToBlock(pattern.content);
-				grammarMap = [block]
+				const block = transformTemplateToBlock( pattern.content );
+				grammarMap = [ block ];
 			}
-
 		} else {
 			grammarMap = grammarParse( pattern.content );
 		}
@@ -124,12 +124,15 @@ export const getAllPatternsDependants = ( select ) => ( state ) => {
 	];
 };
 
-export function getInsertBlockTypeDependants( state, rootClientId ) {
-	return [
-		state.blockListSettings[ rootClientId ],
-		state.blocks.byClientId.get( rootClientId ),
-		state.settings.allowedBlockTypes,
-		state.settings.templateLock,
-		state.blockEditingModes,
-	];
-}
+export const getInsertBlockTypeDependants =
+	( select ) => ( state, rootClientId ) => {
+		return [
+			state.blockListSettings[ rootClientId ],
+			state.blocks.byClientId.get( rootClientId ),
+			state.settings.allowedBlockTypes,
+			state.settings.templateLock,
+			state.blockEditingModes,
+			select( STORE_NAME ).__unstableGetEditorMode( state ),
+			getSectionRootClientId( state ),
+		];
+	};

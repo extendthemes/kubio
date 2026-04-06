@@ -10,10 +10,7 @@ import { useCallback } from '@wordpress/element';
  */
 import { store as blockEditorStore } from '../../store';
 import { cleanEmptyObject } from '../../hooks/utils';
-import {
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from '../global-styles/utils';
+
 import { useUIVersion } from '@kubio/core-hooks';
 
 export default function BlockSupportToolsPanel( { children, group, label } ) {
@@ -65,8 +62,6 @@ export default function BlockSupportToolsPanel( { children, group, label } ) {
 		]
 	);
 
-	const { uiVersion } = useUIVersion();
-
 	return (
 		<ToolsPanel
 			className={ `${ group }-block-support-panel` }
@@ -78,11 +73,6 @@ export default function BlockSupportToolsPanel( { children, group, label } ) {
 			shouldRenderPlaceholderItems={ true } // Required to maintain fills ordering.
 			__experimentalFirstVisibleItemClass="first"
 			__experimentalLastVisibleItemClass="last"
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			{ children }
 		</ToolsPanel>

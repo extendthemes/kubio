@@ -9,12 +9,18 @@ import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { AIDataProvider } from '@kubio/ai';
 import { KubioGlobalDataContextProvider } from '@kubio/global-data';
 import { GlobalStylesProvider } from '@kubio/wp-global-styles';
-import { BlockBreadcrumb, BlockContextProvider } from '@wordpress/block-editor';
+import {
+	BlockBreadcrumb,
+	BlockContextProvider,
+	ToolsPanelContext,
+} from '@wordpress/block-editor';
 import { Popover, SlotFillProvider } from '@wordpress/components';
 import { compose, createHigherOrderComponent, pure } from '@wordpress/compose';
 import { EntityProvider } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { WpmlTranslateModal } from '../multilanguage';
+import { FrontPageRevertNotice } from '../front-page-revert-popup';
+
 import {
 	EditorNotices,
 	store as editorStore,
@@ -72,6 +78,7 @@ import {
 } from '../ai';
 import { AI_IN_PRO } from '@kubio/utils';
 import InitialSectionAction from './initial-section-action';
+import { GuestAiGeneratedSitesEditor } from '../guest-ai-generated-sites-editor';
 
 const interfaceLabels = {
 	secondarySidebar: __( 'Block Library', 'kubio' ),
@@ -345,7 +352,7 @@ function Editor( props ) {
 		return {
 			...page?.context,
 			queryContext: [
-				page?.context?.queryContext,
+				page?.context?.queryContext || { page: 1 },
 				( newQueryContext ) =>
 					setPage( {
 						...page,
@@ -389,7 +396,14 @@ function Editor( props ) {
 	} );
 
 	const { createErrorNotice } = useDispatch( 'core/notices' );
+	const [ classicThemeIframeRefreshKey, setClassicThemeIframeRefreshKey ] =
+		useState( 1 );
 
+	//use this hack to reload the iframe to have fewer side effects even if it's uglier
+	//is usefull for siteleads integration on non fse themes to refresh the iframe when changes to the widget is made
+	top.kubioOnReloadClassicThemeIframeContent = () => {
+		setClassicThemeIframeRefreshKey( Math.random() );
+	};
 	function onPluginAreaError( name ) {
 		createErrorNotice(
 			sprintf(
@@ -521,78 +535,87 @@ function Editor( props ) {
 				<KubioGlobalDataContextProvider>
 					<HoveredSectionProvider>
 						<GlobalStylesProvider>
-							<BlockContextProvider value={ blockContext }>
-								<GlobalStylesRenderer />
-								<KeyboardShortcuts.Register />
-								<SidebarComplementaryAreaFills />
-								<BlackWizardSkeleton>
-									<BlackWizardOnboarding />
-									<EditorAiPostGenerateInterface />
-									<InterfaceSkeleton
-										labels={ interfaceLabels }
-										drawer={ <NavigationSidebar /> }
-										sidebar={ sidebar }
-										secondarySidebar={ secondarySidebar }
-										header={
-											<Header
-												openEntitiesSavedStates={
-													openEntitiesSavedStates
-												}
-											/>
-										}
-										notices={ <EditorSnackbars /> }
-										content={
-											<>
-												<EditorNotices />
-												{ isFSETemplate && (
-													<FSEThemeBlockEditor />
-												) }
-												{ ! isFSETemplate && (
-													<ClassicThemeBlockEditor />
-												) }
-												<KeyboardShortcuts
+							<ToolsPanelContext>
+								<BlockContextProvider value={ blockContext }>
+									<GlobalStylesRenderer />
+									<KeyboardShortcuts.Register />
+									<SidebarComplementaryAreaFills />
+									<BlackWizardSkeleton>
+										<BlackWizardOnboarding />
+										<EditorAiPostGenerateInterface />
+										<InterfaceSkeleton
+											labels={ interfaceLabels }
+											drawer={ <NavigationSidebar /> }
+											sidebar={ sidebar }
+											secondarySidebar={
+												secondarySidebar
+											}
+											header={
+												<Header
 													openEntitiesSavedStates={
 														openEntitiesSavedStates
 													}
 												/>
-												<div
-													id={
-														'kubio-toolbar-boundary'
-													}
-												/>
-											</>
-										}
-										actions={
-											<>
-												<EntitiesSavedStates
-													isOpen={
-														isEntitiesSavedStatesOpen
-													}
-													close={
-														closeEntitiesSavedStates
-													}
-												/>
-											</>
-										}
-										footer={ <BlockBreadcrumb /> }
-									/>
-								</BlackWizardSkeleton>
-								{ createPortal(
-									<div className="kubio-popover-slot-container">
-										<Popover.Slot />
-										<Popover.Slot name="kubio-popover-slot" />
-									</div>,
-									document.body
-								) }
-								<PluginArea onError={ onPluginAreaError } />
-								<AIPageGenerator />
-								<InitialSectionAction />
-							</BlockContextProvider>
+											}
+											notices={ <EditorSnackbars /> }
+											content={
+												<>
+													<EditorNotices />
+													{ isFSETemplate && (
+														<FSEThemeBlockEditor />
+													) }
+													{ ! isFSETemplate && (
+														<ClassicThemeBlockEditor
+															key={
+																classicThemeIframeRefreshKey
+															}
+														/>
+													) }
+													<KeyboardShortcuts
+														openEntitiesSavedStates={
+															openEntitiesSavedStates
+														}
+													/>
+													<div
+														id={
+															'kubio-toolbar-boundary'
+														}
+													/>
+												</>
+											}
+											actions={
+												<>
+													<EntitiesSavedStates
+														isOpen={
+															isEntitiesSavedStatesOpen
+														}
+														close={
+															closeEntitiesSavedStates
+														}
+													/>
+												</>
+											}
+											footer={ <BlockBreadcrumb /> }
+										/>
+									</BlackWizardSkeleton>
+									{ createPortal(
+										<div className="kubio-popover-slot-container">
+											<Popover.Slot />
+											<Popover.Slot name="kubio-popover-slot" />
+										</div>,
+										document.body
+									) }
+									<PluginArea onError={ onPluginAreaError } />
+									<AIPageGenerator />
+									<InitialSectionAction />
+								</BlockContextProvider>
+							</ToolsPanelContext>
 						</GlobalStylesProvider>
 					</HoveredSectionProvider>
 				</KubioGlobalDataContextProvider>
 				<EmptyPageChecker />
 				<AIFromGetStarted enabled={ startGeneratingAIFrontPage } />
+				<GuestAiGeneratedSitesEditor />
 			</AIDataProvider>
 		</KubioEditorStateProvider>
 	);
@@ -641,6 +664,7 @@ function Editor( props ) {
 						/>
 						{ AI_IN_PRO && <CommercialFlowModal /> }
 						<WpmlTranslateModal />
+						<FrontPageRevertNotice />
 					</>
 				) }
 				{ startWithAIFrontPage && <StartWithAIFrontPage /> }

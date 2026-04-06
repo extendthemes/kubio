@@ -42,6 +42,7 @@
 @import "./alert/style";
 @import "./kubio-popup/style.scss";
 @import "./wizard/style.scss";
+@import './wrapped/recommendations/editor';
 
 .c-components-units-list {
 	float: right;
@@ -135,6 +136,9 @@
 		.kubio-popover-options-button__options-wrapper {
 			justify-content: flex-end;
 		}
+	}
+	.kubio-popover-options-button__options-button {
+		display: flex;
 	}
 }
 

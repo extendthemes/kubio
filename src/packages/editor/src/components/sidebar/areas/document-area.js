@@ -10,6 +10,7 @@ import GeneralSettingsArea from './general-settings';
 import MenusSettingsArea from './menus-settings';
 import PageSettingsArea from './page-settings';
 import { StylePresetsArea } from './style-presets';
+import ContactSettingsArea from './contact-settings';
 
 export default function DocumentArea( {
 	beforeSectionsList,
@@ -49,6 +50,7 @@ export default function DocumentArea( {
 
 			<GeneralSettingsArea parentAreaIdentifier={ 'document' } />
 			<MenusSettingsArea parentAreaIdentifier={ 'document' } />
+			<ContactSettingsArea parentAreaIdentifier={ 'document' } />
 			{ afterSectionsList }
 		</SidebarArea>
 	);

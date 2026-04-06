@@ -1,7 +1,7 @@
 import { BlockControls } from '@wordpress/block-editor';
 import { ToolbarButton, ToolbarGroup } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { edit } from '@wordpress/icons';
+import { pencil } from '@wordpress/icons';
 
 const LoopItemToolbar = ( {
 	isEditingTemplate,
@@ -24,7 +24,7 @@ const LoopItemToolbar = ( {
 		<BlockControls>
 			<ToolbarGroup>
 				<ToolbarButton
-					icon={ edit }
+					icon={ pencil }
 					label={ label }
 					onClick={ onClick }
 				/>

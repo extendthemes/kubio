@@ -2,7 +2,8 @@
  * WordPress dependencies
  */
 import {
-	__experimentalBorderBoxControl as BorderBoxControl,
+	BorderBoxControl as NewBorderBoxControl,
+	__experimentalBorderBoxControl as ExperimentalBorderBoxControl,
 	__experimentalHasSplitBorders as hasSplitBorders,
 	__experimentalIsDefinedBorder as isDefinedBorder,
 	__experimentalToolsPanel as ToolsPanel,
@@ -18,16 +19,13 @@ import { __ } from '@wordpress/i18n';
  */
 import BorderRadiusControl from '../border-radius-control';
 import { useColorsPerOrigin } from './hooks';
-import {
-	getValueFromVariable,
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from './utils';
+import { getValueFromVariable } from './utils';
 import { setImmutably } from '../../utils/object';
 import { useBorderPanelLabel } from '../../hooks/border';
 import { ShadowPopover, useShadowPresets } from './shadow-panel-components';
 import { useUIVersion } from '@kubio/core-hooks';
 
+const BorderBoxControl = NewBorderBoxControl || ExperimentalBorderBoxControl;
 export function useHasBorderPanel( settings ) {
 	const controls = Object.values( useHasBorderPanelControls( settings ) );
 	return controls.some( Boolean );
@@ -79,19 +77,8 @@ function BorderToolsPanel( {
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
-
 	return (
-		<ToolsPanel
-			label={ label }
-			resetAll={ resetAll }
-			panelId={ panelId }
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
-		>
+		<ToolsPanel label={ label } resetAll={ resetAll } panelId={ panelId }>
 			{ children }
 		</ToolsPanel>
 	);
@@ -308,13 +295,11 @@ export default function BorderPanel( {
 						</BaseControl.VisualLabel>
 					) : null }
 
-					<ItemGroup isBordered isSeparated>
-						<ShadowPopover
-							shadow={ shadow }
-							onShadowChange={ setShadow }
-							settings={ settings }
-						/>
-					</ItemGroup>
+					<ShadowPopover
+						shadow={ shadow }
+						onShadowChange={ setShadow }
+						settings={ settings }
+					/>
 				</ToolsPanelItem>
 			) }
 		</Wrapper>

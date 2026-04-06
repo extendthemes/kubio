@@ -19,7 +19,7 @@ import {
 	Button,
 	privateApis as componentsPrivateApis,
 } from '@wordpress/components';
-import { useCallback } from '@wordpress/element';
+import { useCallback, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
@@ -27,11 +27,10 @@ import { __, sprintf } from '@wordpress/i18n';
  */
 import ColorGradientControl from '../colors-gradients/control';
 import { useColorsPerOrigin, useGradientsPerOrigin } from './hooks';
-import { getValueFromVariable, useToolsPanelDropdownMenuProps, 	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1, } from './utils';
+import { getValueFromVariable } from './utils';
 import { setImmutably } from '../../utils/object';
 import { unlock } from '../../lock-unlock';
-import { useUIVersion } from '@kubio/core-hooks';
+import { reset as resetIcon } from '@wordpress/icons';
 
 export function useHasColorPanel( settings ) {
 	const hasTextPanel = useHasTextPanel( settings );
@@ -123,11 +122,9 @@ function ColorToolsPanel( {
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
-
 	return (
 		<ToolsPanel
-			label={ __( 'Elements' ) }
+			label={ __( 'Elements', 'kubio' ) }
 			resetAll={ resetAll }
 			panelId={ panelId }
 			hasInnerWrapper
@@ -135,11 +132,6 @@ function ColorToolsPanel( {
 			className="color-block-support-panel"
 			__experimentalFirstVisibleItemClass="first"
 			__experimentalLastVisibleItemClass="last"
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			<div className="color-block-support-panel__inner-wrapper">
 				{ children }
@@ -161,6 +153,8 @@ const popoverProps = {
 	placement: 'left-start',
 	offset: 36,
 	shift: true,
+	flip: true,
+	resize: false,
 };
 
 const { Tabs } = unlock( componentsPrivateApis );
@@ -174,10 +168,7 @@ const LabeledColorIndicators = ( { indicators, label } ) => (
 				</Flex>
 			) ) }
 		</ZStack>
-		<FlexItem
-			className="block-editor-panel-color-gradient-settings__color-name"
-			title={ label }
-		>
+		<FlexItem className="block-editor-panel-color-gradient-settings__color-name">
 			{ label }
 		</FlexItem>
 	</HStack>
@@ -218,6 +209,7 @@ function ColorPanelDropdown( {
 } ) {
 	const currentTab = tabs.find( ( tab ) => tab.userValue !== undefined );
 	const { key: firstTabKey, ...firstTab } = tabs[ 0 ] ?? {};
+	const colorGradientDropdownButtonRef = useRef( undefined );
 	return (
 		<ToolsPanelItem
 			className="block-editor-tools-panel-color-gradient-settings__item"
@@ -238,24 +230,35 @@ function ColorPanelDropdown( {
 							{ 'is-open': isOpen }
 						),
 						'aria-expanded': isOpen,
-						'aria-label': sprintf(
-							/* translators: %s is the type of color property, e.g., "background" */
-							__( 'Color %s styles' ),
-							label
-						),
+						ref: colorGradientDropdownButtonRef,
 					};
 
 					return (
-						<Button
-							// TODO: Switch to `true` (40px size) if possible
-							__next40pxDefaultSize={ false }
-							{ ...toggleProps }
-						>
-							<LabeledColorIndicators
-								indicators={ indicators }
-								label={ label }
-							/>
-						</Button>
+						<>
+							<Button { ...toggleProps } __next40pxDefaultSize>
+								<LabeledColorIndicators
+									indicators={ indicators }
+									label={ label }
+								/>
+							</Button>
+							{ hasValue() && (
+								<Button
+									__next40pxDefaultSize
+									label={ __( 'Reset', 'kubio' ) }
+									className="block-editor-panel-color-gradient-settings__reset"
+									size="small"
+									icon={ resetIcon }
+									onClick={ () => {
+										resetValue();
+										if ( isOpen ) {
+											onToggle();
+										}
+										// Return focus to parent button
+										colorGradientDropdownButtonRef.current?.focus();
+									} }
+								/>
+							) }
+						</>
 					);
 				} }
 				renderContent={ () => (
@@ -460,47 +463,47 @@ export default function ColorPanel( {
 	const elements = [
 		{
 			name: 'caption',
-			label: __( 'Captions' ),
+			label: __( 'Captions', 'kubio' ),
 			showPanel: useHasCaptionPanel( settings ),
 		},
 		{
 			name: 'button',
-			label: __( 'Button' ),
+			label: __( 'Button', 'kubio' ),
 			showPanel: useHasButtonPanel( settings ),
 		},
 		{
 			name: 'heading',
-			label: __( 'Heading' ),
+			label: __( 'Heading', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 		{
 			name: 'h1',
-			label: __( 'H1' ),
+			label: __( 'H1', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 		{
 			name: 'h2',
-			label: __( 'H2' ),
+			label: __( 'H2', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 		{
 			name: 'h3',
-			label: __( 'H3' ),
+			label: __( 'H3', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 		{
 			name: 'h4',
-			label: __( 'H4' ),
+			label: __( 'H4', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 		{
 			name: 'h5',
-			label: __( 'H5' ),
+			label: __( 'H5', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 		{
 			name: 'h6',
-			label: __( 'H6' ),
+			label: __( 'H6', 'kubio' ),
 			showPanel: useHasHeadingPanel( settings ),
 		},
 	];
@@ -534,7 +537,7 @@ export default function ColorPanel( {
 	const items = [
 		showTextPanel && {
 			key: 'text',
-			label: __( 'Text' ),
+			label: __( 'Text', 'kubio' ),
 			hasValue: hasTextColor,
 			resetValue: resetTextColor,
 			isShownByDefault: defaultControls.text,
@@ -542,7 +545,7 @@ export default function ColorPanel( {
 			tabs: [
 				{
 					key: 'text',
-					label: __( 'Text' ),
+					label: __( 'Text', 'kubio' ),
 					inheritedValue: textColor,
 					setValue: setTextColor,
 					userValue: userTextColor,
@@ -551,7 +554,7 @@ export default function ColorPanel( {
 		},
 		showBackgroundPanel && {
 			key: 'background',
-			label: __( 'Background' ),
+			label: __( 'Background', 'kubio' ),
 			hasValue: hasBackground,
 			resetValue: resetBackground,
 			isShownByDefault: defaultControls.background,
@@ -559,14 +562,14 @@ export default function ColorPanel( {
 			tabs: [
 				hasSolidColors && {
 					key: 'background',
-					label: __( 'Color' ),
+					label: __( 'Color', 'kubio' ),
 					inheritedValue: backgroundColor,
 					setValue: setBackgroundColor,
 					userValue: userBackgroundColor,
 				},
 				hasGradientColors && {
 					key: 'gradient',
-					label: __( 'Gradient' ),
+					label: __( 'Gradient', 'kubio' ),
 					inheritedValue: gradient,
 					setValue: setGradient,
 					userValue: userGradient,
@@ -576,7 +579,7 @@ export default function ColorPanel( {
 		},
 		showLinkPanel && {
 			key: 'link',
-			label: __( 'Link' ),
+			label: __( 'Link', 'kubio' ),
 			hasValue: hasLink,
 			resetValue: resetLink,
 			isShownByDefault: defaultControls.link,
@@ -584,14 +587,14 @@ export default function ColorPanel( {
 			tabs: [
 				{
 					key: 'link',
-					label: __( 'Default' ),
+					label: __( 'Default', 'kubio' ),
 					inheritedValue: linkColor,
 					setValue: setLinkColor,
 					userValue: userLinkColor,
 				},
 				{
 					key: 'hover',
-					label: __( 'Hover' ),
+					label: __( 'Hover', 'kubio' ),
 					inheritedValue: hoverLinkColor,
 					setValue: setHoverLinkColor,
 					userValue: userHoverLinkColor,
@@ -693,7 +696,7 @@ export default function ColorPanel( {
 				hasSolidColors &&
 					supportsTextColor && {
 						key: 'text',
-						label: __( 'Text' ),
+						label: __( 'Text', 'kubio' ),
 						inheritedValue: elementTextColor,
 						setValue: setElementTextColor,
 						userValue: elementTextUserColor,
@@ -701,7 +704,7 @@ export default function ColorPanel( {
 				hasSolidColors &&
 					supportsBackground && {
 						key: 'background',
-						label: __( 'Background' ),
+						label: __( 'Background', 'kubio' ),
 						inheritedValue: elementBackgroundColor,
 						setValue: setElementBackgroundColor,
 						userValue: elementBackgroundUserColor,
@@ -709,7 +712,7 @@ export default function ColorPanel( {
 				hasGradientColors &&
 					supportsBackground && {
 						key: 'gradient',
-						label: __( 'Gradient' ),
+						label: __( 'Gradient', 'kubio' ),
 						inheritedValue: elementGradient,
 						setValue: setElementGradient,
 						userValue: elementGradientUserColor,

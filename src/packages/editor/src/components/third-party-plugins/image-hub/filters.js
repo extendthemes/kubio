@@ -1,0 +1,1 @@
+import './media-picker-filter';

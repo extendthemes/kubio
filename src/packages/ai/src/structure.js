@@ -7,7 +7,7 @@ import {
 } from '@kubio/constants';
 import { applyFilters } from '@wordpress/hooks';
 import { Log } from '@kubio/log';
-import { refreshBlockStyleRefs } from '@kubio/utils';
+import { kubioCloneDeep, refreshBlockStyleRefs } from '@kubio/utils';
 import { __ } from '@wordpress/i18n';
 import _, {
 	cloneDeep,
@@ -187,7 +187,7 @@ const getPageHederTemplate = (
 			null
 		);
 
-		bodyStyle = cloneDeep(
+		bodyStyle = kubioCloneDeep(
 			get(
 				pattern,
 				[
@@ -209,10 +209,10 @@ const getPageHederTemplate = (
 	}
 
 	const sections = template[ 2 ];
-	const navigation = cloneDeep(
+	const navigation = kubioCloneDeep(
 		sections.find( ( section ) => section[ 0 ] === blockNames.NAVIGATION )
 	);
-	const hero = cloneDeep(
+	const hero = kubioCloneDeep(
 		sections.find( ( section ) => section[ 0 ] === blockNames.HERO )
 	);
 
@@ -445,7 +445,7 @@ const fillElementContent = async (
 	contexts = {}
 ) => {
 	const customSetter = getCustomContentSetter( elementStructure.name );
-
+	const { contentFromAiStructureId } = contexts;
 	if ( customSetter ) {
 		await customSetter(
 			sectionTemplate,
@@ -460,7 +460,23 @@ const fillElementContent = async (
 			elementContent
 		);
 	}
-
+	const shouldAddAiId = applyFilters(
+		'kubio.ai.contentFromAiStructureId',
+		false
+	);
+	if ( shouldAddAiId && contentFromAiStructureId ) {
+		sectionTemplate = set(
+			sectionTemplate,
+			[
+				...elementStructure.path,
+				1,
+				'kubioAI',
+				'meta',
+				'contentFromAiStructureId',
+			],
+			contentFromAiStructureId
+		);
+	}
 	const keysToStore = [ 'words', 'chars' ];
 
 	for ( const key of keysToStore ) {
@@ -483,19 +499,36 @@ const fillElementContent = async (
 	return elementContent;
 	// return true;
 };
-
+//because when we regenerate the ai structure in case some section changed the random parts of the id changes, but
+//most likely only one section changed the others do not regeneration so we remove the random numbers from the id
+//and this will mean that if you generate multiple times the ai structure of section the same ids will be present
+//name-random-random-index
+const getElementIdWithoutRandom = ( element ) => {
+	const idParts = element.id.split( '-' );
+	if ( idParts.length !== 4 ) {
+		return null;
+	}
+	const indexId = `${ idParts[ 0 ] }-${ idParts[ 3 ] }`;
+	return indexId;
+};
 const pickStructureElements = ( structure ) => {
 	const elements = {};
-
+	const elementsByIndexId = {};
 	structure.forEach( ( column ) => {
 		column.elements.forEach( ( element ) => {
-			elements[ element.id ] = {
-				...element,
-				columnContext: column.context,
-			};
+			const elementData = { ...element, columnContext: column.context };
+			elements[ element.id ] = elementData;
+
+			const indexId = getElementIdWithoutRandom( element );
+			if ( indexId ) {
+				elementsByIndexId[ indexId ] = {
+					...elementData,
+					indexId,
+				};
+			}
 		} );
 	} );
-	return elements;
+	return { elements, elementsByIndexId };
 };
 
 const fillSectionContent = async ( {
@@ -508,18 +541,38 @@ const fillSectionContent = async ( {
 	summary = '',
 	siteContext,
 	pageContext,
+	useElementIdWithoutRandom = false,
+	shouldUpdateAnchorAndName = true,
 } ) => {
-	const promises = [];
-	const elements = pickStructureElements( structure );
+	const originalSectionTemplate = kubioCloneDeep( sectionTemplate );
+	let promises = [];
+	const { elements, elementsByIndexId } = pickStructureElements( structure );
 
-	const generatedElements = [];
+	let generatedElements = [];
 	const sectionHash = shortid.generate();
+
 	try {
 		for ( let index = 0; index < data.length; index++ ) {
 			const item = data[ index ];
 
-			const element = elements[ item.id ];
+			let element = elements[ item.id ];
 
+			//if no element was found with that id try to use the order of the element instead
+			if ( ! element && useElementIdWithoutRandom ) {
+				element = elements[ item.id ];
+				const itemIndexId = getElementIdWithoutRandom( item );
+				if ( itemIndexId ) {
+					element = elementsByIndexId[ itemIndexId ];
+
+					//if you can't find element by id, and even by id with only name and index this means the structure is mismatched so we skip all the section
+					if ( ! element ) {
+						promises = [];
+						generatedElements = [];
+						sectionTemplate = originalSectionTemplate;
+						break;
+					}
+				}
+			}
 			if ( element ) {
 				promises.push(
 					fillElementContent(
@@ -531,6 +584,7 @@ const fillSectionContent = async ( {
 							pageContext,
 							sectionCategory: category,
 							sectionHash,
+							contentFromAiStructureId: item.id,
 						}
 					)
 				);
@@ -560,10 +614,10 @@ const fillSectionContent = async ( {
 		} );
 		throw e;
 	}
-
-	set( sectionTemplate, [ 1, 'attrs', 'name' ], label );
-	set( sectionTemplate, [ 1, 'anchor' ], anchor );
-
+	if ( shouldUpdateAnchorAndName ) {
+		set( sectionTemplate, [ 1, 'attrs', 'name' ], label );
+		set( sectionTemplate, [ 1, 'anchor' ], anchor );
+	}
 	return [ refreshBlockStyleRefs( sectionTemplate ), generatedElements ];
 };
 
@@ -592,8 +646,9 @@ const fillSectionTemplate = async ( {
 	isGuest,
 	sectionParams,
 	pregeneratedStructure,
+	shouldUpdateAnchorAndName,
 } = {} ) => {
-	const sectionTemplate = cloneDeep( template );
+	const sectionTemplate = kubioCloneDeep( template );
 
 	let structure;
 	if ( ! pregeneratedStructure ) {
@@ -633,6 +688,8 @@ const fillSectionTemplate = async ( {
 		siteContext,
 		pageContext,
 		isGuest,
+		useElementIdWithoutRandom: !! pregeneratedStructure,
+		shouldUpdateAnchorAndName,
 	} );
 };
 
@@ -649,8 +706,9 @@ const rephraseSectionTemplate = async ( {
 	isGuest,
 	sectionParams,
 	pregeneratedStructure,
+	shouldUpdateAnchorAndName,
 } = {} ) => {
-	const sectionTemplate = cloneDeep( template );
+	const sectionTemplate = kubioCloneDeep( template );
 	let structure;
 	if ( ! pregeneratedStructure ) {
 		structure = normalizeSection( sectionTemplate, category, {
@@ -687,6 +745,8 @@ const rephraseSectionTemplate = async ( {
 		siteContext,
 		pageContext,
 		isGuest,
+		useElementIdWithoutRandom: !! pregeneratedStructure,
+		shouldUpdateAnchorAndName,
 	} );
 };
 

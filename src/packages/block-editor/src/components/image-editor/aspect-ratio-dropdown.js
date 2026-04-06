@@ -77,14 +77,17 @@ export default function AspectRatioDropdown( { toggleProps } ) {
 							{
 								title: __( '16:9', 'kubio' ),
 								aspect: 16 / 9,
+                ratio: 16 / 9,
 							},
 							{
 								title: __( '4:3', 'kubio' ),
 								aspect: 4 / 3,
+                   ratio: 4 / 3,
 							},
 							{
 								title: __( '3:2', 'kubio' ),
 								aspect: 3 / 2,
+                 ratio: 3 / 2,
 							},
 						] }
 					/>

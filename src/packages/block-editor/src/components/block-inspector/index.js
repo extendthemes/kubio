@@ -35,7 +35,7 @@ import { unlock } from '../../lock-unlock';
 
 function BlockStylesPanel( { clientId } ) {
 	return (
-		<PanelBody title={ __( 'Styles' ) }>
+		<PanelBody title={ __( 'Styles', 'kubio' ) }>
 			<BlockStyles clientId={ clientId } />
 		</PanelBody>
 	);
@@ -160,9 +160,9 @@ const BlockInspector = ( { showNoBlockSelectedMessage = true } ) => {
 							label={ __( 'Color', 'kubio' ) }
 							className="color-block-support-panel__inner-wrapper"
 						/>
-            				<InspectorControls.Slot
+						<InspectorControls.Slot
 							group="background"
-							label={ __( 'Background image' ) }
+							label={ __( 'Background image', 'kubio' ) }
 						/>
 						<InspectorControls.Slot
 							__experimentalGroup="typography"
@@ -309,18 +309,14 @@ const BlockInspectorSingleBlock = ( { clientId, blockName } ) => {
 				<>
 					{ hasBlockStyles && (
 						<div>
-							<PanelBody title={ __( 'Styles', 'kubio' ) }>
-								<BlockStylesPanel clientId={ clientId } />
-								{ hasBlockSupport(
-									blockName,
-									'defaultStylePicker',
-									true
-								) && (
-									<DefaultStylePicker
-										blockName={ blockName }
-									/>
-								) }
-							</PanelBody>
+							<BlockStylesPanel clientId={ clientId } />
+							{ hasBlockSupport(
+								blockName,
+								'defaultStylePicker',
+								true
+							) && (
+								<DefaultStylePicker blockName={ blockName } />
+							) }
 						</div>
 					) }
 					<InspectorControls.Slot />
@@ -345,7 +341,7 @@ const BlockInspectorSingleBlock = ( { clientId, blockName } ) => {
 					<InspectorControls.Slot group="styles" />
 
 					<PositionControls />
-          			<InspectorControls.Slot group="bindings" />
+					<InspectorControls.Slot group="bindings" />
 					{ ! blockName.startsWith( 'kubio/' ) &&
 						blockName !== 'core/post-content' && (
 							<div>

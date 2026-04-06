@@ -32,7 +32,11 @@ import {
 	generateItemInitialData,
 	usePrimaryMenuBlockEditor,
 } from '@kubio/menu-data';
-import { scrollIntoView, transformBlockToTemplate } from '@kubio/utils';
+import {
+	scrollIntoView,
+	transformBlockToTemplate,
+	kubioCloneDeep,
+} from '@kubio/utils';
 import { useEntityProp } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
@@ -694,7 +698,7 @@ const AIPageGeneratorBase = () => {
 
 		await setGlobals( aiData );
 
-		const otherPages = await createSiteStructureAndUpdateMenu( {
+		const { pages: otherPages } = await createSiteStructureAndUpdateMenu( {
 			localAIData: aiData,
 			frontPageEntity,
 			setMenuItems,
@@ -742,7 +746,7 @@ const AIPageGeneratorBase = () => {
 		// set initial cta content
 		if ( isFrontPage ) {
 			const ctaSection = sections.find( ( s ) => s.category === 'cta' );
-			localAIData.siteContext.cta.pattern = cloneDeep( ctaSection );
+			localAIData.siteContext.cta.pattern = kubioCloneDeep( ctaSection );
 		}
 
 		sections = setPageCTAs( sections, localAIData );

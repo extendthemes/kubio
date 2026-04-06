@@ -31,6 +31,7 @@ const GutentagInputControl = forwardRef( ( props, ref ) => {
 		debounceDelay = 300,
 		onEnter = _.noop,
 		useDebounce = true,
+		fieldType = 'text',
 		...rest
 	} = props;
 
@@ -72,6 +73,7 @@ const GutentagInputControl = forwardRef( ( props, ref ) => {
 		value: value || ( numeric ? 0 : '' ),
 		onChange: onInputChange,
 		onKeyDown,
+		type: fieldType,
 		...rest,
 	};
 

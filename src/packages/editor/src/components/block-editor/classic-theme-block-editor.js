@@ -13,7 +13,7 @@ import {
 } from '@wordpress/block-editor';
 import { useEntityBlockEditor } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useState } from '@wordpress/element';
+import { useCallback, useEffect, useState, useRef } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 import isEqual from 'react-fast-compare';
 import { STORE_KEY } from '../../store/constants';

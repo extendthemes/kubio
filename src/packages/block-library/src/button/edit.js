@@ -4,25 +4,32 @@ import { Content } from './inspector/content';
 import { Button } from './component';
 import { Style } from './inspector/style';
 
-function BlockEdit( props ) {
-	const {
-		dynamicLink = false,
-		buttonPropsBefore = null,
-		buttonPropsAfter = null,
-		withAlign = true,
-	} = props;
-	return (
-		<>
-			<Content
-				dynamicLink={ dynamicLink }
-				buttonPropsBefore={ buttonPropsBefore }
-				buttonPropsAfter={ buttonPropsAfter }
-				withAlign={ withAlign }
-			/>
-			<Style />
-			<Button { ...props } />
-		</>
-	);
-}
+const getButtonWithRecommendations = ( withRecommendationsControl = false ) => {
+	return function BlockEdit( props ) {
+		const {
+			buttonPropsBefore = null,
+			buttonPropsAfter = null,
+			withAlign = true,
+		} = props;
+		return (
+			<>
+				<Content
+					buttonPropsBefore={ buttonPropsBefore }
+					buttonPropsAfter={ buttonPropsAfter }
+					withAlign={ withAlign }
+					withRecommendationsControl={ withRecommendationsControl }
+				/>
+				<Style />
+				<Button { ...props } />
+			</>
+		);
+	};
+};
 
+const BlockEdit = getButtonWithRecommendations();
+const BlockEditWithRecommendations = withPropsChecker(
+	getButtonWithRecommendations( true )
+);
+
+export { BlockEditWithRecommendations };
 export default withPropsChecker( BlockEdit );

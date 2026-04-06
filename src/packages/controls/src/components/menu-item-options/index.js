@@ -12,7 +12,7 @@ import { useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { isEmpty, lowerFirst, noop, unset } from 'lodash';
 import { useTransformLinkControlValue, pascalCase } from '@kubio/utils';
-import { edit as editIcon } from '@wordpress/icons';
+import { pencil as editIcon } from '@wordpress/icons';
 import { useSelect } from '@wordpress/data';
 // import { GutentagInputControl as InputControl } from '../input-control';
 import { LinkSearchInputControl } from './link-search-input-control';

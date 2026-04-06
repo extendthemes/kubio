@@ -82,9 +82,9 @@ const inserterVariants = {
 };
 
 function InsertionPointPopover( {
-									__unstablePopoverSlot,
-									__unstableContentRef,
-								} ) {
+	__unstablePopoverSlot,
+	__unstableContentRef,
+} ) {
 	const { selectBlock, hideInsertionPoint } = useDispatch( blockEditorStore );
 	const openRef = useContext( InsertionPointOpenRef );
 	const ref = useRef();
@@ -136,7 +136,7 @@ function InsertionPointPopover( {
 
 		//Added in kubio
 		const { getKubioEditorModeIsSimple = _.noop } =
-		select( 'kubio/edit-site' ) || {};
+			select( 'kubio/edit-site' ) || {};
 		const kubioEditorModeIsSimple = getKubioEditorModeIsSimple();
 
 		const previousBlock = getBlock( _previousClientId );
@@ -293,6 +293,10 @@ function InsertionPointPopover( {
 								openRef.current = isOpen;
 							} }
 							onSelectOrClose={ () => {
+								openRef.current = false;
+								hideInsertionPoint();
+							} }
+							onClickBrowseAll={ () => {
 								openRef.current = false;
 								hideInsertionPoint();
 							} }

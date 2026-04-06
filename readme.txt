@@ -3,8 +3,8 @@
 Contributors: ExtendThemes
 Tags: page builder, landing page, website builder, blocks, gutenberg
 Requires at least: 5.8
-Tested up to: 6.7
-Requires PHP: 7.2
+Tested up to: 6.9
+Requires PHP: 7.4
 Stable tag: @@buildversion@@
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -158,10 +158,57 @@ You’ll find a growing online documentation for Kubio builder [here](https://ku
 
 
 == Changelog ==
+
+= 2.7.3 and 2.7.3-pro =
+- Minor bug fixes
+
+= 2.7.2 and 2.7.2-pro =
+- Enabled Siteleads in Button Actions
+- Minor bug fixes
+
+= 2.7.1 and 2.7.1-pro =
+- Minor bug fixes
+
+= 2.7.0 and 2.7.0-pro =
+- Added support for WordPress 6.9
+- General bug fixes
+
+= 2.6.7 and 2.6.7-pro =
+- Fix: YouTube videos now display correctly in the Kubio Editor.
+
+= 2.6.6 and 2.6.6-pro =
+- Minor bug fixes
+
+= 2.6.5 and 2.6.5-pro =
+- Various bug fixes
+
+= 2.6.4 and 2.6.4-pro =
+- Enabled iConvert Promoter in Button Actions
+
+= 2.6.3 and 2.6.3-pro =
+- Minor bug fixes
+
+= 2.6.2 and 2.6.2-pro =
+- General bug fixes
+
+= 2.6.1 and 2.6.1-pro =
+- Various bug fixes
+
+= 2.6.0 and 2.6.0-pro =
+- Added support for WordPress 6.8
+- General bug fixes
+
+= 2.5.3 and 2.5.3-pro =
+- General bug fixes
+
+= 2.5.2 and 2.5.2-pro =
+- Various bug fixes
+
+= 2.5.1 and 2.5.1-pro =
+- General bug fixes
+
 = 2.5.0 and 2.5.0-pro =
 - Fixed issues detect when running the WordPress Plugin Check plugin
-
-
 
 = 2.4.6 and 2.4.6-pro =
 - Added better separation between the Kubio free and PRO versions

@@ -19,6 +19,7 @@ import * as $ from 'jquery';
 import { fetchLinkSuggestions } from './fetch-link-suggestions';
 import { onBlockVariationRegistered } from './on-block-variation-registerd';
 import { addQueryArgs } from '@wordpress/url';
+import { doAction } from '@wordpress/hooks';
 
 const getBlockAncestor = ( name ) => {
 	const styles = getBlockStyledElements( name );
@@ -248,9 +249,19 @@ const activatePlugin = async ( slug ) =>
 		slug,
 	} );
 
-const installAndActivatePlugin = async ( slug ) => {
-	await installPlugin( slug );
-	await activatePlugin( slug );
+const installAndActivatePlugin = async ( slug, onlyActivate = false ) => {
+	try {
+		if ( ! onlyActivate ) {
+			await installPlugin( slug );
+		}
+
+		await activatePlugin( slug );
+		doAction( 'kubio.demoSite.pluginInstalled', slug );
+	} catch ( e ) {
+		return false;
+	}
+
+	return true;
 };
 
 const ajaxCall = ( data ) => {

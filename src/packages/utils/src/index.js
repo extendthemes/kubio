@@ -35,9 +35,11 @@ import {
 
 import {
 	dispatch as rootDispatch,
+	resolveSelect,
 	select as rootSelect,
 	select,
 } from '@wordpress/data';
+import { STORE_KEY } from '@kubio/constants';
 
 const combineMerge = ( target, source, options ) => {
 	const destination = target.slice();
@@ -68,7 +70,17 @@ const deepmergeAll = ( objArray, options ) => {
 		}
 	);
 };
-
+const getNewPageTemplate = async () => {
+	const { getAvailablePageTemplates } = resolveSelect( STORE_KEY );
+	const availableTemplates = await getAvailablePageTemplates();
+	return (
+		( availableTemplates || [] )
+			.map( ( templateItem ) => templateItem.value )
+			.find(
+				( slug ) => slug === 'full-width' || slug === 'kubio-full-width'
+			) || ''
+	);
+};
 const kubioCloneDeep = ( obj ) => {
 	return cloneDeepWith( obj, ( o ) => {
 		if (
@@ -566,11 +578,21 @@ const queueCall = ( queueResolver, resolveTimeout, name = '' ) => {
 		return resolver();
 	};
 };
+
+//allow blockName to be array of items
 const findBlockByName = ( blockList, blockName ) => {
+	let blockNames = [];
+	if ( Array.isArray( blockName ) ) {
+		blockNames = blockName;
+	} else {
+		blockNames = [ blockName ];
+	}
 	if ( ! Array.isArray( blockList ) ) {
 		blockList = [ blockList ];
 	}
-	let foundBlock = blockList.find( ( item ) => item?.name === blockName );
+	let foundBlock = blockList.find( ( item ) =>
+		blockNames.includes( item?.name )
+	);
 
 	if ( foundBlock ) {
 		return foundBlock;
@@ -579,7 +601,7 @@ const findBlockByName = ( blockList, blockName ) => {
 		if ( foundBlock ) {
 			return;
 		}
-		if ( block?.name === blockName ) {
+		if ( blockNames.includes( block?.name ) ) {
 			foundBlock = block;
 		}
 
@@ -616,10 +638,16 @@ const findAllBlocksByName = ( blockList, blockName, result = [] ) => {
 };
 
 function findParentWithChildBlockName( block, parentBlock, childBlock ) {
+	let childBlocks = [];
+	if ( Array.isArray( childBlock ) ) {
+		childBlocks = childBlock;
+	} else {
+		childBlocks = [ childBlock ];
+	}
 	if ( block.name === parentBlock ) {
 		if (
-			block.innerBlocks.some(
-				( innerBlock ) => innerBlock.name === childBlock
+			block.innerBlocks.some( ( innerBlock ) =>
+				childBlocks.includes( innerBlock.name )
 			)
 		) {
 			return block;
@@ -863,6 +891,32 @@ const removeEmptyObjects = ( obj ) => {
 		) // assign back primitive values
 		.value();
 };
+
+const getUniqueBlockAnchor = ( anchor ) => {
+	const { getClientIdsWithDescendants, getBlock } =
+		rootSelect( 'core/block-editor' );
+	const anchors = getClientIdsWithDescendants()
+		.map(
+			( descendantClientId ) =>
+				getBlock( descendantClientId )?.attributes?.anchor
+		)
+		.filter( Boolean );
+
+	const currentIdRoot = slugify( anchor );
+	let currentSuffixIndex = 0;
+
+	let newAnchor = currentIdRoot;
+	let retryCount = 0;
+	//add a fallback to stop after 20 retries in case some weird stuff happens to not have infinite loop
+	const maxRetries = 20;
+	while ( anchors.indexOf( newAnchor ) !== -1 || retryCount > maxRetries ) {
+		currentSuffixIndex++;
+		newAnchor = `${ currentIdRoot }-${ currentSuffixIndex }`;
+		retryCount++;
+	}
+
+	return newAnchor;
+};
 /**
  * Experimental function to remove empty objects
  *
@@ -908,6 +962,7 @@ const removeEmptyObjectV2 = ( obj ) => {
 	//transform the key-value pairs back to an object.
 	return Object.fromEntries( clean );
 };
+
 const cleanFontFamilyFromBlocks = ( block ) => {
 	return internalCleanFontFamilyFromBlocks( block );
 	// return internalCleanFontFamilyFromBlocks(_.cloneDeep(block));
@@ -921,12 +976,15 @@ const internalCleanFontFamilyFromBlocks = ( block ) => {
 		} );
 	}
 
-	const kubioAttribute = _.get( block, 'attributes.kubio' );
+	let kubioAttribute = _.get( block, 'attributes.kubio' );
 	if ( ! kubioAttribute ) {
 		return block;
 	}
 	// @TODO: cloneDeep
 	block = kubioCloneDeep( block );
+
+	//we get attributes from clone
+	kubioAttribute = _.get( block, 'attributes.kubio' );
 	const style = _.get( kubioAttribute, 'style', {} );
 	_.eachDeep(
 		style,
@@ -986,6 +1044,11 @@ const getColorPalettesAreEqual = ( palette1, palette2 ) => {
 		return _.isEqual( item.color, palette2[ index ].color );
 	} );
 };
+
+const getSectionIsHeroAccent = ( sectionBlock ) => {
+	const anchor = _.get( sectionBlock, 'attributes.anchor' );
+	return anchor === 'hero-accent';
+};
 const wpVersionCompare = ( compareAgainst, comparator = '=' ) => {
 	const result = semver.compare(
 		semver.coerce( window.kubioUtilsData.wpVersion ),
@@ -1013,6 +1076,9 @@ const wpVersionCompare = ( compareAgainst, comparator = '=' ) => {
 const getIsValidUrlPreviousResults = {};
 //Used to fast check fast if a url is valid. Usefull for images
 const getIsValidUrl = async ( url ) => {
+	if ( ! url ) {
+		return false;
+	}
 	if ( getIsValidUrlPreviousResults[ url ] ) {
 		return getIsValidUrlPreviousResults[ url ];
 	}
@@ -1055,7 +1121,9 @@ export * from './hooks';
 export * from './is-gutentag-prefixed';
 export * from './has-kubio-support';
 export * from './components';
+export * from './third-party-plugins';
 export * from './serializer';
+export * from './third-party-blocks-install';
 export * from './web-fonts-loader';
 export * from './patterns';
 export {
@@ -1096,6 +1164,7 @@ export {
 	findBlockByName,
 	findParentWithChildBlockName,
 	convertColibriColorPalette,
+	getSectionIsHeroAccent,
 	getObjectDifference,
 	queueCall,
 	removeEmptyObjects,
@@ -1113,16 +1182,18 @@ export {
 	normalizeVariation,
 	cleanFontFamilyFromBlocks,
 	removeUnregisteredBlocksFromTemplate,
+	getUniqueBlockAnchor,
 	getColorPalettesAreEqual,
 	getShowInternalFeatures,
 	findAllBlocksByName,
 	staticAssetURL,
 	onOpenTemplateGalleryWithParams,
+	getNewPageTemplate,
 	getBackendData,
 	convertHtmlEntitiesToString,
 	getIsValidUrl,
 	getIsBlackWizardOnboarding,
-	kubioCloneDeep
+	kubioCloneDeep,
 };
 
 export const isPatternAvailableInCurrentTheme = ( pattern ) => {

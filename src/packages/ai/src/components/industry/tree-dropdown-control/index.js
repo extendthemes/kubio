@@ -466,7 +466,7 @@ const TreeDropDownControl_ = ( {
 							ClearIndicator: CustomClearIndicator,
 						} }
 						menuPosition="fixed"
-						placeholder={ __( 'Select', 'kubio' ) }
+						placeholder={ __( 'Select…', 'kubio' ) }
 						noOptionsMessage={ () =>
 							__( 'No results found', 'kubio' )
 						}

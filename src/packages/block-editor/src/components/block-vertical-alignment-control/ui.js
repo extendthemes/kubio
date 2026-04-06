@@ -3,54 +3,34 @@
  */
 import { _x } from '@wordpress/i18n';
 import { ToolbarGroup, ToolbarDropdownMenu } from '@wordpress/components';
-
-/**
- * Internal dependencies
- */
 import {
-	alignTop,
-	alignCenter,
-	alignBottom,
-	alignStretch,
-	spaceBetween,
-} from './icons';
+	justifyLeft,
+	justifyCenter,
+	justifyRight,
+	justifyStretch,
+	justifySpaceBetween,
+} from '@wordpress/icons';
 
 const BLOCK_ALIGNMENTS_CONTROLS = {
 	top: {
-		icon: alignTop,
-		title: _x( 'Align top', 'Block vertical alignment setting', 'kubio' ),
+		icon: justifyLeft,
+		title: _x( 'Align top', 'Block vertical alignment setting' ),
 	},
 	center: {
-		icon: alignCenter,
-		title: _x(
-			'Align middle',
-			'Block vertical alignment setting',
-			'kubio'
-		),
+		icon: justifyCenter,
+		title: _x( 'Align middle', 'Block vertical alignment setting' ),
 	},
 	bottom: {
-		icon: alignBottom,
-		title: _x(
-			'Align bottom',
-			'Block vertical alignment setting',
-			'kubio'
-		),
+		icon: justifyRight,
+		title: _x( 'Align bottom', 'Block vertical alignment setting' ),
 	},
 	stretch: {
-		icon: alignStretch,
-		title: _x(
-			'Stretch to fill',
-			'Block vertical alignment setting',
-			'kubio'
-		),
+		icon: justifyStretch,
+		title: _x( 'Stretch to fill', 'Block vertical alignment setting' ),
 	},
 	'space-between': {
-		icon: spaceBetween,
-		title: _x(
-			'Space between',
-			'Block vertical alignment setting',
-			'kubio'
-		),
+		icon: justifySpaceBetween,
+		title: _x( 'Space between', 'Block vertical alignment setting' ),
 	},
 };
 
@@ -84,8 +64,7 @@ function BlockVerticalAlignmentUI( {
 			}
 			label={ _x(
 				'Change vertical alignment',
-				'Block vertical alignment setting label',
-				'kubio'
+				'Block vertical alignment setting label'
 			) }
 			controls={ controls.map( ( control ) => {
 				return {

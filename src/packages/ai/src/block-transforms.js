@@ -9,6 +9,10 @@ import {
 } from './generation-session';
 import { charactersCount, wordsCount } from './utils';
 import { getIsValidUrl, getIsBlackWizardOnboarding } from '@kubio/utils';
+import {
+	getAiOnboardingCachedImageUrl,
+	setAiOnboardingCachedImage,
+} from './onboarding-used-images-in-generation';
 
 export const maybeAddBackgroundImagesOrVideo = ( {
 	attributes,
@@ -31,16 +35,13 @@ export const maybeAddBackgroundImagesOrVideo = ( {
 	}
 
 	if ( backgroundType === 'image' ) {
+		const urlPath = [ ...attributePathBase, 'image', '0', 'source', 'url' ];
+		const originalUrl = _.get( attributes, urlPath );
 		addColumnElement( {
 			name: 'backgroundImage',
 			path,
-			attributePath: [
-				...attributePathBase,
-				'image',
-				'0',
-				'source',
-				'url',
-			],
+			attributePath: urlPath,
+			originalUrl,
 		} );
 	}
 
@@ -288,11 +289,13 @@ const transforms = [
 
 	{
 		blocks: [ 'kubio/multipleimagespicture', 'kubio/image' ],
-		transform: ( { path, addColumnElement } ) => {
+		transform: ( { path, addColumnElement, block: [ , attributes ] } ) => {
+			const originalUrl = attributes?.url;
 			addColumnElement( {
 				name: 'image',
 				path,
 				attributePath: [ 'url' ],
+				originalUrl,
 			} );
 		},
 	},
@@ -380,6 +383,40 @@ const transforms = [
 			} );
 		},
 	},
+	{
+		blocks: [ 'kubio/query' ],
+		transform: ( { block: [ , attributes ], path, addColumnElement } ) => {
+			addColumnElement( {
+				name: 'query',
+				path,
+				attributes,
+				attributePath: [],
+			} );
+		},
+	},
+	{
+		blocks: [ 'woocommerce/product-collection' ],
+		transform: ( { block: [ , attributes ], path, addColumnElement } ) => {
+			addColumnElement( {
+				name: 'woocommerce/product-collection',
+				path,
+				attributes,
+				attributePath: [],
+			} );
+		},
+	},
+
+	{
+		blocks: [ 'woocommerce/featured-category' ],
+		transform: ( { block: [ , attributes ], path, addColumnElement } ) => {
+			addColumnElement( {
+				name: 'woocommerce/featured-category',
+				path,
+				attributes,
+				attributePath: [],
+			} );
+		},
+	},
 ];
 let imageSetterPromiseLock = null;
 const setters = [
@@ -396,6 +433,9 @@ const setters = [
 				[ 1, 'kubioAI', 'meta', 'category' ],
 				null
 			);
+			const structureElementCategory =
+				structureElement?.columnContext?.sectionCategory;
+			const sectionAnchor = _.get( sectionTemplate, [ 1, 'anchor' ] );
 			// don't replace images for clients or images marked with skip
 			if ( kubioAICategory === 'clients' ) {
 				return;
@@ -446,9 +486,31 @@ const setters = [
 					elementContent
 				);
 			}
-			let tries = 5;
 
-			//This is to not care about race conditions. You can have multiple images here at the same time. 
+			const onUpdateImageUrl = ( newUrl ) => {
+				set( sectionTemplate, imagePath, newUrl );
+				const imageIdPath = [ ...imagePath ];
+				if ( imageIdPath?.length > 0 ) {
+					imageIdPath[ imageIdPath.length - 1 ] = 'id';
+					_.unset( sectionTemplate, imageIdPath );
+				}
+			};
+
+			let tries = 5;
+			let aiOnboardingImageUrl;
+			if ( top.isInitialBlackWizardOnboardingGenerating ) {
+				aiOnboardingImageUrl = await getAiOnboardingCachedImageUrl( {
+					anchor: sectionAnchor,
+					blockPath: structureElement.path,
+					attributePath: structureElement.attributePath,
+				} );
+			}
+
+			if ( aiOnboardingImageUrl ) {
+				onUpdateImageUrl( aiOnboardingImageUrl );
+				return;
+			}
+			//This is to not care about race conditions. You can have multiple images here at the same time.
 			//The lock is not by search query because the queries are pretty similar when generating a page and you'll have the same
 			//race condition. So this is a lock to only search one image at a time.
 			//try a few times to not get stuck forever
@@ -491,7 +553,7 @@ const setters = [
 
 				const usedImages = getFromGenerationSession( 'images', [] );
 
-				let items = ( response.items || [] ).filter(
+				let items = ( response?.items || [] ).filter(
 					( item ) => ! usedImages.includes( item.id )
 				);
 
@@ -499,31 +561,27 @@ const setters = [
 					items = response.items || [];
 				}
 
-				let item;
-				const isBlackWizardOnboarding = getIsBlackWizardOnboarding();
-				if ( ! isBlackWizardOnboarding ) {
-					item = first( items );
-
-					//for the black wizard onboarding also check if the url exists as it may be 404
-				} else {
-					let foundValidUrl = false;
-					const possibleItems = _.cloneDeep( items );
-					while ( ! foundValidUrl && possibleItems.length > 1 ) {
-						item = possibleItems.shift();
-						const url = item.url;
-						const isValidUrl = await getIsValidUrl( url );
-						if ( isValidUrl ) {
-							foundValidUrl = true;
-						}
-					}
-				}
+				//for diversity
+				const firstElements = items?.slice( 0, 3 ) || [];
+				const item = _.sample( firstElements );
+				//const item = first( items );
 
 				if ( item ) {
 					setInGenerationSession( 'images', [
 						...usedImages,
 						item.id,
 					] );
-					set( sectionTemplate, imagePath, item.url );
+					const newUrl = item.url;
+					if ( top.isInitialBlackWizardOnboardingGenerating ) {
+						setAiOnboardingCachedImage( {
+							anchor: sectionAnchor,
+							blockPath: structureElement.path,
+							attributePath: structureElement.attributePath,
+							sectionCategory: structureElementCategory,
+							url: newUrl,
+						} );
+					}
+					onUpdateImageUrl( newUrl );
 				}
 			} catch ( e ) {
 				Log.error( 'Template element image setter', e );
@@ -673,6 +731,122 @@ const setters = [
 				}
 			} catch ( e ) {
 				Log.error( 'Template element video setter', e );
+			}
+		},
+	},
+	{
+		elements: [ 'query' ],
+		setter: async ( sectionTemplate, elementContent, structureElement ) => {
+			const blogCategoryID = get(
+				sectionTemplate,
+				[ 1, 'kubioAI', 'meta', 'blogCategoryAttributes', 'id' ],
+				null
+			);
+
+			if ( blogCategoryID !== null ) {
+				set(
+					sectionTemplate,
+					[ ...structureElement.path, 1, 'query', 'categoryIds' ],
+					[ blogCategoryID ]
+				);
+			}
+
+			// const shopCategoryId = get(
+			// 	sectionTemplate,
+			// 	[ 1, 'kubioAI', 'meta', 'shopCategoryAttributes', 'id' ],
+			// 	null
+			// );
+			//
+			// if ( shopCategoryId !== null ) {
+			// 	set(
+			// 		structureElement,
+			// 		[ 'attributes', 'query', 'taxQuery', 'product_cat' ],
+			// 		[ shopCategoryId ]
+			// 	);
+			// }
+		},
+	},
+	//woocommerce
+	{
+		elements: [ 'woocommerce/product-collection' ],
+		setter: async ( sectionTemplate, elementContent, structureElement ) => {
+			const categoryID = get(
+				sectionTemplate,
+				[ 1, 'kubioAI', 'meta', 'shopCategoryAttributes', 'id' ],
+				null
+			);
+
+			if ( categoryID !== null ) {
+				set( structureElement, [ 'attributes', 'query', 'taxQuery' ], {
+					product_cat: [ categoryID ],
+				} );
+			}
+		},
+	},
+	{
+		elements: [ 'woocommerce/featured-category' ],
+		setter: async ( sectionTemplate, elementContent, structureElement ) => {
+			let shopCategories =
+				rootSelect( 'core' ).getEntityRecords(
+					'taxonomy',
+					'product_cat',
+					{
+						per_page: -1,
+					}
+				) || [];
+
+			//if empty or only the uncategorized
+			if ( _.isEmpty( shopCategories ) || shopCategories.length === 1 ) {
+				shopCategories = get(
+					sectionTemplate,
+					[ 1, 'kubioAI', 'meta', 'allShopCategories' ],
+					null
+				);
+			}
+
+			const parentElementPath = structureElement.path.slice( 0, -2 );
+			const parentElement = get( sectionTemplate, parentElementPath );
+			const isCategoryListItem =
+				get( parentElement, '1.kubioAI.desc' ) === 'category-list-item';
+
+			if ( isCategoryListItem && shopCategories !== null ) {
+				let index = _.get(
+					sectionTemplate,
+					[ 1, 'kubioAI', 'meta', 'shopCategoryIndex' ],
+					null
+				);
+
+				if ( ! isNaN( index ) ) {
+					index++;
+					_.set(
+						sectionTemplate,
+						[ 1, 'kubioAI', 'meta', 'shopCategoryIndex' ],
+						index
+					);
+					const realIndex = index % shopCategories.length;
+					const categoryId = shopCategories?.[ realIndex ]?.id;
+					if ( categoryId ) {
+						set(
+							structureElement,
+							[ 'attributes', 'categoryId' ],
+							categoryId
+						);
+					}
+				}
+			} else {
+				const shopCategoryAttributes = get(
+					sectionTemplate,
+					[ 1, 'kubioAI', 'meta', 'shopCategoryAttributes' ],
+					null
+				);
+				const categoryId = shopCategoryAttributes?.id;
+				if ( categoryId ) {
+					set(
+						structureElement,
+						[ 'attributes', 'categoryId' ],
+						categoryId
+					);
+				}
 			}
 		},
 	},

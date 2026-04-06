@@ -30,7 +30,7 @@ import { store as blockEditorStore } from '../../store';
 import BlockActions from '../block-actions';
 import BlockIcon from '../block-icon';
 import BlockSettingsMenuControls from '../block-settings-menu-controls';
-import { useShowHoveredOrFocusedGestures } from '../block-toolbar/utils';
+// import { useShowHoveredOrFocusedGestures } from '../block-toolbar/utils';
 import BlockHTMLConvertButton from './block-html-convert-button';
 import __unstableBlockSettingsMenuFirstItem from './block-settings-menu-first-item';
 
@@ -51,14 +51,13 @@ function ParentSelectorMenuItem( { parentClientId, parentBlockType } ) {
 	// Allows highlighting the parent block outline when focusing or hovering
 	// the parent block selector within the child.
 	const menuItemRef = useRef();
-	const gesturesProps = useShowHoveredOrFocusedGestures( {
-		ref: menuItemRef,
-		highlightParent: true,
-	} );
+	// const gesturesProps = useShowHoveredOrFocusedGestures( {
+	// 	ref: menuItemRef,
+	// 	highlightParent: true,
+	// } );
 
 	return (
 		<MenuItem
-			{ ...gesturesProps }
 			ref={ menuItemRef }
 			icon={ <BlockIcon icon={ parentBlockType.icon } /> }
 			onClick={ () => selectBlock( parentClientId ) }
@@ -262,7 +261,9 @@ export function BlockSettingsDropdown( {
 							 * @param {KeyboardEvent} event
 							 */
 							onKeyDown( event ) {
-								if ( event.defaultPrevented ) return;
+								if ( event.defaultPrevented ) {
+									return;
+								}
 
 								if (
 									isMatch(

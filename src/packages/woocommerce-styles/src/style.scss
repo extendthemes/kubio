@@ -261,6 +261,10 @@ body.woocommerce-page {
 	@import './partials/widgets';
 	@import './partials/order';
 	@import './partials/login-reset-password';
+
+	[data-kubio] .wc-block-components-quantity-selector {
+		width: 200px;
+	}
 }
 
 body,

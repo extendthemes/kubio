@@ -42,7 +42,7 @@ export const updateOverlappable = ( overlap ) => {
 		);
 
 	if ( heroAccent && getBlockIndex( heroAccent.clientId ) === 0 ) {
-		const nextKubioAttr = cloneDeep( heroAccent.attributes.kubio );
+		const nextKubioAttr = kubioCloneDeep( heroAccent.attributes.kubio );
 		set(
 			nextKubioAttr,
 			'style.descendants.inner.margin.top.value',

@@ -5,12 +5,15 @@
 use Kubio\CLI\CLI;
 use Kubio\Core\Activation;
 use Kubio\Core\Deactivation;
+use Kubio\Core\KubioFrontPageRevertNotice;
 
 use Kubio\DemoSites\DemoSites;
 use Kubio\GoogleFontsLocalLoader;
 use Kubio\Migrations;
 use Kubio\NotificationsManager;
 use Kubio\GutenbergControls;
+use Kubio\Core\ThirdPartyPluginAssetLoaderInEditor;
+
 
 require_once __DIR__ . '/filters.php';
 require_once __DIR__ . '/preview/index.php';
@@ -26,6 +29,7 @@ require_once __DIR__ . '/kubio-editor.php';
 require_once __DIR__ . '/admin-pages/pages.php';
 require_once __DIR__ . '/menu/index.php';
 require_once __DIR__ . '/customizer/index.php';
+require_once __DIR__ . '/recommendations/index.php';
 require_once KUBIO_BUILD_DIR . '/third-party-blocks/index.php';
 
 /** full site editing */
@@ -90,3 +94,5 @@ GoogleFontsLocalLoader::registerFontResolver();
 Migrations::load();
 CLI::load();
 GutenbergControls::load();
+KubioFrontPageRevertNotice::load();
+ThirdPartyPluginAssetLoaderInEditor::load();

@@ -31,7 +31,7 @@ export default function AllInputControl( {
 
 	const hasValues = hasDefinedValues( values );
 	const isMixed = hasValues && hasMixedValues( values );
-	const allPlaceholder = isMixed ? __( 'Mixed', 'kubio' ) : null;
+	const allPlaceholder = isMixed ? __( 'Mixed' ) : null;
 
 	// Filter out CSS-unit-only values to prevent invalid styles.
 	const handleOnChange = ( next ) => {
@@ -54,7 +54,7 @@ export default function AllInputControl( {
 	return (
 		<UnitControl
 			{ ...props }
-			aria-label={ __( 'Border radius', 'kubio' ) }
+			aria-label={ __( 'Border radius' ) }
 			disableUnits={ isMixed }
 			isOnly
 			value={ allValue }

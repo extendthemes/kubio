@@ -49,38 +49,54 @@ const SectionsPageWrapper = memo(
 			'internalTag',
 		] );
 
-		const { isFrontPage } = useSelect( ( select ) => {
-			const { getIsFrontPage = _.noop } =
-				select( 'kubio/edit-site' ) || {};
-			const isFrontPage = getIsFrontPage();
+		const {
+			isFrontPage,
+			postType,
+			postId,
+			isEditingTemplate,
+			isEditingTemplatePart,
+			isFrontPageTemplatePart,
+		} = useSelect( ( select ) => {
+			const {
+				getIsFrontPage = _.noop,
+				getEditedPostType,
+				getEditedPostId,
+			} = select( 'kubio/edit-site' ) || {};
 
+			// const { getCurrentPostId, getCurrentPostType } =
+			// 	select( 'core/editor' );
+			const isFrontPage = getIsFrontPage();
+			const postType = getEditedPostType();
+			const postId = getEditedPostId();
+
+			const isEditingTemplatePart = postType === 'wp_template_part';
+			const isEditingTemplate = postType === 'wp_template';
+			const isFrontPageTemplatePart =
+				isEditingTemplatePart &&
+				postId?.split( '//' )?.[ 1 ] === 'front-header';
 			return {
 				isFrontPage,
+				postType,
+				postId,
+				isEditingTemplate,
+				isEditingTemplatePart,
+				isFrontPageTemplatePart,
 			};
 		}, [] );
 
-		const queryParams = new URLSearchParams( window.location.search );
-		let editingTemplatePart = null;
-
-		if (
-			queryParams.get( 'postId' ).match( /front-header|header|footer/gi )
-		) {
-			editingTemplatePart = queryParams
-				.get( 'postId' )
-				.match( /front-header|header|footer/gi )[ 0 ];
-		}
-
 		let categoryType = 'kubio-content';
-		if ( ! editingTemplatePart ) {
+		if ( isEditingTemplatePart ) {
+			if ( postId?.includes?.( 'header' ) ) {
+				categoryType = 'kubio-header';
+			} else {
+				categoryType = 'kubio-footer';
+			}
+		} else {
 			categoryType = _.get(
 				initialParams,
 				[ activePage, 'categoryType' ],
 				'kubio-content'
 			);
-		} else if ( editingTemplatePart.includes( 'header' ) ) {
-			categoryType = 'kubio-header';
-		} else {
-			categoryType = 'kubio-footer';
 		}
 
 		const mergedRawPatterns = useMemo( () => {
@@ -110,8 +126,7 @@ const SectionsPageWrapper = memo(
 
 						//don't show inner headers on the front page
 						if (
-							( isFrontPage ||
-								editingTemplatePart === 'front-header' ) &&
+							( isFrontPage || isFrontPageTemplatePart ) &&
 							sectionCategory === INNER_HEADERS_CATEGORY
 						) {
 							return false;

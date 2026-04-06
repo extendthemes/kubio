@@ -12,7 +12,7 @@ import PostTaxonomies from './post-taxonomies';
 import QueryLayout from './query-layout';
 import Template from './template';
 
-const supportedPostTypes = [ 'page', 'post', 'product' ];
+const supportedPostTypes = [ 'page', 'post' ];
 
 const PageSettingsWrapper = ( { areaIdentifier } ) => {
 	const { currentSidebar, isInnerPage, isWooPage } = useSelect(

@@ -28,4 +28,22 @@
 			display: none;
 		}
 	}
+
+	@include e(inline-fancybox) {
+		&:empty{
+			display: none;
+			visibility: hidden;
+		}
+	}
+
+}
+.kubio-recommendation-lightbox__inner-content {
+	.wpcf7 {
+		input:not([type='file']):not([type='radio']):not([type='checkbox']):not([type='submit']),
+		select,
+		textarea {
+			display: block;
+			width: 100%;
+		}
+	}
 }

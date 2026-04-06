@@ -10,7 +10,6 @@ const Panel = ( { computed, dataHelper } ) => {
 		dataHelper.getProp( 'downarrowType' ) === 'button' && (
 			<DataHelperContextFromClientId clientId={ buttonId }>
 				<ButtonProperties
-					dynamicLink={ true }
 					withAlign={ false }
 					withInspector={ false }
 					withPanel={ false }

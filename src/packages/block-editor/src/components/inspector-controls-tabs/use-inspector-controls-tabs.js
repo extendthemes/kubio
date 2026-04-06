@@ -10,8 +10,9 @@ import { useSelect } from '@wordpress/data';
 import InspectorControlsGroups from '../inspector-controls/groups';
 import useIsListViewTabDisabled from './use-is-list-view-tab-disabled';
 import { InspectorAdvancedControls } from '../inspector-controls';
-import { TAB_LIST_VIEW, TAB_SETTINGS, TAB_STYLES } from './utils';
+import { TAB_LIST_VIEW, TAB_SETTINGS, TAB_STYLES, TAB_CONTENT } from './utils';
 import { store as blockEditorStore } from '../../store';
+import { wpVersionCompare } from '@kubio/utils';
 
 const EMPTY_ARRAY = [];
 
@@ -29,7 +30,12 @@ function getShowTabs( blockName, tabSettings = {} ) {
 	return true;
 }
 
-export default function useInspectorControlsTabs( blockName ) {
+export default function useInspectorControlsTabs(
+	blockName,
+	contentClientIds,
+	isSectionBlock,
+	hasBlockStyles
+) {
 	const tabs = [];
 	const {
 		bindings: bindingsGroup,
@@ -46,19 +52,35 @@ export default function useInspectorControlsTabs( blockName ) {
 
 	// List View Tab: If there are any fills for the list group add that tab.
 	const listViewDisabled = useIsListViewTabDisabled( blockName );
-	const listFills = useSlotFills( listGroup.Slot.__unstableName );
+
+	const listFills = useSlotFills(
+		listGroup?.name || listGroup.Slot.__unstableName
+	);
 	const hasListFills = ! listViewDisabled && !! listFills && listFills.length;
 
 	// Styles Tab: Add this tab if there are any fills for block supports
 	// e.g. border, color, spacing, typography, etc.
 	const styleFills = [
-		...( useSlotFills( borderGroup.Slot.__unstableName ) || [] ),
-		...( useSlotFills( colorGroup.Slot.__unstableName ) || [] ),
-		...( useSlotFills( dimensionsGroup.Slot.__unstableName ) || [] ),
-		...( useSlotFills( stylesGroup.Slot.__unstableName ) || [] ),
-		...( useSlotFills( typographyGroup.Slot.__unstableName ) || [] ),
-		...( useSlotFills( effectsGroup.Slot.__unstableName ) || [] ),
+		...( useSlotFills(
+			borderGroup?.name || borderGroup?.Slot?.__unstableName
+		) || [] ),
+		...( useSlotFills(
+			colorGroup?.name || colorGroup?.Slot?.__unstableName
+		) || [] ),
+		...( useSlotFills(
+			dimensionsGroup?.name || dimensionsGroup?.Slot?.__unstableName
+		) || [] ),
+		...( useSlotFills(
+			stylesGroup?.name || stylesGroup?.Slot?.__unstableName
+		) || [] ),
+		...( useSlotFills(
+			typographyGroup?.name || typographyGroup?.Slot?.__unstableName
+		) || [] ),
+		...( useSlotFills(
+			effectsGroup?.name || effectsGroup?.Slot?.__unstableName
+		) || [] ),
 	];
+
 	const hasStyleFills = styleFills.length;
 
 	// Settings Tab: If we don't have multiple tabs to display
@@ -67,26 +89,42 @@ export default function useInspectorControlsTabs( blockName ) {
 	// the advanced controls slot as well to ensure they are rendered.
 	const advancedFills = [
 		...( useSlotFills( InspectorAdvancedControls.slotName ) || [] ),
-		...( useSlotFills( bindingsGroup.Slot.__unstableName ) || [] ),
+		...( useSlotFills(
+			bindingsGroup?.Slot?.__unstableName || bindingsGroup?.name
+		) || [] ),
 	];
 
 	const settingsFills = [
-		...( useSlotFills( defaultGroup.Slot.__unstableName ) || [] ),
-		...( useSlotFills( positionGroup.Slot.__unstableName ) || [] ),
+		...( useSlotFills(
+			defaultGroup.name || defaultGroup?.Slot?.__unstableName
+		) || [] ),
+		...( useSlotFills(
+			defaultGroup?.name || positionGroup?.Slot?.__unstableName
+		) || [] ),
 		...( hasListFills && hasStyleFills > 1 ? advancedFills : [] ),
+
+		...( useSlotFills() || [] ),
 	];
 
+	const hasContentTab = !! (
+		contentClientIds && contentClientIds.length > 0
+	);
+
 	// Add the tabs in the order that they will default to if available.
-	// List View > Settings > Styles.
-	if ( hasListFills ) {
+	// List View > Content > Settings > Styles.
+	if ( hasListFills && ! isSectionBlock ) {
 		tabs.push( TAB_LIST_VIEW );
 	}
 
-	if ( settingsFills.length ) {
+	if ( hasContentTab ) {
+		tabs.push( TAB_CONTENT );
+	}
+
+	if ( settingsFills.length && ! isSectionBlock ) {
 		tabs.push( TAB_SETTINGS );
 	}
 
-	if ( hasStyleFills ) {
+	if ( isSectionBlock ? hasBlockStyles : hasStyleFills ) {
 		tabs.push( TAB_STYLES );
 	}
 

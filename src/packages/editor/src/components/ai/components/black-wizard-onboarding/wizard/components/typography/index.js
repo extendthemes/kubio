@@ -28,7 +28,7 @@ const useTypographyStep = () => {
 		useTypographyData( { typographyPresets } );
 
 	const typographyList = useMemo( () => {
-		return mergedPresets.slice( 0, 12 );
+		return mergedPresets;
 	}, [ mergedPresets ] );
 
 	return {

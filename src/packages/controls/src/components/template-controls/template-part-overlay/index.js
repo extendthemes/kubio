@@ -2,7 +2,11 @@ import { STORE_KEY as KUBIO_STORE_KEY } from '@kubio/constants';
 import { isKubioEditor, useDeepMemo } from '@kubio/core';
 import { useBlockProps } from '@wordpress/block-editor';
 import { useDebounce, useInstanceId } from '@wordpress/compose';
-import { useDispatch, useSelect } from '@wordpress/data';
+import {
+	select as globalSelect,
+	useDispatch,
+	useSelect,
+} from '@wordpress/data';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import classnames from 'classnames';
 import _ from 'lodash';
@@ -42,10 +46,16 @@ const TemplatePartOverlay = ( props ) => {
 
 	const { openSidebar = _.noop } = useDispatch( 'kubio/edit-site' ) || {};
 
-	const { shouldShowLockOverly, currentPageId } = useSelect( ( select ) => {
+	const {
+		shouldShowLockOverly,
+		currentPageId,
+		currentPostTypeIsTemplatePart,
+	} = useSelect( ( select ) => {
 		const { getSelectedBlockClientId, getBlockParents } =
 			select( 'core/block-editor' );
-		const { getPage = _.noop } = select( KUBIO_STORE_KEY ) || {};
+
+		const { getPage = _.noop, getEditedPostType } =
+			select( KUBIO_STORE_KEY ) || {};
 		const selectedClientId = getSelectedBlockClientId();
 		const selectedBlockParents = getBlockParents( selectedClientId );
 
@@ -53,10 +63,13 @@ const TemplatePartOverlay = ( props ) => {
 		const descendantIsSelected = selectedBlockParents?.includes( clientId );
 
 		const currentPage = getPage();
-
+		const currentPostType = getEditedPostType?.();
+		const currentPostTypeIsTemplatePart =
+			currentPostType === 'wp_template_part';
 		return {
 			shouldShowLockOverly: isSelected || descendantIsSelected,
 			currentPageId: _.get( currentPage, [ 'context', 'postId' ] ),
+			currentPostTypeIsTemplatePart,
 		};
 	}, [] );
 
@@ -340,7 +353,7 @@ const TemplatePartOverlay = ( props ) => {
 		setIsHovered( false );
 	}
 
-	if ( isUnlocked || ! isKubioEditor() ) {
+	if ( isUnlocked || ! isKubioEditor() || currentPostTypeIsTemplatePart ) {
 		return children;
 	}
 

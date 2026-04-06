@@ -18,9 +18,13 @@
 @import "./components/secondary-sidebar/style";
 @import "./components/multilanguage/style";
 @import "./styles/kubio-loader-icon";
+@import "./components/third-party-plugins/style";
 @import "./components/kubio-blinking-logo/style";
+@import "./components/front-page-revert-popup/style";
 @import "./components/notices/style";
+@import "./components/guest-ai-generated-sites-editor/style";
 @import "./components/ai/style";
+@import "./components/site-leads-previewer/style";
 @import "./v2-styles";
 
 @include wordpress-admin-schemes();

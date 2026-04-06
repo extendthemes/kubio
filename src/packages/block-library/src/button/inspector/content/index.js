@@ -1,19 +1,19 @@
-import ButtonProperties from './button-properties';
 import { ContentInspectorControls } from '@kubio/inspectors';
+import ButtonProperties from './button-properties';
 
 const Content = ( {
-	dynamicLink = false,
 	withAlign = true,
+	withRecommendationsControl = false,
 	buttonPropsAfter,
 	buttonPropsBefore,
 } ) => {
 	return (
 		<ContentInspectorControls>
 			<ButtonProperties
-				dynamicLink={ dynamicLink }
 				withAlign={ withAlign }
 				buttonPropsAfter={ buttonPropsAfter }
 				buttonPropsBefore={ buttonPropsBefore }
+				withRecommendationsControl={ withRecommendationsControl }
 			/>
 		</ContentInspectorControls>
 	);

@@ -11,7 +11,7 @@ import { __, sprintf } from '@wordpress/i18n';
  * Internal dependencies
  */
 import BlockIcon from '../block-icon';
-import { useShowHoveredOrFocusedGestures } from '../block-toolbar/utils';
+// import { useShowHoveredOrFocusedGestures } from '../block-toolbar/utils';
 import { store as blockEditorStore } from '../../store';
 
 export default function BlockParentSelectorMenuItem( {
@@ -24,10 +24,10 @@ export default function BlockParentSelectorMenuItem( {
 	// Allows highlighting the parent block outline when focusing or hovering
 	// the parent block selector within the child.
 	const menuItemRef = useRef();
-	const gesturesProps = useShowHoveredOrFocusedGestures( {
-		ref: menuItemRef,
-		highlightParent: true,
-	} );
+	// const gesturesProps = useShowHoveredOrFocusedGestures( {
+	// 	ref: menuItemRef,
+	// 	highlightParent: true,
+	// } );
 
 	if ( ! isSmallViewport ) {
 		return null;
@@ -35,7 +35,6 @@ export default function BlockParentSelectorMenuItem( {
 
 	return (
 		<MenuItem
-			{ ...gesturesProps }
 			ref={ menuItemRef }
 			icon={ <BlockIcon icon={ parentBlockType.icon } /> }
 			onClick={ () => selectBlock( parentClientId ) }

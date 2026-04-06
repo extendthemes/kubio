@@ -12,7 +12,7 @@ import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { useBlockProps } from '@wordpress/block-editor';
 import { Button, Flex, FlexItem } from '@wordpress/components';
 import { compose } from '@wordpress/compose';
-import { useDispatch, withSelect } from '@wordpress/data';
+import { useDispatch, withSelect, useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import { sprintf, __ } from '@wordpress/i18n';
 import { check } from '@wordpress/icons';
@@ -36,8 +36,25 @@ import { NotFoundTextStyle } from './style';
 const ALLOWED_BLOCKS = [ NamesOfBlocks.LOOP_ITEM ];
 
 const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
-	const blockProps = useBlockProps();
-	const { clientId, dataHelper, setAttributes, attributes } = props;
+	const { clientId, dataHelper, setAttributes, attributes, context } = props;
+
+	const updatedContext = useUpdatedContextData( {
+		clientId,
+		context,
+	} );
+
+	const mergedProps = useDeepMemo( () => {
+		return {
+			...props,
+			context: updatedContext,
+		};
+	}, [ props, updatedContext ] );
+
+	const blockPropsRef = useRef();
+	const blockProps = useBlockProps( {
+		ref: blockPropsRef,
+	} );
+
 	const loopRef = useRef();
 	const loopProps = merge(
 		{
@@ -64,7 +81,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		isEditingTemplate,
 		toggleIsEditingTemplate,
 		kind,
-	} = useKubioLoop( props, loopProps );
+	} = useKubioLoop( mergedProps, loopProps );
 
 	const innerBlockProps = useKubioInnerBlockProps();
 
@@ -119,7 +136,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		};
 	}, [ isEditorReady ] );
 
-	const kubioHash = props?.attributes?.kubio?.hash;
+	const kubioHash = mergedProps?.attributes?.kubio?.hash;
 
 	const masonryOpts = useDeepMemo(
 		() => ( {
@@ -147,7 +164,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 	);
 
 	const { isEnabled: isMasonryEnable, jsComponentProps } =
-		useMasonryJSComponent( props, masonryOpts );
+		useMasonryJSComponent( mergedProps, masonryOpts );
 
 	const { selectBlock } = useDispatch( 'core/block-editor' );
 
@@ -169,7 +186,11 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 
 	if ( isLoading ) {
 		content = (
-			<div { ...blockProps } data-kubio="kubio-loading-loop">
+			<div
+				ref={ blockPropsRef }
+				{ ...blockProps }
+				data-kubio="kubio-loading-loop"
+			>
 				<LoadingPlaceholder />
 			</div>
 		);
@@ -193,7 +214,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		);
 		content = (
 			<Row
-				{ ...props }
+				{ ...mergedProps }
 				allowedBlocks={ ALLOWED_BLOCKS }
 				templateLock={ 'all' }
 				skipRemoveOnEmpty={ true }
@@ -202,7 +223,11 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		);
 	} else if ( isEmpty ) {
 		content = (
-			<div { ...blockProps } data-kubio="kubio-no-item-loop">
+			<div
+				ref={ blockPropsRef }
+				{ ...blockProps }
+				data-kubio="kubio-no-item-loop"
+			>
 				<SmallPlaceholder
 					message={ __( 'No results found.', 'kubio' ) }
 				/>
@@ -226,7 +251,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 					</FlexItem>
 				</Flex>
 				<Row
-					{ ...props }
+					{ ...mergedProps }
 					allowedBlocks={ ALLOWED_BLOCKS }
 					templateLock={ 'all' }
 					skipRemoveOnEmpty={ true }
@@ -247,8 +272,10 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		);
 	} else {
 		const wrapperProps = {
+			ref: blockPropsRef,
 			...blockProps,
 			...jsComponentProps,
+
 			'data-kubio': 'kubio-preview-loop',
 			onClick: onPreviewLoopClicked,
 		};
@@ -272,13 +299,13 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		);
 	}
 
-	const useMainQuery = props.context.useMainQuery;
+	const useMainQuery = mergedProps.context.useMainQuery;
 
 	return (
 		<QueryContextProvider { ...contextData }>
 			<Content
 				onlyEqualWidth={ true }
-				afterComponent={ <PostsFiltering { ...props } /> }
+				afterComponent={ <PostsFiltering { ...mergedProps } /> }
 				supportsEqualHeightColumns={ ! isMasonryEnable }
 				supportsHorizontalPosition={ ! isMasonryEnable }
 			/>
@@ -300,36 +327,43 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 	);
 };
 
+//this withSelect is used to get the query and useManinQuery attributes from the parent. These attributes are passed as
+//context but the changes are not so reactive. Sometimes changes are detected only after 5-10 seconds. So we get the changes
+//in this withSelect because when the query value changes some refreshes will happen on this block and the withSelect will
+//run and get the updated value of its parent that stores the query data.
+const useUpdatedContextData = ( { clientId, context } ) => {
+	const contextRef = useRef();
+	const updatedContext = useSelect(
+		( select ) => {
+			const { getBlock, getBlockParents, getBlockRootClientId } =
+				select( 'core/block-editor' );
+
+			const parentId = getBlockRootClientId( clientId );
+			const queryBlock = getBlock( parentId );
+
+			const { attributes: queryAttributes = {} } = queryBlock || {};
+
+			const { query, useMainQuery } = queryAttributes;
+			const updatedContext = {
+				query,
+				useMainQuery,
+			};
+			const newContext = _.merge( {}, context, updatedContext );
+
+			if ( ! isEqual( contextRef.current, newContext ) ) {
+				contextRef.current = newContext;
+			}
+
+			return contextRef.current;
+		},
+		[ context ]
+	);
+
+	return updatedContext;
+};
 const edit = compose(
 	withRemoveOnEmptyInnerBlocks(),
-	//this withSelect is used to get the query and useManinQuery attributes from the parent. These attributes are passed as
-	//context but the changes are not so reactive. Sometimes changes are detected only after 5-10 seconds. So we get the changes
-	//in this withSelect because when the query value changes some refreshes will happen on this block and the withSelect will
-	//run and get the updated value of its parent that stores the query data.
-	withSelect( ( select, { clientId, context } ) => {
-		const { getBlock, getBlockParents, getBlockRootClientId } =
-			select( 'core/block-editor' );
 
-		const parentId = getBlockRootClientId( clientId );
-		const queryBlock = getBlock( parentId );
-
-		const { attributes: queryAttributes = {} } = queryBlock || {};
-
-		const { query, useMainQuery } = queryAttributes;
-		const updatedContext = {
-			query,
-			useMainQuery,
-		};
-		const newContext = _.merge( {}, context, updatedContext );
-		const contextRef = useRef( newContext );
-		if ( ! isEqual( contextRef.current, newContext ) ) {
-			contextRef.current = newContext;
-		}
-		//use ref to return the same object when no changes are occurring to stop unnecessary refreshes
-		return {
-			context: contextRef.current,
-		};
-	} ),
 	composeWithKubioDataAndStyle
 )( LoopEdit );
 

@@ -169,7 +169,6 @@ const MediaPicker = ( {
 											>
 												{ buttonLabel }
 											</Button>
-
 											{ isFunction(
 												otherProps.secondaryButton
 											)
@@ -177,6 +176,7 @@ const MediaPicker = ( {
 														url,
 														type,
 														onChange,
+														open,
 												  } )
 												: otherProps.secondaryButton }
 										</Flex>

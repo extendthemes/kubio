@@ -1,0 +1,221 @@
+@import './controls/style';
+
+.kubio-placeholder-container {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 1.8rem;
+	margin-bottom: 8px;
+	font-style: italic;
+	line-height: 1.1;
+
+	svg {
+		width: 20px !important;
+		height: 20px !important;
+		fill: var(--wp-admin-theme-color) !important;
+	}
+}
+
+ul.h-select-control__menu {
+	padding: 0 !important;
+
+	li.h-select-control__item:has(> .kubio-recommendation-control__item) {
+		padding: 0;
+
+		&:first-of-type {
+			.kubio-recommendation-control__item {
+				border-top: none;
+			}
+		}
+
+		&.is-highlighted.is-clickable {
+			cursor: pointer !important;
+
+		}
+
+		&.is-highlighted:not(.is-active) {
+
+			.kubio-recommendation-control__item {
+				background-color: var(--control-secondary-color);
+
+				svg {
+					fill: white;
+				}
+
+				&__label,
+				&__description {
+					color: var(--control-primary-color);
+				}
+
+				&__icon-container {
+					background-color: var(--control-primary-color);
+				}
+			}
+		}
+
+		&.is-active {
+			.kubio-recommendation-control__item {
+				svg {
+					fill: white;
+				}
+
+				&__label {
+					color: var(--control-primary-color);
+				}
+
+				&__icon-container {
+					background-color: var(--control-primary-color);
+				}
+			}
+		}
+	}
+}
+
+.kubio-recommendation-control__item {
+	--control-primary-color: var(--wp-admin-theme-color);
+	--control-secondary-color: rgb(230, 242, 249);
+	--control-text-color: rgba(69, 69, 69, 1);
+	--control-text-color-50: rgba(69, 69, 69, 0.5);
+	--control-border-color: rgba(240, 240, 240, 1);
+	--control-icon-bg: rgb(243, 246, 249);
+
+
+	display: flex;
+	flex-direction: row;
+	gap: 0;
+	border-top: 1px solid var(--control-border-color);
+	width: 100%;
+	align-items: stretch;
+
+	p,
+	label {
+		width: max-content;
+		margin: 0;
+	}
+
+
+	&__icon-container {
+		padding: 10px 8px;
+		display: flex;
+		background: var(--control-icon-bg);
+
+		svg {
+			fill: var(--control-text-color);
+			width: 20px !important;
+			height: 20px !important;
+		}
+	}
+
+	>div:last-of-type {
+		padding: 5px 8px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	&__label {
+		color: var(--control-text-color);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+	&__description {
+		color: var(--control-text-color-50);
+		font-size: 11px;
+		font-weight: 500;
+		line-height: 1.4;
+	}
+
+}
+
+.kubio-recommendation-control__dropdown-icon-prefix:not(#extra-1) {
+	transform: none;
+	padding: 0;
+	top: unset;
+	width: 14px;
+	height: 14px;
+	margin-right: 8px;
+	fill: #007cba;
+}
+
+.kubio-recommendation-loader__container {
+	font-style: initial !important;
+}
+
+.kubio-recommendation-control__button-group {
+	.components-base-control__field {
+		display: flex;
+		gap: 10px;
+
+		>* {
+			flex: 1 0 0;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+		}
+	}
+
+}
+
+.kubio-recommendation-control__edit-design-button:not(#extra-1) {
+	background: rgba(0, 124, 186, 0.1);
+	color: var(--wp-admin-theme-color, #3858e9);
+	border: 1px solid var(--wp-admin-theme-color, #3858e9);
+	font-weight: 400;
+
+	&:hover {
+		background-color: #006BA1;
+		color: white;
+	}
+}
+
+.kubio-recommendation-control__select {
+	.h-select-control__button {
+		min-height: 40px !important;
+		padding: 0;
+		gap: 10px !important;
+
+		.h-select-control__button__text {
+			max-width: calc(100% - 60px);
+		}
+
+		.kubio-recommendation-control__item__icon-container {
+			background-color: rgba(0, 124, 186, 0.1);
+
+			svg {
+				fill: var(--wp-admin-theme-color) !important;
+				margin: 0 !important;
+			}
+		}
+	}
+}
+
+#wpbody {
+	.kubio-recommendation-page-iframe__wrapper {
+		position: absolute;
+		z-index: 9 !important;
+
+		.kubio-sections-options-container {
+			display: none;
+		}
+
+		.kubio-recommendation-page-iframe__content {
+			overflow: visible;
+			max-height: unset;
+		}
+	}
+}
+
+.kubio-recommendation-page-iframe__content {
+	width: 100% !important;
+	max-width: unset;
+	overflow: auto;
+	max-height: 100vh;
+	overflow-x: hidden;
+
+	.kubio-sections-options-container {
+		display: none !important;
+	}
+}

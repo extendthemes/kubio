@@ -20,6 +20,7 @@ const GutentagSelectControl = ( {
 		<BaseControl
 			className={ classnames( [
 				'kubio-select-control',
+				props.className,
 				{
 					'kubio-select-control--inline': showLabel && inlineLabel,
 					'kubio-select-control--row': showLabel && ! inlineLabel,

@@ -4,12 +4,15 @@ import {
 	reactRender,
 	registerTemplateStore,
 } from '@kubio/core';
+import { dispatch } from '@wordpress/data';
 import {
 	__experimentalRegisterExperimentalCoreBlocks,
+	__experimentalGetCoreBlocks,
 	registerCoreBlocks,
 } from '@wordpress/block-library';
 import { StrictMode } from '@wordpress/element';
 import { addAction } from '@wordpress/hooks';
+import './components/third-party-plugins/filters';
 import '@wordpress/notices';
 import { isFunction } from 'lodash';
 import Editor from './components/editor';
@@ -26,22 +29,27 @@ import {
 	privateApis as editorPrivateApis,
 } from '@wordpress/editor';
 import './components/ai/filters';
-
+import _ from 'lodash';
 import { unlock } from './lock-unlock';
-import {wpVersionCompare} from "@kubio/utils";
-let registerCoreBlockBindingsSources , bootstrapBlockBindingsSourcesFromServer;
+
+import { getBackendData, wpVersionCompare } from '@kubio/utils';
+import {
+	registerLegacyWidgetBlock,
+	registerWidgetGroupBlock,
+} from '@wordpress/widgets';
+let registerCoreBlockBindingsSources;
 
 try {
 	const {
 		registerCoreBlockBindingsSources: registerCoreBlockBindingsSources_,
-		bootstrapBlockBindingsSourcesFromServer: bootstrapBlockBindingsSourcesFromServer_,
-	} = unlock?.(editorPrivateApis) || {};
+	} = unlock?.( editorPrivateApis ) || {};
 	registerCoreBlockBindingsSources = registerCoreBlockBindingsSources_;
-	bootstrapBlockBindingsSourcesFromServer = bootstrapBlockBindingsSourcesFromServer_;
-} catch(e) {
-	console.error(e);
+} catch ( e ) {
+	console.error( e );
 }
 const isWp67 = wpVersionCompare( '6.7', '>=' );
+const isWp68 = wpVersionCompare( '6.8', '>=' );
+
 /**
  * Initializes the site editor screen.
  *
@@ -59,11 +67,33 @@ export function initialize( id, settings ) {
 	const initialState = settings.state;
 	delete settings.state;
 	initialState.settings = settings;
+	const coreBlocks = __experimentalGetCoreBlocks?.()?.filter?.(
+		( { name } ) => name !== 'core/freeform'
+	);
+	if ( _.isEmpty( coreBlocks ) ) {
+		registerCoreBlocks?.();
+	} else {
+		registerCoreBlocks?.( coreBlocks );
+	}
 
-	registerCoreBlocks?.();
-	if(isWp67) {
-		bootstrapBlockBindingsSourcesFromServer?.(settings?.blockBindingsSources);
+	if ( isWp67 ) {
+		// bootstrapBlockBindingsSourcesFromServer?.(
+		// 	settings?.blockBindingsSources
+		// );
+
 		registerCoreBlockBindingsSources?.();
+	}
+
+	if ( isWp68 ) {
+		try {
+			dispatch( 'core/blocks' ).setFreeformFallbackBlockName(
+				'core/html'
+			);
+			registerLegacyWidgetBlock( { inserter: false } );
+			registerWidgetGroupBlock( { inserter: false } );
+		} catch ( e ) {
+			console.error( e );
+		}
 	}
 	// initializing the firebase data before defining the register functions reduces stress on store
 	// data is queued in preregisteredPatterns and preregisteredCategories

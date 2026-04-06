@@ -11,7 +11,7 @@ import storeDataInitializer from './store-data-initializer';
 import NamesOfBlocks from './blocks-list';
 import { blocksMap } from './blocks-map';
 import './frontend';
-
+import { useContactFormApi } from './contact-form/use-contact-form-api';
 // Firefox warnings triggered by react to use this polyfills
 import 'raf-polyfill';
 import { blockParts } from './block-parts';
@@ -66,4 +66,5 @@ export {
 	getNamesOfBlocks,
 	getProBlocks,
 	useQueryLayout,
+	useContactFormApi,
 };

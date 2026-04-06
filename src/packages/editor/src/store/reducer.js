@@ -13,6 +13,7 @@ import { cloneDeep, merge } from 'lodash';
 import isEqual from 'react-fast-compare';
 import { MENU_ROOT } from '../components/navigation-sidebar/navigation-panel/constants';
 import { PREFERENCES_DEFAULTS } from './defaults';
+import { mergeNoArrays } from '@kubio/utils';
 
 /**
  * Reducer returning the user preferences.
@@ -136,23 +137,38 @@ export function settings( state = {}, action ) {
 			};
 
 		case 'UPDATE_FLAG_SETTINGS':
-			apiFetch({
+			apiFetch( {
 				path: '/kubio/v1/update-flag-settings',
 				method: 'POST',
 				data: {
 					value: action.value,
-					path: action.path
+					path: action.path,
 				},
-			});
+			} );
 
-			const globalSettings = {...(state.kubioGlobalSettings || {})};
-			_.set(globalSettings, action.path, action.value);
+			const globalSettings = { ...( state.kubioGlobalSettings || {} ) };
+			_.set( globalSettings, action.path, action.value );
 
 			return {
 				...state,
 				kubioGlobalSettings: {
-					...globalSettings
+					...globalSettings,
 				},
+			};
+
+		case 'UPDATE_RECOMMENDATION_SETTINGS':
+			const changes = action.value;
+			if ( ! _.isObject( changes ) ) {
+				return state;
+			}
+			const newRecommendationSettings = mergeNoArrays(
+				{},
+				state.kubioRecommendationSettings || {},
+				changes
+			);
+			return {
+				...state,
+				kubioRecommendationSettings: newRecommendationSettings,
 			};
 	}
 

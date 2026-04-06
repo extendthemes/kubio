@@ -22,7 +22,7 @@ const walker = ( block, options = {}, linkedRefs ) => {
 
 	if ( ! isGutentagPrefixed( name ) ) {
 		if ( isArray( block ) ) {
-			return [ name, newAttributes, newInnerBlocks ];
+			return block;
 		}
 		return block;
 	}
@@ -59,6 +59,7 @@ const walker = ( block, options = {}, linkedRefs ) => {
 	);
 
 	if ( isArray( block ) ) {
+		//transformBlockToTemplate
 		return [ name, newAttributes, newInnerBlocks ];
 	}
 	return {

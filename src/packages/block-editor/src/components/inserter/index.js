@@ -148,6 +148,7 @@ class PrivateInserter extends Component {
 			onSelectOrClose,
 			selectBlockOnInsert,
 			kubioInsertPosition,
+			onClickBrowseAll,
 		} = this.props;
 
 		if ( isQuick ) {
@@ -173,6 +174,7 @@ class PrivateInserter extends Component {
 					selectBlockOnInsert={ selectBlockOnInsert }
 					ownerDocument={ ownerDocument }
 					kubioInsertPosition={ kubioInsertPosition }
+					onClickBrowseAll={ onClickBrowseAll }
 				/>
 			);
 		}

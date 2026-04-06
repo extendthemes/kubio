@@ -1,16 +1,18 @@
 /**
  * WordPress dependencies
  */
-import { __unstableMotionContext as MotionContext } from '@wordpress/components';
+import { __experimentalUseSlotFills as useSlotFills } from '@wordpress/components';
 import warning from '@wordpress/warning';
+import deprecated from '@wordpress/deprecated';
 /**
  * Internal dependencies
  */
-import { useContext, useMemo } from '@wordpress/element';
+import { useContext, useEffect, useMemo } from '@wordpress/element';
 import { useKubioSlotHasFills } from '../../fixers/use-kubio-slot-has-fills';
 import BlockSupportSlotContainer from './block-support-slot-container';
 import BlockSupportToolsPanel from './block-support-tools-panel';
 import groups from './groups';
+import { wpVersionCompare } from '@kubio/utils';
 
 export default function InspectorControlsSlot( {
 	__experimentalGroup,
@@ -19,30 +21,27 @@ export default function InspectorControlsSlot( {
 	fillProps,
 	...props
 } ) {
-	const Slot = groups[ group ]?.Slot;
-	const hasFills = useKubioSlotHasFills( Slot?.__unstableName );
-
-	let motionContextValue;
-	//For before 6.4
-	if ( MotionContext ) {
-		// eslint-disable-next-line react-hooks/rules-of-hooks
-		motionContextValue = useContext( MotionContext );
-	}
-
-	const computedFillProps = useMemo( () => {
-		const result = {
-			...( fillProps ?? {} ),
-			forwardedContext: [ ...( fillProps?.forwardedContext ?? [] ) ],
-		};
-		if ( MotionContext ) {
-			result.forwardedContext.push( [
-				MotionContext.Provider,
-				{ value: motionContextValue },
-			] );
+	let hasFills, Slot;
+	const isWp67 = wpVersionCompare( '6.8', '<' );
+	if ( isWp67 ) {
+		Slot = groups[ group ]?.Slot;
+		hasFills = useKubioSlotHasFills( Slot?.__unstableName );
+	} else {
+		if ( __experimentalGroup ) {
+			deprecated(
+				'`__experimentalGroup` property in `InspectorControlsSlot`',
+				{
+					since: '6.2',
+					version: '6.4',
+					alternative: '`group`',
+				}
+			);
+			group = __experimentalGroup;
 		}
-
-		return result;
-	}, [ fillProps, motionContextValue ] );
+		const slotFill = groups[ group ];
+		hasFills = useSlotFills( slotFill?.name )?.length;
+		Slot = slotFill?.Slot;
+	}
 
 	if ( ! Slot ) {
 		warning( `Unknown InspectorControls group "${ group }" provided.` );
@@ -57,14 +56,12 @@ export default function InspectorControlsSlot( {
 			<BlockSupportToolsPanel group={ group } label={ label }>
 				<BlockSupportSlotContainer
 					{ ...props }
-					fillProps={ computedFillProps }
+					fillProps={ fillProps }
 					Slot={ Slot }
 				/>
 			</BlockSupportToolsPanel>
 		);
 	}
 
-	return (
-		<Slot { ...props } fillProps={ computedFillProps } bubblesVirtually />
-	);
+	return <Slot { ...props } fillProps={ fillProps } bubblesVirtually />;
 }

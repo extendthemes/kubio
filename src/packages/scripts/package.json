@@ -4,9 +4,5 @@
     "author": "Extend Themes",
     "license": "GPL-3.0-or-later",
     "main": "build/index.js",
-    "module": "build-module/index.js",
-    "dependencies": {},
-    "devDependencies": {
-        "lodash.debounce": "^4.0.8"
-    }
+    "module": "build-module/index.js"
 }

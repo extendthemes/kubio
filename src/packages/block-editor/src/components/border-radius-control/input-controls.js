@@ -9,10 +9,10 @@ import {
 import { __ } from '@wordpress/i18n';
 
 const CORNERS = {
-	topLeft: __( 'Top left', 'kubio' ),
-	topRight: __( 'Top right', 'kubio' ),
-	bottomLeft: __( 'Bottom left', 'kubio' ),
-	bottomRight: __( 'Bottom right', 'kubio' ),
+	topLeft: __( 'Top left' ),
+	topRight: __( 'Top right' ),
+	bottomLeft: __( 'Bottom left' ),
+	bottomRight: __( 'Bottom right' ),
 };
 
 export default function BoxInputControls( {

@@ -595,6 +595,10 @@ class CustomizerImporter {
 	}
 
 	private function normalizeNavigation( $parsed_block, $data, $item_data ) {
+		if( Arr::get( $data, 'props.useWhiteText', false ) ) {
+			$this->makeTextWhiteForInnerBlocks($parsed_block, ['kubio/logo', 'kubio/dropdown-menu']);
+		}
+
 		$show_top_bar = Arr::get( $item_data, 'props.showTopBar', false );
 		if ( ! $show_top_bar ) {
 			foreach ( $parsed_block['innerBlocks'] as $index => $inner_block ) {
@@ -775,6 +779,10 @@ class CustomizerImporter {
 		Arr::set( $data, 'style.descendants.outer.separators.bottom', $bottom_separator );
 		Arr::set( $data, 'style.descendants.outer.textAlign', 'center' );
 
+		if( Arr::get( $data, 'props.useWhiteText', false ) ) {
+			$this->makeTextWhiteForInnerBlocks($parsed_block);
+		}
+
 		if ( $gradient_bg ) {
 			Arr::set( $data, 'style.descendants.outer.background.image.0.source.gradient', $this->composeGradient( $gradient_bg ) );
 		}
@@ -806,8 +814,10 @@ class CustomizerImporter {
 		Arr::set( $data, 'style.descendants.outer.background.overlay.shape.isTile', in_array( $overlay_shape, $titled_shapes, true ) );
 
 		$padding_style_path  = 'style.descendants.outer.padding';
-		$hero_padding_top    = Arr::get( $item_data, 'style.padding.top.value' );
-		$hero_padding_bottom = Arr::get( $item_data, 'style.padding.bottom.value' );
+		$hero_padding_top    = Arr::get( $item_data, 'style.descendants.outer.padding.top.value' );
+		$hero_padding_bottom = Arr::get( $item_data, 'style.descendants.outer.padding.bottom.value' );
+		$hero_padding_left   = Arr::get( $item_data, 'style.descendants.outer.padding.left', array( 'value' => 0, 'unit' => 'px' ) );
+		$hero_padding_right  = Arr::get( $item_data, 'style.descendants.outer.padding.right', array( 'value' => 0, 'unit' => 'px' ) );
 		$full_height         = Arr::get( $item_data, 'full_height' );
 
 		if (
@@ -879,14 +889,8 @@ class CustomizerImporter {
 					'value' => $hero_padding_bottom,
 					'unit'  => 'px',
 				),
-				'left'   => array(
-					'value' => 0,
-					'unit'  => 'px',
-				),
-				'right'  => array(
-					'value' => 0,
-					'unit'  => 'px',
-				),
+				'left'   => $hero_padding_left,
+				'right'  => $hero_padding_right,
 			);
 
 			//Update hero text column width
@@ -1176,5 +1180,27 @@ class CustomizerImporter {
 		$row[1] = $temp;
 
 		return $row;
+	}
+
+	private function makeTextWhiteForInnerBlocks(
+		array &$parsed_blocks, $blockNames = [
+		'kubio/text',
+		'kubio/heading'
+	]
+	) {
+		$white_color = 'rgba(255,255,255,1)';
+
+		foreach ( $parsed_blocks['innerBlocks'] as &$block ) {
+			if ( isset( $block['blockName'] ) && in_array( $block['blockName'], $blockNames ) ) {
+				if ( $block['blockName'] === 'kubio/dropdown-menu' ) {
+					Arr::set( $block, 'attrs.kubio.style.descendants.main-menu-a.typography.color', $white_color );
+				} else {
+					Arr::set( $block, 'attrs.kubio.style.descendants.text.typography.color', $white_color );
+				}
+			}
+			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+				$this->makeTextWhiteForInnerBlocks( $block, $blockNames );
+			}
+		}
 	}
 }

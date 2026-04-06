@@ -1,0 +1,6 @@
+.components-flex:has( > .kubio-free-images-button ) {
+	button:not(#extra-1) {
+		flex: 1 0 auto;
+		width: auto;
+	}
+}

@@ -16,7 +16,6 @@ const PaginationNavButtonEdit = ( props ) => {
 		<StyledElements.Spacing>
 			<ButtonEdit
 				{ ...props }
-				dynamicLink={ true }
 				withToolbar={ false }
 				buttonPropsBefore={
 					<GutentagSelectControl

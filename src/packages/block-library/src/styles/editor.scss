@@ -97,3 +97,27 @@ a.wp-block {
 		box-shadow: none !important;
 	}
 }
+
+//hide the padding/margin box icon for all editors except kubio editor because there is not enough space available
+.component-box-control__header-control-wrapper {
+	> div:first-child {
+		display: none;
+	}
+}
+
+.kubio-sidebar {
+	.component-box-control__header-control-wrapper {
+		> div:first-child {
+			display: block;
+		}
+	}
+}
+
+//0058336: Image block in column flickers continuously
+[data-kubio] .wp-block-group.is-layout-flex > .wp-block-image .components-placeholder.block-editor-media-placeholder.has-illustration {
+	height: 200px;
+	width: 100px;
+}
+.components-button.is-small.has-icon:not(.has-text) {
+	width: 24px;
+}

@@ -3,10 +3,14 @@ import { __ } from '@wordpress/i18n';
 import { useImageEditorContext } from '../context';
 import { EDITOR_SECTIONS, EDITOR_TABS } from '../image-editor-data';
 import { AIProBadge } from '../../pro/utils';
+import { getBackendData } from '@kubio/utils';
 
 const UITopMenu = () => {
 	const { editorTab, setEditorTab, backToSection } = useImageEditorContext();
-
+	const showFreeImagesTab = getBackendData( 'showFreeImagesTab' );
+	if ( showFreeImagesTab ) {
+		return <></>;
+	}
 	return (
 		<div className="kubio-ai-image-editor-menu">
 			<Button

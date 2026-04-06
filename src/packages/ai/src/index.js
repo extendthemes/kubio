@@ -9,6 +9,8 @@ import {
 	sectionTemplateBlockGetParents,
 	sectionTemplateBlockHasParent,
 	createSiteStructureAndUpdateMenu,
+	createSiteStructureAndUpdateMenuForBlog,
+	onAddCategoriesMetaToPageStructure,
 } from './utils';
 export * from './api';
 export * from './structure';
@@ -17,6 +19,8 @@ export * from './hooks';
 export * from './components/wizard';
 export * from './components/industry';
 export * from './sections-by-purpose';
+export * from './onboarding-used-images-in-generation';
+export * from './create-blog-structure';
 export {
 	getBusinessTypes,
 	getContentLanguages,
@@ -28,5 +32,7 @@ export {
 	findPattern,
 	sectionTemplateBlockGetParents,
 	sectionTemplateBlockHasParent,
-	createSiteStructureAndUpdateMenu
+	createSiteStructureAndUpdateMenu,
+	createSiteStructureAndUpdateMenuForBlog,
+	onAddCategoriesMetaToPageStructure,
 };

@@ -1,0 +1,107 @@
+.kubio-black-wizard-onboarding__user-preferences-modal {
+	--title-color: #1e1e1e;
+	--description-color: #4f575d;
+	--modal-header-height: 50px;
+	--description-font-size: 12px;
+	--modal-horizontal-padding: 25px;
+	--modal-vertical-padding: 20px;
+
+	.components-modal__content {
+		margin-top: var(--modal-header-height);
+		width: 420px;
+		padding-bottom: var(--modal-vertical-padding);
+		padding-left: var(--modal-horizontal-padding);
+		padding-right: var(--modal-horizontal-padding);
+		background: white;
+	}
+
+	.components-modal__header {
+		height: var(--modal-header-height);
+		padding-left: var(--modal-horizontal-padding);
+		padding-right: var(--modal-horizontal-padding);
+	}
+    .components-modal__header-heading {
+        color: var(--title-color);
+        font-size: 20px;
+        font-weight: 700;
+    }
+	&__content {
+		margin-bottom: 20px;
+		* {
+			font-size: 14px;
+		}
+
+		&__description {
+			margin-bottom: 20px;
+			color: var(--description-color);
+			font-size: var(--description-font-size);
+		}
+	}
+	&__footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: 25px;
+		align-items: center;
+
+		> *:nth-child(2) {
+			display: flex;
+			justify-content: center;
+			min-width: 90px;
+		}
+	}
+
+	.kubio-black-wizard-onboarding__user-preferences-modal__checkbox-description {
+		margin-left: 25px;
+		margin-top: -3px;
+		color: var(--description-color);
+		font-size: var(--description-font-size);
+		strong {
+			color: var(
+				--wp-components-color-accent,
+				var(--wp-admin-theme-color, #3858e9)
+			);
+		}
+	}
+
+	.components-checkbox-control__label {
+		color: var(--label-color);
+		font-weight: 500;
+		text-transform: unset;
+	}
+	p {
+		color: var(--description-color);
+		font-size: var(--description-font-size);
+		margin: 0;
+	}
+	hr {
+		margin-left: calc(-1 * var(--modal-horizontal-padding));
+		margin-right: calc(-1 * var(--modal-horizontal-padding));
+		margin-top: 20px;
+		margin-bottom: 20px;
+	}
+	.components-base-control__label {
+		text-transform: unset;
+		font-weight: 700;
+		color: var(--title-color);
+		font-size: 14px;
+		margin-bottom: 10px;
+	}
+	.components-base-control__field {
+		margin-bottom: 10px;
+	}
+}
+
+.components-modal__screen-overlay:has(
+		.kubio-black-wizard-onboarding__user-preferences-modal
+	):not(#extra-1) {
+	z-index: 9999999999;
+}
+body:has(.kubio-black-wizard-onboarding__user-preferences-modal) {
+	.kubio-ai-page-generator-overlay,
+	.kubio-black-wizard-onboarding__editor-loader,
+	.kubio-loading-logo,
+	#eKIDzSscbEO1 {
+		display: none !important;
+
+	}
+}

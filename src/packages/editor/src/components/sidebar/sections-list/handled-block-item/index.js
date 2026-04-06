@@ -25,9 +25,15 @@ const HandledBlockItem = ( { onRemove, onSelect, dataHelper, area } ) => {
 	const storeId = dataHelper.getAttribute( 'anchor' );
 	const storeName = dataHelper.getAttribute( 'attrs.name' );
 	const [ isClicked, setIsClicked ] = useState( false );
-	const [ currentId, setCurrentId ] = useState( storeId );
+	const [ currentId, setInternalCurrentId ] = useState( storeId );
 	const [ currentName, setCurrentName ] = useState( storeName );
 	const ownerDocument = useBlocksOwnerDocument();
+
+	const idHasChangesRef = useRef( false );
+	const setCurrentId = useCallback( ( newValue ) => {
+		setInternalCurrentId( newValue );
+		idHasChangesRef.current = true;
+	}, [] );
 	useEffect( () => {
 		if ( currentId !== storeId ) {
 			setCurrentId( storeId );
@@ -53,6 +59,7 @@ const HandledBlockItem = ( { onRemove, onSelect, dataHelper, area } ) => {
 		}
 		if ( slug !== storeId ) {
 			dataHelper.setAttribute( 'anchor', slug );
+			idHasChangesRef.current = false;
 		}
 	}, 100 );
 
@@ -81,11 +88,18 @@ const HandledBlockItem = ( { onRemove, onSelect, dataHelper, area } ) => {
 			setNormalizedSectionId( currentName );
 		}
 	};
+
 	const onIdInputBlur = () => {
 		if ( currentId !== storeId || currentName !== storeName ) {
 			setNormalizedSectionId();
 		}
 	};
+
+	useEffect( () => {
+		if ( ! isClicked && idHasChangesRef.current ) {
+			onIdInputBlur();
+		}
+	}, [ isClicked ] );
 	const onNameInputsFocus = () => {
 		if ( ! isClicked ) {
 			setIsClicked( true );

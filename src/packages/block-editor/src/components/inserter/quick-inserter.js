@@ -30,6 +30,7 @@ export default function QuickInserter( {
 	isAppender,
 	ownerDocument,
 	kubioInsertPosition,
+	onClickBrowseAll,
 } ) {
 	const [ filterValue, setFilterValue ] = useState( '' );
 	const [ destinationRootClientId, onInsertBlocks ] = useInsertionPoint( {
@@ -88,6 +89,8 @@ export default function QuickInserter( {
 			insertionIndex: index,
 			isAppender: true,
 		} );
+
+		onClickBrowseAll?.();
 	};
 
 	return (

@@ -85,6 +85,9 @@ function RenderedContent() {
 	);
 	useEffectAsync(
 		async ( isMounted ) => {
+			if ( ! urlPath ) {
+				return;
+			}
 			if ( isMounted() ) {
 				const response = await window
 					.fetch(
@@ -105,6 +108,9 @@ function RenderedContent() {
 	useEffectAsync(
 		async ( isMounted ) => {
 			if ( isMounted() ) {
+				if ( ! urlPath ) {
+					return;
+				}
 				const response = await window
 					.fetch(
 						addQueryArgs( urlPath, {

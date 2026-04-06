@@ -1,3 +1,5 @@
+
+
 .kubio-core-blocks-tabs > [role="tablist"] {
 	background: #fff;
 	border: 1px solid $interface-colors-light-gray-border;
@@ -24,4 +26,7 @@
 	// The dismiss button has a lot of empty space through its padding.
 	// Apply margin to visually align the icon with the top of the text to its left.
 	margin: $grid-unit-05 $grid-unit-05 $grid-unit-05 0;
+}
+.block-editor-block-inspector__tabs [role="tablist"] {
+	width: 100%;
 }

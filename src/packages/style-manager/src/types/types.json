@@ -198,10 +198,10 @@
 				},
 				"form-button": {
 					"selector": {
-						"normal": "input[type='button'], button",
-						"hover": "input[type='button']:hover, button:hover",
-						"focus": "input[type='button']:focus, button:focus",
-						"disabled": "input[type='button']:disabled, button:disabled, input[type='button'][disabled], button[disabled]"
+						"normal": "input[type='button'], button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle))",
+						"hover": "input[type='button']:hover, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle)):hover",
+						"focus": "input[type='button']:focus, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle)):focus",
+						"disabled": "input[type='button']:disabled, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle)):disabled, input[type='button'][disabled], button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle))[disabled]"
 					},
 					"withKubioBlockPrefix": true
 				},

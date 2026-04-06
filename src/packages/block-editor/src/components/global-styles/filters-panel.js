@@ -9,11 +9,9 @@ import clsx from 'clsx';
 import {
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
-	__experimentalItemGroup as ItemGroup,
 	__experimentalHStack as HStack,
 	__experimentalZStack as ZStack,
 	__experimentalDropdownContentWrapper as DropdownContentWrapper,
-	Button,
 	MenuGroup,
 	ColorIndicator,
 	DuotonePicker,
@@ -21,18 +19,16 @@ import {
 	Dropdown,
 	Flex,
 	FlexItem,
+	Button,
 } from '@wordpress/components';
 import { __, _x } from '@wordpress/i18n';
-import { useCallback, useMemo } from '@wordpress/element';
+import { useCallback, useMemo, useRef } from '@wordpress/element';
+import { reset as resetIcon } from '@wordpress/icons';
 
 /**
  * Internal dependencies
  */
-import {
-	getValueFromVariable,
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from './utils';
+import { getValueFromVariable } from './utils';
 import { setImmutably } from '../../utils/object';
 import { useUIVersion } from '@kubio/core-hooks';
 
@@ -82,8 +78,6 @@ function FiltersToolsPanel( {
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
-
 	return (
 		<ToolsPanel
 			label={ _x(
@@ -93,11 +87,6 @@ function FiltersToolsPanel( {
 			) }
 			resetAll={ resetAll }
 			panelId={ panelId }
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			{ children }
 		</ToolsPanel>
@@ -113,7 +102,7 @@ const popoverProps = {
 	offset: 36,
 	shift: true,
 	className: 'block-editor-duotone-control__popover',
-	headerTitle: __( 'Duotone' ),
+	headerTitle: __( 'Duotone', 'kubio' ),
 };
 
 const LabeledColorIndicator = ( { indicator, label } ) => (
@@ -130,6 +119,53 @@ const LabeledColorIndicator = ( { indicator, label } ) => (
 		<FlexItem title={ label }>{ label }</FlexItem>
 	</HStack>
 );
+
+const renderToggle =
+	( duotone, resetDuotone ) =>
+	( { onToggle, isOpen } ) => {
+		const duotoneButtonRef = useRef( undefined );
+
+		const toggleProps = {
+			onClick: onToggle,
+			className: clsx(
+				'block-editor-global-styles-filters-panel__dropdown-toggle',
+				{ 'is-open': isOpen }
+			),
+			'aria-expanded': isOpen,
+			ref: duotoneButtonRef,
+		};
+
+		const removeButtonProps = {
+			onClick: () => {
+				if ( isOpen ) {
+					onToggle();
+				}
+				resetDuotone();
+				// Return focus to parent button.
+				duotoneButtonRef.current?.focus();
+			},
+			className: 'block-editor-panel-duotone-settings__reset',
+			label: __( 'Reset', 'kubio' ),
+		};
+
+		return (
+			<>
+				<Button __next40pxDefaultSize { ...toggleProps }>
+					<LabeledColorIndicator
+						indicator={ duotone }
+						label={ __( 'Duotone', 'kubio' ) }
+					/>
+				</Button>
+				{ duotone && (
+					<Button
+						size="small"
+						icon={ resetIcon }
+						{ ...removeButtonProps }
+					/>
+				) }
+			</>
+		);
+	};
 
 export default function FiltersPanel( {
 	as: Wrapper = FiltersToolsPanel,
@@ -158,10 +194,12 @@ export default function FiltersPanel( {
 		const duotonePreset = duotonePalette.find( ( { colors } ) => {
 			return colors === newValue;
 		} );
-		const settedValue = duotonePreset
+		const duotoneValue = duotonePreset
 			? `var:preset|duotone|${ duotonePreset.slug }`
 			: newValue;
-		onChange( setImmutably( value, [ 'filter', 'duotone' ], settedValue ) );
+		onChange(
+			setImmutably( value, [ 'filter', 'duotone' ], duotoneValue )
+		);
 	};
 	const hasDuotone = () => !! value?.filter?.duotone;
 	const resetDuotone = () => setDuotone( undefined );
@@ -185,7 +223,7 @@ export default function FiltersPanel( {
 		>
 			{ hasDuotoneEnabled && (
 				<ToolsPanelItem
-					label={ __( 'Duotone' ) }
+					label={ __( 'Duotone', 'kubio' ) }
 					hasValue={ hasDuotone }
 					onDeselect={ resetDuotone }
 					isShownByDefault={ defaultControls.duotone }
@@ -194,34 +232,14 @@ export default function FiltersPanel( {
 					<Dropdown
 						popoverProps={ popoverProps }
 						className="block-editor-global-styles-filters-panel__dropdown"
-						renderToggle={ ( { onToggle, isOpen } ) => {
-							const toggleProps = {
-								onClick: onToggle,
-								className: clsx( { 'is-open': isOpen } ),
-								'aria-expanded': isOpen,
-							};
-
-							return (
-								<ItemGroup isBordered isSeparated>
-									<Button
-										// TODO: Switch to `true` (40px size) if possible
-										__next40pxDefaultSize={ false }
-										{ ...toggleProps }
-									>
-										<LabeledColorIndicator
-											indicator={ duotone }
-											label={ __( 'Duotone' ) }
-										/>
-									</Button>
-								</ItemGroup>
-							);
-						} }
+						renderToggle={ renderToggle( duotone, resetDuotone ) }
 						renderContent={ () => (
 							<DropdownContentWrapper paddingSize="small">
-								<MenuGroup label={ __( 'Duotone' ) }>
+								<MenuGroup label={ __( 'Duotone', 'kubio' ) }>
 									<p>
 										{ __(
-											'Create a two-tone color effect without losing your original image.'
+											'Create a two-tone color effect without losing your original image.',
+											'kubio'
 										) }
 									</p>
 									<DuotonePicker

@@ -27,11 +27,7 @@ import {
 	getMergedFontFamiliesAndFontFamilyFaces,
 	findNearestStyleAndWeight,
 } from './typography-utils';
-import {
-	getValueFromVariable,
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from './utils';
+import { getValueFromVariable } from './utils';
 
 import { useUIVersion } from '@kubio/core-hooks';
 import { wpVersionCompare } from '@kubio/utils';
@@ -90,12 +86,12 @@ function useHasAppearanceControl( settings ) {
 
 function useAppearanceControlLabel( settings ) {
 	if ( ! settings?.typography?.fontStyle ) {
-		return __( 'Font weight' );
+		return __( 'Font weight', 'kubio' );
 	}
 	if ( ! settings?.typography?.fontWeight ) {
-		return __( 'Font style' );
+		return __( 'Font style', 'kubio' );
 	}
-	return __( 'Appearance' );
+	return __( 'Appearance', 'kubio' );
 }
 
 function useHasLetterSpacingControl( settings ) {
@@ -153,18 +149,11 @@ function TypographyToolsPanel( {
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
-
 	return (
 		<ToolsPanel
 			label={ __( 'Typography', 'kubio' ) }
 			resetAll={ resetAll }
 			panelId={ panelId }
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			{ children }
 		</ToolsPanel>
@@ -226,6 +215,30 @@ export default function TypographyPanel( {
 	const mergedFontSizes = getMergedFontSizes( settings );
 
 	const fontSize = decodeValue( inheritedValue?.typography?.fontSize );
+
+	// Extract the slug from the CSS custom property if it exists
+	const currentFontSizeSlug = ( () => {
+		const rawValue = inheritedValue?.typography?.fontSize;
+		if ( ! rawValue || typeof rawValue !== 'string' ) {
+			return undefined;
+		}
+
+		// Block supports use `var:preset` format.
+		if ( rawValue.startsWith( 'var:preset|font-size|' ) ) {
+			return rawValue.replace( 'var:preset|font-size|', '' );
+		}
+
+		// Global styles data uses `var(--wp--preset)` format.
+		const cssVarMatch = rawValue.match(
+			/^var\(--wp--preset--font-size--([^)]+)\)$/
+		);
+		if ( cssVarMatch ) {
+			return cssVarMatch[ 1 ];
+		}
+
+		return undefined;
+	} )();
+
 	const setFontSize = ( newValue, metadata ) => {
 		const actualValue = !! metadata?.slug
 			? `var:preset|font-size|${ metadata?.slug }`
@@ -422,7 +435,7 @@ export default function TypographyPanel( {
 		>
 			{ hasFontFamilyEnabled && (
 				<ToolsPanelItem
-					label={ __( 'Font' ) }
+					label={ __( 'Font', 'kubio' ) }
 					hasValue={ hasFontFamily }
 					onDeselect={ resetFontFamily }
 					isShownByDefault={ defaultControls.fontFamily }
@@ -439,14 +452,15 @@ export default function TypographyPanel( {
 			) }
 			{ hasFontSizeEnabled && (
 				<ToolsPanelItem
-					label={ __( 'Size' ) }
+					label={ __( 'Size', 'kubio' ) }
 					hasValue={ hasFontSize }
 					onDeselect={ resetFontSize }
 					isShownByDefault={ defaultControls.fontSize }
 					panelId={ panelId }
 				>
 					<FontSizePicker
-						value={ fontSize }
+						value={ currentFontSizeSlug || fontSize }
+						valueMode={ currentFontSizeSlug ? 'slug' : 'literal' }
 						onChange={ setFontSize }
 						fontSizes={ mergedFontSizes }
 						disableCustomFontSizes={ disableCustomFontSizes }
@@ -481,7 +495,7 @@ export default function TypographyPanel( {
 			{ hasLineHeightEnabled && (
 				<ToolsPanelItem
 					className="single-column"
-					label={ __( 'Line height' ) }
+					label={ __( 'Line height', 'kubio' ) }
 					hasValue={ hasLineHeight }
 					onDeselect={ resetLineHeight }
 					isShownByDefault={ defaultControls.lineHeight }
@@ -498,7 +512,7 @@ export default function TypographyPanel( {
 			{ hasLetterSpacingControl && (
 				<ToolsPanelItem
 					className="single-column"
-					label={ __( 'Letter spacing' ) }
+					label={ __( 'Letter spacing', 'kubio' ) }
 					hasValue={ hasLetterSpacing }
 					onDeselect={ resetLetterSpacing }
 					isShownByDefault={ defaultControls.letterSpacing }
@@ -515,14 +529,14 @@ export default function TypographyPanel( {
 			{ hasTextColumnsControl && (
 				<ToolsPanelItem
 					className="single-column"
-					label={ __( 'Columns' ) }
+					label={ __( 'Columns', 'kubio' ) }
 					hasValue={ hasTextColumns }
 					onDeselect={ resetTextColumns }
 					isShownByDefault={ defaultControls.textColumns }
 					panelId={ panelId }
 				>
 					<NumberControl
-						label={ __( 'Columns' ) }
+						label={ __( 'Columns', 'kubio' ) }
 						max={ MAX_TEXT_COLUMNS }
 						min={ MIN_TEXT_COLUMNS }
 						onChange={ setTextColumns }
@@ -536,7 +550,7 @@ export default function TypographyPanel( {
 			{ hasTextDecorationControl && (
 				<ToolsPanelItem
 					className="single-column"
-					label={ __( 'Decoration' ) }
+					label={ __( 'Decoration', 'kubio' ) }
 					hasValue={ hasTextDecoration }
 					onDeselect={ resetTextDecoration }
 					isShownByDefault={ defaultControls.textDecoration }
@@ -553,7 +567,7 @@ export default function TypographyPanel( {
 			{ hasWritingModeControl && (
 				<ToolsPanelItem
 					className="single-column"
-					label={ __( 'Orientation' ) }
+					label={ __( 'Orientation', 'kubio' ) }
 					hasValue={ hasWritingMode }
 					onDeselect={ resetWritingMode }
 					isShownByDefault={ defaultControls.writingMode }
@@ -569,7 +583,7 @@ export default function TypographyPanel( {
 			) }
 			{ hasTextTransformControl && (
 				<ToolsPanelItem
-					label={ __( 'Letter case' ) }
+					label={ __( 'Letter case', 'kubio' ) }
 					hasValue={ hasTextTransform }
 					onDeselect={ resetTextTransform }
 					isShownByDefault={ defaultControls.textTransform }
@@ -587,7 +601,7 @@ export default function TypographyPanel( {
 			) }
 			{ hasTextAlignmentControl && (
 				<ToolsPanelItem
-					label={ __( 'Text alignment' ) }
+					label={ __( 'Text alignment', 'kubio' ) }
 					hasValue={ hasTextAlign }
 					onDeselect={ resetTextAlign }
 					isShownByDefault={ defaultControls.textAlign }

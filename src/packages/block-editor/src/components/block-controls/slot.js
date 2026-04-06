@@ -15,7 +15,7 @@ import warning from '@wordpress/warning';
  */
 import groups from './groups';
 import { unlock } from '../../lock-unlock';
-
+import { wpVersionCompare } from '@kubio/utils';
 import { useKubioSlotHasFills } from '../../fixers/use-kubio-slot-has-fills';
 const { ComponentsContext } = unlock( privateApis || {} );
 
@@ -49,9 +49,18 @@ export default function BlockControlsSlot( { group = 'default', ...props } ) {
 			[ toolbarState ]
 		);
 	}
+	const isLessThan6_8 = wpVersionCompare( '6.8', '<' );
+	let Slot;
+	let hasFills;
+	if ( isLessThan6_8 ) {
+		Slot = groups[ group ]?.Slot;
+		hasFills = useKubioSlotHasFills( Slot.__unstableName );
+	} else {
+		const slotFill = groups[ group ];
+		hasFills = useSlotFills( slotFill.name )?.length;
+		Slot = slotFill.Slot;
+	}
 
-	const Slot = groups[ group ]?.Slot;
-	const hasFills = useKubioSlotHasFills( Slot.__unstableName );
 	if ( ! Slot ) {
 		warning( `Unknown BlockControls group "${ group }" provided.` );
 		return null;

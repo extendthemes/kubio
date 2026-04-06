@@ -10,3 +10,4 @@ import './aos';
 import './multilanguage';
 import './kubio-smoothscroll';
 import './masonry';
+import './recommnedation-page-iframe-in-lightbox';

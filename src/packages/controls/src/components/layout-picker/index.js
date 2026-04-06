@@ -6,7 +6,7 @@ import { columnWidth } from '@kubio/style-manager';
 import { slugify } from '@kubio/utils';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createBlock, parse } from '@wordpress/blocks';
-import { Button } from '@wordpress/components';
+import { Button, Icon } from '@wordpress/components';
 import {
 	compose,
 	createHigherOrderComponent,
@@ -32,6 +32,8 @@ import { HeroTemplatesList, TemplatesList } from './templates-list';
 import { ProItem } from '@kubio/pro';
 
 import { AI_IN_PRO } from '@kubio/utils';
+import { close } from '@wordpress/icons';
+import classnames from 'classnames';
 const { ColumnWidthTypes } = columnWidth;
 
 const getPercentageColumn = ( percentage ) => {
@@ -136,6 +138,7 @@ const useLayoutSelect = (
 	};
 };
 
+const hiddenHeroesClientIds = {};
 const LayoutStructuresContainer = ( props ) => {
 	const {
 		clientId,
@@ -146,7 +149,7 @@ const LayoutStructuresContainer = ( props ) => {
 
 	const [ isSummaryModalVisible, setShowSummaryModal ] = useState( false );
 	const sectionRef = useRef();
-
+	const [ , setDummyState ] = useState();
 	const { getBlockName } = useSelect( blockEditorStore );
 	const [ displayStructures, setDisplayStructures ] = useState(
 		defaultDisplayStructure
@@ -225,16 +228,28 @@ const LayoutStructuresContainer = ( props ) => {
 		handleGenerateAISection();
 	}, [ handleGenerateAISection ] );
 
+	const onHideHeroLayoutPicker = () => {
+		hiddenHeroesClientIds[ clientId ] = true;
+		setDummyState( Math.random() );
+	};
+
 	if ( ! isKubioEditor() || displayStructures ) {
+		const hideHeroLayoutStructure =
+			isHero && hiddenHeroesClientIds[ clientId ];
+
 		const hideCloseClass = ! isKubioEditor()
 			? ' layout-structures--hide-close'
 			: '';
 
 		return (
 			<div
-				className={
-					'layout-structures d-flex flex-column' + hideCloseClass
-				}
+				className={ classnames(
+					'layout-structures d-flex flex-column',
+					hideCloseClass,
+					{
+						'layout-structures--hidden': hideHeroLayoutStructure,
+					}
+				) }
 			>
 				<span className="layout-structures-title">{ title }</span>
 				<span className={ rowClassName }>
@@ -247,6 +262,14 @@ const LayoutStructuresContainer = ( props ) => {
 						<TemplatesList onLayoutSelect={ onLayoutSelect } />
 					) }
 				</span>
+				{ isHero && (
+					// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+					<Icon
+						icon={ close }
+						className="hero-layout-structures-close-button"
+						onClick={ onHideHeroLayoutPicker }
+					></Icon>
+				) }
 				{ ! isHero && (
 					// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
 					<span

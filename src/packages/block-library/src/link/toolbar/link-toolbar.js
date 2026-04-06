@@ -7,7 +7,12 @@ import { __ } from '@wordpress/i18n';
 import { link, plusCircle } from '@wordpress/icons';
 
 const LinkToolbarControl = ( props ) => {
-	const { isSelected, clientId, dataHelper } = props;
+	const {
+		isSelected,
+		clientId,
+		dataHelper,
+		showToolbarLinkButton = true,
+	} = props;
 	const [ isURLPickerOpen, setIsURLPickerOpen ] = useState( false );
 
 	const openLinkControl = () => {
@@ -36,18 +41,22 @@ const LinkToolbarControl = ( props ) => {
 
 	return (
 		<>
-			<BlockControls>
-				<ToolbarGroup>
-					<ToolbarButton
-						name="link"
-						icon={ link }
-						title={ __( 'Link', 'kubio' ) }
-						onClick={ openLinkControl }
-						ref={ anchorRef }
-					/>
-				</ToolbarGroup>
-			</BlockControls>
-			{ linkControl }
+			{ showToolbarLinkButton && (
+				<>
+					<BlockControls>
+						<ToolbarGroup>
+							<ToolbarButton
+								name="link"
+								icon={ link }
+								title={ __( 'Link', 'kubio' ) }
+								onClick={ openLinkControl }
+								ref={ anchorRef }
+							/>
+						</ToolbarGroup>
+					</BlockControls>
+					{ linkControl }
+				</>
+			) }
 			<BlockControls>
 				<ToolbarGroup>
 					<ToolbarButton

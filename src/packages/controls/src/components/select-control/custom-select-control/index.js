@@ -32,8 +32,8 @@ import { __ } from '@wordpress/i18n';
  */
 import { chevronDown, Icon } from '@wordpress/icons';
 import classnames from 'classnames';
-import { useSelect } from 'downshift';
-import _ from 'lodash';
+import { useSelect as useDownshiftSelect } from 'downshift';
+import _, { set } from 'lodash';
 
 function CustomSelectControl( {
 	className,
@@ -46,8 +46,19 @@ function CustomSelectControl( {
 	disabled = false,
 	value,
 	withInput = false,
+	selectedOptionPrefix,
+	forceOpened = false,
+	skipUnavailableSelectedValue = false,
 } ) {
-	const [ isOpen, setIsOpen ] = useState( false );
+	if (
+		skipUnavailableSelectedValue &&
+		! items.some( ( item ) => item.value === value )
+	) {
+		value = undefined;
+	}
+
+	const [ isOpen, setIsOpen ] = useState( forceOpened );
+	const [ isManuallyOpened, setIsManuallyOpened ] = useState( false );
 	const [ inputValue, setInputValue ] = useState( '' );
 	const popperInstance = useRef();
 	const [ ProModal, showProModal ] = useProModal();
@@ -57,6 +68,14 @@ function CustomSelectControl( {
 		CustomSelectControl,
 		'CustomSelectControl'
 	);
+
+	useEffect( () => {
+		if ( isManuallyOpened ) {
+			return;
+		}
+
+		setIsOpen( forceOpened );
+	}, [ forceOpened, isManuallyOpened ] );
 
 	//we only need to call this hook so it adds it instance id to the popup nesting context. We won't be adding any other
 	//popups inside it. Because of that we don't need its return value
@@ -132,18 +151,19 @@ function CustomSelectControl( {
 		getMenuProps,
 		getItemProps,
 		highlightedIndex,
-		selectedItem,
-	} = useSelect( {
-		// initialSelectedItem: itemsWithSubItems[0],
+		selectedItem: selectedItem_,
+	} = useDownshiftSelect( {
 		items: itemsWithSubItems,
 		itemToString,
 		isOpen,
 		onSelectedItemChange: onItemChange,
-		selectedItem: currentItem,
+		selectedItem: forceOpened ? undefined : currentItem,
 		stateReducer,
 	} );
 	const buttonRef = useRef();
 	const popperRef = useRef();
+
+	const selectedItem = forceOpened ? currentItem : selectedItem_;
 
 	const popoverSlotNode = useMemo( () => {
 		return buttonRef.current
@@ -179,6 +199,12 @@ function CustomSelectControl( {
 	const noItemSelected = selectedItem === undefined || selectedItem === null;
 	const onClickOutside = useCallback(
 		( e ) => {
+			if ( ! isManuallyOpened ) {
+				// If the user has manually opened the select, we don't want to close it
+				// when clicking outside, as they might be in the process of selecting an item.
+				return;
+			}
+
 			if ( ! e.target && isOpen ) {
 				setIsOpen( false );
 				return;
@@ -195,7 +221,7 @@ function CustomSelectControl( {
 				setIsOpen( false );
 			}
 		},
-		[ isOpen, setIsOpen, buttonRef.current ]
+		[ isOpen, setIsOpen, buttonRef.current, isManuallyOpened ]
 	);
 	useEffect( () => {
 		if ( popperInstance.current ) {
@@ -289,6 +315,7 @@ function CustomSelectControl( {
 					selectedItem={ selectedItem }
 					highlightedIndex={ highlightedIndex }
 					setIsOpen={ setIsOpen }
+					initialOpen={ forceOpened }
 				/>
 			</ul>
 		</div>
@@ -332,14 +359,16 @@ function CustomSelectControl( {
 								disabled={ disabled }
 								onClick={ () => {
 									setIsOpen( ! isOpen );
+									setIsManuallyOpened( true );
 									if ( ! isOpen ) {
 										setInputValue( '' );
 									}
 								} }
 							>
+								{ selectedOptionPrefix && selectedOptionPrefix }
 								{ noItemSelected && placeholder }
 								{ ! noItemSelected && (
-									<span>
+									<span className="h-select-control__button__text">
 										{ ' ' }
 										{ itemToString( selectedItem ) }
 									</span>
@@ -370,7 +399,7 @@ function SelectOptions( props ) {
 		selectedItem,
 		highlightedIndex,
 		startIndex = 0,
-		setIsOpen,
+		forceOpened = false, // forceOpened is used to determine if the select is opened by default
 	} = props;
 	const getItemContent = ( item = {} ) => {
 		const { label } = item;
@@ -398,6 +427,7 @@ function SelectOptions( props ) {
 						{ ...props }
 						items={ subItems }
 						startIndex={ currentIndex }
+						forceOpened={ forceOpened }
 					/>
 				</ul>
 			);
@@ -417,6 +447,7 @@ function SelectOptions( props ) {
 						{
 							'is-highlighted': currentIndex === highlightedIndex,
 							'is-active': item?.value === selectedItem?.value,
+							'is-clickable': forceOpened,
 						},
 						proItemOnFreeClass( item )
 					),
@@ -447,7 +478,7 @@ function stateReducer(
 	{ type, changes, props: { items } }
 ) {
 	switch ( type ) {
-		case useSelect.stateChangeTypes.ToggleButtonKeyDownArrowDown:
+		case useDownshiftSelect.stateChangeTypes.ToggleButtonKeyDownArrowDown:
 			// If we already have a selected item, try to select the next one,
 			// without circular navigation. Otherwise, select the first item.
 			return {
@@ -461,7 +492,7 @@ function stateReducer(
 							: 0
 					],
 			};
-		case useSelect.stateChangeTypes.ToggleButtonKeyDownArrowUp:
+		case useDownshiftSelect.stateChangeTypes.ToggleButtonKeyDownArrowUp:
 			// If we already have a selected item, try to select the previous one,
 			// without circular navigation. Otherwise, select the last item.
 			return {

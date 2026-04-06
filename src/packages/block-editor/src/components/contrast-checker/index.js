@@ -43,11 +43,11 @@ function ContrastChecker( {
 	const textColors = [
 		{
 			color: currentTextColor,
-			description: __( 'text color', 'kubio' ),
+			description: __( 'text color' ),
 		},
 		{
 			color: currentLinkColor,
-			description: __( 'link color', 'kubio' ),
+			description: __( 'link color' ),
 		},
 	];
 	const colordBackgroundColor = colord( currentBackgroundColor );
@@ -86,22 +86,19 @@ function ContrastChecker( {
 					? sprintf(
 							// translators: %s is a type of text color, e.g., "text color" or "link color".
 							__(
-								'This color combination may be hard for people to read. Try using a darker background color and/or a brighter %s.',
-								'kubio'
+								'This color combination may be hard for people to read. Try using a darker background color and/or a brighter %s.'
 							),
 							item.description
 					  )
 					: sprintf(
 							// translators: %s is a type of text color, e.g., "text color" or "link color".
 							__(
-								'This color combination may be hard for people to read. Try using a brighter background color and/or a darker %s.',
-								'kubio'
+								'This color combination may be hard for people to read. Try using a brighter background color and/or a darker %s.'
 							),
 							item.description
 					  );
 			speakMessage = __(
-				'This color combination may be hard for people to read.',
-				'kubio'
+				'This color combination may be hard for people to read.'
 			);
 			// Break from the loop when we have a contrast warning.
 			// These messages take priority over the transparency warning.
@@ -111,13 +108,9 @@ function ContrastChecker( {
 		// If there is no contrast warning and the text is transparent,
 		// show the transparent warning if alpha check is enabled.
 		if ( textHasTransparency && enableAlphaChecker ) {
-			message = __(
-				'Transparent text may be hard for people to read.',
-				'kubio'
-			);
+			message = __( 'Transparent text may be hard for people to read.' );
 			speakMessage = __(
-				'Transparent text may be hard for people to read.',
-				'kubio'
+				'Transparent text may be hard for people to read.'
 			);
 		}
 	}

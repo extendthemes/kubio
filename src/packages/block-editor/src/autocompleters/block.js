@@ -41,7 +41,7 @@ function createBlockCompleter() {
 		useItems( filterValue ) {
 			const {
 				rootClientId,
-				selectedBlockName,
+				selectedBlockId,
 				prioritizedBlocks,
 				blockTypes,
 			} = useSelect( ( select ) => {
@@ -50,17 +50,27 @@ function createBlockCompleter() {
 					getBlockName,
 					getBlockListSettings,
 					getBlockRootClientId,
+					getBlock,
 				} = select( blockEditorStore );
-				const { getBlockTypes } = select( blocksStore );
+				const { getBlockTypes, getActiveBlockVariation } =
+					select( blocksStore );
 
 				const selectedBlockClientId = getSelectedBlockClientId();
+				const { name: blockName, attributes } = getBlock(
+					selectedBlockClientId
+				);
+				const activeBlockVariation = getActiveBlockVariation(
+					blockName,
+					attributes
+				);
 				const _rootClientId = getBlockRootClientId(
 					selectedBlockClientId
 				);
 				return {
-					selectedBlockName: selectedBlockClientId
-						? getBlockName( selectedBlockClientId )
-						: null,
+					selectedBlockId: activeBlockVariation
+						? `${ blockName }/${ activeBlockVariation.name }`
+						: blockName,
+
 					rootClientId: _rootClientId,
 					prioritizedBlocks:
 						getBlockListSettings( _rootClientId )
@@ -91,7 +101,7 @@ function createBlockCompleter() {
 					  );
 
 				return initialFilteredItems
-					.filter( ( item ) => item.name !== selectedBlockName )
+					.filter( ( item ) => item.id !== selectedBlockId )
 					.slice( 0, SHOWN_BLOCK_TYPES )
 					.map( ( item ) => {
 						let isProOnFree = false;
@@ -110,7 +120,7 @@ function createBlockCompleter() {
 					} );
 			}, [
 				filterValue,
-				selectedBlockName,
+				selectedBlockId,
 				items,
 				categories,
 				collections,

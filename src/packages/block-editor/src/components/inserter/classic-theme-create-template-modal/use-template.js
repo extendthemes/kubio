@@ -159,6 +159,7 @@ function useTemplate( { type, innerBlocks, applyTemplateOn } ) {
 			let title;
 			let slug;
 			let isCustomTemplate;
+			let isPageTemplate = false;
 			if ( isFrontPage ) {
 				isCustomTemplate = false;
 				title = __( 'Front Page', 'kubio' );
@@ -183,12 +184,32 @@ function useTemplate( { type, innerBlocks, applyTemplateOn } ) {
 				title = 'Page';
 				slug = 'page';
 				recordExtraData.kubio_template_source = 'kubio';
+				isPageTemplate = true;
 			} else {
 				isCustomTemplate = true;
 				title = templateName;
 				slug = `${ postType }-${ title }`;
 			}
-			const templatePartTitle = `${ title }-${ type }`;
+			let templatePartTitle = `${ title }-${ type }`;
+			if ( isPageTemplate ) {
+				switch ( type ) {
+					case 'header':
+						templatePartTitle = 'header';
+						break;
+					case 'footer':
+						templatePartTitle = 'footer';
+				}
+			}
+			if ( isFrontPage ) {
+				switch ( type ) {
+					case 'header':
+						templatePartTitle = 'front-header';
+						break;
+					case 'footer':
+						templatePartTitle = 'footer';
+				}
+			}
+
 			const newTemplatePart =
 				await onNewTemplatePart( templatePartTitle );
 			if ( ! newTemplatePart ) {
@@ -225,14 +246,16 @@ function useTemplate( { type, innerBlocks, applyTemplateOn } ) {
 				! isFrontPage &&
 				applyTemplateOn !== APPLY_TEMPLATE_ON_VALUES.ALL_PAGES
 			) {
-				const edit = await editEntityRecord(
-					'postType',
-					postType,
-					postId,
-					{
-						template: newTemplate?.slug,
-					}
-				);
+				await editEntityRecord( 'postType', postType, postId, {
+					template: newTemplate?.slug,
+				} );
+			}
+
+			if ( isPageTemplate || isFrontPage ) {
+				await editEntityRecord( 'postType', postType, postId, {
+					template: '',
+				} );
+				// saveEditedEntityRecord( 'postType', postType, postId );
 			}
 
 			await refreshPage( newTemplate );

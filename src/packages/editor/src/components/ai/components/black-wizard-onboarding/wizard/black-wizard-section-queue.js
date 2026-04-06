@@ -23,27 +23,30 @@ const duplicatedCategories = [ 'cta', 'website-main-cta-section' ];
 
 export class BlackWizardSectionsQueue {
 	generateFunction;
-	siteContext;
 	queue = [];
 	insertedSections = [];
 	queuedSections = new Map();
-
+	customNotifier;
 	ownerDocument;
+	showAnimation = true;
+	generateFunctionExtraParams = {};
 
 	constructor( {
 		generateFunction,
 		ownerDocument,
 		notify,
 		sections,
-		siteContext,
-		pageContext,
+		customNotifier,
+		generateFunctionExtraParams = {},
+		showAnimation = true,
 	} ) {
 		this.notify = notify;
 		this.ownerDocument = ownerDocument;
-		this.siteContext = siteContext;
-		this.pageContext = pageContext;
+
 		this.generateFunction = generateFunction;
-		this.initialize( sections );
+
+		this.showAnimation = showAnimation;	this.customNotifier = customNotifier;
+		this.generateFunctionExtraParams = generateFunctionExtraParams;		this.initialize( sections );
 	}
 
 	initialize( sections ) {
@@ -155,7 +158,7 @@ export class BlackWizardSectionsQueue {
 
 			await this.generateFunction( {
 				block: sectionItem.block,
-				siteContext: this.siteContext,
+				...this.generateFunctionExtraParams,
 			} );
 
 			this.queuedSections.set( slug, {
@@ -201,7 +204,9 @@ export class BlackWizardSectionsQueue {
 		await Promise.allSettled(
 			items.map( ( item, index ) => this.generateSection( item, index ) )
 		);
-		await sleep( 1000 );
+		if ( this.showAnimation ) {
+			await sleep( 1000 );
+		}
 	}
 
 	getInsertedSections() {
@@ -213,9 +218,15 @@ export class BlackWizardSectionsQueue {
 
 		const item = this.queuedSections.get( slug );
 
-		this.notify( makeSectionGeneratingText( item.category ) );
-
-		// if there still are sections in the generating phase wait a bit and try again
+	if ( this.showAnimation ) {
+		const notice = this.customNotifier && this.customNotifier( item );
+		this.notify(
+			notice ? notice : makeSectionGeneratingText( item.category )
+		);
+		//	this.notify( makeSectionGeneratingText( item.category ) );
+		} else {
+			this.notify( 'Tailoring content sections' );
+		}		// if there still are sections in the generating phase wait a bit and try again
 		if ( item.status !== sectionStatus.GENERATED ) {
 			await sleep( 200 );
 			return await this.showGeneratedSectionsInOrder();
@@ -226,9 +237,11 @@ export class BlackWizardSectionsQueue {
 		this.logInfo(
 			sprintf( 'Inserted - %1$s ( %2$s )', item.itemSlug, item.id )
 		);
-		await this.showSection( slug, item );
+		if ( this.showAnimation ) {
+			await this.showSection( slug, item );
 
-		await sleep( 700 );
+			await sleep( 700 );
+		}
 		if ( this.queue.length ) {
 			return await this.showGeneratedSectionsInOrder();
 		}

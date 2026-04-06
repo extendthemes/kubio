@@ -36,9 +36,10 @@ const Component = ( { StyledElements, computed } ) => {
 						{ showFrameImage && <StyledElements.FrameImage /> }
 					</StyledElements.FrameContainer>
 				</LinkWrapper>
-				<StyledElements.Caption shouldRender={ captionEnabled }>
-					{ caption }
-				</StyledElements.Caption>
+				<StyledElements.Caption
+					shouldRender={ captionEnabled }
+					dangerouslySetInnerHTML={ { __html: caption } }
+				></StyledElements.Caption>
 			</StyledElements.CaptionContainer>
 		</StyledElements.Outer>
 	);

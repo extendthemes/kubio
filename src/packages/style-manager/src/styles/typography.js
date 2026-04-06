@@ -78,12 +78,13 @@ const parseHolders = ( typography, parser, options ) => {
 			let selector = getSelector( name );
 
 			const initialSelector = selector;
-			if ( selector === 'a' ) {
+			if ( selector === 'a' && isGlobalStyle ) {
 				selector = 'a:not([class*=wp-block-button])';
 			}
 
 			let selectorParts = [];
-
+			const wpLinkSelector =
+				'.wp-element-button:not([class*=wp-block-button])';
 			if ( isGlobalStyle ) {
 				selectorParts = [
 					selector === 'p' ? '[data-kubio]' : false,
@@ -94,7 +95,7 @@ const parseHolders = ( typography, parser, options ) => {
 
 					// only for WP blocks in editor as there is no link element
 					initialSelector === 'a'
-						? `& [data-kubio] .wp-element-button`
+						? `& [data-kubio] ${ wpLinkSelector }`
 						: false,
 				];
 			} else {
@@ -108,7 +109,7 @@ const parseHolders = ( typography, parser, options ) => {
 
 					// only for WP blocks in editor as there is no link element
 					initialSelector === 'a'
-						? `@body & .wp-element-button`
+						? `@body & ${ wpLinkSelector }`
 						: false,
 				];
 			}

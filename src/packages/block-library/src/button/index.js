@@ -1,6 +1,6 @@
 import NamesOfBlocks from '../blocks-list';
 import { BlockIcons } from '@kubio/icons';
-import edit from './edit';
+import { BlockEditWithRecommendations } from './edit';
 import { elementsByName } from './elements';
 import './filters';
 import metadata from './block.json';
@@ -29,7 +29,7 @@ const settings = extendBlockMeta( metadata, {
 		html: false,
 	},
 
-	edit,
+	edit: BlockEditWithRecommendations,
 
 	save: ( { attributes } ) => <RichText.Content value={ attributes.text } />,
 } );

@@ -67,6 +67,7 @@ export * from './alert';
 export * from './canvas-icon';
 export { default as BlockPreviewNoIframe } from './block-preview-no-iframe';
 export * from './kubio-popup';
+export * from './wrapped/recommendations';
 import { TextareaControl } from './textarea-control';
 import { TinyMCEControl } from './tinymce-control';
 import { CodeMirrorControl } from './codemirror-control';

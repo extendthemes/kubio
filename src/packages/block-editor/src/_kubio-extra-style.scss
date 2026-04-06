@@ -21,3 +21,42 @@
 	opacity: .6;
 	pointer-events: none;
 }
+.wp-embed-responsive.editor-styles-wrapper:not(#extra-1) {
+	padding: 0;
+}
+.components-button {
+	font-weight: 400;
+}
+.kubio-sidebar {
+	.components-base-control {
+		div:before,
+		div:after {
+			display: block;
+		}
+	}
+}
+.components-popover.components-dropdown__content {
+	.components-dropdown-content-wrapper {
+		margin: 0;
+	}
+}
+.wp-block-social-links .block-list-appender:not(#extra-1) {
+	position: static
+}
+.components-button.is-small.has-icon:not(.has-text) {
+	width: 24px;
+}
+.edit-site-save-button__dropdown,
+.edit-site-save-button__button {
+	&.is-primary:disabled,
+	&.components-button.is-primary:disabled:active:enabled,
+	&.components-button.is-primary[aria-disabled=true],
+	&.components-button.is-primary[aria-disabled=true]:active:enabled,
+	&.components-button.is-primary[aria-disabled=true]:enabled {
+		background: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+		border-color: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+		color: #fff6;
+		outline: none;
+	}
+}
+

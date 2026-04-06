@@ -8,11 +8,16 @@ import { useSelect } from '@wordpress/data';
 import { STORE_KEY } from '@kubio/constants';
 import './image-toolbar';
 import { get, set } from 'lodash';
+import { getBackendData } from '@kubio/utils';
 
 const withAIImageControls = createHigherOrderComponent(
 	( MediaPicker ) => ( props ) => {
 		const { dataHelper } = useKubioBlockContext();
-		if ( ! dataHelper ) {
+		const showFreeImagesTab = getBackendData( 'showFreeImagesTab' );
+
+		//if showFreeImagesTab flag is set then don't show the ai logic. Show only free images button.
+		//if the showFreeImagesTab is false then show the old logic with ai images
+		if ( ! dataHelper || showFreeImagesTab ) {
 			return <MediaPicker { ...props } />;
 		}
 

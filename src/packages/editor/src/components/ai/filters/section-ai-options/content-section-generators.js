@@ -3,7 +3,7 @@ import {
 	saveAiGeneralSettings,
 } from '@kubio/ai';
 import { Log } from '@kubio/log';
-import { transformBlockToTemplate } from '@kubio/utils';
+import { transformBlockToTemplate, kubioCloneDeep } from '@kubio/utils';
 import { cloneDeep, isNumber, noop, sample, set } from 'lodash';
 import {
 	generateSectionBlocks,
@@ -118,7 +118,7 @@ const contentSectionReplaceDesign = async (
 		}
 
 		if ( pageContext.isFrontPage && sectionCategory === 'cta' ) {
-			const nextSiteContext = cloneDeep( siteContext );
+			const nextSiteContext = kubioCloneDeep( siteContext );
 			set( nextSiteContext, [ 'cta', 'pattern' ], {
 				category: sectionCategory,
 				template: nextBlock.map( transformBlockToTemplate ),
@@ -149,6 +149,7 @@ const contentSectionReplaceContent = async ( {
 	isGuest,
 	sectionParams,
 	pregeneratedStructure,
+	shouldUpdateAnchorAndName,
 } ) => {
 	try {
 		const template = transformBlockToTemplate( block );
@@ -165,12 +166,13 @@ const contentSectionReplaceContent = async ( {
 			clientId,
 			isGuest,
 			sectionParams,
-			pregeneratedStructure
+			pregeneratedStructure,
+			shouldUpdateAnchorAndName,
 		} );
 		replaceBlocks( clientId, nextBlock );
 
 		if ( pageContext.isFrontPage && sectionCategory === 'cta' ) {
-			const nextSiteContext = cloneDeep( siteContext );
+			const nextSiteContext = kubioCloneDeep( siteContext );
 			set( nextSiteContext, [ 'cta', 'pattern' ], {
 				category: sectionCategory,
 				template: nextBlock.map( transformBlockToTemplate ),

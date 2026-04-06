@@ -1,0 +1,40 @@
+body:has(.kubio-editor-ai-post-generate-interface--show-wizard),
+body:has(.kubio-ai-page-generator-overlay),
+body:has(.kubio-ai-welcome-step__close-modal),
+body:has(.edit-site-save-button__button.is-busy),
+body:has(.kubio-black-wizard-onboarding__editor-loader),
+body.kubio-iframe-holder--hide {
+	.kubio-front-page-revert-popup__container {
+		display: none;
+	}
+}
+
+.kubio-front-page-revert-popup__container {
+	.kubio-front-page-revert-notice {
+		animation-delay: 2s;
+		z-index: 999999999999;
+	}
+}
+.components-modal__screen-overlay:has( .kubio-front-page-revert-notice__modal) {
+	z-index: 9999999999999999999 !important;
+}
+.kubio-front-page-revert-notice__modal {
+	.components-modal__content {
+		max-width: 450px;
+		font-size: 14px;
+		p {
+			font-size: 14px;
+			margin: 0;
+			margin-bottom: 24px;
+		}
+	}
+	.components-modal__header {
+		padding-top: 32px;
+		height: auto;
+	}
+	&__footer {
+		display: flex;
+		justify-content: flex-end;
+		gap: 20px;
+	}
+}

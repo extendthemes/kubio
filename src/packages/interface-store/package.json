@@ -5,11 +5,5 @@
     "license": "GPL-3.0-or-later",
     "main": "build/index.js",
     "module": "build-module/index.js",
-    "types": "build-types/index.d.ts",
-    "dependencies": {},
-    "devDependencies": {
-        "@wordpress/data": "10.8.3",
-        "@wordpress/deprecated": "4.8.0",
-        "@wordpress/preferences": "4.8.0"
-    }
+    "types": "build-types/index.d.ts"
 }

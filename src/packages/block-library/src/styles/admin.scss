@@ -1,0 +1,22 @@
+@import './mixins';
+
+
+/** wp7.0 fixes start*/
+:where(.kubio-notice.notice),
+:where(.kubio-admin-page) {
+	@include wp7-css-vars-resetter-css--theme;
+	@include wp7-inputs-resetter-css--theme;
+}
+
+.wp-core-ui {
+	:where(.kubio-notice.notice),
+	:where(.kubio-admin-page) {
+		@include wp7-buttons-resetter-css--theme;
+	}
+}
+
+.kubio-notice.notice {
+	background: white;
+}
+
+/*end*/

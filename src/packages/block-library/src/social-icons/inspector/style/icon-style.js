@@ -17,7 +17,7 @@ import {
 	ColorWithPath,
 	RangeWithUnitWithPath,
 } from '@kubio/controls';
-
+import { onChangeStyleType } from '../../blocks/social-icon/inspector/style/icon-style';
 import { properties } from './config';
 
 const commonOptions = {
@@ -151,7 +151,7 @@ const ComponentPanel = ( props ) => {
 
 const useComputed = ( dataHelper ) => {
 	const kids = dataHelper.withChildren();
-
+	const firstChildDataHelper = kids?.[ 0 ];
 	const [ currentState, setCurrentState ] = useState(
 		properties.stateToggle.values.NORMAL
 	);
@@ -197,41 +197,16 @@ const useComputed = ( dataHelper ) => {
 			setFillInBothStates( colorProp.color, child );
 		} );
 	};
-
+	const styleTypeValue = dataHelper.getProp( 'styleType' );
 	const styleType = {
 		value: dataHelper.getProp( 'styleType' ),
-		onChange: ( newColorType ) => {
-			const { icon } = dataHelper.sharedData.style.descendants;
-
-			dataHelper.setProp( 'styleType', newColorType );
-
-			switch ( newColorType ) {
-				case 'official':
-					setOfficialColors();
-					break;
-				case 'individual':
-					// iterate through child components and copy the style from component.
-					// also, update the styleType the same as the parent.
-					kids.forEach( ( child ) => {
-						child.setStyle( '', icon, commonStoreOptions );
-						child.setProp( 'styleType', 'individual' );
-					} );
-					dataHelper.unsetStyle( '', null, commonStoreOptions );
-					break;
-
-				case 'shared':
-					const currentStyle =
-						kids[ 0 ].sharedData.style?.descendants?.icon;
-					kids.forEach( ( child ) => {
-						child.setProp( 'styleType', 'individual' );
-						child.setStyle( '', null, commonStoreOptions );
-					} );
-					dataHelper.setStyle( '', currentStyle, commonStoreOptions );
-					break;
-
-				default:
-					break;
-			}
+		onChange: ( newStyleType ) => {
+			onChangeStyleType( {
+				oldStyleType: styleTypeValue,
+				newStyleType,
+				parentDataHelper: dataHelper,
+				selectedChildDataHelper: firstChildDataHelper,
+			} );
 		},
 	};
 

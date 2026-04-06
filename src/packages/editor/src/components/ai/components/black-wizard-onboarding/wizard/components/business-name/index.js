@@ -26,6 +26,7 @@ const BusinessName = ( {
 		const changes = [ [ 'siteContext.business_name', newValue ] ];
 		updateLocalAIDataPath( changes );
 		setTitle( newValue );
+
 	};
 	const nameValidationError = validationErrors?.businessName;
 	return (

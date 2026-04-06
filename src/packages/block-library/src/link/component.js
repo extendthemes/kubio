@@ -10,12 +10,13 @@ import {
 import { CanvasIcon, LinkConfig } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
 import { properties } from './config';
+import { useEffect } from '@wordpress/element';
 const { getLinkAttributes } = LinkConfig;
 import { ElementsEnum } from './elements';
 import { LinkToolbarControl } from './toolbar/link-toolbar';
 import { useBindOverlayDimensions } from '../common/hooks/use-bind-overlay-dimensions';
 import { useRef, useCallback } from '@wordpress/element';
-import { omit } from 'lodash';
+import _, { omit } from 'lodash';
 
 const placeholderText = __( 'Start writing', 'kubio' );
 
@@ -50,9 +51,13 @@ const Component = ( {
 	setAttributes,
 	clientId,
 	withToolbar = true,
+	showToolbarLinkButton = true,
 } ) => {
 	const { showBeforeIcon, showAfterIcon, text } = computed;
 
+	useUpdateSiteLeadsData( {
+		dataHelper,
+	} );
 	const textEditProps = useBlockElementProps( ElementsEnum.TEXT ); // removed block props as it messes up with toolbar position
 
 	const onChange = useCallback(
@@ -79,6 +84,7 @@ const Component = ( {
 					dataHelper={ dataHelper }
 					isSelected={ isSelected }
 					clientId={ clientId }
+					showToolbarLinkButton={ showToolbarLinkButton }
 				/>
 			) }
 			<StyledElements.Outer ref={ ref }>
@@ -120,7 +126,7 @@ const mapPropsToElements = ( { computed } = {} ) => {
 			name: computed?.icon?.name,
 		},
 		[ ElementsEnum.LINK ]: {
-			...computed?.linkAttributes,
+			// ...computed?.linkAttributes,
 		},
 	};
 };
@@ -151,6 +157,34 @@ const LinkCompose = compose(
 	withColibriDataAutoSave( computed ),
 	withStyledElements( mapPropsToElements )
 );
+
+const useUpdateSiteLeadsData = ( { dataHelper } ) => {
+	const onMoveSiteLeadsDataToNewProperty = () => {
+		const bubbleChatData = dataHelper.getAttribute(
+			'recommendation.bubbleChat'
+		);
+		const siteLeadsData = dataHelper.getAttribute(
+			'recommendation.siteleads',
+			{}
+		);
+		if (
+			! _.isEmpty( bubbleChatData ) &&
+			_.isObject( bubbleChatData ) &&
+			_.isObject( siteLeadsData )
+		) {
+			const mergedData = _.merge( {}, bubbleChatData, siteLeadsData );
+			dataHelper.setAttribute( 'recommendation.siteleads', mergedData );
+			dataHelper.setAttribute(
+				'recommendation.bubbleChat',
+				{},
+				{ unset: true }
+			);
+		}
+	};
+	useEffect( () => {
+		onMoveSiteLeadsDataToNewProperty();
+	}, [] );
+};
 
 const Link = LinkCompose( Component );
 export { Link, Component };

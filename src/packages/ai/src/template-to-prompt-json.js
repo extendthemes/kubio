@@ -2,6 +2,7 @@ import { cloneDeep, get, merge } from 'lodash';
 import { getBlockTransform } from './block-transforms';
 import generateShortId from 'shortid';
 import { Log } from '@kubio/log';
+import { kubioCloneDeep } from '@kubio/utils';
 
 function walkTemplateBlocks( block, callback, path = [] ) {
 	const [ name, , innerBlocks = [] ] = block;
@@ -16,13 +17,25 @@ function walkTemplateBlocks( block, callback, path = [] ) {
 	} );
 }
 
-const generateElementId = ( element ) => {
+const generateElementId = ( element, indexByElementName ) => {
+	const elementName = ( element.name || 'el' ).replace( /-/g, '' );
+	if ( indexByElementName[ elementName ] === undefined ) {
+		indexByElementName[ elementName ] = 0;
+	} else {
+		indexByElementName[ elementName ]++;
+	}
+	const getRandomTextForElementId = () => {
+		//remove - from random text to use - as separator. if the random text also generates - it messes up the logic to split parts
+		return generateShortId().replace( /-/g, '' );
+	};
 	return (
-		( element.name || 'el' ) +
+		elementName +
 		'-' +
-		generateShortId() +
+		getRandomTextForElementId() +
 		'-' +
-		generateShortId()
+		getRandomTextForElementId() +
+		'-' +
+		indexByElementName[ elementName ]
 	);
 };
 
@@ -36,7 +49,7 @@ const normalizeSection = (
 		'kubio/sidebar',
 		'kubio/footer',
 	].includes( sectionTemplate[ 0 ] );
-
+	const indexByElementName = {};
 	const columns = [];
 	const context = {
 		sectionCategory,
@@ -46,7 +59,7 @@ const normalizeSection = (
 
 	const newColumn = ( extraContext = {} ) =>
 		columns.push( {
-			context: merge( cloneDeep( context ), extraContext ),
+			context: merge( kubioCloneDeep( context ), extraContext ),
 			elements: [],
 			type: 'column',
 		} );
@@ -54,7 +67,7 @@ const normalizeSection = (
 	const addColumnElement = ( content ) => {
 		try {
 			columns[ columns.length - 1 ].elements.push( {
-				id: generateElementId( content ),
+				id: generateElementId( content, indexByElementName ),
 				...content,
 			} );
 		} catch ( e ) {

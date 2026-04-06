@@ -61,7 +61,7 @@ const elementsByName = {
 				StylesEnum.SPACING,
 				StylesEnum.TYPOGRAPHY,
 			],
-			states: [ 'normal', 'hover', 'visited' ],
+			states: [ 'normal', 'hover' ],
 		},
 	},
 

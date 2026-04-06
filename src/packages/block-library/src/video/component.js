@@ -13,12 +13,15 @@ import { generateUrl, getInternalUrlAttributes } from './computed';
 import NamesOfBlocks from '../blocks-list';
 import { PosterContentDefault } from './generators/inner-block-default';
 import { useKubioInnerBlockProps } from '../common/hooks/use-kubio-inner-block-props';
-import { Fragment, useCallback } from '@wordpress/element';
+import { Fragment, useCallback, useMemo } from '@wordpress/element';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useCurrentInspectorTab } from '@kubio/inspectors';
 import { useUIOverlayFocus } from '../common/hooks/use-ui-overlay-focus';
 import _ from 'lodash';
 import { STORE_KEY } from '@kubio/constants';
+import { addQueryArgs } from '@wordpress/url';
+import { getBackendData } from '@kubio/utils';
+import { __ } from '@wordpress/i18n';
 
 const ALLOWED_BLOCKS = [
 	NamesOfBlocks.ICON,
@@ -81,6 +84,15 @@ const Component = ( props ) => {
 		}
 	);
 
+	const iframeURL = useMemo( () => {
+		return addQueryArgs( getBackendData( 'ajax_url' ), {
+			action: 'kubio_url_previewer',
+			url,
+			_wpnonce: getBackendData( 'kubio_ajax_nonce' ),
+			empty_message: __( 'Please set a video URL.', 'kubio' ),
+		} );
+	}, [ url ] );
+
 	const videoProps = useBlockElementProps( ElementsEnum.VIDEO );
 	return (
 		<StyledElements.Outer>
@@ -105,7 +117,7 @@ const Component = ( props ) => {
 				) : (
 					<div { ...videoProps }>
 						{ /* eslint-disable-next-line jsx-a11y/iframe-has-title */ }
-						<iframe src={ url } className="h-video-main" />
+						<iframe src={ iframeURL } className="h-video-main" />
 					</div>
 				) ) }
 		</StyledElements.Outer>

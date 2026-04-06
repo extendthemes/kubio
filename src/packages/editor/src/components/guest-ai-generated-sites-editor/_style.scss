@@ -1,0 +1,28 @@
+@import './save/style';
+
+.kubio-pexels-gallery-picker {
+	&__content {
+		width: 500px;
+		max-height: 900px;
+
+	}
+	&__footer {
+		display: flex;
+		justify-content: flex-end;
+		padding-bottom: 20px;
+	}
+}
+.kubio-pexels-media-picker {
+	&__content {
+		width: 500px;
+	}
+}
+
+.pexels-url-image-size-control {
+	display: flex;
+	gap: 30px;
+
+	> * {
+		flex: 1;
+	}
+}

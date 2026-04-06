@@ -9,7 +9,7 @@ const defaultState = {
 	loading: true,
 	errors: false,
 };
-let isLoadingRequest = false;
+const isLoadingRequestByStoreKey = {};
 const generateFormStore = ( {
 	storeKey,
 	shortcodeTagByType,
@@ -92,16 +92,16 @@ const generateFormStore = ( {
 		const { setForms, setLoading, setErrors } = useDispatch( storeKey );
 
 		const retrieve = () => {
-			if ( isLoadingRequest ) {
+			if ( isLoadingRequestByStoreKey[ storeKey ] ) {
 				return;
 			}
-			isLoadingRequest = true;
+			isLoadingRequestByStoreKey[ storeKey ] = true;
 			setLoading( true );
 			getFormsByType()
 				.then( ( formsByType ) => {
 					setForms( formsByType );
 					setLoading( false );
-					isLoadingRequest = false;
+					isLoadingRequestByStoreKey[ storeKey ] = false;
 				} )
 				// eslint-disable-next-line no-console
 				.catch( ( callErrors ) => {
@@ -109,7 +109,7 @@ const generateFormStore = ( {
 					logErrors( callErrors );
 					setErrors( callErrors );
 					setLoading( false );
-					isLoadingRequest = false;
+					isLoadingRequestByStoreKey[ storeKey ] = false;
 				} );
 		};
 

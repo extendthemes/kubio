@@ -7,20 +7,20 @@ import {
 import { transformTemplateToBlocks } from '../utils/transform-template-to-block';
 // eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 import { __unstableSerializeAndClean, parse } from '@wordpress/blocks';
-import { dispatch, select } from '@wordpress/data';
+import { dispatch, select, resolveSelect } from '@wordpress/data';
 import { Log } from '@kubio/log';
-import { transformBlockToTemplate } from '@kubio/utils';
+import { transformBlockToTemplate, kubioCloneDeep } from '@kubio/utils';
 import { applyFilters } from '@wordpress/hooks';
 
 const { NAVIGATION, HERO } = getNamesOfBlocks();
 
-export const getInnerHeaderEntity = () => {
-	const { getEntityRecords } = select( 'core' );
+export const getInnerHeaderEntity = async () => {
+	const { getEntityRecords } = resolveSelect( 'core' );
 
 	const innerHeaderTemplates =
-		getEntityRecords( 'postType', 'wp_template_part', {
+		( await getEntityRecords( 'postType', 'wp_template_part', {
 			per_page: -1,
-		} ) || [];
+		} ) ) || [];
 
 	const innerHeaderTemplate = innerHeaderTemplates.find(
 		( { kubio_template_source: source, slug } ) =>
@@ -31,8 +31,8 @@ export const getInnerHeaderEntity = () => {
 	return innerHeaderTemplate || null;
 };
 
-export const getInnerHeaderBlocks = ( toTemplate = false ) => {
-	const innerHeaderEntity = getInnerHeaderEntity();
+export const getInnerHeaderBlocks = async ( toTemplate = false ) => {
+	const innerHeaderEntity = await getInnerHeaderEntity();
 
 	if ( ! innerHeaderEntity ) {
 		Log.error( 'Inner header not found' );
@@ -42,7 +42,7 @@ export const getInnerHeaderBlocks = ( toTemplate = false ) => {
 	let blocks = [];
 
 	try {
-		blocks = parse( get( innerHeaderEntity, [ 'content', 'raw' ] ), '' );
+		blocks = parse( get( innerHeaderEntity, [ 'content', 'raw' ] ) );
 	} catch ( e ) {
 		Log.error( 'Inner header content not ok', e );
 	}
@@ -58,23 +58,27 @@ export const setInnerHeader = async (
 	blockTemplates,
 	pageTitle,
 	siteContext,
-	pageContext
+	pageContext,
+	isGuest = false,
+	sectionParams = null,
+	pregeneratedStructure = null,
+	shouldUpdateAnchorAndName = true
 ) => {
 	let blocks = [];
 
-	const innerHeaderEntity = getInnerHeaderEntity();
+	const innerHeaderEntity = await getInnerHeaderEntity();
 
 	if ( ! innerHeaderEntity ) {
 		return;
 	}
 	const innerHeaderTemplateChildren = _.get( blockTemplates, '2', [] );
 
-	const navigation = cloneDeep(
+	const navigation = kubioCloneDeep(
 		innerHeaderTemplateChildren.find(
 			( section ) => section[ 0 ] === NAVIGATION
 		)
 	);
-	let hero = cloneDeep(
+	let hero = kubioCloneDeep(
 		innerHeaderTemplateChildren.find( ( section ) => section[ 0 ] === HERO )
 	);
 
@@ -101,6 +105,10 @@ export const setInnerHeader = async (
 			pageTitle,
 			siteContext,
 			pageContext,
+			pregeneratedStructure,
+			isGuest,
+			sectionParams,
+			shouldUpdateAnchorAndName,
 		} );
 		blocks = blocks.concat( castArray( heroBlock ) );
 	}

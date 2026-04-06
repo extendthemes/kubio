@@ -6,7 +6,7 @@ import clsx from 'clsx';
 /**
  * WordPress dependencies
  */
-import { dragHandle, trash, edit } from '@wordpress/icons';
+import { dragHandle, trash, pencil } from '@wordpress/icons';
 import { Button, ToolbarButton } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
 import { store as blocksStore } from '@wordpress/blocks';
@@ -99,7 +99,7 @@ export default function ZoomOutToolbar( { clientId, __unstableContentRef } ) {
 		<NavigableToolbar
 			className={ classNames }
 			/* translators: accessibility text for the block toolbar */
-			aria-label={ __( 'Block tools' ) }
+			aria-label={ __( 'Block tools', 'kubio' ) }
 			// The variant is applied as "toolbar" when undefined, which is the black border style of the dropdown from the toolbar popover.
 			variant="unstyled"
 			orientation="vertical"
@@ -110,7 +110,7 @@ export default function ZoomOutToolbar( { clientId, __unstableContentRef } ) {
 						<Button
 							icon={ dragHandle }
 							className="block-selection-button_drag-handle zoom-out-toolbar-button"
-							label={ __( 'Drag' ) }
+							label={ __( 'Drag', 'kubio' ) }
 							iconSize={ 24 }
 							size="compact"
 							// Should not be able to tab to drag handle as this
@@ -138,14 +138,14 @@ export default function ZoomOutToolbar( { clientId, __unstableContentRef } ) {
 			{ ! isBlockTemplatePart && (
 				<ToolbarButton
 					className="zoom-out-toolbar-button"
-					icon={ edit }
-					label={ __( 'Edit' ) }
+					icon={ pencil }
+					label={ __( 'Edit', 'kubio' ) }
 					onClick={ () => {
 						// Setting may be undefined.
 						if ( typeof setIsInserterOpened === 'function' ) {
 							setIsInserterOpened( false );
 						}
-						__unstableSetEditorMode( 'edit' );
+						__unstableSetEditorMode( 'pencil' );
 						resetZoomLevel();
 						__unstableContentRef.current?.focus();
 					} }
@@ -156,7 +156,7 @@ export default function ZoomOutToolbar( { clientId, __unstableContentRef } ) {
 				<ToolbarButton
 					className="zoom-out-toolbar-button"
 					icon={ trash }
-					label={ __( 'Delete' ) }
+					label={ __( 'Delete', 'kubio' ) }
 					onClick={ () => {
 						removeBlock( clientId );
 					} }

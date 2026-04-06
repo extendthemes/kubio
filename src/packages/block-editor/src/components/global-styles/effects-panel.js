@@ -27,11 +27,7 @@ import { shadow as shadowIcon, Icon, check } from '@wordpress/icons';
  * Internal dependencies
  */
 import { mergeOrigins } from '../use-settings';
-import {
-	getValueFromVariable,
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from './utils';
+import { getValueFromVariable } from './utils';
 import { setImmutably } from '../../utils/object';
 import { useUIVersion } from '@kubio/core-hooks';
 
@@ -56,18 +52,11 @@ function EffectsToolsPanel( {
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
-
 	return (
 		<ToolsPanel
 			label={ __( 'Effects', 'kubio' ) }
 			resetAll={ resetAll }
 			panelId={ panelId }
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			{ children }
 		</ToolsPanel>

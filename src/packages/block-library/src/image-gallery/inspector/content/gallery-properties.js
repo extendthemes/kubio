@@ -33,8 +33,14 @@ import { onGallerySelect } from '../../blocks/gallery/utils';
 import { pick } from 'lodash';
 
 const Panel = ( { computed } ) => {
-	const { onSelect, caption, imagesIds, sizeProps, hasPlaceholders } =
-		computed;
+	const {
+		onSelect,
+		caption,
+		imagesIds,
+		imageUrls,
+		sizeProps,
+		hasPlaceholders,
+	} = computed;
 
 	return (
 		<KubioPanelBody title={ __( 'Gallery Properties', 'kubio' ) }>
@@ -47,6 +53,7 @@ const Panel = ( { computed } ) => {
 						multiple={ true }
 						gallery={ true }
 						value={ imagesIds }
+						urls={ imageUrls }
 						render={ ( { open } ) => (
 							<>
 								<Button
@@ -147,13 +154,11 @@ const useComputed = ( dataHelper, ownProps ) => {
 	const caption = dataHelper.getProp( 'caption' );
 	const { replaceInnerBlocks } = useDispatch( 'core/block-editor' );
 	const baseUrl = getBackendData( 'base_url' );
-
-	const hasPlaceholders = dataHelper
-		.withChildren()
-		.every( ( dataHelperItem ) => {
-			const url = dataHelperItem.getAttribute( 'url' );
-			return ! url.includes( baseUrl );
-		} );
+	const childrenDataHelpers = dataHelper.withChildren();
+	const hasPlaceholders = childrenDataHelpers.every( ( dataHelperItem ) => {
+		const url = dataHelperItem.getAttribute( 'url' );
+		return ! url.includes( baseUrl );
+	} );
 
 	const getImagesData = () => {
 		const ids = dataHelper.withChildren().map( ( dataHelperItem ) => {
@@ -229,16 +234,19 @@ const useComputed = ( dataHelper, ownProps ) => {
 		},
 	};
 
-	const imagesIds = dataHelper
-		.withChildren()
-		.map( ( dataHelperItem ) => dataHelperItem.getAttribute( 'id' ) );
-
+	const imagesIds = childrenDataHelpers.map( ( dataHelperItem ) =>
+		dataHelperItem.getAttribute( 'id' )
+	);
+	const imageUrls = childrenDataHelpers.map( ( dataHelperItem ) =>
+		dataHelperItem.getAttribute( 'url' )
+	);
 	return {
 		caption,
 		onSelect,
 		imagesIds,
 		sizeProps,
 		hasPlaceholders,
+		imageUrls,
 	};
 };
 

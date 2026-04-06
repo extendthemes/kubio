@@ -2,7 +2,7 @@ import { SITE_MOOD_VALUES, STORE_KEY } from '@kubio/constants';
 import { Log } from '@kubio/log';
 import apiFetch from '@wordpress/api-fetch';
 import { dispatch, select } from '@wordpress/data';
-import { doAction } from '@wordpress/hooks';
+import { addFilter, doAction } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticeStore } from '@wordpress/notices';
 import { applyFilters } from '@wordpress/hooks';
@@ -18,11 +18,12 @@ import _, {
 import { simplifyStructure } from './filters/simplify-strucure';
 import shortid from 'shortid';
 import { addQueryArgs } from '@wordpress/url';
+import { kubioCloneDeep } from '@kubio/utils';
 
 export class AIApiError extends Error {}
 
 const normalizeData = ( data, optional = {} ) => {
-	data = cloneDeep( data );
+	data = kubioCloneDeep( data );
 	if ( data?.siteContext?.cta ) {
 		unset( data, [ 'siteContext', 'cta' ] );
 	}
@@ -141,18 +142,19 @@ const fetch = async (
 			'There was an error with the KubioAI services. If the error persists, please contact support',
 			'kubio'
 		);
-
-		dispatch( noticeStore ).createErrorNotice(
-			sprintf(
-				// translators: %s is the error text
-				__( 'Kubio AI: %s', 'kubio' ),
-				message
-			),
-			{
-				id: `kubio-ai-api-fetch-error`,
-				type: 'snackbar',
-			}
-		);
+		if ( ! isGuest ) {
+			dispatch( noticeStore ).createErrorNotice(
+				sprintf(
+					// translators: %s is the error text
+					__( 'Kubio AI: %s', 'kubio' ),
+					message
+				),
+				{
+					id: `kubio-ai-api-fetch-error`,
+					type: 'snackbar',
+				}
+			);
+		}
 
 		Log.error( 'Kubio AI: API error', error, result );
 
@@ -167,13 +169,27 @@ const fetch = async (
 
 	return result;
 };
-export const getDefaultHomepageSectionsUsedImages = async ( {
-	siteContext,
-	theme,
-	importDesignIndex,
-} ) => {
+const getPrefetchedResponse = ( endpoint, params ) => {
+	const prefetchedResponse = applyFilters(
+		'kubio.aiFetch.prefetchedResponse',
+		null,
+		{
+			...params,
+			endpoint,
+		}
+	);
+	return prefetchedResponse;
+};
+export const getDefaultHomepageSectionsUsedImages = async ( params = {} ) => {
+	const { siteContext, theme, importDesignIndex } = params;
+	const endpoint = 'get-default-homepage-sections-used-images';
+	const prefetchedResponse = getPrefetchedResponse( endpoint, params );
+	if ( prefetchedResponse ) {
+		return prefetchedResponse;
+	}
+
 	return await fetch(
-		'get-default-homepage-sections-used-images',
+		endpoint,
 		{
 			siteContext,
 			theme,
@@ -240,7 +256,7 @@ export const saveAiGeneralSettings = async ( settings = {} ) => {
 	if ( top.skipSaveAiData ) {
 		return;
 	}
-	_.set( window.kubioUtilsData, 'aiSettings', cloneDeep( settings ) );
+	_.set( window.kubioUtilsData, 'aiSettings', kubioCloneDeep( settings ) );
 
 	return await fetch(
 		'settings',
@@ -274,12 +290,15 @@ export const generatePageStructureApi = async ( {
 	);
 };
 
-export const generateSiteStructure = async ( {
-	siteContext,
-	theme,
-	importDesignIndex,
-} = {} ) => {
-	return await fetch( 'generate-site-structure', {
+export const generateSiteStructure = async ( params = {} ) => {
+	const { siteContext, theme, importDesignIndex } = params;
+	const endpoint = 'generate-site-structure';
+	const prefetchedResponse = getPrefetchedResponse( endpoint, params );
+
+	if ( prefetchedResponse ) {
+		return prefetchedResponse;
+	}
+	return await fetch( endpoint, {
 		siteContext,
 		theme,
 		importDesignIndex,
@@ -349,17 +368,25 @@ export const generateColorScheme = async ( {
 	);
 };
 
-export const generateSectionContent = async ( {
-	category,
-	structure,
-	pageTitle,
-	siteContext,
-	pageContext,
-	summary,
-	rules = [],
-	isGuest,
-	sectionParams,
-} = {} ) => {
+export const generateSectionContent = async ( params = {} ) => {
+	const {
+		category,
+		structure,
+		pageTitle,
+		siteContext,
+		pageContext,
+		summary,
+		rules = [],
+		isGuest,
+		sectionParams,
+	} = params;
+	const endpoint = 'generate-section-content';
+	const prefetchedResponse = getPrefetchedResponse( endpoint, params );
+
+	if ( prefetchedResponse ) {
+		return prefetchedResponse;
+	}
+
 	return await fetch(
 		'generate-section-content',
 		{
@@ -378,18 +405,26 @@ export const generateSectionContent = async ( {
 	);
 };
 
-export const rephraseSectionContent = async ( {
-	category,
-	structure,
-	pageTitle,
-	siteContext,
-	pageContext,
-	summary,
-	isGuest,
-	sectionParams,
-} = {} ) => {
+export const rephraseSectionContent = async ( params = {} ) => {
+	const {
+		category,
+		structure,
+		pageTitle,
+		siteContext,
+		pageContext,
+		summary,
+		isGuest,
+		sectionParams,
+	} = params;
+	const endpoint = 'rephrase-section-content';
+	const prefetchedResponse = getPrefetchedResponse( endpoint, params );
+
+	if ( prefetchedResponse ) {
+		return prefetchedResponse;
+	}
+
 	return await fetch(
-		'rephrase-section-content',
+		endpoint,
 		{
 			category,
 			structure: simplifyStructure( structure ),
@@ -405,7 +440,44 @@ export const rephraseSectionContent = async ( {
 	);
 };
 
-export const getDefaultHomepageSectionsSummariesByAnchor = async ( {
+export const getDefaultHomepageSectionsSummariesByAnchor = async (
+	params = {}
+) => {
+	const {
+		pageTitle,
+		siteContext,
+		pageContext,
+		theme,
+		importDesignIndex,
+		colorSchemeAndTypography,
+	} = params;
+
+	const endpoint = 'get-default-homepage-sections-summaries-by-anchor';
+	const prefetchedResponse = getPrefetchedResponse( endpoint, params );
+	if ( prefetchedResponse ) {
+		return prefetchedResponse;
+	}
+	try {
+		return fetch(
+			endpoint,
+			{
+				pageTitle,
+				siteContext,
+				pageContext,
+				theme,
+				importDesignIndex,
+				colorSchemeAndTypography,
+			},
+			{
+				isGuest: true,
+			}
+		);
+	} catch ( e ) {
+		return null;
+	}
+};
+
+export const getGeneratedDataStoredInTheDatabase = async ( {
 	pageTitle,
 	siteContext,
 	pageContext,
@@ -415,7 +487,7 @@ export const getDefaultHomepageSectionsSummariesByAnchor = async ( {
 } ) => {
 	try {
 		return fetch(
-			'get-default-homepage-sections-summaries-by-anchor',
+			'get-generated-data-stored-in-the-database',
 			{
 				pageTitle,
 				siteContext,
@@ -645,4 +717,181 @@ export const aiSearchedImageSave = async ( { selectedImage } ) => {
 		},
 		{ skipCreditsCheck: true }
 	);
+};
+
+export const generateBlogStructure = async ( {
+	siteContext,
+	pageContext,
+	pageTitle,
+} = {} ) => {
+	try {
+		return await fetch( 'generate-blog-structure', {
+			siteContext,
+			pageContext,
+			pageTitle,
+		} );
+	} catch ( e ) {
+		console.error( e );
+		return Array( 4 )
+			.fill( null )
+			.map( ( item, index ) => {
+				return {
+					title: `Category ${ index + 1 }`,
+					description: '',
+				};
+			} );
+	}
+};
+export const generateBlogStructureAndArticles = async ( {
+	siteContext,
+	pageContext,
+	pageTitle,
+} = {} ) => {
+	try {
+		return await fetch( 'generate-blog-structure-and-articles', {
+			siteContext,
+			pageContext,
+			pageTitle,
+		} );
+	} catch ( e ) {
+		console.error( e );
+		return Array( 4 )
+			.fill( null )
+			.map( ( item, index ) => {
+				return {
+					title: `Category ${ index + 1 }`,
+					description: '',
+				};
+			} );
+	}
+};
+export const saveArticlesForCategory = async ( {
+	categoryID,
+	articles,
+} = {} ) => {
+	return await fetch( 'save-articles-for-category', {
+		categoryID,
+		articles,
+	} );
+};
+
+export const getCategoryArticles = async (
+	{ siteContext, pageContext, pageTitle, categoryTitle } = {
+		skipCreditsCheck: true,
+	}
+) => {
+	return await fetch( 'get-category-articles', {
+		siteContext,
+		pageContext,
+		pageTitle,
+		categoryTitle,
+	} );
+};
+export const getCategoryProducts = async (
+	{ siteContext, pageContext, pageTitle, categoryTitle, imageKeywords } = {
+		skipCreditsCheck: true,
+	}
+) => {
+	return await fetch(
+		'get-category-products',
+		{
+			siteContext,
+			pageContext,
+			pageTitle,
+			categoryTitle,
+			imageKeywords,
+		},
+		{
+			skipCreditsCheck: true,
+			retries: 0,
+		}
+	);
+};
+
+export const saveProductsForCategory = async ( {
+	categoryID,
+	products,
+} = {} ) => {
+	return await fetch(
+		'save-products-for-category',
+		{
+			categoryID,
+			products,
+		},
+		{
+			skipCreditsCheck: true,
+			retries: 0,
+		}
+	);
+};
+export const saveProductsCategories = async ( { categories } = {} ) => {
+	return await fetch( 'save-products-categories', {
+		categories,
+	} );
+};
+export const translateSiteStructure = async ( {
+	siteContext,
+	pageContext,
+	pageTitle,
+	pages = [],
+} = {} ) => {
+	return await fetch( 'translate-site-structure', {
+		siteContext,
+		pageContext,
+		pageTitle,
+		pages,
+	} );
+};
+
+export const checkCategoriesExist = async (
+	{ categories } = {
+		skipCreditsCheck: true,
+	}
+) => {
+	return await fetch( 'check-categories-exist', {
+		categories,
+	} );
+};
+export const generateShopStructure = async ( {
+	siteContext,
+	pageContext,
+	pageTitle,
+} = {} ) => {
+	try {
+		return await fetch( 'generate-shop-structure', {
+			siteContext,
+			pageContext,
+			pageTitle,
+		} );
+	} catch ( e ) {
+		console.error( e );
+		return Array( 4 )
+			.fill( null )
+			.map( ( item, index ) => {
+				return {
+					title: `Category ${ index + 1 }`,
+					description: '',
+					keywords: '',
+				};
+			} );
+	}
+};
+
+export const checkShopCategoriesExist = async (
+	{ categories } = {
+		skipCreditsCheck: true,
+	}
+) => {
+	return await fetch( 'check-shop-categories-exist', {
+		categories,
+	} );
+};
+export const checkPagesExist = async (
+	{ pages } = {
+		skipCreditsCheck: true,
+	}
+) => {
+	return await fetch( 'check-pages-exist', {
+		pages,
+	} );
 };

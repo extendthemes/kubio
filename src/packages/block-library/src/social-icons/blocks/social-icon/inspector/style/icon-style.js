@@ -1,7 +1,7 @@
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { useSelect, withSelect } from '@wordpress/data';
-
+import _ from 'lodash';
 import {
 	withComputedData,
 	WithDataPathTypes,
@@ -175,82 +175,16 @@ const useComputed = ( dataHelper, ownProps ) => {
 		} );
 	};
 
+	const styleTypeValue = parentDataHelper.getProp( 'styleType', 'shared' );
 	const styleType = {
-		value: parentDataHelper.getProp( 'styleType', 'shared' ),
-		onChange: ( newColorType ) => {
-			// here we need a refreshed parent dataHelper to avoid cached data in sharedStyle
-			const parentDataHelper2 = dataHelper.withParent();
-			const kids = parentDataHelper2.withChildren();
-
-			parentDataHelper2.setProp( 'styleType', newColorType );
-
-			const blockAttributes = getBlockAttributes(
-				parentDataHelper2.clientId
-			);
-			const { icon } = blockAttributes.kubio?.style?.descendants;
-
-			switch ( newColorType ) {
-				case 'official':
-					// also reset the parent style when you change a child to official.
-					setFillInBothStates( UNSET_VALUE, parentDataHelper2 );
-					setFillInBothStates( UNSET_VALUE, dataHelper );
-					kids.forEach( ( child ) => {
-						child.unsetStyle( '', null, commonStoreOptions );
-						setFillInBothStates( UNSET_VALUE, child );
-						const tmp = child.getAttribute( 'icon' );
-						const iconName = tmp.name.split( '/' ).pop();
-						const colorProp = properties.objectColorIcons.find(
-							( elem ) =>
-								elem.name === iconName ||
-								elem.name + '-square' === iconName
-						);
-						if ( ! colorProp ) {
-							return;
-						}
-						setFillInBothStates( colorProp.color, child );
-					} );
-					break;
-				case 'individual':
-					kids.forEach( ( child ) => {
-						child.setStyle( '', icon, commonStoreOptions );
-					} );
-					parentDataHelper2.unsetStyle(
-						'',
-						null,
-						commonStoreOptions
-					);
-					break;
-				case 'shared':
-					let isFirst = true;
-
-					kids.forEach( ( child ) => {
-						const childAttributes = getBlockAttributes(
-							child.clientId
-						);
-						// while switching from official style to shared we need to keep the block attributes
-						// but when we switch from an individual icon, the source must be the first icon block
-						const newStyle =
-							styleType.value === 'individual'
-								? childAttributes?.kubio?.style?.descendants
-										?.icon
-								: icon;
-
-						if ( isFirst ) {
-							parentDataHelper2.setStyle(
-								'',
-								newStyle,
-								commonStoreOptions
-							);
-							isFirst = false;
-						}
-
-						child.unsetStyle( '', null, commonStoreOptions );
-					} );
-					break;
-
-				default:
-					break;
-			}
+		value: styleTypeValue,
+		onChange: ( newStyleType ) => {
+			onChangeStyleType( {
+				oldStyleType: styleTypeValue,
+				newStyleType,
+				parentDataHelper,
+				selectedChildDataHelper: dataHelper,
+			} );
 		},
 	};
 
@@ -308,6 +242,164 @@ const socialIconCompose = compose(
 	} ),
 	withComputedData( useComputed )
 );
-const Component = socialIconCompose( Component_ );
 
+const onChangeStyleType = ( {
+	oldStyleType,
+	newStyleType,
+	parentDataHelper,
+	selectedChildDataHelper,
+} ) => {
+	const childrenDataHelpers = parentDataHelper.withChildren();
+	const individualChildDataHelper = selectedChildDataHelper
+		? selectedChildDataHelper
+		: childrenDataHelpers[ 0 ];
+
+	const commonStoreOptions = {
+		styledComponent: 'icon',
+	};
+
+	const commonStoreOptionsFromRoot = {
+		...commonStoreOptions,
+		fromRoot: true,
+	};
+
+	const commonStoreOptionsNoMerge = {
+		...commonStoreOptions,
+		mergeData: false,
+	};
+
+	//to do handle media
+	const setFillInBothStates = function ( color, dataHelper ) {
+		dataHelper.setStyle( 'fill', color, {
+			...commonStoreOptions,
+			state: 'normal',
+		} );
+
+		dataHelper.setStyle( 'fill', color, {
+			...commonStoreOptions,
+			state: 'hover',
+		} );
+	};
+
+	const backupColorsBeforeOfficial = () => {
+		const normalColor = parentDataHelper.getStyle( 'fill', null, {
+			...commonStoreOptions,
+			state: 'normal',
+		} );
+
+		const hoverColor = parentDataHelper.getStyle( 'fill', null, {
+			...commonStoreOptions,
+			state: 'hover',
+		} );
+
+		const backupData = {
+			normal: normalColor,
+			hover: hoverColor,
+		};
+		parentDataHelper.setProp( 'backupColors', backupData );
+	};
+
+	const restoreColorsAfterOfficial = () => {
+		const backupColors = parentDataHelper.getProp( 'backupColors' );
+		const normalColor = backupColors?.normal || 'rgba(0, 0, 0, 0.5)';
+		const hoverColor =
+			backupColors?.hover || 'rgba(var(--kubio-color-1),1)';
+
+		const normalStoreOptions = {
+			...commonStoreOptions,
+			state: 'normal',
+		};
+
+		const hoverStoreOptions = {
+			...commonStoreOptions,
+			state: 'hover',
+		};
+		parentDataHelper.setStyle( 'fill', normalColor, normalStoreOptions );
+
+		parentDataHelper.setStyle( 'fill', hoverColor, hoverStoreOptions );
+
+		childrenDataHelpers.forEach( ( child ) => {
+			child.unsetStyle( 'fill', null, normalStoreOptions );
+			child.unsetStyle( 'fill', null, hoverStoreOptions );
+		} );
+	};
+
+	const moveStyleToShared = () => {
+		const parentStyle = parentDataHelper.getStyle(
+			'',
+			{},
+			commonStoreOptionsFromRoot
+		);
+		const childStyle = individualChildDataHelper.getStyle(
+			'',
+			{},
+			commonStoreOptionsFromRoot
+		);
+
+		const mergedValue = _.merge( {}, parentStyle, childStyle );
+		childrenDataHelpers.forEach( ( child ) => {
+			child.unsetStyle( '', null, commonStoreOptionsNoMerge );
+		} );
+
+		parentDataHelper.setStyle( '', mergedValue, commonStoreOptionsNoMerge );
+	};
+
+	const moveStyleToIndividual = () => {
+		const parentStyle = parentDataHelper.getStyle(
+			'',
+			{},
+			commonStoreOptionsFromRoot
+		);
+		childrenDataHelpers.forEach( ( child ) => {
+			child.setStyle( '', parentStyle, commonStoreOptionsNoMerge );
+		} );
+
+		parentDataHelper.unsetStyle( '', null, commonStoreOptionsNoMerge );
+	};
+
+	const previousWasOfficial = oldStyleType === 'official';
+	const previousWasIndividual = oldStyleType === 'individual';
+
+	switch ( newStyleType ) {
+		case 'official':
+			if ( previousWasIndividual ) {
+				moveStyleToShared();
+			}
+			backupColorsBeforeOfficial( parentDataHelper );
+			childrenDataHelpers.forEach( ( child ) => {
+				const tmp = child.getAttribute( 'icon' );
+				const iconName = tmp.name.split( '/' ).pop();
+				const colorProp = properties.objectColorIcons.find(
+					( elem ) =>
+						elem.name === iconName ||
+						elem.name + '-square' === iconName
+				);
+				if ( ! colorProp ) {
+					return;
+				}
+				setFillInBothStates( colorProp.color, child );
+			} );
+			break;
+		case 'individual':
+			if ( previousWasOfficial ) {
+				restoreColorsAfterOfficial();
+			}
+			moveStyleToIndividual();
+			break;
+		case 'shared':
+			if ( previousWasOfficial ) {
+				restoreColorsAfterOfficial();
+			}
+			if ( previousWasIndividual ) {
+				moveStyleToShared();
+			}
+
+			break;
+	}
+
+	parentDataHelper.setProp( 'styleType', newStyleType );
+};
+
+const Component = socialIconCompose( Component_ );
+export { onChangeStyleType };
 export default Component;

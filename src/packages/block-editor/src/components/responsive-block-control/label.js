@@ -17,8 +17,7 @@ export default function ResponsiveBlockControlLabel( {
 			/* translators: 1: property name. 2: viewport name. */
 			_x(
 				'Controls the %1$s property for %2$s viewports.',
-				'Text labelling a interface as controlling a given layout property (eg: margin) for a given screen size.',
-				'kubio'
+				'Text labelling a interface as controlling a given layout property (eg: margin) for a given screen size.'
 			),
 			property,
 			viewport.label

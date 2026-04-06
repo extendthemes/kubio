@@ -4,7 +4,7 @@ import { ShortcodeControls } from '../../common/form-block';
 import { BlockPlaceholder } from '@kubio/controls';
 import { properties } from '../config';
 import { storeKey, useContactFormApi } from '../use-contact-form-api';
-
+import { DEFAULT_PLUGIN_FOR_PURPOSE } from '@kubio/constants';
 const description = __(
 	'Use one of the existing contact forms available, or paste a custom shortcode',
 	'kubio'
@@ -24,7 +24,7 @@ const FormPlaceholder = ( { dataHelper, ...props } ) => {
 				useFormApi={ useContactFormApi }
 				supportedPlugins={ properties.supportedPlugins }
 				isForPlaceholder={ true }
-				pluginSlug="contact-form-7"
+				pluginSlug={ DEFAULT_PLUGIN_FOR_PURPOSE.CONTACT_FORM }
 				{ ...props }
 			/>
 		</BlockPlaceholder>

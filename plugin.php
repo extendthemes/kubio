@@ -74,7 +74,7 @@ if ( ! defined( 'KUBIO_INCLUDE_TEST_SNIPPETS' ) ) {
 
 
 if ( ! defined( 'KUBIO_MINIMUM_WP_VERSION' ) ) {
-	define( 'KUBIO_MINIMUM_WP_VERSION', '6.5' );
+	define( 'KUBIO_MINIMUM_WP_VERSION', '6.7' );
 }
 
 

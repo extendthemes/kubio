@@ -30,6 +30,8 @@ import RedoButton from './undo-redo/redo';
 import UndoButton from './undo-redo/undo';
 import { ProItem } from '@kubio/pro';
 import { AI_IN_PRO } from '@kubio/utils';
+import { EditorHeaderToolbarSlotFill } from './toolbar-slotfill';
+
 export default function Header( { openEntitiesSavedStates } ) {
 	const {
 		deviceType,
@@ -250,6 +252,8 @@ export default function Header( { openEntitiesSavedStates } ) {
 									</Tooltip>
 								) }
 
+							<EditorHeaderToolbarSlotFill.Slot />
+
 							{ isAIModalVisible && (
 								<AIWizard
 									onFinish={ onWizardFinished }
@@ -322,7 +326,7 @@ export default function Header( { openEntitiesSavedStates } ) {
 
 			<div className="edit-site-header_end">
 				<div className="edit-site-header__actions">
-					{/* <EasyModeToggle /> */}
+					{ /* <EasyModeToggle /> */ }
 					<PreviewOptions
 						deviceType={ deviceType }
 						setDeviceType={ setDevice }

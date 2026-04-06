@@ -113,7 +113,7 @@ const computed = ( dataHelper, ownProps ) => {
 const AccordionItemCompose = compose(
 	withColibriDataAutoSave( computed ),
 	withStyledElements( stylesMapper ),
-	withRedirectSelectionToParent()
+	withRedirectSelectionToParent( { skipKubioEditorCheck: true } )
 );
 
 const AccordionItem = AccordionItemCompose( Component );

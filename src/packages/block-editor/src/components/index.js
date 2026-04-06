@@ -17,6 +17,7 @@ export { default as BlockBreadcrumb } from './block-breadcrumb';
 export { default as __experimentalUseBlockOverlayActive } from './block-content-overlay';
 export { BlockContextProvider } from './block-context';
 export { default as BlockCanvas } from './block-canvas';
+export { default as EditorStyles } from './editor-styles';
 export {
 	default as BlockControls,
 	BlockFormatControls,
@@ -30,6 +31,7 @@ export { default as HeadingLevelDropdown } from './block-heading-level-dropdown'
 export { default as __experimentalBlockVariationPicker } from './block-variation-picker';
 export { default as __experimentalBlockPatternSetup } from './block-pattern-setup';
 export { default as __experimentalBlockVariationTransforms } from './block-variation-transforms';
+export { GlobalStylesContext } from './global-styles/context';
 export {
 	BlockVerticalAlignmentToolbar,
 	BlockVerticalAlignmentControl,
@@ -67,10 +69,12 @@ export {
 	JustifyToolbar,
 	JustifyContentControl,
 } from './justify-content-control';
-export { default as __experimentalLinkControl } from './link-control';
+import { default as __experimentalLinkControl } from './link-control';
+export { __experimentalLinkControl };
 export { default as __experimentalLinkControlSearchInput } from './link-control/search-input';
 export { default as __experimentalLinkControlSearchResults } from './link-control/search-results';
 export { default as __experimentalLinkControlSearchItem } from './link-control/search-item';
+
 export { default as LineHeightControl } from './line-height-control';
 export { default as __experimentalListView } from './list-view';
 export { default as MediaReplaceFlow } from './media-replace-flow';
@@ -175,7 +179,9 @@ export { default as __experimentalBlockContentOverlay } from './block-content-ov
 export { default as BlockEditorProvider } from './provider';
 export { useSettings, useSetting } from './use-settings';
 export { useBlockCommands } from './use-block-commands';
-
+export * from './tools-panel-context';
+const LinkControl = __experimentalLinkControl;
+export { LinkControl };
 /*
  * The following rename hint component can be removed in 6.4.
  */

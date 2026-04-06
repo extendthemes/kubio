@@ -158,7 +158,7 @@ export function useInBetweenInserter() {
 					)
 						? blocksListElement
 						: blocksListElement.closest( '[data-block]' );
-					rootClientId = blockElement.getAttribute( 'data-block' );
+					rootClientId = blockElement?.getAttribute( 'data-block' );
 				}
 
 				// Don't set the insertion point if the template is locked.
@@ -294,7 +294,6 @@ export function useInBetweenInserter() {
 						return;
 					}
 				}
-
 
 				const clientId = element.id.slice( 'block-'.length );
 

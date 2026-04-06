@@ -22,13 +22,9 @@ import { useTabContext } from '../../context';
 import { getTabsBlockInfo } from '../../hooks';
 import { TabItemProperties } from './tab-item-properties';
 
-const Component_ = ( {
-	computed,
-	tabItemsClientId,
-	activeItems,
-	onItemSelect,
-	afterDeleteHook,
-} ) => {
+const Component_ = ( props ) => {
+	const { computed } = props;
+
 	const {
 		tabsItemWidth,
 		layout,
@@ -37,7 +33,8 @@ const Component_ = ( {
 		iconGetter,
 		useIcons,
 	} = computed;
-
+	const { tabItemsClientId, activeItems, onItemSelect, afterDeleteHook } =
+		useTabData( props );
 	return (
 		<KubioPanelBody title={ __( 'Tab Properties', 'kubio' ) }>
 			<SelectControlWithPath
@@ -139,53 +136,48 @@ const useComputed = ( dataHelper ) => {
 	};
 };
 
-const Component = compose(
-	withSelect( ( select, ownProps ) => {
-		const {
-			setCurrentTabClientId,
-			currentTabClientId: activeItem,
-			selectTabBlock,
-		} = useTabContext();
+const useTabData = ( ownProps ) => {
+	const {
+		setCurrentTabClientId,
+		currentTabClientId: activeItem,
+		selectTabBlock,
+	} = useTabContext();
 
-		const onItemSelect = useCallback(
-			( item ) => {
-				setCurrentTabClientId( item.id );
-			},
-			[ setCurrentTabClientId ]
-		);
+	const onItemSelect = useCallback(
+		( item ) => {
+			setCurrentTabClientId( item.id );
+		},
+		[ setCurrentTabClientId ]
+	);
 
-		const {
-			tabItemsClientId,
-			firstTabItemClientId,
-			secondTabItemClientId,
-		} = getTabsBlockInfo( ownProps, select );
+	const { tabItemsClientId, firstTabItemClientId, secondTabItemClientId } =
+		getTabsBlockInfo( ownProps );
 
-		const afterDeleteHook = useCallback(
-			( item ) => {
-				if ( item.id === activeItem ) {
-					setCurrentTabClientId(
-						activeItem === firstTabItemClientId
-							? secondTabItemClientId
-							: firstTabItemClientId
-					);
-				}
-				selectTabBlock();
-			},
-			[ setCurrentTabClientId, activeItem ]
-		);
+	const afterDeleteHook = useCallback(
+		( item ) => {
+			if ( item.id === activeItem ) {
+				setCurrentTabClientId(
+					activeItem === firstTabItemClientId
+						? secondTabItemClientId
+						: firstTabItemClientId
+				);
+			}
+			selectTabBlock();
+		},
+		[ setCurrentTabClientId, activeItem ]
+	);
 
-		const activeItems = useMemo( () => {
-			return activeItem ? [ activeItem ] : [];
-		}, [ activeItem ] );
+	const activeItems = useMemo( () => {
+		return activeItem ? [ activeItem ] : [];
+	}, [ activeItem ] );
 
-		return {
-			tabItemsClientId,
-			activeItems,
-			onItemSelect,
-			afterDeleteHook,
-		};
-	} ),
-	withComputedData( useComputed )
-)( Component_ );
+	return {
+		tabItemsClientId,
+		activeItems,
+		onItemSelect,
+		afterDeleteHook,
+	};
+};
+const Component = compose( withComputedData( useComputed ) )( Component_ );
 
 export default Component;

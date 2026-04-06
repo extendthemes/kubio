@@ -17,7 +17,7 @@ const ColorScheme = () => {
 	return (
 		<WizardControl>
 			<WizardControl.Label>
-				{ __( 'Color Presets', 'kubio' ) }
+				{ __( 'Color Scheme', 'kubio' ) }
 			</WizardControl.Label>
 			<ColorSchemeList
 				paletteList={ mergedPalettes }

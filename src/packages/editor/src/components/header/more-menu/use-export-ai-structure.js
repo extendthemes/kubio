@@ -4,6 +4,10 @@ import { getBlackWizardSectionCategory } from '../../ai/components/black-wizard-
 import { normalizeSection } from '@kubio/ai';
 import { transformBlockToTemplate } from '@kubio/utils';
 import _ from 'lodash';
+import { parse } from '@wordpress/blocks';
+import { getInnerHeaderBlocks } from '../../ai/hooks/set-inner-header';
+import { INNER_HERO_ANCHOR } from '@kubio/constants';
+
 const useExportAiStructure = () => {
 	const { contentSectionsBlocks } = useSelect( ( select ) => {
 		const { getClientIdsWithDescendants, getBlock, getBlocks } =
@@ -61,9 +65,11 @@ const useExportAiStructure = () => {
 		return heroBlock;
 	}, [] );
 
-	const onExportAiStructure = () => {
+	const onExportAiStructure = async () => {
+		const innerHero = await getInnerHeroBlock();
 		const sectionsBlocksToExport = [
 			heroBlock,
+			innerHero,
 			...contentSectionsBlocks,
 		].filter( Boolean );
 		let hasError = false;
@@ -118,6 +124,16 @@ const useExportAiStructure = () => {
 	return {
 		onExportAiStructure,
 	};
+};
+
+const getInnerHeroBlock = async () => {
+	const innerHeaderBlocks = await getInnerHeaderBlocks();
+	if ( _.isEmpty( innerHeaderBlocks ) ) {
+		return null;
+	}
+	const innerHeroBlock = innerHeaderBlocks[ 1 ];
+	_.set( innerHeroBlock, 'attributes.anchor', INNER_HERO_ANCHOR );
+	return innerHeroBlock;
 };
 
 export { useExportAiStructure };

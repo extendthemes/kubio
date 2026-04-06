@@ -2,7 +2,7 @@ import {
 	HorizontalTextAlignControlWithPath,
 	IconPickerWithPath,
 	KubioPanelBody,
-	LinkControlWithData,
+	LinkRecommendationsControlWithData,
 	SeparatorHorizontalLine,
 	TinymceControlWithPath,
 	ToggleControlWithPath,
@@ -10,7 +10,6 @@ import {
 import { WithDataPathTypes, withComputedData } from '@kubio/core';
 import { AddItemIcon } from '@kubio/icons';
 import { DataHelperContextFromClientId } from '@kubio/inspectors';
-
 import { InspectorControls } from '@wordpress/block-editor';
 import { Button } from '@wordpress/components';
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
@@ -26,19 +25,39 @@ const editorSettings = {
 };
 
 const Component_ = ( props ) => {
-	const { withInspector = true, withPanel = true } = props;
+	const {
+		withInspector = true,
+		withPanel = true,
+		withRecommendationsControl,
+		hasVideoParent,
+	} = props;
 
 	const { groupClientId, showGroup } = props.computed;
+	const showButtonActionPicker =
+		withRecommendationsControl && ! hasVideoParent;
 
 	if ( withInspector ) {
 		return (
 			<InspectorControls>
 				{ withPanel ? (
-					<KubioPanelBody
-						title={ __( 'Button Properties', 'kubio' ) }
-					>
-						<ButtonControls { ...props } />
-					</KubioPanelBody>
+					<>
+						{ showButtonActionPicker && (
+							<KubioPanelBody
+								title={ __( 'Button Action', 'kubio' ) }
+							>
+								<LinkRecommendationsControlWithData />
+							</KubioPanelBody>
+						) }
+
+						<KubioPanelBody
+							title={ __( 'Button Properties', 'kubio' ) }
+							initialOpen={
+								showButtonActionPicker ? false : true
+							}
+						>
+							<ButtonControls { ...props } />
+						</KubioPanelBody>
+					</>
 				) : (
 					<ButtonControls { ...props } />
 				) }
@@ -52,6 +71,9 @@ const Component_ = ( props ) => {
 								'Space between buttons',
 								'kubio'
 							) }
+							initialOpen={
+								showButtonActionPicker ? false : true
+							}
 						/>
 					</DataHelperContextFromClientId>
 				) }
@@ -62,9 +84,13 @@ const Component_ = ( props ) => {
 	return (
 		<>
 			{ withPanel ? (
-				<KubioPanelBody title={ __( 'Button Properties', 'kubio' ) }>
-					<ButtonControls { ...props } />
-				</KubioPanelBody>
+				<>
+					<KubioPanelBody
+						title={ __( 'Button Properties', 'kubio' ) }
+					>
+						<ButtonControls { ...props } />
+					</KubioPanelBody>
+				</>
 			) : (
 				<ButtonControls { ...props } />
 			) }
@@ -85,27 +111,10 @@ const Component_ = ( props ) => {
 	);
 };
 
-/**
- * This component holds the options for a selected button.
- *
- * @param               computed.computed
- * @param {Object}      computed                   The return of useComputed.
- * @param {boolean}     dynamicLink                This prop should declare if the selected button owns their link management
- *                                                 (for example Read More computes the link serverside) and should be hidden here.
- * @param {boolean}     withAlign                  If this component should display the align option.
- * @param {JSX.Element} buttonPropsBefore          Optional components before the options.
- * @param {JSX.Element} buttonPropsAfter           Optional components after the options
- * @param               computed.dynamicLink
- * @param               computed.withAlign
- * @param               computed.buttonPropsBefore
- * @param               computed.buttonPropsAfter
- * @param               computed.dataHelper
- * @return {JSX.Element} The Component.
- */
 const ButtonControls = ( {
 	computed,
-	dynamicLink,
 	withAlign,
+
 	buttonPropsBefore,
 	buttonPropsAfter,
 	dataHelper,
@@ -163,10 +172,6 @@ const ButtonControls = ( {
 			/>
 
 			<SeparatorHorizontalLine />
-
-			{ ! dynamicLink && (
-				<LinkControlWithData label={ __( 'Button link', 'kubio' ) } />
-			) }
 
 			<ButtonSize />
 
@@ -275,14 +280,13 @@ const Component = compose( [
 			const { dataHelper } = ownProps;
 			const hasVideoParent =
 				dataHelper.withParent().blockName === NamesOfBlocks.VIDEO;
-			const dynamicLink = ownProps.dynamicLink || hasVideoParent;
 
 			const withAlign = hasVideoParent ? false : ownProps.withAlign;
 			return (
 				<WrappedComponent
 					{ ...ownProps }
 					withAlign={ withAlign }
-					dynamicLink={ dynamicLink }
+					hasVideoParent={ hasVideoParent }
 				/>
 			);
 		},

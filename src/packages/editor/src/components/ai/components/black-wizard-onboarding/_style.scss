@@ -7,3 +7,15 @@
         display: none;
     }
 }
+
+.kubio-black-wizard-onboarding__editor-loader:not(#extra-1):not(#extra-2) {
+    position: fixed;
+    z-index: 99999999999;
+    left: 0;
+    top: 0;
+    background: #fff;
+
+    .kubio-loading-logo {
+        display: block !important;
+    }
+}

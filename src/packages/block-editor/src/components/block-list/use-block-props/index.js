@@ -15,7 +15,7 @@ import warning from '@wordpress/warning';
 /**
  * Internal dependencies
  */
-import { canBindBlock } from '../../../hooks/use-bindings-attributes';
+import { canBindBlock } from '../../../utils/block-bindings';
 import {
 	blockBindingsKey,
 	useBlockEditContext,

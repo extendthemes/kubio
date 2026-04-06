@@ -23,7 +23,8 @@ function ConvertToGroupButton( {
 	groupingBlockName,
 	onClose = () => {},
 } ) {
-	const { getSelectedBlockClientIds } = useSelect( blockEditorStore );
+	const { getSelectedBlockClientIds, getBlock } =
+		useSelect( blockEditorStore );
 	const { replaceBlocks } = useDispatch( blockEditorStore );
 	const onConvertToGroup = () => {
 		// Activate the `transform` on the Grouping Block which does the conversion.
@@ -54,8 +55,18 @@ function ConvertToGroupButton( {
 		return null;
 	}
 
+	const blocks = ( clientIds || [] ).map( ( clientId ) =>
+		getBlock( clientId )
+	);
+	const hasKubioBlock = blocks?.find?.( ( block ) =>
+		block?.name?.includes?.( 'kubio' )
+	);
 	const selectedBlockClientIds = getSelectedBlockClientIds();
 
+	//disable the convert for kubio blocks
+	if ( hasKubioBlock ) {
+		return <></>;
+	}
 	return (
 		<>
 			{ isGroupable && (
@@ -70,7 +81,7 @@ function ConvertToGroupButton( {
 						onClose();
 					} }
 				>
-					{ _x( 'Group', 'verb' ) }
+					{ _x( 'Group', 'verb', 'kubio' ) }
 				</MenuItem>
 			) }
 			{ isUngroupable && (
@@ -82,7 +93,8 @@ function ConvertToGroupButton( {
 				>
 					{ _x(
 						'Ungroup',
-						'Ungrouping blocks from within a grouping block back into individual blocks within the Editor'
+						'Ungrouping blocks from within a grouping block back into individual blocks within the Editor',
+						'kubio'
 					) }
 				</MenuItem>
 			) }

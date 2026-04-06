@@ -36,8 +36,8 @@ const poppins = {
 const merriweather = {
 	family: 'Merriweather',
 };
-const hlind = {
-	family: 'Hlind',
+const hind = {
+	family: 'Hind',
 };
 const alice = {
 	family: 'Alice',
@@ -698,9 +698,9 @@ const typographyPresets = [
 			h4: expletusSans,
 			h5: expletusSans,
 			h6: expletusSans,
-			p: hlind,
-			lead: hlind,
-			a: hlind,
+			p: hind,
+			lead: hind,
+			a: hind,
 		},
 		only400WeightHeadings
 	),

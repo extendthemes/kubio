@@ -11,25 +11,31 @@ import { __ } from '@wordpress/i18n';
  * Internal dependencies
  */
 import {
-	InspectorAdvancedControls,
 	default as InspectorControls,
+	InspectorAdvancedControls,
 } from '../inspector-controls';
+import { PrivateInspectorControlsAllowedBlocks } from '../inspector-controls/groups';
 
 const AdvancedControls = () => {
 	const fills = useSlotFills( InspectorAdvancedControls.slotName );
+	const privateFills = useSlotFills(
+		PrivateInspectorControlsAllowedBlocks.name
+	);
 	const hasFills = Boolean( fills && fills.length );
+	const hasPrivateFills = Boolean( privateFills && privateFills.length );
 
-	if ( ! hasFills ) {
+	if ( ! hasFills && ! hasPrivateFills ) {
 		return null;
 	}
 
 	return (
 		<PanelBody
 			className="block-editor-block-inspector__advanced"
-			title={ __( 'Advanced', 'kubio' ) }
+			title={ __( 'Advanced' ) }
 			initialOpen={ false }
 		>
 			<InspectorControls.Slot group="advanced" />
+			<PrivateInspectorControlsAllowedBlocks.Slot />
 		</PanelBody>
 	);
 };

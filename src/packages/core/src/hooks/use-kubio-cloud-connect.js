@@ -1,9 +1,11 @@
 import { useGlobalSessionProp } from '@kubio/editor-data';
 import { getBackendData } from '@kubio/utils';
 import apiFetch from '@wordpress/api-fetch';
-import { useCallback, useEffect } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { first } from 'lodash';
 let isPending = false;
+
+let retrievedInitialKey = false;
 const useKubioCloudConnect = () => {
 	const [ apiData, setApiData ] = useGlobalSessionProp( 'kubioApiCloudData', {
 		email: null,
@@ -11,7 +13,7 @@ const useKubioCloudConnect = () => {
 		status: null,
 		role: 'user',
 	} );
-
+	const [ , setDummyState ] = useState();
 	useEffect( () => {
 		if ( apiData.status !== null || isPending ) {
 			return;
@@ -43,6 +45,8 @@ const useKubioCloudConnect = () => {
 			} )
 			.finally( () => {
 				isPending = false;
+				retrievedInitialKey = true;
+				setDummyState( Math.random() );
 			} );
 	}, [ apiData, setApiData ] );
 
@@ -122,7 +126,12 @@ const useKubioCloudConnect = () => {
 		} );
 	}, [ setApiData ] );
 
-	return [ apiData, connectToKubioCloud, disconnectFromKubioCloud ];
+	return [
+		apiData,
+		connectToKubioCloud,
+		disconnectFromKubioCloud,
+		retrievedInitialKey,
+	];
 };
 
 export { useKubioCloudConnect };

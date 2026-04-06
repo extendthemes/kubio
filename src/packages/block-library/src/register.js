@@ -5,7 +5,7 @@ import {
 	unstable__bootstrapServerSideBlockDefinitions as bootstrapServerSideBlockDefinitions,
 } from '@wordpress/blocks';
 import { addFilter } from '@wordpress/hooks';
-import { isFunction, set } from 'lodash';
+import _, { isFunction, set } from 'lodash';
 
 const registerBlockWithStyle = ( block ) => {
 	if ( ! block ) {
@@ -32,7 +32,15 @@ const registerBlockWithStyle = ( block ) => {
 		settings.edit.displayName = `@BlockEdit:${ name }`;
 	}
 
-	registerBlockType( name, settings );
+	//github.com/WordPress/gutenberg/blob/6c75f564528e883970454c5727e33fa3fe569335/packages/blocks/src/store/process-block-type.js#L216
+	// in wp6.8 they added a check if the parent was not array or undefined it will not register the block. Kinda weird if you ask me
+	//because they are not backward compatible and they don't check for other falsey values but we handle the case
+	if ( _.isEmpty( settings?.parent ) ) {
+		settings.parent = undefined;
+	}
+
+	const result = registerBlockType( name, settings );
+	const test = 4;
 };
 
 const replacedBlocks = {};

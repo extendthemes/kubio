@@ -1,6 +1,6 @@
 import { findPattern, getPageHederTemplate } from '@kubio/ai';
 import { getNamesOfBlocks } from '@kubio/block-library';
-import { transformBlockToTemplate } from '@kubio/utils';
+import { transformBlockToTemplate, kubioCloneDeep } from '@kubio/utils';
 import _, { cloneDeep, merge, noop } from 'lodash';
 
 import {
@@ -127,7 +127,7 @@ const headerReplaceDesign = async (
 		let navigationBlock = [];
 
 		if ( navigation ) {
-			const navigationCloned = cloneDeep( navigation );
+			const navigationCloned = kubioCloneDeep( navigation );
 			navigationBlock = await generateNavigationSectionBlocks(
 				transformTemplateToBlocks( navigationCloned ),
 				{ pageTitle, siteContext, pageContext }
@@ -181,6 +181,7 @@ const headerReplaceContent = async ( {
 	sectionParams,
 	pregeneratedStructure,
 	skipNavigationGeneration = false,
+	shouldUpdateAnchorAndName,
 } ) => {
 	const filteredInnerBlocks = innerBlocks.filter(
 		( block ) => block.name !== NAVIGATION
@@ -203,6 +204,7 @@ const headerReplaceContent = async ( {
 			isGuest,
 			sectionParams,
 			pregeneratedStructure,
+			shouldUpdateAnchorAndName,
 		} );
 	}
 
@@ -220,6 +222,7 @@ const headerReplaceContent = async ( {
 			sectionParams,
 			pregeneratedStructure,
 			skipNavigationGeneration,
+			shouldUpdateAnchorAndName,
 		} );
 	}
 
@@ -237,6 +240,7 @@ const headerInnerBlocksReplaceContent = async ( {
 	sectionParams,
 	pregeneratedStructure,
 	skipNavigationGeneration,
+	shouldUpdateAnchorAndName,
 } ) => {
 	try {
 		const template = transformBlockToTemplate( block );
@@ -267,6 +271,7 @@ const headerInnerBlocksReplaceContent = async ( {
 			isGuest,
 			sectionParams,
 			pregeneratedStructure,
+			shouldUpdateAnchorAndName,
 		} );
 		replaceBlocks( block.clientId, nextBlock, 0 );
 	} catch ( e ) {

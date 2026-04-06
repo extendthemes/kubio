@@ -12,7 +12,10 @@ const getPreviewElementByModelId = function (
 	document = window.document
 ) {
 	try {
-		return document.querySelector( `[data-block="${ clientId }"]` );
+		//block-editor-list-view-leaf are the list in the block list view. They also have data-block
+		return document.querySelector(
+			`[data-block="${ clientId }"]:not(.block-editor-list-view-leaf)`
+		);
 	} catch ( e ) {
 		console.error( e );
 		return null;
@@ -36,8 +39,9 @@ const getBrowser = () => {
 	else if ( ( verOffset = nAgt.indexOf( 'Opera' ) ) != -1 ) {
 		browserName = 'Opera';
 		fullVersion = nAgt.substring( verOffset + 6 );
-		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) != -1 )
+		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) != -1 ) {
 			fullVersion = nAgt.substring( verOffset + 8 );
+		}
 	}
 	// In MSIE, the true version is after "MSIE" in userAgent
 	else if ( ( verOffset = nAgt.indexOf( 'MSIE' ) ) != -1 ) {
@@ -53,8 +57,9 @@ const getBrowser = () => {
 	else if ( ( verOffset = nAgt.indexOf( 'Safari' ) ) != -1 ) {
 		browserName = 'Safari';
 		fullVersion = nAgt.substring( verOffset + 7 );
-		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) != -1 )
+		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) != -1 ) {
 			fullVersion = nAgt.substring( verOffset + 8 );
+		}
 	}
 	// In Firefox, the true version is after "Firefox"
 	else if ( ( verOffset = nAgt.indexOf( 'Firefox' ) ) != -1 ) {

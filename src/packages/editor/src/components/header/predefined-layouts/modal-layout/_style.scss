@@ -114,6 +114,7 @@
 		  font-weight: 500;
 		  transition-property: background-color,color;
 		  transition-duration:  var(--transition-duration);
+			min-width: 120px;
 		  border-radius: 0;
 		  &:hover,
 		  &.is-primary {

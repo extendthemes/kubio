@@ -3,6 +3,7 @@ import { cloneBlock } from '@wordpress/blocks';
 import { addFilter } from '@wordpress/hooks';
 import _, { filter } from 'lodash';
 import { defaultIconsByType, iconGroupByIconName } from './social-icons-config';
+import { kubioCloneDeep } from '@kubio/utils';
 
 const { SECTION, SOCIAL_ICONS } = getNamesOfBlocks();
 const getNewIconName = ( iconType, iconReference ) => {
@@ -66,7 +67,7 @@ const getUpdatedSocialIconsWithAi = ( { block, siteContext } ) => {
 
 		//for some reason even if the block is cloned the object is the same so when you change something in the new
 		//block the reference block is also modified
-		const newSocialBlock = _.cloneDeep( cloneBlock( referenceBlock ) );
+		const newSocialBlock = kubioCloneDeep( cloneBlock( referenceBlock ) );
 
 		//remove stylref so the blocks won't get linked
 		_.unset( newSocialBlock, 'attributes.kubio.styleRef' );

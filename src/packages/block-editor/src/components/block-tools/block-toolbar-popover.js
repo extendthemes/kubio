@@ -5,7 +5,7 @@ import clsx from 'clsx';
 /**
  * WordPress dependencies
  */
-import { useDispatch, useSelect} from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 import { useShortcut } from '@wordpress/keyboard-shortcuts';
 /**
@@ -16,7 +16,7 @@ import useBlockToolbarPopoverProps from './use-block-toolbar-popover-props';
 import useSelectedBlockToolProps from './use-selected-block-tool-props';
 import { store as blockEditorStore } from '../../store';
 import { PrivateBlockToolbar } from '../block-toolbar';
-import {STORE_KEY} from "@kubio/constants";
+import { STORE_KEY } from '@kubio/constants';
 
 export default function BlockToolbarPopover( {
 	clientId,
@@ -56,39 +56,37 @@ export default function BlockToolbarPopover( {
 		contentElement: __unstableContentRef?.current,
 		clientId: clientIdToPositionOver,
 	} );
-	const {isSimpleMode} = useSelect((select) => {
+	const { isSimpleMode } = useSelect( ( select ) => {
 		const isSimpleMode =
 			select( STORE_KEY )?.getKubioEditorModeIsSimple?.() || false;
 		return {
-			isSimpleMode
-		}
-	}, [])
+			isSimpleMode,
+		};
+	}, [] );
 
 	return (
-		! isTyping && (
-			<BlockPopover
-				clientId={ clientIdToPositionOver }
-				bottomClientId={ lastClientId }
-				className={ clsx( 'block-editor-block-list__block-popover', {
-					'is-insertion-point-visible': isInsertionPointVisible,
-				} ) }
-				resize={ false }
-				{ ...popoverProps }
-			>
-				<PrivateBlockToolbar
-					// If the toolbar is being shown because of being forced
-					// it should focus the toolbar right after the mount.
-					focusOnMount={ isToolbarForcedRef.current }
-					__experimentalInitialIndex={
-						initialToolbarItemIndexRef.current
-					}
-					__experimentalOnIndexChange={ ( index ) => {
-						initialToolbarItemIndexRef.current = index;
-					} }
-					isSimpleMode={isSimpleMode}
-					variant="toolbar"
-				/>
-			</BlockPopover>
-		)
+		<BlockPopover
+			clientId={ clientIdToPositionOver }
+			bottomClientId={ lastClientId }
+			className={ clsx( 'block-editor-block-list__block-popover', {
+				'is-insertion-point-visible': isInsertionPointVisible,
+			} ) }
+			resize={ false }
+			{ ...popoverProps }
+		>
+			<PrivateBlockToolbar
+				// If the toolbar is being shown because of being forced
+				// it should focus the toolbar right after the mount.
+				focusOnMount={ isToolbarForcedRef.current }
+				__experimentalInitialIndex={
+					initialToolbarItemIndexRef.current
+				}
+				__experimentalOnIndexChange={ ( index ) => {
+					initialToolbarItemIndexRef.current = index;
+				} }
+				isSimpleMode={ isSimpleMode }
+				variant="toolbar"
+			/>
+		</BlockPopover>
 	);
 }

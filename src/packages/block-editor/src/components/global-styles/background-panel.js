@@ -9,13 +9,10 @@ import { useCallback, Platform } from '@wordpress/element';
 /**
  * Internal dependencies
  */
- import {
-	TOOLSPANEL_DROPDOWNMENU_PROPS,
-	TOOLSPANEL_DROPDOWNMENU_PROPS_V1,
-} from '../global-styles/utils';
+
 import { useUIVersion } from '@kubio/core-hooks';
 import BackgroundImageControl from '../background-image-control';
-import { useToolsPanelDropdownMenuProps } from './utils';
+
 import { setImmutably } from '../../utils/object';
 import { __ } from '@wordpress/i18n';
 
@@ -74,23 +71,16 @@ function BackgroundToolsPanel( {
 	children,
 	headerLabel,
 } ) {
-	const dropdownMenuProps = useToolsPanelDropdownMenuProps();
 	const resetAll = () => {
 		const updatedValue = resetAllFilter( value );
 		onChange( updatedValue );
 	};
 
-	const { uiVersion } = useUIVersion();
 	return (
 		<ToolsPanel
 			label={ headerLabel }
 			resetAll={ resetAll }
 			panelId={ panelId }
-			dropdownMenuProps={
-				uiVersion === 1
-					? TOOLSPANEL_DROPDOWNMENU_PROPS_V1
-					: TOOLSPANEL_DROPDOWNMENU_PROPS
-			}
 		>
 			{ children }
 		</ToolsPanel>
@@ -106,7 +96,7 @@ export default function BackgroundImagePanel( {
 	panelId,
 	defaultControls = DEFAULT_CONTROLS,
 	defaultValues = {},
-	headerLabel = __( 'Background image' ),
+	headerLabel = __( 'Background image', 'kubio' ),
 } ) {
 	const showBackgroundImageControl = useHasBackgroundPanel( settings );
 	const resetBackground = () =>
@@ -129,7 +119,7 @@ export default function BackgroundImagePanel( {
 			{ showBackgroundImageControl && (
 				<ToolsPanelItem
 					hasValue={ () => !! value?.background }
-					label={ __( 'Image' ) }
+					label={ __( 'Image', 'kubio' ) }
 					onDeselect={ resetBackground }
 					isShownByDefault={ defaultControls.backgroundImage }
 					panelId={ panelId }

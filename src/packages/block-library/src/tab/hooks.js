@@ -1,11 +1,11 @@
-import { useSelect } from '@wordpress/data';
+import { useSelect, select as rootSelect } from '@wordpress/data';
 import _ from 'lodash';
 import NamesOfBlocks from '../blocks-list';
 
-const getTabsBlockInfo = ( ownProps, registrySelector ) => {
+const getTabsBlockInfo = ( ownProps ) => {
 	const { clientId } = ownProps;
 	const { getClientIdsOfDescendants, getBlocksByClientId, getBlockOrder } =
-		registrySelector( 'core/block-editor' );
+		rootSelect( 'core/block-editor' );
 	const descendants = getClientIdsOfDescendants( [ clientId ] );
 	const descendantsBlocks = getBlocksByClientId( descendants );
 	const tabItemsBlock = _.first(
@@ -24,8 +24,7 @@ const getTabsBlockInfo = ( ownProps, registrySelector ) => {
 };
 
 const useTabBlocksInfo = ( ownProps ) => {
-	const select = useSelect( ( _select ) => _select );
-	return getTabsBlockInfo( ownProps, select );
+	return getTabsBlockInfo( ownProps );
 };
 
 export { useTabBlocksInfo, getTabsBlockInfo };

@@ -54,7 +54,7 @@
 
 		.components-tab-panel__tabs button {
 			padding: 13px;
-			height: unset;
+			height: unset !important;
 			border: 1px solid transparent;
 
 			&.is-active {

@@ -34,7 +34,7 @@ function DuotoneControl( {
 		toolbarIcon = <Icon icon={ filter } />;
 	}
 
-	const actionLabel = __( 'Apply duotone filter', 'kubio' );
+	const actionLabel = __( 'Apply duotone filter' );
 	const id = useInstanceId( DuotoneControl, 'duotone-control', idProp );
 	const descriptionId = `${ id }__description`;
 
@@ -42,7 +42,7 @@ function DuotoneControl( {
 		<Dropdown
 			popoverProps={ {
 				className: 'block-editor-duotone-control__popover',
-				headerTitle: __( 'Duotone', 'kubio' ),
+				headerTitle: __( 'Duotone' ),
 			} }
 			renderToggle={ ( { isOpen, onToggle } ) => {
 				const openOnArrowDown = ( event ) => {
@@ -64,11 +64,10 @@ function DuotoneControl( {
 				);
 			} }
 			renderContent={ () => (
-				<MenuGroup label={ __( 'Duotone', 'kubio' ) }>
+				<MenuGroup label={ __( 'Duotone' ) }>
 					<p>
 						{ __(
-							'Create a two-tone color effect without losing your original image.',
-							'kubio'
+							'Create a two-tone color effect without losing your original image.'
 						) }
 					</p>
 					<DuotonePicker

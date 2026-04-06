@@ -93,7 +93,7 @@ const PageInfoStep = withStepWrapper(
 		useEffect( () => {
 			const nextErrors = {};
 
-			if ( ! pageTitle.value.trim() && ! isInitPhase.current ) {
+			if ( ! pageTitle.value?.trim?.() && ! isInitPhase.current ) {
 				nextErrors.page_title = __(
 					'Page title cannot be empty!',
 					'kubio'

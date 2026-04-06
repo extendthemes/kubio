@@ -14,6 +14,8 @@ import { FavoritesDataWrapper } from './contexts';
 import { ModalPagesContextWrapper } from './pages';
 import { PageRenderer } from './pages/page-renderer';
 import classNames from 'classnames';
+import { useSelect } from '@wordpress/data';
+import _ from 'lodash';
 
 const PredefinedLayouts = memo( ( { buttonIconOnly = false } ) => {
 	const [ modalIsVisible, setModalIsVisible ] = useState( false );
@@ -24,6 +26,19 @@ const PredefinedLayouts = memo( ( { buttonIconOnly = false } ) => {
 		setModalIsVisible( ! modalIsVisible );
 	}, [ modalIsVisible, setModalIsVisible ] );
 	const { createErrorNotice } = useKubioNotices();
+
+	const { isEditingTemplatePart } = useSelect( ( select ) => {
+		const { getEditedPostType, getEditedPostId } =
+			select( 'kubio/edit-site' ) || {};
+
+		const postType = getEditedPostType();
+
+		const isEditingTemplatePart = postType === 'wp_template_part';
+
+		return {
+			isEditingTemplatePart,
+		};
+	}, [] );
 	const onCloseModal = useCallback(
 		( e ) => {
 			//for cases like this: https://mantis.iconvert.pro/view.php?id=51356
@@ -62,6 +77,10 @@ const PredefinedLayouts = memo( ( { buttonIconOnly = false } ) => {
 		createErrorNotice( __( 'Something went wrong', 'kubio' ) );
 	}, [ createErrorNotice ] );
 
+	//disable the template gallery for template parts as it causes issues
+	if ( isEditingTemplatePart ) {
+		return <></>;
+	}
 	return (
 		<>
 			<Button

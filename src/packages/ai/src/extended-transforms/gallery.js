@@ -7,6 +7,10 @@ import {
 	setInGenerationSession,
 } from '../generation-session';
 import { getIsValidUrl, getIsBlackWizardOnboarding } from '@kubio/utils';
+import {
+	getAiOnboardingCachedImageUrl,
+	setAiOnboardingCachedImage,
+} from '../onboarding-used-images-in-generation';
 
 export const galleryTransform = {
 	blocks: [ 'kubio/image-gallery' ],
@@ -40,7 +44,7 @@ export const galleryTransform = {
 				caption: captionPlaceholder = '',
 				color = null,
 			} = elementContent || {};
-
+			const sectionAnchor = _.get( sectionTemplate, [ 1, 'anchor' ] );
 			const showMasonry = get( sectionTemplate, [
 				...elementStructure.path,
 				1,
@@ -54,9 +58,69 @@ export const galleryTransform = {
 			);
 			let response;
 
-			const cacheKey = `gallery-${ query }`;
+			const cacheKey = `gallery-${ query.toLowerCase() }`;
 
-			//This is usefull for the onboarding black wizard flow to save the gallery imagesl
+			const onUpdateGalleryImages = ( remoteImages ) => {
+				const imagesUrls = [];
+				const imagesData = [];
+				for ( let i = 0; i < images.length; i++ ) {
+					const item = remoteImages[ i % remoteImages.length ]; // using module we ensure we cover all images, even the response is shorter than images length
+
+					imagesData.push( {
+						alt: '' /* item.alt -  too much irrelevant text */,
+						caption: sprintf( captionPlaceholder, i + 1 ),
+						id: 0,
+						url: item.url,
+					} );
+
+					imagesUrls.push( item.url );
+				}
+
+				set(
+					sectionTemplate,
+					[ ...elementStructure.path, 1, 'imagesData' ],
+					imagesData
+				);
+
+				for ( let i = 0; i < images.length; i++ ) {
+					const imageAttrsPath = [
+						...elementStructure.path,
+						2,
+						i,
+						1,
+					];
+					const imageAttr = get( sectionTemplate, imageAttrsPath );
+					set( sectionTemplate, imageAttrsPath, {
+						...imageAttr,
+						...imagesData[ i ],
+					} );
+				}
+
+				return imagesUrls;
+			};
+			let aiOnboardingImagesUrls;
+			if ( top.isInitialBlackWizardOnboardingGenerating ) {
+				aiOnboardingImagesUrls = await getAiOnboardingCachedImageUrl( {
+					anchor: sectionAnchor,
+					blockPath: elementStructure.path,
+					attributePath: elementStructure.attributePath,
+				} );
+			}
+
+			//check for cached images from ai onboarding. If they are not present skip
+			if ( ! _.isEmpty( aiOnboardingImagesUrls ) ) {
+				//the function expects array of url
+				const galleryData = aiOnboardingImagesUrls.map( ( url ) => {
+					return {
+						url,
+					};
+				} );
+				onUpdateGalleryImages( galleryData );
+
+				return;
+			}
+
+			//This is usefull for the onboarding black wizard flow to save the gallery images
 			if ( query && previousQueries.has( cacheKey ) ) {
 				response = previousQueries.get( cacheKey );
 				Log.info( `Using cached image searches for "${ cacheKey }"` );
@@ -76,61 +140,18 @@ export const galleryTransform = {
 				previousQueries.set( cacheKey, response );
 				setInGenerationSession( 'previousQueries', previousQueries );
 			}
-			let validImages = [];
 
-			const isBlackWizardOnboarding = getIsBlackWizardOnboarding();
-
-			//if not black wizard use current result
-			if ( ! isBlackWizardOnboarding ) {
-				validImages = response.items;
-
-				//for black wizard onboarding we cache the image results so some url may no longer work we must check and only get images that are valid
-			} else {
-				const possibleItems = _.cloneDeep( response.items );
-				// eslint-disable-next-line prettier/prettier
-				let hasEnoughValidImages = validImages.length >= images.length;
-				while ( ! hasEnoughValidImages && possibleItems.length > 1 ) {
-					const item = possibleItems.shift();
-					const url = item.url;
-					const isValidUrl = await getIsValidUrl( url );
-					if ( isValidUrl ) {
-						validImages.push( item );
-					}
-					hasEnoughValidImages = validImages.length >= images.length;
-				}
-			}
-
-			if ( ! _.isEmpty( validImages ) ) {
-				const imagesData = [];
-				for ( let i = 0; i < images.length; i++ ) {
-					const item = validImages[ i % validImages.length ]; // using module we ensure we cover all images, even the response is shorter than images length
-
-					imagesData.push( {
-						alt: '' /* item.alt -  too much irrelevant text */,
-						caption: sprintf( captionPlaceholder, i + 1 ),
-						id: 0,
-						url: item.url,
-					} );
-				}
-
-				set(
-					[ ...elementStructure.path, 1, 'imagesData' ],
-					imagesData
-				);
-
-				for ( let i = 0; i < images.length; i++ ) {
-					const imageAttrsPath = [
-						...elementStructure.path,
-						2,
-						i,
-						1,
-					];
-					const imageAttr = get( sectionTemplate, imageAttrsPath );
-					set( sectionTemplate, imageAttrsPath, {
-						...imageAttr,
-						...imagesData[ i ],
-					} );
-				}
+			const imagesUrls = onUpdateGalleryImages( response.items );
+			const structureElementCategory =
+				elementStructure?.columnContext?.sectionCategory;
+			if ( top.isInitialBlackWizardOnboardingGenerating ) {
+				setAiOnboardingCachedImage( {
+					anchor: sectionAnchor,
+					blockPath: elementStructure.path,
+					attributePath: elementStructure.attributePath,
+					sectionCategory: structureElementCategory,
+					url: imagesUrls,
+				} );
 			}
 		} catch ( e ) {
 			Log.error( e );

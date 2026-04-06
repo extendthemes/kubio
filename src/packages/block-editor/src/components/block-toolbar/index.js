@@ -30,12 +30,13 @@ import BlockSettingsMenu from '../block-settings-menu';
 import { BlockLockToolbar } from '../block-lock';
 import { BlockGroupToolbar } from '../convert-to-group-buttons';
 import BlockEditVisuallyButton from '../block-edit-visually-button';
-import { useShowHoveredOrFocusedGestures } from './utils';
+// import { useShowHoveredOrFocusedGestures } from './utils';
 import { store as blockEditorStore } from '../../store';
 import __unstableBlockNameContext from './block-name-context';
 import NavigableToolbar from '../navigable-toolbar';
 import { useHasBlockToolbar } from './use-has-block-toolbar';
-import {STORE_KEY} from "@kubio/constants";
+import { STORE_KEY } from '@kubio/constants';
+import { BlockVisibilityToolbar } from '../block-visibility';
 
 /**
  * Renders the block toolbar.
@@ -46,6 +47,7 @@ import {STORE_KEY} from "@kubio/constants";
  * @param {boolean}  props.hideDragHandle              Show or hide the Drag Handle for drag and drop functionality.
  * @param {boolean}  props.focusOnMount                Focus the toolbar when mounted.
  * @param {number}   props.__experimentalInitialIndex  The initial index of the toolbar item to focus.
+ * @param            props.isSimpleMode
  * @param {Function} props.__experimentalOnIndexChange Callback function to be called when the index of the focused toolbar item changes.
  * @param {string}   props.variant                     Style variant of the toolbar, also passed to the Dropdowns rendered from Block Toolbar Buttons.
  */
@@ -55,7 +57,7 @@ export function PrivateBlockToolbar( {
 	__experimentalInitialIndex,
 	__experimentalOnIndexChange,
 	variant = 'unstyled',
-										 isSimpleMode = false,
+	isSimpleMode = false,
 } ) {
 	const {
 		blockClientId,
@@ -69,6 +71,7 @@ export function PrivateBlockToolbar( {
 		isUsingBindings,
 		hasParentPattern,
 		hasContentOnlyLocking,
+		showBlockVisibilityButton,
 	} = useSelect( ( select ) => {
 		const {
 			getBlockName,
@@ -121,7 +124,7 @@ export function PrivateBlockToolbar( {
 			shouldShowVisualToolbar: isValid && isVisual,
 			toolbarKey: `${ selectedBlockClientId }${ firstParentClientId }`,
 			showParentSelector:
-			!editorIsSimpleMode &&
+				! editorIsSimpleMode &&
 				parentBlockType &&
 				getBlockEditingMode( firstParentClientId ) === 'default' &&
 				hasBlockSupport(
@@ -134,6 +137,7 @@ export function PrivateBlockToolbar( {
 			isUsingBindings: _isUsingBindings,
 			hasParentPattern: _hasParentPattern,
 			hasContentOnlyLocking: _hasTemplateLock,
+			showBlockVisibilityButton: true,
 		};
 	}, [] );
 
@@ -142,9 +146,9 @@ export function PrivateBlockToolbar( {
 	// Handles highlighting the current block outline on hover or focus of the
 	// block type toolbar area.
 	const nodeRef = useRef();
-	const showHoveredOrFocusedGestures = useShowHoveredOrFocusedGestures( {
-		ref: nodeRef,
-	} );
+	// const showHoveredOrFocusedGestures = useShowHoveredOrFocusedGestures( {
+	// 	ref: nodeRef,
+	// } );
 
 	const isLargeViewport = ! useViewportMatch( 'medium', '<' );
 
@@ -172,7 +176,7 @@ export function PrivateBlockToolbar( {
 			focusEditorOnEscape
 			className={ classes }
 			/* translators: accessibility text for the block toolbar */
-			aria-label={ __( 'Block tools' ) }
+			aria-label={ __( 'Block tools', 'kubio' ) }
 			// The variant is applied as "toolbar" when undefined, which is the black border style of the dropdown from the toolbar popover.
 			variant={ variant === 'toolbar' ? undefined : variant }
 			focusOnMount={ focusOnMount }
@@ -186,21 +190,24 @@ export function PrivateBlockToolbar( {
 				{ ! isMultiToolbar &&
 					isLargeViewport &&
 					isDefaultEditingMode &&
-					!isSimpleMode && <BlockParentSelector /> }
+					! isSimpleMode && <BlockParentSelector /> }
 				{ ( shouldShowVisualToolbar || isMultiToolbar ) &&
 					( isDefaultEditingMode ||
 						( isContentOnlyEditingMode && ! hasParentPattern ) ||
 						isSynced ) && (
-						<div
-							ref={ nodeRef }
-							{ ...showHoveredOrFocusedGestures }
-						>
+						<div ref={ nodeRef }>
 							<ToolbarGroup className="block-editor-block-toolbar__block-controls">
 								<BlockSwitcher
 									clientIds={ blockClientIds }
 									disabled={ ! isDefaultEditingMode }
 									isUsingBindings={ isUsingBindings }
 								/>
+								{ isDefaultEditingMode &&
+									showBlockVisibilityButton && (
+										<BlockVisibilityToolbar
+											clientIds={ blockClientIds }
+										/>
+									) }
 								{ isDefaultEditingMode && (
 									<>
 										{ ! isMultiToolbar && (
@@ -219,7 +226,7 @@ export function PrivateBlockToolbar( {
 					) }
 				{ ! hasContentOnlyLocking &&
 					shouldShowVisualToolbar &&
-					isMultiToolbar &&  <BlockGroupToolbar /> }
+					isMultiToolbar && <BlockGroupToolbar /> }
 				{ shouldShowVisualToolbar && (
 					<>
 						<BlockControls.Slot
@@ -261,10 +268,15 @@ export function PrivateBlockToolbar( {
  * @see https://github.com/WordPress/gutenberg/blob/HEAD/packages/block-editor/src/components/block-toolbar/README.md
  *
  * @param {Object}  props                Components props.
+ * @param           props.isSimpleMode
  * @param {boolean} props.hideDragHandle Show or hide the Drag Handle for drag and drop functionality.
  * @param {string}  props.variant        Style variant of the toolbar, also passed to the Dropdowns rendered from Block Toolbar Buttons.
  */
-export default function BlockToolbar( { hideDragHandle, variant, 	isSimpleMode, } ) {
+export default function BlockToolbar( {
+	hideDragHandle,
+	variant,
+	isSimpleMode,
+} ) {
 	return (
 		<PrivateBlockToolbar
 			hideDragHandle={ hideDragHandle }

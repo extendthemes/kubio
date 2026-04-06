@@ -9,7 +9,7 @@ import {
 	DataHelperDefaultOptionsContext,
 } from '@kubio/core';
 import { compose } from '@wordpress/compose';
-import { useDispatch, withSelect } from '@wordpress/data';
+import { useDispatch, withSelect, useSelect } from '@wordpress/data';
 import _, { find, get } from 'lodash';
 import NamesOfBlocks from '../../blocks-list';
 import { useKubioInnerBlockProps } from '../../common/hooks/use-kubio-inner-block-props';
@@ -20,13 +20,14 @@ import { Content } from './inspector/content';
 import { Style } from './inspector/style';
 import { OffScreenFill } from './slot';
 
-const Component = ( {
-	StyledElements,
-	activeMedia,
-	dropdownMenuOffcanvasSetting,
-	dropdownMenuClientId,
-	dataHelper,
-} ) => {
+const Component = ( props ) => {
+	const {
+		StyledElements,
+
+		dataHelper,
+	} = props;
+	const { activeMedia, dropdownMenuOffcanvasSetting, dropdownMenuClientId } =
+		useDataFromUseSelect( props );
 	const icon = dataHelper.getAttribute( 'icon' );
 
 	const {
@@ -119,10 +120,8 @@ const OffscreenEdit_ = ( props ) => {
 	);
 };
 
-const OffscreenEdit = compose(
-	withColibriData(),
-	withStyledElements( stylesMapper ),
-	withSelect( ( select, ownProps ) => {
+const useDataFromUseSelect = ( ownProps ) => {
+	const { data } = useSelect( ( select ) => {
 		const { getBlockParents, getBlocksByClientId } =
 			select( 'core/block-editor' );
 		const { clientId } = ownProps;
@@ -144,8 +143,18 @@ const OffscreenEdit = compose(
 			activeMedia: media,
 		};
 
-		return useDeepMemo( () => data, [ data ] );
-	} )
+		return {
+			data,
+		};
+	}, [] );
+
+	const memoizedData = useDeepMemo( () => data, [ data ] );
+
+	return memoizedData;
+};
+const OffscreenEdit = compose(
+	withColibriData(),
+	withStyledElements( stylesMapper )
 )( OffscreenEdit_ );
 
 export default OffscreenEdit;

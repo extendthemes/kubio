@@ -25,7 +25,27 @@ const useGetLanguage = ( { getSiteContextValue, updateLocalAIDataPath } ) => {
 			const adminLanguageInList = languageOptions.find( ( option ) => {
 				return option.value === adminLanguage;
 			} );
-			const newLanguage = adminLanguageInList ? adminLanguage : 'en_US';
+			let newLanguage = adminLanguageInList ? adminLanguage : 'en_US';
+			const baseLanguage = newLanguage.split( '_' )[ 0 ];
+			switch ( baseLanguage ) {
+				//don't care for language variations use one for all to generate fewer items
+				case 'en':
+					newLanguage = 'en_US';
+					break;
+				case 'es':
+					newLanguage = 'es_ES';
+					break;
+				case 'fr':
+					newLanguage = 'fr_FR';
+					break;
+				case 'pt':
+					newLanguage = 'pt_BR';
+					break;
+				case 'zh':
+					newLanguage = 'zh_CN';
+					break;
+			}
+
 			onUpdateWebsiteLanguage( newLanguage );
 		}
 	}, [] );

@@ -1,6 +1,10 @@
 import { sectionCategoryToLabel } from '@kubio/block-patterns';
 import { Log } from '@kubio/log';
-import { getBackendData, transformTemplateToBlock } from '@kubio/utils';
+import {
+	getBackendData,
+	transformTemplateToBlock,
+	kubioCloneDeep,
+} from '@kubio/utils';
 import { cloneBlock } from '@wordpress/blocks';
 import { __, sprintf } from '@wordpress/i18n';
 import { chunk, cloneDeep, get, set } from 'lodash';
@@ -194,7 +198,7 @@ export class SectionsQueue {
 		const insertedSection = {
 			...item,
 			blocks: item.blocks.map( ( block ) => {
-				const nextBlock = cloneBlock( cloneDeep( block ) );
+				const nextBlock = cloneBlock( kubioCloneDeep( block ) );
 				const category = get(
 					block,
 					'attributes.kubioAI.meta.category',

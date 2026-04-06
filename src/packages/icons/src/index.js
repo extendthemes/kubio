@@ -1149,3 +1149,5 @@ export const InfoIcon = (
 		/>
 	</SVG>
 );
+
+export * from './recommendations';

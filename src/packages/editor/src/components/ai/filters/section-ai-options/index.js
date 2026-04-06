@@ -10,7 +10,7 @@ import {
 	RegenerateContentIcon,
 } from '@kubio/icons';
 import { Button } from '@wordpress/components';
-import { useSelect } from '@wordpress/data';
+import { useSelect, select as rootSelect } from '@wordpress/data';
 import { useCallback, useMemo, useState, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import _, { noop } from 'lodash';
@@ -104,9 +104,28 @@ const withSectionHoverControls = createHigherOrderComponent(
 
 		const blockName = props?.dataHelper?.blockName;
 		const clientId = props?.dataHelper?.clientId;
+
+		const hasPostContentChild = useMemo( () => {
+			const { getBlock } = rootSelect( 'core/block-editor' );
+			const block = getBlock( clientId );
+			const postContent = findBlockByName( block, 'core/post-content' );
+			return !! postContent;
+		}, [ clientId ] );
 		const { isUnlocked, templatePartWithSidebar } = useIsUnlocked( {
 			clientId,
 		} );
+		const { isEditingTemplatePart } = useSelect( ( select ) => {
+			const { getEditedPostType, getEditedPostId } =
+				select( 'kubio/edit-site' ) || {};
+
+			const postType = getEditedPostType();
+
+			const isEditingTemplatePart = postType === 'wp_template_part';
+
+			return {
+				isEditingTemplatePart,
+			};
+		}, [] );
 		let askForSummary = false;
 
 		const previousSummary = props?.dataHelper?.getAttribute?.(
@@ -128,7 +147,13 @@ const withSectionHoverControls = createHigherOrderComponent(
 					blockName
 				);
 				//Disable for navigation as the menu it does not have room because of this.
-				if ( ! showRegenerateButton ) {
+				//Disable the options for template parts as they cause issues
+				//Disable if post content is child to not fuck up the template
+				if (
+					! showRegenerateButton ||
+					isEditingTemplatePart ||
+					hasPostContentChild
+				) {
 					return <></>;
 				}
 

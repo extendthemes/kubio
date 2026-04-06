@@ -200,7 +200,37 @@ html .h-y-container .wp-block:not([data-kubio]) {
 	}
 }
 
+
+//0057705: Enlarge on Click causes image to jump on WP 6.7.2
+.wp-block-image .hide:not(#extra-1) {
+	display: block !important;
+	visibility: hidden;
+}
 @import './components/index';
 @import './background/index';
 @import './separators/style';
 @import './responsive';
+
+
+[data-kubio] .wp-block-accordion {
+	text-align: left;
+	.wp-block-accordion-heading {
+		width: 100%;
+	}
+	.wp-block-accordion-panel {
+		width: 100%;
+	}
+}
+[data-kubio] .wp-block-post-comments-form {
+	.wp-block-button__link {
+		height: auto;
+	}
+}
+/** wp6.9 fixes*/
+.has-fit-text.wp-block-heading,
+p.has-fit-text {
+	max-width:100%;
+	overflow: hidden;
+	transition: none !important;
+}
+/*end*/

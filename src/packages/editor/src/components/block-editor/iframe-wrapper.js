@@ -14,7 +14,7 @@ import { getBackendData } from '@kubio/utils';
 
 let addReadyClassesTo;
 const addReadyClassesToDocument = ( ownerDoc, isLoaded ) => {
-	if ( ownerDoc ) {
+	if ( ownerDoc && ownerDoc?.defaultView ) {
 		ownerDoc
 			.querySelector( '#kubio-editor-view' )
 			?.classList?.remove( 'device-change-animation' );

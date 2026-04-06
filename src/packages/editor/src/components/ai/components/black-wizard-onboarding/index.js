@@ -1,22 +1,13 @@
-import {
-	useGetGlobalSessionProp,
-	useSetGlobalSessionProp,
-} from '@kubio/editor-data';
-import { useSelect } from '@wordpress/data';
+import { useAIData } from '@kubio/ai';
 import { STORE_KEY } from '@kubio/constants';
-import {
-	createPortal,
-	useLayoutEffect,
-	useMemo,
-	useState,
-	memo,
-	useEffect,
-} from '@wordpress/element';
-import classnames from 'classnames';
-import { Wizard } from './wizard';
-import { Button } from '@wordpress/components';
-import { useBlackWizardContext } from '../black-wizard-skeleton';
+import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { getBackendData } from '@kubio/utils';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { useEffect } from '@wordpress/element';
+import { noop } from 'lodash';
+import { useBlackWizardContext } from '../black-wizard-skeleton';
+import { Wizard } from './wizard';
+import { OnboardingKubioBlinkingLoader } from './wizard/components/onboarding-kubio-blinking-loader';
 
 const autoStartBlackWizardOnboarding = getBackendData(
 	'autoStartBlackWizardOnboarding'
@@ -27,8 +18,9 @@ const useShowBlackWizardOnboarding = ( {
 	setShowSidebar,
 } ) => {
 	const isReady = useGetGlobalSessionProp( 'ready' );
-
-	const { isAIEnabled, startWithBlackWizardOnboarding } = useSelect(
+	const [ aiData, setAIData ] = useAIData();
+	const { getAIDataInRealTime } = aiData;
+	const { isAIEnabled, canStartWithBlackWizardOnboarding } = useSelect(
 		( select ) => {
 			const { isAICapabilityEnabled, getSettings } = select( STORE_KEY );
 
@@ -36,46 +28,46 @@ const useShowBlackWizardOnboarding = ( {
 
 			return {
 				isAIEnabled: isAICapabilityEnabled(),
-				startWithBlackWizardOnboarding:
-					settings.startWithBlackWizardOnboarding ||
-					autoStartBlackWizardOnboarding ||
-					false,
+				canStartWithBlackWizardOnboarding:
+					!! settings.startWithBlackWizardOnboarding &&
+					! blackWizardOnboardingFinished,
 			};
 		},
 		[]
 	);
-
+	const { record: aiRecord } = getAIDataInRealTime();
 	//the black wizard onboarding should be available only for themes that have ai structure
 	const importDesignAiStructure = getBackendData(
 		'importDesignAiStructure',
 		false
 	);
-	useEffect( () => {
-		if (
-			startWithBlackWizardOnboarding &&
-			isReady &&
-			isAIEnabled &&
-			importDesignAiStructure &&
-			! blackWizardOnboardingFinished
-		) {
-			//used to hide the top bar while loading
-
-			setTimeout( () => {
-				if ( autoStartBlackWizardOnboarding ) {
-					setShowSidebar( false );
-				}
-				setShowBlackWizard( true );
-			}, 0 );
-		}
-	}, [ startWithBlackWizardOnboarding, isReady, isAIEnabled ] );
-
-	const showBlackWizardOnboarding =
+	const canShowBlackWizardOnboarding =
+		canStartWithBlackWizardOnboarding &&
 		isReady &&
 		isAIEnabled &&
-		startWithBlackWizardOnboarding &&
-		! blackWizardOnboardingFinished;
+		importDesignAiStructure &&
+		! blackWizardOnboardingFinished &&
+		!! aiRecord;
+	useEffect( () => {
+		if ( canShowBlackWizardOnboarding ) {
+			const timeoutValue = ! autoStartBlackWizardOnboarding ? 0 : 2000;
+			if ( autoStartBlackWizardOnboarding ) {
+				const generatingClass =
+					'kubio-black-wizard-onboarding-generating';
+				const ownerDocument =
+					document.querySelector( '.kubio-iframe' )?.contentDocument;
+				ownerDocument.body.classList.add( generatingClass );
+				setShowSidebar( false );
+			}
+			setTimeout( () => {
+				setShowBlackWizard( true );
+			}, timeoutValue );
+		}
+	}, [ canShowBlackWizardOnboarding ] );
 
-	return showBlackWizardOnboarding;
+	const blackWizardOnboardingWillBeVisible =
+		canStartWithBlackWizardOnboarding && ! blackWizardOnboardingFinished;
+	return { canShowBlackWizardOnboarding, blackWizardOnboardingWillBeVisible };
 };
 
 const BlackWizardOnboarding = () => {
@@ -87,14 +79,26 @@ const BlackWizardOnboarding = () => {
 		setShowSidebar,
 	} = useBlackWizardContext();
 
-	const showBlackWizardOnboarding = useShowBlackWizardOnboarding( {
-		showBlackWizard,
-		setShowBlackWizard,
-		setShowSidebar,
-	} );
+	const { canShowBlackWizardOnboarding, blackWizardOnboardingWillBeVisible } =
+		useShowBlackWizardOnboarding( {
+			showBlackWizard,
+			setShowBlackWizard,
+			setShowSidebar,
+		} );
 
-	if ( ! showBlackWizardOnboarding ) {
-		return <></>;
+	const { fetchRecommendations = noop } =
+		useDispatch( 'kubio/recommendations' ) || {};
+
+	//Somtimes we wait for other dependencies like ai data but we want to show the loader a little more so if we know we'll have the black wizard but not
+	//all the data is ready show the same loader until we're ready to show the generation
+	if ( ! showBlackWizard ) {
+		return (
+			<>
+				{ blackWizardOnboardingWillBeVisible && (
+					<OnboardingKubioBlinkingLoader />
+				) }
+			</>
+		);
 	}
 
 	const onFinish = () => {
@@ -103,13 +107,19 @@ const BlackWizardOnboarding = () => {
 		);
 		blackWizardOnboardingFinished = true;
 		setShowBlackWizard( false );
+		fetchRecommendations();
 	};
+
 	return (
-		<Wizard
-			onFinish={ onFinish }
-			overlayClicked={ overlayClicked }
-			setOverlayClicked={ setOverlayClicked }
-		/>
+		<>
+			{ canShowBlackWizardOnboarding && (
+				<Wizard
+					onFinish={ onFinish }
+					overlayClicked={ overlayClicked }
+					setOverlayClicked={ setOverlayClicked }
+				/>
+			) }
+		</>
 	);
 };
 

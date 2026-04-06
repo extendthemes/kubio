@@ -8,10 +8,5 @@
     "types": "build-types/index.d.ts",
     "sideEffects": [
         "build-style/**"
-    ],
-    "dependencies": {},
-    "devDependencies": {
-        "@wordpress/primitives": "4.8.0",
-        "shortid": "^2.2.15"
-    }
+    ]
 }

@@ -89,7 +89,7 @@ export default function BorderRadiusControl( { onChange, values } ) {
 	return (
 		<fieldset className="components-border-radius-control">
 			<BaseControl.VisualLabel as="legend">
-				{ __( 'Radius', 'kubio' ) }
+				{ __( 'Radius' ) }
 			</BaseControl.VisualLabel>
 			<div className="components-border-radius-control__wrapper">
 				{ isLinked ? (

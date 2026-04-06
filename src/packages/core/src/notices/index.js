@@ -5,7 +5,7 @@ const useKubioNotices = () => {
 	const { createErrorNotice, createSuccessNotice, removeNotice } =
 		useDispatch( 'core/notices' );
 
-	const createKubioSuccesNotice = ( content, options ) => {
+	const createKubioSuccessNotice = ( content, options ) => {
 		const id = options ?? `kubio-notice-` + shortid.generate();
 
 		const result = createSuccessNotice( content, {
@@ -40,7 +40,7 @@ const useKubioNotices = () => {
 		return result;
 	};
 	return {
-		createSuccessNotice: createKubioSuccesNotice,
+		createSuccessNotice: createKubioSuccessNotice,
 		createErrorNotice: createKubioErrorNotice,
 	};
 };

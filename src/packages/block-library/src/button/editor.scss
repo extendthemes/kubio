@@ -1,9 +1,15 @@
 @include c(button) {
-  .block-editor-rich-text__editable {
-	display: inline-block;
-	margin: 0;
-	&:after {
-	  display: none !important;
+	.block-editor-rich-text__editable {
+		display: inline-block;
+		margin: 0;
+
+		&:after {
+			display: none !important;
+		}
 	}
-  }
 }
+
+.kubio-input-control-container label.components-input-control__label {
+	padding-bottom: 0 !important;
+}
+
