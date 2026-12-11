@@ -12,9 +12,9 @@ import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { useBlockProps } from '@wordpress/block-editor';
 import { Button, Flex, FlexItem } from '@wordpress/components';
 import { compose } from '@wordpress/compose';
-import { useDispatch, withSelect, useSelect } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef, useState } from '@wordpress/element';
-import { sprintf, __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { check } from '@wordpress/icons';
 import _, { merge, set } from 'lodash';
 import isEqual from 'react-fast-compare';
@@ -32,6 +32,7 @@ import { defaultLoopTemplates } from './default-item';
 import { StylesEnum } from './elements';
 import { LoopPreview } from './loop-preview';
 import { NotFoundTextStyle } from './style';
+import { Toolbar } from './toolbar';
 
 const ALLOWED_BLOCKS = [ NamesOfBlocks.LOOP_ITEM ];
 
@@ -105,8 +106,26 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 		}
 	}, [] );
 
+	// the loop's layout for its items ( the row layout their column classes come from ): the preview renders them in a
+	// row of its own registry, whose data is not the loop's. equalWidth as the effect above makes it ( PHP renders the
+	// items from the loop block's layout too )
+	const layoutByMedia = dataHelper.getPropByMedia( 'layout' );
+	const loopLayoutByMedia = useDeepMemo(
+		() =>
+			Object.fromEntries(
+				Object.entries( layoutByMedia || {} ).map(
+					( [ media, layout ] ) => [
+						media,
+						{ ...layout, equalWidth: true },
+					]
+				)
+			),
+		[ layoutByMedia ]
+	);
+
 	const contextData = useDeepMemo(
 		() => ( {
+			loopLayoutByMedia,
 			entities,
 			isEditingTemplate,
 			toggleIsEditingTemplate,
@@ -114,6 +133,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 			previewInnerBlocks,
 		} ),
 		[
+			loopLayoutByMedia,
 			entities,
 			isEditingTemplate,
 			toggleIsEditingTemplate,
@@ -128,6 +148,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 	useEffect( () => {
 		if ( isEditorReady ) {
 			editorReadyTimeout.current = setTimeout( () => {
+				// eslint-disable-next-line no-restricted-syntax -- a refresh token, not an id
 				setEditorRefreshedToken( Math.random() );
 			}, 1000 );
 		}
@@ -303,6 +324,7 @@ const LoopEdit = ( { loopProps: externalLoopProps = {}, ...props } ) => {
 
 	return (
 		<QueryContextProvider { ...contextData }>
+			<Toolbar />
 			<Content
 				onlyEqualWidth={ true }
 				afterComponent={ <PostsFiltering { ...mergedProps } /> }
@@ -335,7 +357,7 @@ const useUpdatedContextData = ( { clientId, context } ) => {
 	const contextRef = useRef();
 	const updatedContext = useSelect(
 		( select ) => {
-			const { getBlock, getBlockParents, getBlockRootClientId } =
+			const { getBlock, getBlockRootClientId } =
 				select( 'core/block-editor' );
 
 			const parentId = getBlockRootClientId( clientId );
@@ -344,11 +366,11 @@ const useUpdatedContextData = ( { clientId, context } ) => {
 			const { attributes: queryAttributes = {} } = queryBlock || {};
 
 			const { query, useMainQuery } = queryAttributes;
-			const updatedContext = {
+			const queryContext = {
 				query,
 				useMainQuery,
 			};
-			const newContext = _.merge( {}, context, updatedContext );
+			const newContext = _.merge( {}, context, queryContext );
 
 			if ( ! isEqual( contextRef.current, newContext ) ) {
 				contextRef.current = newContext;
@@ -363,7 +385,6 @@ const useUpdatedContextData = ( { clientId, context } ) => {
 };
 const edit = compose(
 	withRemoveOnEmptyInnerBlocks(),
-
 	composeWithKubioDataAndStyle
 )( LoopEdit );
 

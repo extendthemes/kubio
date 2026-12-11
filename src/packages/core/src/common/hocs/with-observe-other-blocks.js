@@ -1,6 +1,6 @@
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { castArray, isEmpty, isString } from 'lodash';
 import isEqual from 'react-fast-compare';
 import { useKubioBlockContext } from '../../context';
@@ -13,15 +13,23 @@ const withObserveOtherBlocks = ( mapSelectObserverBlockClientIds ) =>
 				const observedBlocksHashes = useRef( null );
 				const { dataHelper } = useKubioBlockContext();
 
-				const mapSelect = ( select, registry ) =>
-					mapSelectObserverBlockClientIds( select, ownProps, {
-						dataHelper,
-						registry,
-					} );
+				const mapSelect = useCallback(
+					( select, registry ) =>
+						mapSelectObserverBlockClientIds( select, ownProps, {
+							dataHelper,
+							registry,
+						} ),
+					[ ownProps, dataHelper ]
+				);
+
+				const previousRef = useRef( {
+					ids: [],
+					hashes: [],
+				} );
 
 				const { nextHashes, clientIDs } = useSelect(
 					( select, registry ) => {
-						const ids = castArray(
+						let ids = castArray(
 							mapSelect( select, registry )
 						).filter(
 							( clientID ) =>
@@ -29,7 +37,11 @@ const withObserveOtherBlocks = ( mapSelectObserverBlockClientIds ) =>
 								clientID !== ownProps.clientId
 						);
 
-						const hashes = ids
+						if ( isEqual( previousRef.current.ids, ids ) ) {
+							ids = previousRef.current.ids;
+						}
+
+						let hashes = ids
 							.map( select( 'core/block-editor' ).getBlock )
 							.filter( Boolean )
 							.map(
@@ -37,12 +49,19 @@ const withObserveOtherBlocks = ( mapSelectObserverBlockClientIds ) =>
 							)
 							.filter( Boolean );
 
+						if ( isEqual( hashes, previousRef.current.hashes ) ) {
+							hashes = previousRef.current.hashes;
+						}
+
+						previousRef.current.ids = ids;
+						previousRef.current.hashes = hashes;
+
 						return {
 							nextHashes: isEmpty( hashes ) ? null : hashes,
 							clientIDs: ids,
 						};
 					},
-					[]
+					[ mapSelect, ownProps.clientId ]
 				);
 
 				useEffect( () => {

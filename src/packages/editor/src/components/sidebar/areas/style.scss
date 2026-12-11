@@ -1,25 +1,4 @@
-@import "./page-settings/style";
 @import "./general-settings/style";
-@import "./blog-import/style.scss";
-@import "./style-presets/style";
-@import './contact-settings/style';
-
-.kubio-header-active-section {
-	margin: 23px 0;
-	display: flex;
-	flex-flow: row nowrap;
-	justify-content: center;
-	align-items: center;
-	font-size: $default-font-size;
-
-	& .page-title {
-		margin: 0 15px;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		display: block;
-		overflow: hidden;
-	}
-}
 
 .kubio-color-scheme-selector {
 	display: block;
@@ -27,16 +6,58 @@
 	height: auto;
 	padding: 0;
 
+	// six swatches that fit the card
 	&__grid {
 		display: grid;
-		grid-template-columns: repeat(6, 1fr);
-		gap: 10px 20px;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 6px;
+		justify-items: start;
+
+		.component-color-indicator {
+			width: 28px;
+			height: 28px;
+		}
 	}
 }
 
+// each palette is a soft card ( its label and its swatches ), with a hover fill
 .kubio-color-scheme-base-control {
+	padding: 10px 12px;
+	border: 1px solid var(--kubio-soft-line, #{$gray-300});
+	border-radius: var(--kubio-soft-inner-radius, #{$radius-small});
+	background-color: var(--kubio-soft-fill, #{$white});
+	transition: background-color 0.15s ease-in-out;
+
+	&:hover {
+		background-color: var(--kubio-soft-fill-hover, #{$gray-100});
+	}
+
 	&:first-of-type {
 		margin-top: 10px;
+	}
+
+	& + & {
+		margin-top: 8px;
+	}
+
+	.components-base-control__label {
+		color: $gray-700;
+		font-size: 11px;
+		font-weight: 500;
+	}
+
+	.kubio-color-scheme-selector:focus:not(:disabled) {
+		box-shadow: none;
+	}
+}
+
+// "Add colors": a quiet link next to the current color scheme title
+.kubio-global-color-scheme-control .add-colors-button.components-button.is-link {
+	font-size: 12px;
+	text-decoration: none;
+
+	&:hover {
+		text-decoration: underline;
 	}
 }
 
@@ -80,31 +101,11 @@
 	}
 }
 
-.kubio-general-setting-templates {
-	&__item-container:not(:last-child) {
-		> * {
-			margin-bottom: 10px !important;
-		}
-	}
-	.kubio-template-list {
-		&__label {
-			font-weight: bold;
-			font-size: 16px;
-			margin-bottom: 20px;
-			display: inline-block;
-		}
-	}
-	&__not-found-notice {
-		.h-control-notice__content {
-			margin-top: 10px;
-		}
-	}
-}
-
 .add-colors-button {
 	user-select: none;
 	cursor: pointer;
 }
+
 .kubio-style-preset-list__cog {
 	position: absolute;
 	width: 20px;

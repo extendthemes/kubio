@@ -35,7 +35,7 @@ const Component = ( { computed, StyledElements, clientId } ) => {
 	return <StyledElements.Outer { ...innerBlocksProps } />;
 };
 
-const useComputed = ( dataHelper ) => {
+const useComputed = () => {
 	const { ancestor } = useAncestorContext();
 	const { sameLayout } = useNavigationContext();
 	return { hide: ! sameLayout && ancestor === 'sticky' };

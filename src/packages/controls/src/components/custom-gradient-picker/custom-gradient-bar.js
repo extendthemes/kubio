@@ -1,5 +1,6 @@
 import { Button, Dropdown } from '@wordpress/components';
 import { useMemo, useReducer, useRef, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { plus, trash } from '@wordpress/icons';
 import classnames from 'classnames';
 import { findIndex, some } from 'lodash';
@@ -11,6 +12,7 @@ import {
 	MINIMUM_DISTANCE_BETWEEN_INSERTER_AND_POINT,
 } from './constants';
 import ControlPoints from './control-points';
+import StopOpacity from './stop-opacity';
 import { serializeGradient } from './serializer';
 import {
 	getGradientWithColorAtPositionChanged,
@@ -29,8 +31,27 @@ function InsertPoint( {
 	onCloseInserter,
 	insertPosition,
 	alpha = true,
+	opacityOnly = false,
 } ) {
 	const [ alreadyInsertedPoint, setAlreadyInsertedPoint ] = useState( false );
+
+	// the new stop with this color: added the first time, changed after
+	const setStopColor = ( rgb ) => {
+		onChange(
+			alreadyInsertedPoint
+				? getGradientWithColorAtPositionChanged(
+						gradientAST,
+						insertPosition,
+						rgb
+				  )
+				: getGradientWithColorStopAdded(
+						gradientAST,
+						insertPosition,
+						rgb
+				  )
+		);
+		setAlreadyInsertedPoint( true );
+	};
 
 	const popoverProps = useMemo(
 		() => ( {
@@ -70,56 +91,66 @@ function InsertPoint( {
 					} }
 				/>
 			) }
-			renderContent={ () => (
-				<GutentagColorPickerWithPalette
-					returnRawValue={ true }
-					alpha={ alpha }
-					onChange={ ( color ) => {
-						let newGradient;
-						const rgb = tinycolor( color ).toRgb();
-						if ( alreadyInsertedPoint ) {
-							newGradient = getGradientWithColorAtPositionChanged(
-								gradientAST,
-								insertPosition,
-								rgb
-							);
-						} else {
-							newGradient = getGradientWithColorStopAdded(
-								gradientAST,
-								insertPosition,
-								rgb
-							);
-							setAlreadyInsertedPoint( true );
-						}
-						onChange( newGradient );
-					} }
-					hasButton={ gradientAST.colorStops.length > 2 }
-					buttonIcon={ trash }
-					onButtonClick={ () => {
-						if ( alreadyInsertedPoint ) {
-							const index = findIndex(
-								gradientAST.colorStops,
-								( colorStop ) => {
-									return (
-										colorStop &&
-										colorStop.length &&
-										colorStop.length.type === '%' &&
-										colorStop.length.value ===
-											insertPosition.toString()
+			renderContent={ () =>
+				opacityOnly ? (
+					<div className="kubio-popover__content">
+						<StopOpacity onChange={ setStopColor } />
+					</div>
+				) : (
+					<div className="kubio-popover__content">
+						<GutentagColorPickerWithPalette
+							returnRawValue={ true }
+							alpha={ alpha }
+							onChange={ ( color ) => {
+								let newGradient;
+								const rgb = tinycolor( color ).toRgb();
+								if ( alreadyInsertedPoint ) {
+									newGradient =
+										getGradientWithColorAtPositionChanged(
+											gradientAST,
+											insertPosition,
+											rgb
+										);
+								} else {
+									newGradient = getGradientWithColorStopAdded(
+										gradientAST,
+										insertPosition,
+										rgb
+									);
+									setAlreadyInsertedPoint( true );
+								}
+								onChange( newGradient );
+							} }
+							hasButton={ gradientAST.colorStops.length > 2 }
+							buttonIcon={ trash }
+							buttonLabel={ __( 'Remove color stop', 'kubio' ) }
+							onButtonClick={ () => {
+								if ( alreadyInsertedPoint ) {
+									const index = findIndex(
+										gradientAST.colorStops,
+										( colorStop ) => {
+											return (
+												colorStop &&
+												colorStop.length &&
+												colorStop.length.type === '%' &&
+												colorStop.length.value ===
+													insertPosition.toString()
+											);
+										}
+									);
+									onChange(
+										getGradientWithControlPointRemoved(
+											gradientAST,
+											index
+										)
 									);
 								}
-							);
-							onChange(
-								getGradientWithControlPointRemoved(
-									gradientAST,
-									index
-								)
-							);
-						}
-						onCloseInserter();
-					} }
-				/>
-			) }
+								onCloseInserter();
+							} }
+						/>
+					</div>
+				)
+			}
 		/>
 	);
 }
@@ -175,10 +206,18 @@ function customGradientBarReducer( state, action ) {
 }
 const customGradientBarReducerInitialState = { id: 'IDLE' };
 
-export default function CustomGradientBar( { value, onChange, alpha = true } ) {
+// an opacity-only bar draws its gradient over a checkerboard, so the transparent stops show as transparent
+const CHECKERBOARD =
+	'repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 0 0 / 12px 12px';
+
+export default function CustomGradientBar( {
+	value,
+	onChange,
+	alpha = true,
+	opacityOnly = false,
+} ) {
 	const { getGradientParsed } = useGradientParser();
-	const { gradientAST, gradientValue, hasGradient } =
-		getGradientParsed( value );
+	const { gradientAST, hasGradient } = getGradientParsed( value );
 
 	const onGradientStructureChange = ( newGradientStructure ) => {
 		onChange( serializeGradient( newGradientStructure ) );
@@ -234,15 +273,13 @@ export default function CustomGradientBar( { value, onChange, alpha = true } ) {
 				) }
 				onMouseEnter={ onMouseEnterAndMove }
 				onMouseMove={ onMouseEnterAndMove }
-				// On radial gradients the bar should display a linear gradient.
-				// On radial gradients the bar represents a slice of the gradient from the center until the outside.
+				// the bar always runs left to right, as its stops do ( core's bar too ): a linear gradient's angle or a radial
+				// one would draw it across or round
 				style={ {
-					background:
-						gradientAST.type === 'radial-gradient'
-							? getLinearGradientRepresentationOfARadial(
-									gradientAST
-							  )
-							: gradientValue,
+					background: [
+						getLinearGradientRepresentationOfARadial( gradientAST ),
+						...( opacityOnly ? [ CHECKERBOARD ] : [] ),
+					].join( ', ' ),
 				} }
 				onMouseLeave={ onMouseLeave }
 			>
@@ -263,6 +300,7 @@ export default function CustomGradientBar( { value, onChange, alpha = true } ) {
 								} );
 							} }
 							alpha={ alpha }
+							opacityOnly={ opacityOnly }
 						/>
 					) }
 					<ControlPoints
@@ -286,6 +324,7 @@ export default function CustomGradientBar( { value, onChange, alpha = true } ) {
 							} );
 						} }
 						alpha={ alpha }
+						opacityOnly={ opacityOnly }
 					/>
 				</div>
 			</div>

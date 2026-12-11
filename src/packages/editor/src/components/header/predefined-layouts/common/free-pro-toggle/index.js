@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { ToggleGroup } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
+import _ from 'lodash';
 
 const freeProValues = {
 	ALL: 'all',

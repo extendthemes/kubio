@@ -2,6 +2,10 @@
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action(
 	'rest_api_init',
 	function () {
@@ -14,7 +18,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_api_prepare_fluent_booking_plugin',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
 			)
@@ -27,7 +31,7 @@ add_action(
 				'methods'             => 'GET',
 				'callback'            => 'kubio_api_get_fluent_events',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
 			)

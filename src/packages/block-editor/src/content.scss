@@ -1,4 +1,4 @@
-
+// kubio: loaded with @import, the Kubio build prepends base-styles with @import ( bin/packages/build-worker.js )
 @import "./components/block-icon/content.scss";
 @import "./components/block-list/content.scss";
 @import "./components/block-list-appender/content.scss";
@@ -8,12 +8,16 @@
 @import "./components/block-variation-picker/content.scss";
 @import "./components/button-block-appender/content.scss";
 @import "./components/default-block-appender/content.scss";
+@import "./components/iframe/content.scss";
+// kubio: the fork keeps the inner blocks content styles ( dropped upstream )
 @import "./components/inner-blocks/content.scss";
 @import "./components/media-placeholder/content.scss";
 @import "./components/plain-text/content.scss";
+@import "./components/plain-text/style.scss";
 @import "./components/rich-text/content.scss";
 @import "./components/warning/content.scss";
 
-// To do: ideally the iframe does not contain UI, but there's still the block
-// placeholders that will be moved to shadow DOM in the future.
+// kubio start: the admin scheme variables in the canvas ( 7.2 gets them from default-custom-properties, which the Kubio
+// build doesn't load )
 @include wordpress-admin-schemes();
+// kubio end

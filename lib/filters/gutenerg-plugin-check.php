@@ -1,6 +1,10 @@
 <?php
 
-function _kubio_gutenberg_check_notice() {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function _kubio_gutenberg_check_notice() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	?>
 	<p>
 		<?php
@@ -17,7 +21,9 @@ function _kubio_gutenberg_check_notice() {
 }
 
 function kubio_add_gutenberg_plugin_notice() {
-	include_once ABSPATH . 'wp-admin/includes/plugin.php';
+	if ( ! function_exists( 'is_plugin_active' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
 	if ( is_plugin_active( 'gutenberg/gutenberg.php' ) || defined( 'GUTENBERG_VERSION' ) ) {
 			kubio_add_dismissable_notice( 'kubio-gutenberg-check-1', '_kubio_gutenberg_check_notice', 1 * DAY_IN_SECONDS, array(), 'notice-warning' );
 	}

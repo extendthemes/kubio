@@ -3,7 +3,7 @@ import { addFilter } from '@wordpress/hooks';
 import NamesOfBlocks from '../blocks-list';
 import { __ } from '@wordpress/i18n';
 
-// this filter tried to fix: http://mantis.extendstudio.net/view.php?id=0039571 - but it
+// this filter tried to fix an old issue - but it
 addFilter(
 	'kubio.beforeInsertBlock',
 	NamesOfBlocks.SECTION,

@@ -27,7 +27,7 @@ const settings = extendBlockMeta( metadata, {
 			default: __( 'No {post_title} found!', 'kubio' ),
 		},
 	},
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -1,0 +1,15 @@
+// the url suggestions in the kubio editor: rounded rows with the soft hover and selected fills ( the base list is in
+// controls/…/url-input/style.scss )
+body.toplevel_page_kubio .kubio-url-control__suggestions {
+	.kubio-url-control__suggestion.components-button {
+		border-radius: var(--kubio-soft-inner-radius);
+
+		&:hover {
+			background: var(--kubio-soft-fill-hover);
+		}
+
+		&.is-selected {
+			background: var(--kubio-soft-active);
+		}
+	}
+}

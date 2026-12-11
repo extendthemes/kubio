@@ -2,6 +2,10 @@
 
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_clean_cache_plugins( $post_id, $post, $update ) {
 
 	$post_types = array( 'page', 'post', 'wp_template', 'wp_template_part', kubio_global_data_post_type() );

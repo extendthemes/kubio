@@ -68,7 +68,7 @@ const useSyncTemplateStore = () => {
 	//rawEditedTemplatesById may contain content that is no parsed. The getEntityRecordEdits returned only the parsed blocks
 	//But now some templates return the parsed blocks some return the unparsed content. We handle both cases
 	const editedTemplatesById = useDeepMemo( () => {
-		const editedTemplatesById = {};
+		const parsedTemplatesById = {};
 		_.each( rawEditedTemplatesById, ( content, templateId ) => {
 			let parsedContent;
 			if ( typeof content === 'string' ) {
@@ -76,32 +76,37 @@ const useSyncTemplateStore = () => {
 			} else {
 				parsedContent = content;
 			}
-			_.set( editedTemplatesById, templateId, parsedContent );
+			_.set( parsedTemplatesById, templateId, parsedContent );
 		} );
 
-		return editedTemplatesById;
+		return parsedTemplatesById;
 	}, [ rawEditedTemplatesById ] );
 
 	const currentTemplateSlug = _.get( currentTemplate, 'slug' );
-	//load static data that does not change in editor like posts and page list only at the begining to increase aplication
-	//performance. When you fix the page settings you'll also need to load edited pages/posts to get actual templates set
-	//on pages
-	const {
-		currentTemplatePagesByPostType = {},
-		pages,
-		posts,
-	} = useMemo( () => {
-		return getStaticStoreData( currentTemplateSlug );
-	}, [ postId, currentTemplateSlug ] );
+	// the pages and posts with their template ( only that field ). Selected, so the decisions below run again once
+	// they are loaded: read once before that, the current template looked used on several pages and its parts stayed
+	// locked ( e.g. the front page header asked to edit for all pages or this page only )
+	const { pages, posts } = useSelect( ( select ) => {
+		const { getEntityRecords } = select( 'core' );
+		const query = STATIC_POST_DATA_QUERY;
+		return {
+			pages: getEntityRecords( 'postType', 'page', query ) || EMPTY_LIST,
+			posts: getEntityRecords( 'postType', 'post', query ) || EMPTY_LIST,
+		};
+	}, [] );
+	const currentTemplatePagesByPostType = useMemo(
+		() => getPagesByTemplate( pages, posts, currentTemplateSlug ),
+		[ pages, posts, currentTemplateSlug ]
+	);
 
 	const currentPageUrl = useMemo( () => {
 		try {
-			const currentPageUrl = new URL( `${ siteUrl }/wp-admin/admin.php` );
-			const params = currentPageUrl.searchParams;
+			const pageUrl = new URL( `${ siteUrl }/wp-admin/admin.php` );
+			const params = pageUrl.searchParams;
 			params.append( 'page', 'kubio' );
 			params.append( 'postId', postId );
 			params.append( 'postType', postType );
-			return currentPageUrl.toString();
+			return pageUrl.toString();
 		} catch ( e ) {
 			return '#';
 		}
@@ -122,8 +127,8 @@ const useSyncTemplateStore = () => {
 		}
 
 		let numberOfUses = 0;
-		_.each( currentTemplatePagesByPostType, ( pages = [] ) => {
-			numberOfUses += pages.length;
+		_.each( currentTemplatePagesByPostType, ( pagesOfType = [] ) => {
+			numberOfUses += pagesOfType.length;
 		} );
 
 		//There are two types of templates: system templates a page when it loads based on the templates that the theme
@@ -137,13 +142,13 @@ const useSyncTemplateStore = () => {
 		//is used on multiple pages. If the current template passes one of the requirements than we must create a new template
 		//otherwise we must use the same template and replace the template part if it's used on multiple templates
 		//or directly unlock the template part if it's used only on this page.
-		const templateIsUsedOnMultiplePages =
+		const isUsedOnMultiplePages =
 			numberOfUses > 1 ||
 			coreTemplatesSlugThatCanBeCopied.includes( currentTemplateSlug ) ||
 			coreKubioTemplatesSlugs.includes( currentTemplateSlug );
 
 		//if this value is true then we must create a new template
-		return templateIsUsedOnMultiplePages;
+		return isUsedOnMultiplePages;
 	}, [
 		postType,
 		currentTemplate,
@@ -228,8 +233,10 @@ const useSyncTemplateStore = () => {
 
 	const templatePartDataByType = {};
 	templatePartsAreas.forEach( ( part ) => {
-		const data = useTemplatePartData( templatePartData, part );
-		_.set( templatePartDataByType, part, data );
+		// templatePartsAreas is a constant list, so the hooks run in the same order on every render
+		// eslint-disable-next-line react-hooks/rules-of-hooks
+		const partData = useTemplatePartData( templatePartData, part );
+		_.set( templatePartDataByType, part, partData );
 	} );
 
 	const data = useDeepMemo( () => {
@@ -275,6 +282,8 @@ const useSyncTemplateStore = () => {
 	};
 
 	templatePartsAreas.forEach( ( part ) => {
+		// templatePartsAreas is a constant list, so the hooks run in the same order on every render
+		// eslint-disable-next-line react-hooks/rules-of-hooks
 		useManageLockStatus( lockStatusData, part );
 	} );
 
@@ -331,7 +340,7 @@ function useManageLockStatus( data, templatePartArea ) {
 			return;
 		}
 
-		//new template parts are unlocked. Except for the sidebar because of cases like this: https://mantis.iconvert.pro/view.php?id=51488
+		//new template parts are unlocked. Except for the sidebar ( it has special cases )
 		if ( templatePartIsNew && templatePartArea !== 'sidebar' ) {
 			unlock();
 			return;
@@ -359,28 +368,21 @@ function useManageLockStatus( data, templatePartArea ) {
 	] );
 }
 
-function getStaticStoreData( currentTemplateSlug ) {
-	function getPagesForCurrentTemplate( pages ) {
-		return pages.filter( ( page ) => {
-			const pageTemplateSlug = _.get( page, 'template' );
-			return currentTemplateSlug === pageTemplateSlug;
-		} );
-	}
+// only the template of each page / post is needed, not the whole records ( the edit context brings the content of every
+// page and post, rendered on the server )
+const STATIC_POST_DATA_QUERY = Object.freeze( {
+	per_page: -1,
+	_fields: 'id,template',
+} );
+const EMPTY_LIST = Object.freeze( [] );
 
-	const pages = getPostData( 'page' );
-	const posts = getPostData( 'post' );
-
-	const pagesForCurrentTemplate = getPagesForCurrentTemplate( pages );
-	const postsForCurrentTemplate = getPagesForCurrentTemplate( posts );
-	const currentTemplatePagesByPostType = {
-		page: pagesForCurrentTemplate,
-		post: postsForCurrentTemplate,
-	};
+function getPagesByTemplate( pages, posts, currentTemplateSlug ) {
+	const withCurrentTemplate = ( list ) =>
+		list.filter( ( item ) => currentTemplateSlug === item.template );
 
 	return {
-		pages,
-		posts,
-		currentTemplatePagesByPostType,
+		page: withCurrentTemplate( pages ),
+		post: withCurrentTemplate( posts ),
 	};
 }
 
@@ -484,7 +486,7 @@ function useTemplatePartData( data, type ) {
 
 	const usedTemplatePartsForType = useDeepMemo( () => {
 		const blocksOfType = [];
-		_.each( templateParsedContentById, ( blocks, id ) => {
+		_.each( templateParsedContentById, ( blocks ) => {
 			const currentBlockOfType = findBlockByName(
 				blocks,
 				blockNameForCurrentType
@@ -565,9 +567,7 @@ function useTemplatePartData( data, type ) {
 				numberOfUsesOfCurrentTemplatePart++;
 			}
 		} );
-		const templatePartIsUsedOnMultipleTemplates =
-			numberOfUsesOfCurrentTemplatePart > 1;
-		return templatePartIsUsedOnMultipleTemplates;
+		return numberOfUsesOfCurrentTemplatePart > 1;
 	}, [
 		templateParsedContentById,
 		currentTemplatePart,
@@ -575,15 +575,15 @@ function useTemplatePartData( data, type ) {
 	] );
 
 	const templatePartBlocksByTemplateId = useDeepMemo( () => {
-		const data = {};
+		const blocksByTemplateId = {};
 		_.each( templateParsedContentById, ( parsedBlocks, templateId ) => {
 			const templatePartBlock = findBlockByName(
 				parsedBlocks,
 				blockNameForCurrentType
 			);
-			_.set( data, templateId, templatePartBlock );
+			_.set( blocksByTemplateId, templateId, templatePartBlock );
 		} );
-		return data;
+		return blocksByTemplateId;
 	}, [ templateParsedContentById, blockNameForCurrentType ] );
 
 	const currentTemplatePartHasContent = useDeepMemo( () => {

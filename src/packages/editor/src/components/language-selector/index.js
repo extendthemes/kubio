@@ -1,6 +1,5 @@
 import apiFetch from '@wordpress/api-fetch';
 import { RawHTML, useEffect, useState } from '@wordpress/element';
-import { useGlobalDataSetting } from '@kubio/global-data';
 import { getBackendData } from '@kubio/utils';
 
 const Multilanguage = () => {
@@ -10,6 +9,7 @@ const Multilanguage = () => {
 	useEffect( () => {
 		getContent()
 			.then( ( data ) => setContent( data.content ) )
+			// eslint-disable-next-line no-console
 			.catch( ( err ) => console.log( err.message ) );
 	}, [] );
 

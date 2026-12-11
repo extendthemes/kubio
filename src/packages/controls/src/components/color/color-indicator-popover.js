@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import classnames from 'classnames';
 import { isEqual } from 'lodash';
-import { KubioPopup } from '../kubio-popup';
+import { KubioPopover } from '../kubio-popover';
 import { GutentagColorPickerWithPalette } from './gutentag-color-picker-with-palette';
 
 const ColorIndicator = ( { value } ) => {
@@ -63,7 +63,8 @@ const IndicatorPopover = ( {
 				<ColorIndicator value={ currentColor } />
 			</Button>
 
-			<KubioPopup
+			<KubioPopover
+				size="small"
 				className={ classnames(
 					'kubio-color-popover',
 					'kubio-control'
@@ -83,7 +84,7 @@ const IndicatorPopover = ( {
 					buttonIcon={ buttonIcon }
 					buttonText={ buttonText }
 				/>
-			</KubioPopup>
+			</KubioPopover>
 
 			{ showReset && (
 				<Button

@@ -28,16 +28,12 @@ const CheckDisabledImportWrapper = memo( ( { children } ) => {
 		const { getPage = _.noop } = select( 'kubio/edit-site' ) || {};
 		const page = getPage();
 		const { postType } = page?.context || {};
-		const currentPostIsPage = postType === 'page';
-		return { currentPostIsPage };
+		return { currentPostIsPage: postType === 'page' };
 	}, [] );
 
 	const demoPartIsDisabled = _.isEmpty( selectedDemoPart );
 
 	const contextValue = useMemo( () => {
-		const currentPageTemplate = disabledStatusPerTemplate.find(
-			( { isCurrentPageTemplate } ) => isCurrentPageTemplate
-		);
 		const selectedDemoPartStatus = disabledStatusPerTemplate.find(
 			( { isSelectedDemoPart } ) => isSelectedDemoPart
 		);
@@ -47,6 +43,10 @@ const CheckDisabledImportWrapper = memo( ( { children } ) => {
 				isDisabled: selectedDemoPartStatus.isDisabled,
 			};
 		}
+
+		const currentPageTemplate = disabledStatusPerTemplate.find(
+			( { isCurrentPageTemplate } ) => isCurrentPageTemplate
+		);
 
 		if (
 			( currentPageTemplate && selectedDemoPart?.type === 'page' ) ||

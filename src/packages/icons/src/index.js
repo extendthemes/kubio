@@ -1,14 +1,6 @@
-// eslint-disable-next-line eslint-comments/disable-enable-pair
+// eslint-disable-next-line @eslint-community/eslint-comments/disable-enable-pair
 /* eslint-disable no-restricted-syntax */
-import {
-	Path,
-	Polygon,
-	Rect,
-	SVG,
-	G,
-	Circle,
-	Defs,
-} from '@wordpress/primitives';
+import { Path, Polygon, Rect, SVG, G, Circle } from '@wordpress/primitives';
 import * as BlockIcons from './block-icons';
 
 const DummyIcon = <SVG />;
@@ -40,7 +32,7 @@ const ArrowDown = (
 );
 
 const LayoutIcon = (
-	<SVG viewBox="0 0 22 22">
+	<SVG viewBox="0 0 22 22" className="kubio-layout-icon">
 		<Path d="M5.61 1.54v10.3H1.56V1.54h4.05M7.17 0H0v13.44h7.17zM20.44 1.54v4H10v-4h10.44M22 0H8.47v7.09H22zM5.61 16.45v4H1.56v-4h4.05m1.56-1.54H0V22h7.17zM20.44 10.16v10.3H10v-10.3h10.44M22 8.62H8.47V22H22z" />
 	</SVG>
 );
@@ -59,9 +51,11 @@ const AdvancedIcon = (
 	</SVG>
 );
 
+// the replay arrow of the material icons set ( one of the icon picker libraries ), the weight of the WordPress icons
+// next to it ( link / unlink )
 const ResetIcon = (
-	<SVG viewBox="0 0 512 512">
-		<Path d="M444.58 81.58C400.38 35.1 339.34 9.5 272.68 9.5h-.51a255.61 255.61 0 00-201.42 98.22l-8.21 10.5-43.49-31.77A12 12 0 000 96.12V251a12 12 0 0015.57 11.4l134.52-52.23a12 12 0 003.47-21.11l-44.18-32.17 7.05-9.55a193.22 193.22 0 0164.31-55.64 181.48 181.48 0 0184.76-21.25c49.12 0 95.68 19.71 131.11 55.51a189.38 189.38 0 0139.78 59 179.2 179.2 0 010 142 189.44 189.44 0 01-39.78 59c-35.43 35.8-82 55.51-131.11 55.51a181.7 181.7 0 01-85.19-21.44 191.45 191.45 0 01-51.1-39.76 12 12 0 00-14.84-2.18L82.27 397a12 12 0 00-3 18.2 255.69 255.69 0 00192.43 87.3h.93c66.67 0 127.73-25.6 171.93-72.09C488.06 384.69 512 322.75 512 256s-23.94-128.7-67.42-174.42z" />
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+		<Path d="M256 107q71 0 121 50t50 120q0 71-50.5 121T256 448q-70 0-120.5-50T85 277h43q0 53 37.5 90.5T256 405q53 0 90.5-37.5T384 277q0-53-37.5-90.5T256 149v86L149 128 256 21v86z" />
 	</SVG>
 );
 
@@ -71,12 +65,11 @@ const SubmenuIcon = (
 	</SVG>
 );
 
+// Material Icons' "settings" ( Kubio's icon library, static/icons/material-icons, Apache 2.0 ), its box cropped to the
+// gear so it takes the old cog's place
 const CogIcon = (
-	<SVG viewBox="0 0 19.49 19.49">
-		<Path
-			d="M18.3 12.38l-1.4-1.15a7.43 7.43 0 000-3l1.4-1.15a1.22 1.22 0 00.28-1.55l-.8-1.38a1.22 1.22 0 00-1.48-.53l-1.69.64A7.35 7.35 0 0012 2.8L11.74 1a1.21 1.21 0 00-1.2-1H9a1.21 1.21 0 00-1.2 1l-.35 1.8a7.37 7.37 0 00-2.57 1.49l-1.69-.64a1.23 1.23 0 00-1.49.53L.91 5.56a1.22 1.22 0 00.28 1.55l1.4 1.15a7.43 7.43 0 000 3l-1.4 1.15a1.22 1.22 0 00-.28 1.55l.79 1.38a1.23 1.23 0 001.49.53l1.69-.64a7.2 7.2 0 002.57 1.48l.3 1.79a1.21 1.21 0 001.2 1h1.59a1.21 1.21 0 001.2-1l.3-1.79a7.17 7.17 0 002.57-1.48l1.69.64a1.24 1.24 0 001.49-.54l.79-1.37a1.22 1.22 0 00-.28-1.58zm-8.55 1a3.66 3.66 0 01-3.66-3.64 3.66 3.66 0 113.66 3.66z"
-			fillRule="evenodd"
-		/>
+	<SVG viewBox="40 40 432 432">
+		<Path d="M203 309q22 22 53 22t53-22q22-22 22-53t-22-53q-22-22-53-22t-53 22q-22 22-22 53t22 53zm212-32l45 35q7 5 2 14l-43 74q-4 7-13 4l-53-21q-21 15-36 21l-8 56q-2 9-10 9h-86q-8 0-10-9l-8-56q-19-8-36-21l-53 21q-9 3-13-4l-43-74q-5-9 2-14l45-35q-1-7-1-21t1-21l-45-35q-7-5-2-14l43-74q4-7 13-4l53 21q21-15 36-21l8-56q2-9 10-9h86q8 0 10 9l8 56q19 8 36 21l53-21q9-3 13 4l43 74q5 9-2 14l-45 35q1 7 1 21t-1 21z" />
 	</SVG>
 );
 const MoreVerticalMobile = (
@@ -633,7 +626,7 @@ const PreviewIcon = (
 	<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
 		<span
 			dangerouslySetInnerHTML={ {
-				__html: '<!-- Font Awesome Pro 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) -->',
+				__html: '<!-- Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) -->',
 			} }
 		></span>
 		<path d="M572.52 241.4C518.29 135.59 410.93 64 288 64S57.68 135.64 3.48 241.41a32.35 32.35 0 0 0 0 29.19C57.71 376.41 165.07 448 288 448s230.32-71.64 284.52-177.41a32.35 32.35 0 0 0 0-29.19zM288 400a144 144 0 1 1 144-144 143.93 143.93 0 0 1-144 144zm0-240a95.31 95.31 0 0 0-25.31 3.79 47.85 47.85 0 0 1-66.9 66.9A95.78 95.78 0 1 0 288 160z" />
@@ -995,47 +988,6 @@ const RoundedDeleteIcon = (
 	</SVG>
 );
 
-const EasyModeIcon = (
-	<SVG x="0px" y="0px" viewBox="0 0 520 520">
-		<G>
-			<Path
-				d="M511.1,119.5c-0.9-0.5-1.9-0.4-2.7,0.2l-12.7,9.9c1.9-4,3.6-7.8,5.1-11.6c8.3-20.2,12.5-37.6,12.7-53.3
-		c0.3-27.9-12.3-44-23-52.7C483.6,6.4,469.5,0,452.2,0c0,0,0,0,0,0c-15,0-37.1,4.8-58,27.5c-10.9,9.5-33.4,34.7-51.5,65.7
-		c-5.6,9.7-10.6,19.5-14.8,29.2l-10.2-19.2c-0.4-0.7-1.1-1.2-2-1.3c-0.8-0.1-1.6,0.3-2.2,0.9L293.8,128
-		c-14.8,18.8-26.4,45.5-34.5,79.4c-2.9,12.3-5.4,25.5-7.3,39.3L241.4,221c-0.4-0.9-1.3-1.5-2.3-1.5c0,0,0,0,0,0
-		c-1,0-1.9,0.6-2.3,1.5l-19.2,47.3c-2.8,6.8-4.9,14.5-6.8,24.2l-22.7,21.3c-27.4,25.7-38.2,45-46.8,60.5
-		c-8,14.3-13.8,24.7-32.8,38.6c-42.4,27.6-78.9,49.6-82.9,51.8l-17.7,9.4c-1.2,0.6-1.6,2.1-1.1,3.3l8.7,18.1
-		c7.1,14.9,22.4,24.5,38.9,24.5c6.3,0,12.4-1.3,18.1-4c4.7-2.2,10.4-4.9,16.5-7.8l0.2-0.1c11.3-5.4,34.4-16.6,45.2-20.5
-		c36.8,16.5,65.1,26.8,91.9,26.8c19.1,0,36.3-5.5,51.3-16.4l17.2-12.5c14.8-2.3,29.4-6,43.3-10.9c25.1-8.9,48.2-21.9,66.7-37.7
-		l32.4-27.6c0.7-0.6,1-1.6,0.8-2.5c-0.2-0.9-1-1.6-1.9-1.8l-34.7-7.3c56.8-26.8,89.3-59.6,96.5-97.5l7.8-40.6
-		c0.2-0.9-0.2-1.9-0.9-2.4c-0.7-0.6-1.7-0.7-2.6-0.3l-37.3,17.9c-2.4,1.1-5,2.2-7.9,3.1c42.4-53.6,49-104,49.3-106.2l6.1-49.7
-		C512.4,120.9,511.9,120,511.1,119.5z M399.7,301c0.1,0.8,0.7,1.6,1.4,1.9c7.2,3.3,16.9,5,28,5c14.5,0,29.9-2.9,42.3-7.9
-		c-11.1,40.1-64.7,75.2-155.6,101.7c-1.1,0.3-1.8,1.3-1.8,2.5c0,1.1,0.8,2.1,1.9,2.3c5,1.1,14.1,2.9,25.6,5.2
-		c12.1,2.4,26.9,5.4,42.5,8.6c-33.2,26.5-80,42.1-126.2,42.1c-9.4,0-18.8-0.7-28-1.9c-0.7-0.1-1.4,0.1-1.9,0.5
-		c-0.5,0.4-0.9,1.1-0.9,1.8l-0.1,1.5c-0.1,1.1,0.6,2.1,1.6,2.5c2,0.8,8.5,3.6,15.5,6.5c5.3,2.3,10.8,4.6,14.6,6.2
-		c-9.6,6-20.2,8.9-32.3,8.9c-15.6,0-33.7-4.6-59.7-15.2c45.5-21,84.5-50.9,119.1-91.1c29.2-34,55.5-74.8,87.9-136.3
-		c6.9-13.1,22.1-47.3,22.3-47.7c0.5-1.2,0-2.6-1.1-3.2c-1.1-0.6-2.6-0.2-3.3,0.9c-0.6,1-61.7,98.1-84.9,128.2
-		c-4,5.4-25.8,34.1-61.8,66.3c-38.1,34-76.5,58-114.3,71.3c-1.7,0.5-3.8,1.2-6.2,2.1c0,0,0,0,0,0c0,0-0.1,0-0.1,0c0,0-0.1,0-0.1,0
-		c-12.2,4.6-31,13.6-46.1,20.9c-6,2.9-11.8,5.7-16.4,7.8c-2.3,1.1-4.7,1.6-7.2,1.6c-5.9,0-11.3-3-14.5-7.9
-		c9.2-5.4,42.6-25.6,83.2-52.1c0,0,0.1,0,0.1-0.1c24-17.4,31.7-31.3,40.6-47.3c7.7-13.9,16.5-29.5,38.3-50.7
-		c0.1,1.2,0.2,2.4,0.3,3.6c1.2,13.6,2.6,30.6,9.7,39.6c0.5,0.6,1.2,1,2,0.9c0.8,0,1.5-0.4,2-1c10.6-14.9,13.6-37.1,16.5-58.7
-		c1.8-13.4,3.6-26.2,7-37c3.3,6.3,8.3,14.6,13.2,22.8c5.8,9.5,11.7,19.4,13.6,24c0.4,0.9,1.2,1.5,2.1,1.5c1,0.1,1.8-0.4,2.3-1.2
-		c0.2-0.4,0.4-0.7,0.6-0.9c0.4-0.6,1-1.4,1-2.5c0.4-79.3,14.1-143.6,37.9-178.1c4.8,44,12.4,72.5,22.9,84.6c0.6,0.7,1.7,1,2.6,0.8
-		l2-0.6c0.9-0.3,1.6-1,1.7-1.9c0-0.2,0.1-0.3,0.1-0.5c0.2-0.7,0.5-1.6,0.2-2.8c-10.8-46.9,7.7-92.4,25.1-122.3
-		c20.5-35.2,44.2-57.8,47-60c0.1-0.1,0.2-0.2,0.3-0.3c14.8-16.6,29.9-20.1,39.9-20.1c10.5,0,18.8,3.7,21.9,6.2
-		c40.2,32.6-21.1,123.3-41.3,153c-3.5,5.1-5.8,8.5-6.7,10.3c-0.5,1-0.3,2.2,0.5,3c0.8,0.8,2,0.9,3,0.3c7-4.3,16.7-8.7,26.1-12.9
-		c9-4,17.6-7.9,24-11.7c-1.6,7.6-5.3,22.2-13.8,40.5c-14.8,31.9-36.7,60.3-65.2,84.2C399.9,299.3,399.6,300.2,399.7,301z"
-			/>
-			<Path
-				d="M190.4,147.9c24.7,0,44.8-20.1,44.8-44.8c0-24.7-20.1-44.8-44.8-44.8c-24.7,0-44.8,20.1-44.8,44.8
-		C145.6,127.8,165.7,147.9,190.4,147.9z M190.4,85.6c9.7,0,17.5,7.9,17.5,17.5c0,9.7-7.9,17.5-17.5,17.5c-9.7,0-17.5-7.9-17.5-17.5
-		C172.9,93.5,180.8,85.6,190.4,85.6z"
-			/>
-			<Circle cx="101.9" cy="250.8" r="30.6" />
-			<Circle cx="463.2" cy="463.2" r="21.1" />
-		</G>
-	</SVG>
-);
 export { KubioLoader } from './kubio-loader';
 export {
 	DummyIcon,
@@ -1115,7 +1067,6 @@ export {
 	StylePresetsIcon,
 	RegenerateContentIcon,
 	RoundedDeleteIcon,
-	EasyModeIcon,
 	EraserIcon,
 	SearchImageIcon,
 	GenerateImageIcon,
@@ -1150,4 +1101,250 @@ export const InfoIcon = (
 	</SVG>
 );
 
+export const starFull = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1664 1896.083">
+		<Path d="M1664 647q0 22-26 48l-363 354 86 500q1 7 1 20 0 21-10.5 35.5T1321 1619q-19 0-40-12l-449-236-449 236q-22 12-40 12-21 0-31.5-14.5T301 1569q0-6 2-20l86-500L25 695Q0 668 0 647q0-37 56-46l502-73L783 73q19-41 49-41t49 41l225 455 502 73q56 9 56 46z" />
+	</SVG>
+);
+
+export const starEmpty = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1664 1896.083">
+		<Path d="M1137 1004l306-297-422-62-189-382-189 382-422 62 306 297-73 421 378-199 377 199zm527-357q0 22-26 48l-363 354 86 500q1 7 1 20 0 50-41 50-19 0-40-12l-449-236-449 236q-22 12-40 12-21 0-31.5-14.5T301 1569q0-6 2-20l86-500L25 695Q0 668 0 647q0-37 56-46l502-73L783 73q19-41 49-41t49 41l225 455 502 73q56 9 56 46z" />
+	</SVG>
+);
+
+export const animationIcon = (
+	// <!-- License: MIT. Made by vmware: https://github.com/vmware/clarity-assets -->
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
+		<Path d="M10.16,31.71a4.4,4.4,0,0,1-4.64-1A4.34,4.34,0,0,1,4.23,27.6a4.41,4.41,0,0,1,.18-1.2,11.61,11.61,0,0,1-1-2.56,6.4,6.4,0,0,0,9.33,8.63A11.55,11.55,0,0,1,10.16,31.71Z" />
+		<Path d="M18.41,27.68a7.61,7.61,0,0,1-9.08-1.26,7.58,7.58,0,0,1-1.27-9.06,14.26,14.26,0,0,1-.37-2.85,9.58,9.58,0,0,0,.22,13.33,9.63,9.63,0,0,0,13.35.22A14.46,14.46,0,0,1,18.41,27.68Z" />
+		<Path d="M21.66,26.21a12.1,12.1,0,1,1,8.57-3.54h0A12.11,12.11,0,0,1,21.66,26.21ZM21.66,4A10.11,10.11,0,0,0,11.54,14.11a10,10,0,0,0,3,7.14,10.12,10.12,0,0,0,14.31,0A10.11,10.11,0,0,0,21.66,4Zm7.86,18h0Z" />
+	</SVG>
+);
+
+const OUTLINE = Object.freeze( { fill: 'none' } );
+const FILLED = Object.freeze( { fill: 'currentColor', stroke: 'none' } );
+
+// background: a paint bucket and a drop, outlined, on the @wordpress/icons 24px grid ( 1.5px lines )
+export const paintBucketIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the toolbar styles fill the icons with the text color */ }
+		<Path
+			style={ OUTLINE }
+			d="M9.5 3.5 17 11l-6.2 6.2a1.6 1.6 0 0 1-2.2 0l-4.8-4.8a1.6 1.6 0 0 1 0-2.2Z"
+		/>
+		<Path style={ OUTLINE } d="M4.2 11.5h12.3" />
+		<Path style={ OUTLINE } d="M9.5 3.5 7.6 1.6" />
+		<Path
+			style={ FILLED }
+			d="M19.6 14.2s1.6 2 1.6 3a1.6 1.6 0 0 1-3.2 0c0-1 1.6-3 1.6-3Z"
+		/>
+	</SVG>
+);
+
+// the current page ( the Page button of the editor sidebar: its sections ): a larger section between two smaller ones,
+// outlined ( 1.5px lines, shown at 22px )
+export const pageSectionsIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the editor styles fill the icons with the text color */ }
+		<Rect style={ OUTLINE } x="3" y="3" width="18" height="3" rx="1" />
+		<Rect style={ OUTLINE } x="3" y="9" width="18" height="6" rx="2" />
+		<Rect style={ OUTLINE } x="3" y="18" width="18" height="3" rx="1" />
+	</SVG>
+);
+
+// the site pages ( the Pages button of the editor sidebar: pages, posts, templates ): files, outlined ( 1.5px lines, shown at 22px )
+// <!-- License: ISC. Lucide ( files ) -->
+export const sitePagesIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the editor styles fill the icons with the text color */ }
+		<Path style={ OUTLINE } d="M20 7h-3a2 2 0 0 1-2-2V2" />
+		<Path
+			style={ OUTLINE }
+			d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"
+		/>
+		<Path style={ OUTLINE } d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />
+	</SVG>
+);
+
+// add blocks ( the Add button of the editor sidebar ): a plus in a circle, outlined ( 1.5px lines, shown at 22px )
+export const addCircleIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the editor styles fill the icons with the text color */ }
+		<Circle style={ OUTLINE } cx="12" cy="12" r="9" />
+		<Path style={ OUTLINE } d="M8 12h8" />
+		<Path style={ OUTLINE } d="M12 8v8" />
+	</SVG>
+);
+
+// the Kubio Library ( the Library button of the editor sidebar ): layout blocks, outlined ( 1.5px lines, shown at 22px )
+// <!-- License: ISC. Lucide ( layout-template ) -->
+export const libraryLayoutsIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the editor styles fill the icons with the text color */ }
+		<Rect style={ OUTLINE } x="3" y="3" width="18" height="7" rx="1" />
+		<Rect style={ OUTLINE } x="3" y="14" width="9" height="7" rx="1" />
+		<Rect style={ OUTLINE } x="16" y="14" width="5" height="7" rx="1" />
+	</SVG>
+);
+
+// the general settings ( the General button of the editor sidebar ): a globe, outlined ( 1.5px lines, shown at 22px )
+// <!-- License: ISC. Lucide ( globe ) -->
+export const siteGlobeIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the editor styles fill the icons with the text color */ }
+		<Circle style={ OUTLINE } cx="12" cy="12" r="9" />
+		<Path style={ OUTLINE } d="M12 3a13 13 0 0 0 0 18 13 13 0 0 0 0-18" />
+		<Path style={ OUTLINE } d="M3 12h18" />
+	</SVG>
+);
+
+// the site design ( the Design button of the editor sidebar ): a swatch book, outlined ( 1.5px lines, shown at 22px )
+// <!-- License: ISC. Lucide ( swatch-book ) -->
+export const stylesSwatchBookIcon = (
+	<SVG
+		xmlns="http://www.w3.org/2000/svg"
+		viewBox="0 0 24 24"
+		stroke="currentColor"
+		strokeWidth="1.5"
+		strokeLinejoin="round"
+		strokeLinecap="round"
+	>
+		{ /* the fills inline: the editor styles fill the icons with the text color */ }
+		<Path
+			style={ OUTLINE }
+			d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z"
+		/>
+		<Path
+			style={ OUTLINE }
+			d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7"
+		/>
+		<Path style={ OUTLINE } d="M7 17h.01" />
+		<Path
+			style={ OUTLINE }
+			d="m11 8 2.3-2.3a2.4 2.4 0 0 1 3.404.004L18.6 7.6a2.4 2.4 0 0 1 .026 3.434L9.9 19.8"
+		/>
+	</SVG>
+);
+
+// style: a paint brush ( the viewBox leaves a margin, like the @wordpress/icons ones )
+// <!-- License: Apache 2.0. Material Icons by Google ( static/icons/material-icons/brush.svg ) -->
+export const styleBrushIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="-56 -56 624 624">
+		<Path d="M442 99q6 6 6 15t-6 15L251 320l-59-59L383 70q6-6 15-6t15 6l29 29zM104 318q19-19 45-19t45 19q19 19 19 45 0 35-25 60t-60 25q-52 0-85-43 15 0 28.5-11.5T85 363q0-26 19-45z" />
+	</SVG>
+);
+
+// the block settings: three sliders ( the viewBox leaves a margin, like the @wordpress/icons ones )
+// <!-- License: Apache 2.0. Material Icons by Google ( static/icons/material-icons/tune.svg ) -->
+export const blockSettingsIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 592 592">
+		<Path d="M320 192V64h43v43h85v42h-85v43h-43zm128 85H235v-42h213v42zm-299-85h43v128h-43v-43H64v-42h85v-43zm128 256h-42V320h42v43h171v42H277v43zM64 107h213v42H64v-42zm0 256h128v42H64v-42z" />
+	</SVG>
+);
+
+// layout: four blocks of different sizes ( an uneven grid ), outlined, on the @wordpress/icons 24px grid
+export const layoutIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path
+			fillRule="evenodd"
+			clipRule="evenodd"
+			d="M5.5 4h2.5a1.5 1.5 0 011.5 1.5v4.25a1.5 1.5 0 01-1.5 1.5h-2.5a1.5 1.5 0 01-1.5-1.5v-4.25a1.5 1.5 0 011.5-1.5zM5.75 5.5h2a0.25 0.25 0 010.25 0.25v3.75a0.25 0.25 0 01-0.25 0.25h-2a0.25 0.25 0 01-0.25-0.25v-3.75a0.25 0.25 0 010.25-0.25zM12.5 4h6a1.5 1.5 0 011.5 1.5v4.25a1.5 1.5 0 01-1.5 1.5h-6a1.5 1.5 0 01-1.5-1.5v-4.25a1.5 1.5 0 011.5-1.5zM12.75 5.5h5.5a0.25 0.25 0 010.25 0.25v3.75a0.25 0.25 0 01-0.25 0.25h-5.5a0.25 0.25 0 01-0.25-0.25v-3.75a0.25 0.25 0 010.25-0.25zM5.5 12.75h7.5a1.5 1.5 0 011.5 1.5v4.25a1.5 1.5 0 01-1.5 1.5h-7.5a1.5 1.5 0 01-1.5-1.5v-4.25a1.5 1.5 0 011.5-1.5zM5.75 14.25h7a0.25 0.25 0 010.25 0.25v3.75a0.25 0.25 0 01-0.25 0.25h-7a0.25 0.25 0 01-0.25-0.25v-3.75a0.25 0.25 0 010.25-0.25zM17.5 12.75h1a1.5 1.5 0 011.5 1.5v4.25a1.5 1.5 0 01-1.5 1.5h-1a1.5 1.5 0 01-1.5-1.5v-4.25a1.5 1.5 0 011.5-1.5zM17.75 14.25h0.5a0.25 0.25 0 010.25 0.25v3.75a0.25 0.25 0 01-0.25 0.25h-0.5a0.25 0.25 0 01-0.25-0.25v-3.75a0.25 0.25 0 010.25-0.25z"
+		/>
+	</SVG>
+);
+
+// the shape dividers popover: a section with a wavy bottom edge, on the @wordpress/icons 24px grid
+export const dividersIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path
+			fillRule="evenodd"
+			clipRule="evenodd"
+			d="M6 4h12a2 2 0 012 2v6.6c-1 0-1.6.4-2.2.9-.7.5-1.4 1-2.6 1s-1.9-.5-2.6-1c-.6-.5-1.2-.9-2.2-.9s-1.6.4-2.2.9c-.7.5-1.4 1-2.6 1-.6 0-1.1-.1-1.6-.4V6a2 2 0 012-2zm-.5 8.9c.2.1.4.1.6.1.6 0 1-.3 1.7-.8.8-.6 1.7-1.2 3.1-1.2s2.3.6 3.1 1.2c.7.5 1.1.8 1.7.8s1-.3 1.7-.8l1.1-.7V6a.5.5 0 00-.5-.5H6a.5.5 0 00-.5.5v6.9z"
+		/>
+		<Path d="M4 18.2c1.2 0 1.9-.5 2.6-1 .6-.5 1.2-.9 2.2-.9s1.6.4 2.2.9c.7.5 1.4 1 2.6 1s1.9-.5 2.6-1c.6-.5 1.2-.9 2.2-.9.6 0 1.1.2 1.6.4v1.6c-.5-.3-1-.5-1.6-.5s-1 .3-1.7.8c-.8.6-1.7 1.2-3.1 1.2s-2.3-.6-3.1-1.2c-.7-.5-1.1-.8-1.7-.8s-1 .3-1.7.8c-.8.6-1.7 1.2-3.1 1.2v-1.6z" />
+	</SVG>
+);
+
+// the posts filtering popover: a funnel outline, on the @wordpress/icons 24px grid ( core `filter` is the duotone triangle )
+export const funnelIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path
+			fillRule="evenodd"
+			clipRule="evenodd"
+			d="M4.1 4.8Q3.5 4 4.5 4h15q1 0 .4.8l-5.15 6.8v9.35l-5.5-2.75V11.6zM6.52 5.5h10.96l-4.23 5.6v7.42l-2.5-1.25V11.1z"
+		/>
+	</SVG>
+);
+
+// bring to front / send to back ( the image collage ): two overlapping squares on the @wordpress/icons 24px grid, the one
+// moved is filled; bring to front: the front square filled over the outline of the back one
+export const bringToFrontIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path d="M4 4h11v3.5h-1.5v-2h-8v8h2V15H4z" />
+		<Path d="M9 9h11v11H9z" />
+	</SVG>
+);
+
+// send to back: the back square filled under the outline of the front one
+export const sendToBackIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path d="M4 4h11v3.5H7.5V15H4z" />
+		<Path
+			fillRule="evenodd"
+			clipRule="evenodd"
+			d="M9 9h11v11H9zm1.5 1.5v8h8v-8z"
+		/>
+	</SVG>
+);
+
 export * from './recommendations';
+
+// the counter's Numbers toolbar button: "123" ( Typicons sort-numerically, from the icon picker sets; user, 2026-11-20 )
+export const numbersIcon = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+		<Path d="M4 18c-.552 0-1-.448-1-1v-6.382l-.553.276c-.495.248-1.095.046-1.342-.447-.247-.494-.046-1.094.448-1.342l2-1c.31-.155.678-.14.973.044C4.82 8.33 5 8.652 5 9v8c0 .552-.448 1-1 1zm9 0H8c-.404 0-.77-.244-.924-.617-.155-.374-.07-.804.217-1.09l4-4c.254-.254.394-.59.394-.95 0-.358-.14-.695-.394-.95-.508-.507-1.39-.507-1.9.002-.253.252-.393.59-.393.948 0 .552-.448 1-1 1s-1-.448-1-1c0-.894.348-1.733.98-2.364 1.265-1.264 3.464-1.264 4.727 0 .632.63.98 1.47.98 2.363s-.35 1.733-.98 2.364L10.414 16H13c.552 0 1 .448 1 1s-.448 1-1 1zm7.955-5.623c.338-.457.545-1.016.545-1.627C21.5 9.233 20.266 8 18.75 8c-1.03 0-1.966.57-2.44 1.484-.254.49-.063 1.094.428 1.348.49.254 1.094.062 1.348-.428.128-.25.383-.404.664-.404.414 0 .75.336.75.75s-.336.75-.75.75c-.552 0-1 .448-1 1s.448 1 1 1c.69 0 1.25.56 1.25 1.25S19.44 16 18.75 16s-1.25-.56-1.25-1.25c0-.552-.448-1-1-1s-1 .448-1 1c0 1.792 1.458 3.25 3.25 3.25S22 16.542 22 14.75c0-.94-.406-1.78-1.045-2.373z" />
+	</SVG>
+);

@@ -41,11 +41,11 @@ const widthOptions = {
 	optionsByUnit: widthUnitsConfig,
 };
 
-const Panel_ = ( { computed } = props ) => {
+const Panel_ = ( { computed, withPanel = true } ) => {
 	const { spacing } = computed;
 
-	return (
-		<KubioPanelBody title={ __( 'Line', 'kubio' ) }>
+	const content = (
+		<>
 			<ColorWithPath
 				label={ __( 'Color', 'kubio' ) }
 				path={ 'border.bottom.color' }
@@ -83,6 +83,16 @@ const Panel_ = ( { computed } = props ) => {
 				min={ 0 }
 				{ ...spacing }
 			/>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Line', 'kubio' ) }>
+			{ content }
 		</KubioPanelBody>
 	);
 };

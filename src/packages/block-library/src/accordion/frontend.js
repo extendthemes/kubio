@@ -2,7 +2,7 @@
 ( function ( $, Colibri ) {
 	const className = 'accordion';
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.defaults = {
 			target: null,
@@ -154,7 +154,7 @@
 			this.$items.addClass( this.opts.activeClass );
 			this.$boxes.addClass( 'open' ).removeClass( 'hide' );
 		},
-		open( e, push ) {
+		open( e ) {
 			if ( typeof e === 'undefined' ) {
 				return;
 			}
@@ -217,7 +217,8 @@
 
 			item.$el = $( element );
 			item.hash = item.$el.attr( 'href' );
-			item.$box = $( item.hash );
+			// the toggle's href, from markup: a selector, never HTML
+			item.$box = Colibri.findBySelector( item.hash );
 
 			const $parent = item.$el.parent();
 			item.$parent = $parent[ 0 ].tagName === 'LI' ? $parent : false;

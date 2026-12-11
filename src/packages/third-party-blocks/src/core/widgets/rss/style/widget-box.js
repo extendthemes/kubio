@@ -3,9 +3,9 @@ import {
 	SeparatorHorizontalLine,
 	ToggleGroup,
 	TypographyControlPopupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { WithDataPathTypes } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
 	WidgetBoxBackground,
@@ -37,7 +37,7 @@ const WidgetBoxPanel = () => {
 	const [ currentElem, setCurrentElem ] = useState( elemValues.LINKS );
 
 	return (
-		<PanelBody title={ __( 'Widget Box', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Widget Box', 'kubio' ) }>
 			<WidgetBoxBackground />
 			<SeparatorHorizontalLine />
 			<ToggleGroup
@@ -80,7 +80,7 @@ const WidgetBoxPanel = () => {
 			<WidgetBoxHorizontalAlign
 				styledElement={ elementsEnum.WIDGET_ALIGN_HOLDER }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

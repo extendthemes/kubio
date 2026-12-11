@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/post-author-avatar",
 	"category": "kubio-blog-components",
 	"usesContext": [

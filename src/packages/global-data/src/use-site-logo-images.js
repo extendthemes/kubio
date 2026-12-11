@@ -3,7 +3,7 @@ import useGlobalAlternateLogo from './use-global-alternate-logo';
 import { defaultAssetURL, convertHtmlEntitiesToString } from '@kubio/utils';
 import { useCallback } from '@wordpress/element';
 
-//There is a bug with saveEntityRecord if you save multiple values into root site. https://mantis.iconvert.pro/view.php?id=51491
+//There is a bug with saveEntityRecord if you save multiple values into root site.
 //In the backend the data is saved ok but in the frontend you see old data. As a workaround save locally these changes
 let siteLogoId = null;
 

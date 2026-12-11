@@ -12,9 +12,10 @@ import {
 	createContext,
 	useCallback,
 	useContext,
+	useMemo,
 	useRef,
 } from '@wordpress/element';
-import { cloneDeep, get, noop, set } from 'lodash';
+import { get, noop, set, uniq } from 'lodash';
 
 export const useIsAIConnected = () => {
 	const [ isConnected, setIsConnected ] = useGlobalSessionProp(
@@ -33,6 +34,25 @@ export const useAIServiceInfo = () => {
 };
 
 const EMPTY_OBJECT = Object.freeze( {} );
+const EMPTY_ARRAY = Object.freeze( [] );
+
+// only the id and the title of the other pages ( the AI prompts list them ); the default edit context would bring the
+// whole content of every page, rendered on the server
+const OTHER_PAGES_QUERY = Object.freeze( {
+	per_page: -1,
+	_fields: 'id,title',
+} );
+const toPageEntity = ( id, pages ) => {
+	if ( ! id ) {
+		return null;
+	}
+	const title = pages.find( ( page ) => page.id === Number( id ) )?.title;
+	return {
+		id,
+		title: { raw: title?.raw ?? '', rendered: title?.rendered ?? '' },
+	};
+};
+
 const aiDataContext = createContext( [ EMPTY_OBJECT, noop ] );
 export const useAIData = () => {
 	return useContext( aiDataContext );
@@ -57,42 +77,22 @@ export const AIDataProvider = ( { children } ) => {
 		recordFallback,
 		isFrontPage,
 		pageContextFallback,
-		frontPageEntity,
-		blogPageEntity,
-		otherPages,
+		currentPostId,
+		frontPageId,
+		blogPageId,
+		allPages,
 	} = useSelect( ( select ) => {
 		const { getCurrentPostType, getCurrentPostId, getIsFrontPage } =
 			select( STORE_KEY );
 
 		const { getEntityRecord, getEntityRecords } = select( coreStore );
 
-		const { page_for_posts: blogPageId, page_on_front: frontPageId } =
-			getEntityRecord( 'root', 'site' ) || {};
+		const site = getEntityRecord( 'root', 'site' );
 		const record = getEntityRecord(
 			'postType',
 			getCurrentPostType(),
 			getCurrentPostId()
 		);
-
-		const frontPage = frontPageId
-			? getEntityRecord( 'postType', 'page', frontPageId )
-			: null;
-
-		const blogPage = blogPageId
-			? getEntityRecord( 'postType', 'page', blogPageId )
-			: null;
-
-		const inners = (
-			getEntityRecords( 'postType', 'page', {
-				per_page: -1,
-				exclude: [ blogPageId, frontPageId, getCurrentPostId() ].filter(
-					Boolean
-				),
-			} ) || []
-		).map( ( page ) => ( {
-			id: page.id,
-			title: page.title.rendered,
-		} ) );
 
 		return {
 			recordFallback: record,
@@ -102,20 +102,50 @@ export const AIDataProvider = ( { children } ) => {
 				EMPTY_OBJECT
 			),
 			isFrontPage: getIsFrontPage(),
-			frontPageEntity: frontPage,
-			blogPageEntity: blogPage,
-			otherPages: inners,
+			currentPostId: getCurrentPostId(),
+			frontPageId: site?.page_on_front || null,
+			blogPageId: site?.page_for_posts || null,
+			allPages:
+				getEntityRecords( 'postType', 'page', OTHER_PAGES_QUERY ) ||
+				EMPTY_ARRAY,
 		};
 	}, [] );
 
+	// the front and blog pages: the id ( the blog structure saves its categories and inner pages under the blog page )
+	// and the title ( the menu labels ), from the pages query, not full records. A copy: the blog generation writes
+	// the new title on it ( createSiteStructureAndUpdateMenuForBlog ), it must not change the store's record
+	const frontPageEntity = useMemo(
+		() => toPageEntity( frontPageId, allPages ),
+		[ frontPageId, allPages ]
+	);
+	const blogPageEntity = useMemo(
+		() => toPageEntity( blogPageId, allPages ),
+		[ blogPageId, allPages ]
+	);
+
+	// filtered here, not in the query: the current post id is set after the first render, a query with it in `exclude`
+	// would be fetched twice
+	const otherPages = useMemo( () => {
+		// the post id from the url can be a string
+		const excluded = uniq(
+			[ blogPageId, frontPageId, currentPostId ]
+				.filter( Boolean )
+				.map( Number )
+		);
+		return allPages.filter( ( page ) => ! excluded.includes( page.id ) );
+	}, [ allPages, blogPageId, frontPageId, currentPostId ] );
+
 	const generalDataFallback = getBackendData( 'aiSettings' );
 	const stateRef = useRef();
+
 	const getAIDataInRealTime = useCallback( () => {
 		return stateRef.current;
 	}, [] );
+
 	const onResetAiData = useCallback( () => {
 		setLocalData( EMPTY_OBJECT );
-	}, [] );
+	}, [ setLocalData ] );
+
 	const state = useDeepMemo( () => {
 		let {
 			siteContext = null,
@@ -136,11 +166,16 @@ export const AIDataProvider = ( { children } ) => {
 			? siteContext.structure_type === 'multi-page'
 			: true;
 
+		const otherPagesMapped = ( otherPages || [] ).map( ( page ) => ( {
+			id: page.id,
+			title: page.title?.rendered || '',
+		} ) );
+
 		return {
 			siteContext: {
 				...siteContext,
 				business_name: siteContext?.business_name ?? businessName,
-				otherPages,
+				otherPages: otherPagesMapped,
 				isMultiPage,
 			},
 			pageContext: ! isEditorReady

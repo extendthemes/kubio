@@ -135,22 +135,22 @@
 				@media not ( prefers-reduced-motion ) {
 					transition: transform 0.5s, z-index 0.5s;
 				}
-				z-index: z-index(".block-editor-block-pattern-setup .pattern-slide");
+				z-index: 100; // z-index(".block-editor-block-pattern-setup .pattern-slide")
 
 				&.active-slide {
 					opacity: 1;
 					position: relative;
-					z-index: z-index(".block-editor-block-pattern-setup .active-slide");
+					z-index: 102; // z-index(".block-editor-block-pattern-setup .active-slide")
 				}
 
 				&.previous-slide {
 					transform: translateX(-100%);
-					z-index: z-index(".block-editor-block-pattern-setup .{next,previous}-slide");
+					z-index: 101; // z-index(".block-editor-block-pattern-setup .{next,previous}-slide")
 				}
 
 				&.next-slide {
 					transform: translateX(100%);
-					z-index: z-index(".block-editor-block-pattern-setup .{next,previous}-slide");
+					z-index: 101; // z-index(".block-editor-block-pattern-setup .{next,previous}-slide")
 				}
 			}
 		}

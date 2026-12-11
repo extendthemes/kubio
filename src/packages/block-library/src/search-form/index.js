@@ -10,11 +10,10 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Search', 'kubio' ),
 	icon: BlockIcons.Search,
 	keywords: [ __( 'find', 'kubio' ), __( 'search', 'kubio' ) ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
-			isGutentagQuickInsertDefault: true,
 		},
 		reusable: false,
 		html: false,

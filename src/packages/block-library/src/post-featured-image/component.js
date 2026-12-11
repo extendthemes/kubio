@@ -4,12 +4,11 @@ import {
 	normalizeTemplateLock,
 	withColibriData,
 	withContainerBase,
-	withEdit,
 	withStyledElements,
 } from '@kubio/core';
 import { useEntityProp } from '@wordpress/core-data';
-import { useSelect, withSelect } from '@wordpress/data';
-import { useMemo } from '@wordpress/element';
+import { useSelect } from '@wordpress/data';
+
 import { useKubioInnerBlockProps } from '../common/hooks/use-kubio-inner-block-props';
 import { properties, getAspectRatioClass } from './config';
 import { FlexAlign } from '@kubio/style-manager';
@@ -78,7 +77,7 @@ const stylesMapper = ( { computed } = {} ) => {
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper, ownProps ) => {
 	const { context } = ownProps;
 	const { postId, postType } = context;
 	const showPlaceholder = dataHelper.getAttribute( 'showPlaceholder' );
@@ -96,7 +95,12 @@ const computed = ( dataHelper, ownProps ) => {
 	);
 	const media = useSelect(
 		( select ) =>
-			featuredImage && select( 'core' ).getMedia( featuredImage ),
+			featuredImage &&
+			select( 'core' ).getEntityRecord(
+				'postType',
+				'attachment',
+				featuredImage
+			),
 		[ featuredImage ]
 	);
 	const featuredImageUrl = media?.source_url;
@@ -115,7 +119,7 @@ const computed = ( dataHelper, ownProps ) => {
 };
 
 const PostTitleCompose = compose(
-	withColibriData( computed ),
+	withColibriData( useComputed ),
 	withStyledElements( stylesMapper ),
 	withContainerBase()
 );

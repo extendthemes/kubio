@@ -1,19 +1,9 @@
 import { createHigherOrderComponent } from '@wordpress/compose';
 
+import { useMemo, useRef } from '@wordpress/element';
 import { Separators as SeparatorsComponent } from '../separator';
-import { memoize } from 'lodash';
 import { getBlockSeparatorElementName } from '../../utils';
 import { useKubioBlockContext } from '../../context';
-
-const SeparatorsRender = memoize( ( separators, enabledByMedia ) => {
-	return () =>
-		separators && (
-			<SeparatorsComponent
-				separators={ separators }
-				enabledByMedia={ enabledByMedia }
-			/>
-		);
-} );
 
 const withSeparators = () => {
 	return createHigherOrderComponent(
@@ -46,7 +36,27 @@ const withSeparators = () => {
 				top: topEnabledByMedia,
 				bottom: bottomEnabledByMedia,
 			};
-			const Separators = SeparatorsRender( separators, enabledByMedia );
+			// one Separators component per block, reading the current values: a new component on each render ( the
+			// memoize cache missed on the `{}` default, a new object each time, and grew on every render ) remounted the
+			// separators of every block on each of its renders
+			const valuesRef = useRef();
+			valuesRef.current = { separators, enabledByMedia };
+			const Separators = useMemo(
+				() =>
+					function BlockSeparators() {
+						const { separators: current, enabledByMedia: enabled } =
+							valuesRef.current;
+						return (
+							current && (
+								<SeparatorsComponent
+									separators={ current }
+									enabledByMedia={ enabled }
+								/>
+							)
+						);
+					},
+				[]
+			);
 			return (
 				<>
 					<WrappedComponent

@@ -1,7 +1,6 @@
 import LayoutTypeSvg from './layout-type-svg';
 import { __ } from '@wordpress/i18n';
 import {
-	applyColumnWidth,
 	getAutoColumn,
 	getPercentageColumn,
 } from '../../../../../column/utils';

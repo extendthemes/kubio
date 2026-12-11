@@ -20,20 +20,11 @@
 }
 
 .kubio-border-side-control {
-	.components-unit-control__select {
-		background-color: #f0f0f0 !important;
-	}
+	margin-bottom: 10px;
 
-	.components-unit-control__unit-label {
-		background-color: #f0f0f0 !important;
-	}
 	.components-input-control {
 		max-width: unset !important;
 	}
-}
-
-.kubio-border-side-control {
-	margin-bottom: 10px;
 
 	&:last-child {
 		margin-bottom: 0;
@@ -62,7 +53,7 @@
 }
 
 .kubio-linked-button {
-	border: 1px solid #007cba;
+	border: 1px solid var(--wp-admin-theme-color);
 	background-color: rgba(0, 122, 184, 0.1);
 }
 
@@ -76,16 +67,6 @@
 	&__header-control-wrapper .components-base-control {
 		margin-bottom: 0px !important;
 	}
-
-	&__label {
-		color: #454545 !important;
-	}
-}
-
-.kubio-border-select-control {
-	.components-select-control__input {
-		font-size: 12px !important;
-	}
 }
 .kubio-border-control {
 	&__width {
@@ -93,4 +74,14 @@
 			max-width: unset !important;
 		}
 	}
+}
+
+// the border style picker is an icon button next to the width
+.kubio-border-style-picker > .components-button.has-icon {
+	min-width: 40px;
+	height: 32px;
+	padding: 0 4px;
+	justify-content: center;
+	border: 1px solid var(--kubio-control-border-color, #{$gray-600});
+	border-radius: var(--kubio-control-radius, #{$radius-small});
 }

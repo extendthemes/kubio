@@ -1,10 +1,10 @@
-import { withPropsChecker } from '@kubio/core';
 import { DataHelperContextFromClientId } from '@kubio/inspectors';
-import { Content } from '../../inspector/content';
-import { Style } from './inspector/style';
-import { Link } from './component';
-import { useSocialIconsContext } from './../../context';
 import { useEffect } from '@wordpress/element';
+import { Content } from '../../inspector/content';
+import { useSocialIconsContext } from './../../context';
+import { Link } from './component';
+import { Style } from './inspector/style';
+import { Toolbar } from './toolbar';
 
 function BlockEdit( props ) {
 	const context = useSocialIconsContext();
@@ -17,10 +17,11 @@ function BlockEdit( props ) {
 		if ( props.isSelected ) {
 			setCurrentActiveItem( props.clientId );
 		}
-	}, [ props.isSelected ] );
+	}, [ props.clientId, props.isSelected, setCurrentActiveItem ] );
 
 	return (
 		<>
+			<Toolbar />
 			{ props.isSelected && (
 				<DataHelperContextFromClientId clientId={ socialIconsClientId }>
 					<Content { ...socialIconsProps } />
@@ -32,4 +33,4 @@ function BlockEdit( props ) {
 	);
 }
 
-export default withPropsChecker( BlockEdit );
+export default BlockEdit;

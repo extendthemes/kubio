@@ -13,15 +13,11 @@ const DEFAULT_PLUGIN_FOR_PURPOSE = {
 const THIRD_PARTY_PLUGINS_DETAILS = {
 	[ THIRD_PARTY_PLUGINS.CONTACT_FORM_7 ]: {
 		label: 'Contact form 7',
-		description: __(
-			'Contact form plugin',
-			'kubio'
-		),
+		description: __( 'Contact form plugin', 'kubio' ),
 	},
 };
 export {
 	THIRD_PARTY_PLUGINS,
 	DEFAULT_PLUGIN_FOR_PURPOSE,
 	THIRD_PARTY_PLUGINS_DETAILS,
-    
 };

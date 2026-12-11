@@ -5,13 +5,38 @@
 		}
 	}
 
+	// the previews are compact ( compactPreview )
 	.kubio-media-picker-container {
-		padding-top: 56.75%;
-
 		> img[src$="logo-fallback.png"] {
 			max-height: 50%;
 		}
 	}
+}
+
+// the alternate logo's help: an (i) right after its label ( the toolbar layout popover )
+.kubio-logo-alternate-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.kubio-logo-alternate-info {
+	display: flex;
+	color: $gray-600;
+
+	svg {
+		fill: currentColor;
+	}
+}
+
+.components-tooltip.kubio-logo-alternate-info-tooltip {
+	max-width: 240px;
+}
+
+// a logo is not a photo: whole in the thumbnail, not cropped
+.components-button.kubio-background-thumbnail.kubio-logo-thumbnail:not(.is-empty) {
+	background-size: contain;
+	background-repeat: no-repeat;
 }
 
 @include c(logo) {

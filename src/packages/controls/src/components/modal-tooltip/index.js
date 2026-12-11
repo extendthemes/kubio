@@ -83,10 +83,10 @@ const ModalTooltip = memo( ( { anchorRef, children } ) => {
 			node.addEventListener( 'mouseleave', disableTooltip );
 		}
 		return () => {
-			const node = anchorRef?.current;
-			if ( node ) {
-				node.removeEventListener( 'mouseenter', enableTooltip );
-				node.removeEventListener( 'mouseleave', disableTooltip );
+			const currentNode = anchorRef?.current;
+			if ( currentNode ) {
+				currentNode.removeEventListener( 'mouseenter', enableTooltip );
+				currentNode.removeEventListener( 'mouseleave', disableTooltip );
 			}
 		};
 	}, [ anchorRef?.current, enableTooltip, disableTooltip ] );

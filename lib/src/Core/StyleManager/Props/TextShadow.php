@@ -7,6 +7,10 @@ namespace Kubio\Core\StyleManager\Props;
 use Kubio\Core\LodashBasic;
 use function join;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class TextShadow extends PropertyBase {
 	public function parse( $value, $options ) {
 		$enabled = LodashBasic::get( $value, 'enabled', false );

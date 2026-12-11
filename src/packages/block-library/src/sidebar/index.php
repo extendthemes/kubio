@@ -5,6 +5,10 @@ namespace Kubio\Blocks;
 use Kubio\Core\Blocks\TemplatePartBlockBase;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class SidebarTemplatePart extends TemplatePartBlockBase {
 
 }

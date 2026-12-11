@@ -1,7 +1,10 @@
 import { INNER_HEADERS_CATEGORY } from '@kubio/constants';
 import {
 	ALL_TAG,
+	getKubioThemeSupport,
 	isPatternAvailableInCurrentTheme,
+	usesSnippetRemoteLabel,
+	uniqueNavigationPatterns,
 	transformTemplateToBlock,
 } from '@kubio/utils';
 import { cloneBlock } from '@wordpress/blocks';
@@ -13,10 +16,16 @@ import {
 	useContext,
 	useMemo,
 } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import _, { find, map } from 'lodash';
 import { useFilterListByFavorites } from '../../contexts';
 import { FilteredListDataContext } from '../../contexts/use-filtered-list';
 import { useModalPages } from '../../pages';
+
+// Swap navigation lists navigations, not header designs: one category of its own ( Horea, 2 December 2026: on an inner
+// page the navigations were listed as "Inner Headers", the category of the designs they are taken from — the
+// navigations alone are inner headers in the library —, each card "Inner Headers #N" )
+const NAVIGATIONS_CATEGORY = 'kubio-header/navigation';
 
 const SectionPageContext = createContext( {} );
 function encodeSVG( data ) {
@@ -48,41 +57,34 @@ const SectionsPageWrapper = memo(
 			'sections',
 			'internalTag',
 		] );
+		// Swap navigation: the navigations the header designs hold, each once
+		const navigationsOnly = !! _.get( initialParams, [
+			activePage,
+			'navigationsOnly',
+		] );
 
-		const {
-			isFrontPage,
-			postType,
-			postId,
-			isEditingTemplate,
-			isEditingTemplatePart,
-			isFrontPageTemplatePart,
-		} = useSelect( ( select ) => {
-			const {
-				getIsFrontPage = _.noop,
-				getEditedPostType,
-				getEditedPostId,
-			} = select( 'kubio/edit-site' ) || {};
+		const { isFrontPage, postId, isEditingTemplatePart } = useSelect(
+			( select ) => {
+				const {
+					getIsFrontPage = _.noop,
+					getEditedPostType,
+					getEditedPostId,
+				} = select( 'kubio/edit-site' ) || {};
 
-			// const { getCurrentPostId, getCurrentPostType } =
-			// 	select( 'core/editor' );
-			const isFrontPage = getIsFrontPage();
-			const postType = getEditedPostType();
-			const postId = getEditedPostId();
-
-			const isEditingTemplatePart = postType === 'wp_template_part';
-			const isEditingTemplate = postType === 'wp_template';
-			const isFrontPageTemplatePart =
-				isEditingTemplatePart &&
-				postId?.split( '//' )?.[ 1 ] === 'front-header';
-			return {
-				isFrontPage,
-				postType,
-				postId,
-				isEditingTemplate,
-				isEditingTemplatePart,
-				isFrontPageTemplatePart,
-			};
-		}, [] );
+				// const { getCurrentPostId, getCurrentPostType } =
+				// 	select( 'core/editor' );
+				const editedPostType = getEditedPostType();
+				return {
+					isFrontPage: getIsFrontPage(),
+					postType: editedPostType,
+					postId: getEditedPostId(),
+					isEditingTemplate: editedPostType === 'wp_template',
+					isEditingTemplatePart:
+						editedPostType === 'wp_template_part',
+				};
+			},
+			[]
+		);
 
 		let categoryType = 'kubio-content';
 		if ( isEditingTemplatePart ) {
@@ -110,57 +112,61 @@ const SectionsPageWrapper = memo(
 			availableFooterPatterns,
 		] );
 		const availablePatterns = useMemo( () => {
-			return (
-				mergedRawPatterns
-					.filter( ( pattern ) => {
-						if ( ! categoryType ) {
-							return true;
-						}
+			const patterns = mergedRawPatterns
+				.filter( ( pattern ) => {
+					if ( ! categoryType ) {
+						return true;
+					}
 
-						const sectionCategory = _.get(
-							pattern,
-							'categories.0'
-						);
-						const sectionCategoryType =
-							sectionCategory.split( '/' )[ 0 ];
+					const sectionCategory = _.get( pattern, 'categories.0' );
+					const sectionCategoryType =
+						sectionCategory.split( '/' )[ 0 ];
 
-						//don't show inner headers on the front page
+					//don't show inner headers on the front page ( a header template part edited on its own offers both:
+					// the page context can still be the front page there, and one part can serve both kinds of pages )
+					// ( a navigation swapped takes them too: only the navigation is used, as Adi's panel does )
+					if (
+						isFrontPage &&
+						! isEditingTemplatePart &&
+						! navigationsOnly &&
+						sectionCategory === INNER_HEADERS_CATEGORY
+					) {
+						return false;
+					}
+					//You can say you only want header, or only content, etc...
+					return sectionCategoryType === categoryType;
+				} )
+				//filter by internal tag
+				.filter( ( pattern ) => {
+					//You can specify you want only AI ready sections for example
+					if ( filterByInternalTag ) {
+						const patternInternalTags = pattern?.internalTags || [];
 						if (
-							( isFrontPage || isFrontPageTemplatePart ) &&
-							sectionCategory === INNER_HEADERS_CATEGORY
+							! patternInternalTags.includes(
+								filterByInternalTag
+							)
 						) {
 							return false;
 						}
-						//You can say you only want header, or only content, etc...
-						return sectionCategoryType === categoryType;
-					} )
-					//filter by internal tag
-					.filter( ( pattern ) => {
-						//You can specify you want only AI ready sections for example
-						if ( filterByInternalTag ) {
-							const patternInternalTags =
-								pattern?.internalTags || [];
-							if (
-								! patternInternalTags.includes(
-									filterByInternalTag
-								)
-							) {
-								return false;
-							}
-						}
+					}
 
-						if ( ! isPatternAvailableInCurrentTheme( pattern ) ) {
-							return false;
-						}
+					if ( ! isPatternAvailableInCurrentTheme( pattern ) ) {
+						return false;
+					}
 
-						return true;
-					} )
-			);
+					return true;
+				} );
+
+			return navigationsOnly
+				? uniqueNavigationPatterns( patterns )
+				: patterns;
 		}, [
 			mergedRawPatterns,
 			categoryType,
 			isFrontPage,
+			isEditingTemplatePart,
 			filterByInternalTag,
+			navigationsOnly,
 		] );
 
 		/**
@@ -182,20 +188,29 @@ const SectionsPageWrapper = memo(
 			} );
 		}, [ availablePatterns, favoritesDataByType ] );
 
+		// the theme's kubio_snippet_remote_label: true, or the categories ( and / or 'navigation' ) whose cards show the
+		// section's own title
+		const snippetRemoteLabel = useSelect(
+			( select ) => getKubioThemeSupport( select, 'snippetRemoteLabel' ),
+			[]
+		);
+
 		const formattedPatterns = useMemo( () => {
 			const patternCountByCategory = {};
 			return (
 				filteredSectionsByFavorites
-					.map( ( pattern, index ) => {
+					.map( ( pattern ) => {
 						let screenshot = pattern.screenshot;
 
 						if ( ! screenshot && pattern.isCustomSection ) {
 							screenshot = getCustomScreenshot( pattern.title );
 						}
 
-						const categoryLabelRoot = find( allCategories, {
-							name: _.get( pattern, 'categories.0' ),
-						} )?.label;
+						const categoryLabelRoot = navigationsOnly
+							? __( 'Navigation', 'kubio' )
+							: find( allCategories, {
+									name: _.get( pattern, 'categories.0' ),
+							  } )?.label;
 
 						if (
 							! _.get( patternCountByCategory, categoryLabelRoot )
@@ -205,14 +220,23 @@ const SectionsPageWrapper = memo(
 							patternCountByCategory[ categoryLabelRoot ]++;
 						}
 
-						const categoryLabelWithIndex = `${ categoryLabelRoot } #${ patternCountByCategory[ categoryLabelRoot ] }`;
+						const categoryLabelWithIndex = usesSnippetRemoteLabel(
+							snippetRemoteLabel,
+							_.get( pattern, 'categories.0' ),
+							{ navigationsOnly }
+						)
+							? pattern.title
+							: `${ categoryLabelRoot } #${ patternCountByCategory[ categoryLabelRoot ] }`;
 
-						return {
-							...pattern,
+						return copyPattern( pattern, {
 							label: pattern.title,
 							categoryLabelWithIndex,
 							screenshot,
-						};
+							// the sidebar's categories are counted and filtered by the items' own
+							...( navigationsOnly
+								? { categories: [ NAVIGATIONS_CATEGORY ] }
+								: {} ),
+						} );
 					} )
 
 					//filter by public tag here to keep the original preset name
@@ -232,16 +256,31 @@ const SectionsPageWrapper = memo(
 						return 0 + p1.isProPattern - p2.isProPattern;
 					} )
 			);
-		}, [ allCategories, filteredSectionsByFavorites, activeTag ] );
+		}, [
+			allCategories,
+			filteredSectionsByFavorites,
+			activeTag,
+			filterByPublicTag,
+			snippetRemoteLabel,
+			navigationsOnly,
+		] );
 
 		const formattedCategories = useMemo( () => {
+			if ( navigationsOnly ) {
+				return [
+					{
+						label: __( 'Navigation', 'kubio' ),
+						value: NAVIGATIONS_CATEGORY,
+					},
+				];
+			}
 			return allCategories.map( ( { name, label } ) => {
 				return {
 					label,
 					value: name,
 				};
 			} );
-		}, [ allCategories ] );
+		}, [ allCategories, navigationsOnly ] );
 
 		const filterFunction = useCallback( ( list, searchString ) => {
 			const getNormalizedLabel = ( label ) => {
@@ -286,6 +325,24 @@ const SectionsPageWrapper = memo(
 	}
 );
 
+/**
+ * Copies a pattern with extra properties. The pattern content is lazy ( built on first read ) and spreading the
+ * pattern would build it for every pattern in the list, so the property descriptors are copied instead.
+ *
+ * @param {Object} pattern
+ * @param {Object} extra
+ * @return {Object} The pattern copy.
+ */
+function copyPattern( pattern, extra ) {
+	return Object.assign(
+		Object.defineProperties(
+			{},
+			Object.getOwnPropertyDescriptors( pattern )
+		),
+		extra
+	);
+}
+
 //This is copy pasta from use-pattern-state because I can't import it. It will cause a circular dependency if i did.
 //The code is modified a little to also order by category;
 const useGutentagSectionState = ( onInsert, area = 'content' ) => {
@@ -316,11 +373,11 @@ const useGutentagSectionState = ( onInsert, area = 'content' ) => {
 		const patternsWithCategoryIndex = patterns.map( ( pattern, index ) => {
 			const category = _.get( pattern, 'categories[0]' );
 			const categoryIndex = categoriesIndexByName[ category ];
-			return {
-				...pattern,
+
+			return copyPattern( pattern, {
 				arrayIndex: index,
 				categoryIndex,
-			};
+			} );
 		} );
 		return _.orderBy(
 			patternsWithCategoryIndex,

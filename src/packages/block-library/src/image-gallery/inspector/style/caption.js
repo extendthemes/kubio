@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
@@ -6,11 +5,12 @@ import {
 	ColorWithPath,
 	RangeWithUnitWithPath,
 	TypographyControlPopupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { ElementsEnum } from '../../blocks/gallery/elements';
 import { useInheritedTypographyValue } from '@kubio/global-data';
 
-const Panel = ( { computed } ) => {
+const Panel = ( { computed, withPanel = true } ) => {
 	const { caption, inheritedTextColor } = computed;
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
@@ -21,8 +21,8 @@ const Panel = ( { computed } ) => {
 		return <></>;
 	}
 
-	return (
-		<PanelBody title={ __( 'Caption', 'kubio' ) } initialOpen={ false }>
+	const content = (
+		<>
 			<ColorWithPath
 				label={ __( 'Background color', 'kubio' ) }
 				path={ 'background.color' }
@@ -48,13 +48,25 @@ const Panel = ( { computed } ) => {
 				max={ 20 }
 				{ ...commonOptions }
 			/>
-		</PanelBody>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Caption', 'kubio' ) }
+			initialOpen={ false }
+		>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 
 const useComputed = ( dataHelper ) => {
 	const caption = dataHelper.getProp( 'caption' );
-	const parentDataHelper = dataHelper.withParent();
 	const linkEnabled =
 		[ 'lightbox', 'link', 'media' ].indexOf(
 			dataHelper.getProp( 'clickBehaviour' )
@@ -71,4 +83,7 @@ const useComputed = ( dataHelper ) => {
 };
 
 const CaptionStyleProperties = withComputedData( useComputed )( Panel );
-export { CaptionStyleProperties };
+const CaptionStyleControls = ( props ) => (
+	<CaptionStyleProperties { ...props } withPanel={ false } />
+);
+export { CaptionStyleProperties, CaptionStyleControls };

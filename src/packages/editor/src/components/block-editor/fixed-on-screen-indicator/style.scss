@@ -1,0 +1,44 @@
+// The mark of a block fixed on the screen ( the sticky navigation ): a theme colored tab in the gutter, on the left of
+// the page, as tall as the fixed part ( placed by index.js )
+.kubio-fixed-on-screen-indicator {
+	position: fixed;
+	z-index: 30;
+	top: var(--kubio-fixed-indicator-top);
+	left: var(--kubio-fixed-indicator-left);
+	width: 16px;
+	height: var(--kubio-fixed-indicator-height);
+	min-height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px 0 0 6px;
+	background: var(--wp-admin-theme-color);
+	color: $white;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+	transform: translateX(-100%);
+
+	&:hover {
+		background: var(--wp-admin-theme-color-darker-10, var(--wp-admin-theme-color));
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--wp-admin-theme-color);
+		outline-offset: 2px;
+	}
+
+	svg {
+		fill: currentColor;
+	}
+}
+
+// its tooltip: two lines ( what it is, then what editing it does )
+.components-tooltip.kubio-fixed-on-screen-indicator__tooltip {
+	max-width: 260px;
+	white-space: normal;
+	text-align: left;
+}
+
+.kubio-fixed-on-screen-indicator__tooltip-text > span {
+	display: block;
+}

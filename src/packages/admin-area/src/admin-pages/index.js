@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-unresolved -- webpack external ( window.jQuery )
 import * as $ from 'jquery';
 export * from './forms';
 export * from './ai-info';
@@ -39,3 +40,21 @@ setTimeout( () => {
 
 	$( '.get-started-with-kubio' ).eq( 0 ).prepend( notice );
 }, 100 );
+
+// a video link with data-kubio-video-embed ( the Get Started video ): the click puts the player in its place, so
+// nothing loads from Vimeo before the user asks for the video; without JS the link opens the video page
+$( document ).on( 'click', 'a[data-kubio-video-embed]', function ( event ) {
+	const link = $( this );
+	const iframe = $( '<iframe>', {
+		src: link.attr( 'data-kubio-video-embed' ),
+		width: '100%',
+		height: '100%',
+		frameborder: 0,
+		allow: 'autoplay; fullscreen; picture-in-picture',
+		allowfullscreen: true,
+		title: link.text().trim(),
+	} );
+
+	event.preventDefault();
+	link.replaceWith( iframe );
+} );

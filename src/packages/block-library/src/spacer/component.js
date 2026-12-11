@@ -1,13 +1,16 @@
-import { ElementsEnum } from './elements';
+import { withColibriDataAutoSave, withStyledElements } from '@kubio/core';
 import { compose } from '@wordpress/compose';
-import { withColibriData, withStyledElements } from '@kubio/core';
 
 const Component = ( props ) => {
 	const { StyledElements } = props;
+
 	return <StyledElements.Container />;
 };
 
-const SpacerCompose = compose( withColibriData(), withStyledElements() );
+const SpacerCompose = compose(
+	withColibriDataAutoSave(),
+	withStyledElements()
+);
 
 const Spacer = SpacerCompose( Component );
 const SpacerSave = SpacerCompose( Component );

@@ -14,7 +14,11 @@ const elementsByName = {
 		label: __( 'Container', 'kubio' ),
 		internal: true,
 		supports: {
-			styles: StylesPresetsEnum.CONTAINER_BASIC,
+			// no Filters and effects on this wrapper: they are on the Navigation element, the one the toolbar's
+			// background edits
+			styles: StylesPresetsEnum.CONTAINER_BASIC.filter(
+				( style ) => style !== StylesEnum.EFFECTS
+			),
 			states: StatesPresetsEnum.NONE,
 		},
 		states: [ 'normal', 'hover' ],
@@ -27,6 +31,9 @@ const elementsByName = {
 				StylesEnum.SPACING,
 				StylesEnum.BORDER,
 				StylesEnum.TYPOGRAPHY_FOR_CONTAINER_ADVANCED,
+				// glass, filters and the fade, on the bar that draws the background ( the navigation section block has
+				// none, not two layers )
+				StylesEnum.EFFECTS,
 			],
 			states: StatesPresetsEnum.NONE,
 			separator: true,

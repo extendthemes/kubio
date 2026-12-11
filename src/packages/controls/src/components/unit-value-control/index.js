@@ -1,10 +1,10 @@
 import { useState } from '@wordpress/element';
 import { useInstanceId } from '@wordpress/compose';
+// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 import { __experimentalUnitControl as UnitControl } from '@wordpress/block-editor';
 import { BaseControl } from '@wordpress/components';
 import { noop } from 'lodash';
 
-//todo: just for testing, drop
 const CSS_UNITS = [
 	{ value: 'px', label: 'px', default: 430 },
 	{ value: 'em', label: 'em', default: 20 },
@@ -19,7 +19,6 @@ function UnitValueInput( {
 	onUnitChange = noop,
 	step = 1,
 	min = 0,
-	max = 1000,
 	value: valueAsObject = {},
 	label = 'Label',
 	units = CSS_UNITS,

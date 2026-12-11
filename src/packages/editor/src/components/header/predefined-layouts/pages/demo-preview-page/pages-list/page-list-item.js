@@ -1,7 +1,6 @@
 import { memo, useMemo } from '@wordpress/element';
 import { ScreenshotPreview } from '../../../common/screenshot-preview';
 import classnames from 'classnames';
-import { getDemoSiteBySlug } from '../../../store';
 
 const PageListItem = memo( ( { value = {}, onSelect, selected } ) => {
 	const { screenshot, isPro, label, uniqueId, type, id } = value;
@@ -26,6 +25,14 @@ const PageListItem = memo( ( { value = {}, onSelect, selected } ) => {
 			onClick={ () => {
 				onSelect( value );
 			} }
+			onKeyDown={ ( event ) => {
+				if ( event.key === 'Enter' || event.key === ' ' ) {
+					event.preventDefault();
+					onSelect( value );
+				}
+			} }
+			role="button"
+			tabIndex={ 0 }
 		>
 			<ScreenshotPreview
 				isPro={ isPro }

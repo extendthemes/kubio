@@ -1,14 +1,11 @@
-/**
- * WordPress dependencies
- */
 import { useSelect, useDispatch } from '@wordpress/data';
-import { useRefEffect } from '@wordpress/compose';
-
-/**
- * Internal dependencies
- */
-import { isInsideRootBlock } from '../../../utils/dom';
+import {
+	useRefEffect,
+} from '@wordpress/compose';
+import { getBlockClientId, isInsideRootBlock } from '../../../utils/dom';
 import { store as blockEditorStore } from '../../../store';
+// kubio: from the compat module ( core's private APIs, or the 7.2 copies on WP 7.0 )
+import { subscribeDelegatedListener } from '../../../kubio-compat/compose-private';
 
 /**
  * Selects the block if it receives focus.
@@ -16,7 +13,12 @@ import { store as blockEditorStore } from '../../../store';
  * @param {string} clientId Block client ID.
  */
 export function useFocusHandler( clientId ) {
-	const { isBlockSelected } = useSelect( blockEditorStore );
+	const {
+		isBlockSelected,
+		isBlockMultiSelected,
+		isAncestorMultiSelected,
+		isMultiSelecting,
+	} = useSelect( blockEditorStore );
 	const { selectBlock, selectionChange } = useDispatch( blockEditorStore );
 
 	return useRefEffect(
@@ -30,12 +32,18 @@ export function useFocusHandler( clientId ) {
 			 * @param {FocusEvent} event Focus event.
 			 */
 			function onFocus( event ) {
-				// When the whole editor is editable, let writing flow handle
-				// selection.
-				if (
-					node.parentElement.closest( '[contenteditable="true"]' )
-				) {
-					return;
+				// Focus on an element without text leaves the caret in another
+				// block: remove it, so the caret is only ever in the selected
+				// block.
+				function removeCaretElsewhere() {
+					const selection =
+						node.ownerDocument.defaultView.getSelection();
+					const caretClientId =
+						selection.anchorNode &&
+						getBlockClientId( selection.anchorNode );
+					if ( caretClientId && caretClientId !== clientId ) {
+						selection.removeAllRanges();
+					}
 				}
 
 				// Check synchronously because a non-selected block might be
@@ -43,25 +51,60 @@ export function useFocusHandler( clientId ) {
 				if ( isBlockSelected( clientId ) ) {
 					// Potentially change selection away from rich text.
 					if ( ! event.target.isContentEditable ) {
+						removeCaretElsewhere();
 						selectionChange( clientId );
 					}
 					return;
 				}
 
-				// If an inner block is focussed, that block is resposible for
+				// Never select on the focus fired during a selection
+				// gesture (a shift+click, marked by the selection observer
+				// with startMultiSelect). The browser can focus the common
+				// editable ancestor of the range (e.g. a group block), and
+				// any selection re-render mid gesture destroys the native
+				// selection being made. The observer builds the
+				// multi-selection on mouseup.
+				if ( isMultiSelecting() ) {
+					return;
+				}
+
+				// A block that is part of the current multi-selection must
+				// not collapse it. Focus can land on the clicked block after
+				// the multi-selection was built: the focus event of a
+				// shift+click is not ordered consistently against its
+				// mouseup across browsers. A press inside a selected block
+				// may start a drag of the selection; the click collapses it.
+				if (
+					isBlockMultiSelected( clientId ) ||
+					isAncestorMultiSelected( clientId )
+				) {
+					return;
+				}
+
+				// If an inner block is focussed, that block is responsible for
 				// setting the selected block.
 				if ( ! isInsideRootBlock( node, event.target ) ) {
 					return;
 				}
 
+				// For editable targets, select without initial caret
+				// placement: the caret is inside the target. Placement would
+				// move it, and would collapse a native selection in the
+				// making, e.g. a shift+click extending the selection across
+				// blocks while the wrapper is the editing host. The observer
+				// builds the multi-selection from the anchor it recorded at
+				// mousedown, so this dispatch overwriting the store anchor
+				// is harmless.
+				if ( event.target.isContentEditable ) {
+					selectBlock( clientId, null );
+					return;
+				}
+
+				removeCaretElsewhere();
 				selectBlock( clientId );
 			}
 
-			node.addEventListener( 'focusin', onFocus );
-
-			return () => {
-				node.removeEventListener( 'focusin', onFocus );
-			};
+			return subscribeDelegatedListener( node, 'focusin', onFocus );
 		},
 		[ isBlockSelected, selectBlock ]
 	);

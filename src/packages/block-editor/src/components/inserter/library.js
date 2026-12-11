@@ -15,18 +15,23 @@ import InserterMenu from './menu';
 import { store as blockEditorStore } from '../../store';
 import { forwardRef } from '@wordpress/element';
 
-function InserterLibrary( {
-	rootClientId,
-	clientId,
-	isAppender,
-	showInserterHelpPanel,
-	showMostUsedBlocks = false,
-	__experimentalInsertionIndex,
-	onSelect = noop,
-	shouldFocusBlock = false,
-	shouldSelectBlock = true,
-	ownerDocument,
-} ) {
+// kubio: the ref parameter is unused ( Kubio's InserterMenu takes no ref ), it is there for forwardRef: a render
+// function without it made React warn "forwardRef render functions accept exactly two parameters"
+function InserterLibrary(
+	{
+		rootClientId,
+		clientId,
+		isAppender,
+		showInserterHelpPanel,
+		showMostUsedBlocks = false,
+		__experimentalInsertionIndex,
+		onSelect = noop,
+		shouldFocusBlock = false,
+		shouldSelectBlock = false,
+		ownerDocument,
+	},
+	ref // eslint-disable-line no-unused-vars
+) {
 	const destinationRootClientId = useSelect(
 		( select ) => {
 			const { getBlockRootClientId } = select( blockEditorStore );

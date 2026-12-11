@@ -1,0 +1,52 @@
+.breadcrumb-items__wrapper {
+	display: flex;
+
+	.breadcrumb-items__prefix {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.kubio-breadcrumb {
+		padding: 0;
+		list-style: none;
+		display: inline-flex;
+		align-items: center;
+		flex-wrap: wrap;
+		margin: 0;
+
+		> li {
+			vertical-align: middle;
+			align-items: center;
+			display: inline-flex;
+			margin: 0;
+
+			+ li:before {
+				content: '/\00a0';
+				padding: 0 5px;
+				color: #cccccc;
+			}
+
+			a {
+				display: inline-flex;
+				line-height: 1em !important;
+			}
+
+			svg {
+				color: currentColor;
+				fill: currentColor;
+			}
+
+			&:last-child {
+				span {
+					line-height: 1em;
+				}
+			}
+		}
+	}
+}
+
+// the separator symbol of the block ( --kubio-breadcrumb-separator, set on the wrapper by the PHP render )
+.wp-block .breadcrumb-items__wrapper .kubio-breadcrumb > li + li:before {
+	content: var(--kubio-breadcrumb-separator, "/\00a0");
+	white-space: pre;
+}

@@ -1,10 +1,12 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
-use IlluminateAgnostic\Str\Support\Str;
-use Kubio\Core\Utils;
+use Kubio\Core\Arr;
 
-function & _kubio_find_template_part( &$block, $availableTemplateParts ) {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function & _kubio_find_template_part( &$block, $availableTemplateParts ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	if ( in_array( $block['blockName'], $availableTemplateParts ) ) {
 		return $block;
 	}
@@ -89,9 +91,7 @@ function kubio_handle_autosaved_posts_and_templates() {
 
 									$more = 1;
 
-									if ( Utils::wpVersionCompare( '6.4', '>=' ) ) {
-										setup_postdata( $new_post );
-									}
+									setup_postdata( $new_post );
 								}
 							}
 						}
@@ -129,15 +129,9 @@ function kubio_handle_autosaved_posts_and_templates() {
 
 				$kubio_preview_located_template_data = array();
 
-				if ( Str::endsWith( $template_file, 'template-canvas.php' ) ) {
-					if ( Utils::wpVersionCompare( '5.9', '>=' ) ) {
-						// use fallback parameter added in 5.9
-						/** @var WP_Block_Template $template_data */
-						$template_data = resolve_block_template( $template, $templates, $templates[0] );
-					} else {
-						/** @var WP_Block_Template $template_data */
-						$template_data = resolve_block_template( $template, $templates );
-					}
+				if ( str_ends_with( $template_file, 'template-canvas.php' ) ) {
+					/** @var WP_Block_Template $template_data */
+					$template_data = resolve_block_template( $template, $templates, $templates[0] );
 
 					//for third party non fse templates get classic template
 					if ( $template_data === null ) {
@@ -158,7 +152,7 @@ function kubio_handle_autosaved_posts_and_templates() {
 						if ( intval( $autosaved_parent ) === intval( $template_data->wp_id ) ) {
 							global $_wp_current_template_content;
 							$post                         = get_post( $autosaved_post['id'] );
-							$_wp_current_template_content = $post->post_content;
+							$_wp_current_template_content = $post->post_content; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- core's block template global
 							break;
 						}
 					}

@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/text",
 	"category": "kubio-basic",
 	"attributes": {
@@ -8,7 +9,8 @@
 		"content": {
 			"type": "string",
 			"source": "html",
-			"default": ""
+			"default": "",
+			"role": "content"
 		},
 		"dropCap": {
 			"type": "boolean",

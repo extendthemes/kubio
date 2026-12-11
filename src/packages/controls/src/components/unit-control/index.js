@@ -2,28 +2,21 @@ import {
 	forwardRef,
 	useCallback,
 	useEffect,
-	useRef,
 	useState,
 } from '@wordpress/element';
-import { useDebounce } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
-import { ENTER } from '@wordpress/keycodes';
 import classnames from 'classnames';
-import { noop, omit } from 'lodash';
+import _, { isString, noop, omit } from 'lodash';
 /**
  * Internal dependencies
  */
-import {
-	composeStateReducers,
-	inputControlActionTypes,
-} from '../input-control/state';
 import { Root, ValueInput } from './styles/unit-control-styles';
 import UnitSelectControl from './unit-select-control';
 import { CSS_UNITS, getValidParsedUnit } from './utils';
+import { useDebounce, useEvent } from '@wordpress/compose';
 
 function UnitControl_(
 	{
-		__unstableStateReducer: stateReducer = ( state ) => state,
 		autoComplete = 'off',
 		className,
 		disabled = false,
@@ -31,142 +24,101 @@ function UnitControl_(
 		isPressEnterToChange = false,
 		isUnitSelectTabbable = true,
 		label,
-		onChange = noop,
+		onChange: onChangeBase = noop,
 		size = 'default',
 		style,
 		units = CSS_UNITS,
 		value: valueProp,
 		capMin = false,
 		min,
-		onBlur = noop,
 		...props
 	},
 	ref
 ) {
-	min = parseInt( min );
-	const storeValue = _.get( valueProp, 'value' );
-	const storeUnit = _.get( valueProp, 'unit' );
-	const [ value, setValue ] = useState( storeValue );
-	const [ unit, setUnit ] = useState( storeUnit );
+	const [ currentValue, setCurrentValue ] = useState( () => ( {
+		value: _.get( valueProp, 'value' ),
+		unit: _.get( valueProp, 'unit' ),
+	} ) );
+
+	const { value, unit } = currentValue;
+	const [ isFocused, setIsFocused ] = useState( false );
+
+	const onChange = useEvent( onChangeBase );
+	const onChangeDebounced = useDebounce( onChange, 300 );
 
 	useEffect( () => {
-		if ( storeValue !== value ) {
-			setValue( storeValue );
+		if ( isFocused ) {
+			return;
 		}
-	}, [ storeValue ] );
 
-	useEffect( () => {
-		if ( storeUnit !== unit ) {
-			setUnit( storeUnit );
-		}
-	}, [ storeUnit ] );
+		setCurrentValue( ( prevValue ) => {
+			const newValue = isString( valueProp )
+				? getValidParsedUnit( valueProp )
+				: valueProp;
 
-	// Stores parsed value for hand-off in state reducer
-	const refParsedValue = useRef( null );
+			if ( _.isEqual( prevValue, newValue ) ) {
+				return prevValue;
+			}
+
+			return newValue;
+		} );
+	}, [ isFocused, valueProp ] );
 
 	const classes = classnames( 'components-unit-control', className );
 
-	const handleOnChange = useDebounce(
-		useCallback(
-			( nextValue, changeProps ) => {
-				if ( nextValue !== '' ) {
-					nextValue = parseFloat( nextValue );
+	const handleOnChange = useCallback(
+		( nextValue, changeProps ) => {
+			setCurrentValue( ( prevValue ) => {
+				const { unit: prevUnit } = prevValue;
+				if ( nextValue === '' ) {
+					onChangeDebounced( { value: '', unit: prevUnit } );
+					return { value: '', unit: prevUnit };
 				}
 
-				if ( nextValue !== '' && capMin && nextValue < min ) {
-					nextValue = min;
+				const parsedValue = parseFloat( nextValue );
+
+				if ( isNaN( parsedValue ) ) {
+					return prevValue;
 				}
+
+				const parsedMin = parseFloat( min );
+
+				if ( capMin && parsedValue < parsedMin ) {
+					onChangeDebounced(
+						{ value: parsedMin, unit: prevUnit },
+						changeProps
+					);
+					return { value: parsedMin, unit: prevUnit };
+				}
+
 				const valueWithUnit = {
-					value: nextValue,
-					unit,
+					value: parsedValue,
+					unit: prevUnit,
 				};
 
-				if ( nextValue !== value ) {
-					setValue( nextValue );
-					onChange( valueWithUnit, changeProps );
-				}
-			},
-			[ value, setValue, onChange ]
-		),
-		100
+				onChangeDebounced( valueWithUnit, changeProps );
+
+				return valueWithUnit;
+			} );
+		},
+		[ capMin, min, onChangeDebounced ]
 	);
 
-	const handleOnUnitChange = ( newUnit, changeProps ) => {
-		if ( newUnit !== unit ) {
-			const valueWithUnit = {
-				value: '',
-				unit: newUnit,
-			};
-			setValue( '' );
-			setUnit( newUnit );
-			onChange( valueWithUnit, changeProps );
-		}
-	};
+	const handleOnUnitChange = useCallback(
+		( newUnit, changeProps ) => {
+			setCurrentValue( ( prevValue ) => {
+				const valueWithUnit = {
+					value: prevValue.value,
+					unit: newUnit,
+				};
 
-	const mayUpdateUnit = ( event ) => {
-		if ( ! isNaN( event.target.value ) ) {
-			refParsedValue.current = null;
-			return;
-		}
-		const [ parsedValue, parsedUnit ] = getValidParsedUnit(
-			event.target.value,
-			units,
-			value,
-			unit
-		);
+				onChange( valueWithUnit, changeProps );
 
-		refParsedValue.current = parsedValue;
-
-		if ( isPressEnterToChange && parsedUnit !== unit ) {
-			const data = units.find(
-				( option ) => option.value === parsedUnit
-			);
-			const changeProps = { event, data };
-
-			setUnit( parsedUnit );
-			const valueWithUnit = {
-				value: '',
-				unit: parsedUnit,
-			};
-			onChange( valueWithUnit, changeProps );
-		}
-	};
-
-	const handleOnBlur = ( event ) => {
-		mayUpdateUnit( event );
-		onBlur( event );
-	};
-
-	const handleOnKeyDown = ( event ) => {
-		const { keyCode } = event;
-		if ( keyCode === ENTER ) {
-			mayUpdateUnit( event );
-		}
-	};
-	/**
-	 * "Middleware" function that intercepts updates from InputControl.
-	 * This allows us to tap into actions to transform the (next) state for
-	 * InputControl.
-	 *
-	 * @param {Object} state  State from InputControl
-	 * @param {Object} action Action triggering state change
-	 * @return {Object} The updated state to apply to InputControl
-	 */
-	const unitControlStateReducer = ( state, action ) => {
-		/*
-		 * On commits (when pressing ENTER and on blur if
-		 * isPressEnterToChange is true), if a parse has been performed
-		 * then use that result to update the state.
-		 */
-		if ( action.type === inputControlActionTypes.COMMIT ) {
-			if ( refParsedValue.current !== null ) {
-				state.value = refParsedValue.current;
-				refParsedValue.current = null;
-			}
-		}
-
-		return state;
-	};
+				return valueWithUnit;
+			} );
+		},
+		[ onChange ]
+	);
 
 	const inputSuffix = ! disableUnits ? (
 		<UnitSelectControl
@@ -191,6 +143,16 @@ function UnitControl_(
 		step = activeUnit?.step ?? 1;
 	}
 
+	const onFocus = useEvent( () => {
+		setIsFocused( true );
+		props.onFocus?.();
+	} );
+
+	const onBlur = useEvent( () => {
+		setIsFocused( false );
+		props.onBlur?.();
+	} );
+
 	return (
 		<Root
 			className={ classnames(
@@ -210,18 +172,14 @@ function UnitControl_(
 				disableUnits={ disableUnits }
 				isPressEnterToChange={ isPressEnterToChange }
 				label={ label }
-				onBlur={ handleOnBlur }
-				onKeyDown={ handleOnKeyDown }
 				onChange={ handleOnChange }
 				ref={ ref }
 				size={ size }
 				suffix={ inputSuffix }
 				value={ value }
 				min={ min }
-				__unstableStateReducer={ composeStateReducers(
-					unitControlStateReducer,
-					stateReducer
-				) }
+				onFocus={ onFocus }
+				onBlur={ onBlur }
 			/>
 		</Root>
 	);

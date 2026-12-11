@@ -2,9 +2,11 @@
 	.h-hidden {
 		visibility: hidden;
 	}
+
 	@include e(text) {
-	    // white-space: pre-wrap !important;  - this breaks content when multiple spaces are added before
+		// white-space: pre-wrap !important;  - this breaks content when multiple spaces are added before
 		@import 'frontend/animatedheadline.scss';
+
 		[data-kubio-component='fancy-title'] {
 			display: inline-block;
 		}
@@ -18,20 +20,20 @@
 		.ah-headline.rotate-2 .ah-words-wrapper {
 			perspective: unset !important;
 		}
-		.bring-to-front + svg {
+
+		.bring-to-front+svg {
 			z-index: 2;
 		}
+
 		.fancy-title-headline {
-		  display: inline-flex;
-		}
-		@media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
-			.fancy-title-headline svg {
-				display: none;
-			}
+			display: inline-flex;
 		}
 
 		.ah-words-wrapper {
-			b, i, em {
+
+			b,
+			i,
+			em {
 				text-decoration: inherit;
 				font-weight: inherit;
 				font-style: inherit;
@@ -46,7 +48,7 @@
 }
 
 .h-link {
-  text-decoration: underline;
+	text-decoration: underline;
 }
 
 a.d-block {

@@ -18,9 +18,7 @@ export default class YouTubeHandler extends BaseHandler {
 	}
 
 	ready() {
-		if ( this.settings.poster ) {
-			this.element.style.backgroundImage = `url("${ this.settings.poster }")`;
-		}
+		this.setPoster();
 
 		if ( 'YT' in window ) {
 			window.YT.ready( () => {
@@ -72,7 +70,7 @@ export default class YouTubeHandler extends BaseHandler {
 						e.target.playVideo();
 					}
 				},
-				onError: ( e ) => {
+				onError: () => {
 					this.player.getIframe().style.display = 'none';
 				},
 			},
@@ -114,8 +112,7 @@ export default class YouTubeHandler extends BaseHandler {
 	}
 
 	loadVideo() {
-		const video = document.createElement( 'div' ),
-			YT = window.YT;
+		const video = document.createElement( 'div' );
 
 		this.setVideo( video );
 		this.player = new window.YT.Player( video, this.getYTOptions() );
@@ -169,7 +166,7 @@ export default class YouTubeHandler extends BaseHandler {
 	}
 
 	isPaused() {
-		return YT.PlayerState.PAUSED === this.player.getPlayerState();
+		return window.YT.PlayerState.PAUSED === this.player.getPlayerState();
 	}
 
 	loaded() {

@@ -4,11 +4,11 @@ import {
 	getBackendData,
 	transformTemplateToBlock,
 	kubioCloneDeep,
+	generateId,
 } from '@kubio/utils';
 import { cloneBlock } from '@wordpress/blocks';
 import { __, sprintf } from '@wordpress/i18n';
-import { chunk, cloneDeep, get, set } from 'lodash';
-import shortid from 'shortid';
+import { chunk, get, set } from 'lodash';
 import {
 	generateSectionBlocks,
 	getNextSectionNameAndId,
@@ -66,7 +66,7 @@ export class SectionsQueue {
 	initialize( sections ) {
 		for ( const section of sections ) {
 			let slug = section.slug;
-			const id = shortid.generate();
+			const id = generateId();
 
 			// create a unique slug for non CTA sections as they can be repeated
 			if ( ! duplicatedCategories.includes( section.category ) ) {

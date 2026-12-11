@@ -33,7 +33,6 @@ import { useDemoPartsImport } from './use-demo-parts-import';
 import { useProcessGeneralSettings } from './use-process-general-settings';
 import { cleanShortcodeFromBlocks, getNewTemplateTitleAndSlug } from './utils';
 
-
 const areas = [ 'header', 'footer', 'sidebar' ];
 const blockNamesByArea = {
 	header: 'kubio/header',
@@ -87,64 +86,54 @@ const DemoPartImporter = memo( () => {
 			select( 'core' );
 
 		const siteData = getEditedEntityRecord( 'root', 'site' );
-		const currentTheme = getCurrentTheme()?.stylesheet;
 
 		const page = getPage() || {};
-		const { path: pagePath } = page;
-		const { postType, postId } = page?.context || {};
+		const { postType: pagePostType, postId: pagePostId } =
+			page?.context || {};
 
 		const templateId = getTemplateId() || '';
 
 		//There are some bugs with getting templateId from page context on 404/search tempalte or when changing the page from navigation
 		const templateSlug = _.get( templateId.split( '//' ), '[1]' );
 
-		const isClassicTemplate = ! templateSlug;
+		const isClassic = ! templateSlug;
 
 		const frontPageId = siteData?.page_on_front;
 
 		const showPageOnFront = siteData.show_on_front === 'page';
-		const isFrontPageClassic =
-			isClassicTemplate &&
-			showPageOnFront &&
-			parseInt( frontPageId ) === parseInt( postId );
 
 		const blocks = getBlocks() || [];
 
 		const contentBlock = findBlockByName( blocks, 'core/post-content' );
-		const contentClientId = contentBlock?.clientId;
+		const contentBlockClientId = contentBlock?.clientId;
 
-		const nrOfBlocksInsideContent =
-			getBlockOrder( contentClientId )?.length;
-
-		const currentPost = getEntityRecord( 'postType', postType, postId );
-
-		const currentPostTitle = _.get(
-			currentPost,
-			'title.rendered',
-			'Kubio'
+		const currentPost = getEntityRecord(
+			'postType',
+			pagePostType,
+			pagePostId
 		);
+
 		return {
-			contentClientId,
-			nrOfBlocksInsideContent,
-			postType,
-			postId,
-			pagePath,
-			isClassicTemplate,
-			isFrontPageClassic,
-			currentTheme,
+			contentClientId: contentBlockClientId,
+			nrOfBlocksInsideContent:
+				getBlockOrder( contentBlockClientId )?.length,
+			postType: pagePostType,
+			postId: pagePostId,
+			pagePath: page.path,
+			isClassicTemplate: isClassic,
+			isFrontPageClassic:
+				isClassic &&
+				showPageOnFront &&
+				parseInt( frontPageId ) === parseInt( pagePostId ),
+			currentTheme: getCurrentTheme()?.stylesheet,
 			currentPost,
-			currentPostTitle,
+			currentPostTitle: _.get( currentPost, 'title.rendered', 'Kubio' ),
 		};
 	}, [] );
 
 	const { saveEntityRecord, editEntityRecord } = useDispatch( 'core' );
-	const {
-		insertBlocks,
-		replaceInnerBlocks,
-		resetBlocks,
-		selectBlock,
-		removeBlocks,
-	} = useDispatch( 'core/block-editor' );
+	const { insertBlocks, replaceInnerBlocks, resetBlocks } =
+		useDispatch( 'core/block-editor' );
 	const { createErrorNotice } = useKubioNotices();
 
 	const urlTemplatesMap = useGetGlobalSessionProp(
@@ -268,33 +257,6 @@ const DemoPartImporter = memo( () => {
 		[]
 	);
 
-	const updateTemplatePartBlock = useCallback(
-		async ( templatePartBlocks, area, templateBlocks ) => {
-			const blocks = getBlocks();
-
-			const blockName = blockNamesByArea[ area ];
-			const currentBlock = findBlockByName( blocks, blockName );
-			const clientId = currentBlock?.clientId;
-			if ( ! clientId ) {
-				return;
-			}
-			await replaceInnerBlocks( clientId, templatePartBlocks );
-			const newSlug = currentBlock?.attributes?.slug;
-			const newTheme = currentTheme;
-			updateTemplatePartsSlugsInsideTemplate( {
-				templateBlocks,
-				templatePartName: blockName,
-				newSlug,
-				newTheme,
-			} );
-		},
-		[
-			getBlocks,
-			replaceInnerBlocks,
-			currentTheme,
-			updateTemplatePartsSlugsInsideTemplate,
-		]
-	);
 
 	const onCreateNewTemplatePart = useCallback(
 		async ( templatePartBlocks, area, templateBlocks ) => {
@@ -477,146 +439,6 @@ const DemoPartImporter = memo( () => {
 		]
 	);
 
-	const onUpdateTemplateAndCreateTemplatePartsPerNeed = useCallback(
-		async ( { templateBlocks, templateParts, globalData } ) => {
-			await Promise.all(
-				templateParts.map( async ( { area, content } ) => {
-					const templatePartBlocks = onProcessBlocksBeforeInsert(
-						parse( content ),
-						globalData
-					);
-					if (
-						templatePartIsUsedOnMultiplePagesPerArea[ area ] ||
-						! templatePartIsFoundOnPagePerArea[ area ]
-					) {
-						await onCreateNewTemplatePart(
-							templatePartBlocks,
-							area,
-							templateBlocks
-						);
-					} else {
-						await updateTemplatePartBlock(
-							templatePartBlocks,
-							area,
-							templateBlocks
-						);
-					}
-				} )
-			);
-			await resetBlocks( templateBlocks );
-		},
-		[
-			resetBlocks,
-			onProcessBlocksBeforeInsert,
-			templatePartIsUsedOnMultiplePagesPerArea,
-			templatePartIsFoundOnPagePerArea,
-			onCreateNewTemplatePart,
-			updateTemplatePartBlock,
-		]
-	);
-
-	const onCreateNewTemplateAndTemplateParts = useCallback(
-		async ( { templateBlocks, templateParts, globalData } ) => {
-			await Promise.all(
-				templateParts.map( async ( { area, content } ) => {
-					const templatePartBlocks = onProcessBlocksBeforeInsert(
-						parse( content ),
-						globalData
-					);
-					await onCreateNewTemplatePart(
-						templatePartBlocks,
-						area,
-						templateBlocks
-					);
-				} )
-			);
-			await onCreateTemplate( templateBlocks );
-		},
-		[
-			onCreateNewTemplatePart,
-			onCreateTemplate,
-			onProcessBlocksBeforeInsert,
-		]
-	);
-	/**
-	 * Update the current template. If a template part is used on multiple templates create a new one. If not update the current one
-	 */
-	const onUpdateTemplateOnlyForThisPage = useCallback(
-		async ( { templateBlocks, templateParts, globalData } ) => {
-			const shouldCreateNewTemplate =
-				templateIsUsedOnMultiplePages || isClassicTemplate;
-			//create new template for inner page
-			if ( shouldCreateNewTemplate ) {
-				await onCreateNewTemplateAndTemplateParts( {
-					templateBlocks,
-					templateParts,
-					globalData,
-				} );
-			} else {
-				await onUpdateTemplateAndCreateTemplatePartsPerNeed( {
-					templateBlocks,
-					templateParts,
-					globalData,
-				} );
-			}
-
-			//remove any third party blogs notices
-			setThirdPartyBlogImported( true );
-
-			onShowEditor();
-		},
-		[
-			templateIsUsedOnMultiplePages,
-			isClassicTemplate,
-			setThirdPartyBlogImported,
-			onShowEditor,
-			onCreateNewTemplateAndTemplateParts,
-			onUpdateTemplateAndCreateTemplatePartsPerNeed,
-		]
-	);
-
-	/**
-	 * Decides what to import for the template type. To create a new template and template parts or replace the current ones
-	 */
-	const onReplaceTemplate = useCallback(
-		async ( { templateBlocks, templateParts, globalData } ) => {
-			let whereToApplyChangesLocal = whereToApplyChanges;
-
-			//for any type of post type: wp_template, post, etc... we replace the template content.
-			if ( postType && postType !== 'page' && ! isClassicTemplate ) {
-				whereToApplyChangesLocal = whereToApplyChangesValues.allPages;
-			}
-			const changesOnlyForThisPage =
-				whereToApplyChangesValues.onlyThisPage ===
-				whereToApplyChangesLocal;
-			const changesForAllPages =
-				whereToApplyChangesValues.allPages === whereToApplyChangesLocal;
-
-			if ( changesOnlyForThisPage ) {
-				await onUpdateTemplateOnlyForThisPage( {
-					templateBlocks,
-					templateParts,
-					globalData,
-				} );
-			}
-
-			if ( changesForAllPages ) {
-				//onUpdateTemplateForAllPages
-				await onUpdateTemplateAndCreateTemplatePartsPerNeed( {
-					templateBlocks,
-					templateParts,
-					globalData,
-				} );
-			}
-		},
-		[
-			isClassicTemplate,
-			postType,
-			whereToApplyChanges,
-			onUpdateTemplateAndCreateTemplatePartsPerNeed,
-			onUpdateTemplateOnlyForThisPage,
-		]
-	);
 
 	const onAppendTemplate = useCallback(
 		async ( { templateBlocks, templateParts, globalData } ) => {
@@ -679,6 +501,11 @@ const DemoPartImporter = memo( () => {
 				importOnlyContent = false;
 			}
 
+			if ( ! importOnlyContent ) {
+				onStopImporting();
+				return;
+			}
+
 			const { template, templateParts, globalData } =
 				await retrieveTemplateAndTemplateParts( templateId );
 			if ( ! template ) {
@@ -697,15 +524,8 @@ const DemoPartImporter = memo( () => {
 					templateParts,
 					globalData,
 				} );
-
-				//full template
-			} else {
-				await onReplaceTemplate( {
-					templateBlocks,
-					templateParts,
-					globalData,
-				} );
 			}
+
 		},
 		[
 			whatToImport,
@@ -714,14 +534,13 @@ const DemoPartImporter = memo( () => {
 			onProcessBlocksBeforeInsert,
 			onStopImporting,
 			onAppendTemplate,
-			onReplaceTemplate,
 		]
 	);
 	/**
 	 * Used to the page type to append the content at the end. No changes are made to the template or template parts
 	 */
 	const appendPageContent = useCallback(
-		async ( { pageBlocks, globalData } ) => {
+		async ( { pageBlocks } ) => {
 			const firstBlockClientId = _.get( pageBlocks, [ 0, 'clientId' ] );
 			await insertBlocks(
 				pageBlocks,
@@ -734,33 +553,6 @@ const DemoPartImporter = memo( () => {
 		},
 		[ insertBlocks, nrOfBlocksInsideContent, contentClientId, onShowEditor ]
 	);
-	/**
-	 * Used to the page type to replace the page content and update the template and template parts
-	 */
-	const onImportPageContentAndTemplate = useCallback(
-		async ( { pageBlocks, pageId } ) => {
-			if ( isClassicTemplate ) {
-				//This is needed for 3rd party non fse blocks to remove content
-				await resetBlocks( [] );
-			}
-			await replaceInnerBlocks( contentClientId, pageBlocks );
-
-			const pageData = getPageById( pageId );
-			const templateId = pageData?.templateId;
-
-			await onImportTemplate( templateId );
-
-			onShowEditor();
-		},
-		[
-			isClassicTemplate,
-			replaceInnerBlocks,
-			contentClientId,
-			onImportTemplate,
-			onShowEditor,
-			resetBlocks,
-		]
-	);
 
 	/**
 	 * Decides what to import for the page type. To only append the content or to also update the template of the page
@@ -769,8 +561,6 @@ const DemoPartImporter = memo( () => {
 		async ( pageId ) => {
 			const importOnlyContent =
 				whatToImport === whatToImportValues.content;
-			const importContentAndTemplates =
-				whatToImport === whatToImportValues.wholePage;
 
 			const { page, globalData } = await retrievePageContent(
 				pageId,
@@ -792,20 +582,12 @@ const DemoPartImporter = memo( () => {
 					pageId,
 				} );
 			}
-			if ( importContentAndTemplates ) {
-				await onImportPageContentAndTemplate( {
-					pageBlocks,
-					globalData,
-					pageId,
-				} );
-			}
 		},
 		[
 			whatToImport,
 			onProcessBlocksBeforeInsert,
 			onStopImporting,
 			appendPageContent,
-			onImportPageContentAndTemplate,
 		]
 	);
 
@@ -813,7 +595,11 @@ const DemoPartImporter = memo( () => {
 	 * 	Top import function to says if it should import a page or a template
 	 */
 	const onImport = useCallback( async () => {
-		if ( ! demoPartThatIsImporting || isImporting || inProgressImportOutsideComponent) {
+		if (
+			! demoPartThatIsImporting ||
+			isImporting ||
+			inProgressImportOutsideComponent
+		) {
 			return;
 		}
 		inProgressImportOutsideComponent = true;
@@ -832,6 +618,7 @@ const DemoPartImporter = memo( () => {
 				await onImportTemplate( id );
 			}
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 			createErrorNotice(
 				__(
@@ -852,8 +639,6 @@ const DemoPartImporter = memo( () => {
 		createErrorNotice,
 		onShowEditor,
 	] );
-
-
 
 	useEffectDeep( () => {
 		onImport();

@@ -36,64 +36,57 @@
 		display: none;
 	}
 }
-.kubio-style-preset-list__item  {
+// the preset cards on the dark panel ( this file is imported inside the wizard content ): transparent, a light fill on
+// hover and on the selected one, which also has the light border; over the Styles panel soft cards ( white, the theme
+// ring ), the same component
+.kubio-style-preset-list__item {
+	background-color: transparent;
+	border-color: rgb(69, 69, 69);
+
 	.kubio-style-preset-list__typography {
 		color: #cccccc;
-		p, h2 {
+
+		p,
+		h2 {
 			color: inherit !important;
 		}
-
-
 	}
-  &--active,
-  &:hover {
-	.kubio-style-preset-list__typography {
-	  color: var(--primary-color);
+
+	&__title {
+		color: var(--secondary-color);
 	}
-  }
+
+	&:hover,
+	&--active,
+	&--active:hover {
+		background-color: rgba(244, 244, 247, 0.1);
+		border-color: var(--primary-color);
+		box-shadow: none;
+
+		.kubio-style-preset-list__typography,
+		.kubio-style-preset-list__item__title {
+			color: var(--primary-color);
+		}
+	}
+
+	// the selected mark: the round badge in the theme color with a white check ( the check took the badge color );
+	// a stroke icon, so color, not fill
+	.kubio-style-preset-list__check svg {
+		color: #fff;
+	}
 }
+
 .kubio-style-preset-list__container {
 	padding-right: 0;
-
-	.kubio-style-preset-list__item {
-		border-color: rgb(69, 69, 69);
-
-		&__title {
-			color: var(--secondary-color);
-		}
-
-		&:hover,
-		&--active {
-			border-color: var(--primary-color);
-			background-color: rgba(244, 244, 247, 0.1);
-			.kubio-style-preset-list {
-				&__item {
-					&__title {
-						color: var(--primary-color);
-					}
-				}
-
-				&__check {
-					border-bottom-color: var(--primary-color);
-
-					svg {
-						fill: var(--wp-admin-theme-color);
-					}
-				}
-			}
-		}
-	}
 }
 
 .kubio-editor-ai-post-generate-interface__wizard__image-step {
 	.kubio-style-preset-list__item:not(#extra-1) {
 		padding: 0;
 		overflow: hidden;
+		// the check badge keeps its 8px inset: in the corner the rounded, clipped card cut it
 		img {
 			width: 100%;
-		}
-		.kubio-style-preset-list__check {
-			top: -4px;
 		}
 	}
 

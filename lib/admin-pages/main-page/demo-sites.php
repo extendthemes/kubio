@@ -1,8 +1,12 @@
 <?php
 
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\DemoSites\DemoSitesRepository;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 if ( ! current_user_can( 'edit_theme_options' ) ) {
 	?>
@@ -30,23 +34,23 @@ if ( ! current_user_can( 'edit_theme_options' ) ) {
 				<?php if ( empty( DemoSitesRepository::getDemos() ) ) : ?>
 						<h2><?php esc_html_e( 'Retrieving starter sites...', 'kubio' ); ?></h2>
 				<?php endif; ?>
-				<?php foreach ( DemoSitesRepository::getDemos() as $demo ) : ?>
+				<?php foreach ( DemoSitesRepository::getDemos() as $kubio_demo ) : ?>
 					<div class="<?php kubio_admin_page_component_class( 'template' ); ?>"
-						data-demo-site="<?php echo esc_attr( Arr::get( $demo, 'slug', '' ) ); ?>">
+						data-demo-site="<?php echo esc_attr( Arr::get( $kubio_demo, 'slug', '' ) ); ?>">
 
-						<?php if ( Arr::get( $demo, 'is_pro', '' ) && $kubio_demo_sites_display_pro_badge ) : ?>
+						<?php if ( Arr::get( $kubio_demo, 'is_pro', '' ) && $kubio_demo_sites_display_pro_badge ) : ?>
 						<div class="<?php kubio_admin_page_component_class( 'pro-badge' ); ?>">PRO</div>
 						<?php endif; ?>
 
 						<div class="<?php kubio_admin_page_component_class( 'template-image' ); ?>">
 							<?php // phpcs:disable ?>
-							<img src="<?php echo esc_url( Arr::get( $demo, 'thumb', kubio_url( '/static/admin-pages/' ) ) ); ?>"
+							<img src="<?php echo esc_url( Arr::get( $kubio_demo, 'thumb', kubio_url( '/static/admin-pages/' ) ) ); ?>"
 								 alt="image">
-							<?php if ( Arr::get( $demo, 'preview', 'null' ) ) : ?>
+							<?php if ( Arr::get( $kubio_demo, 'preview', 'null' ) ) : ?>
 								
 								<div class="<?php kubio_admin_page_component_class( 'template-image-overlay' ); ?>">
-									<a href="<?php echo esc_url( Arr::get( $demo, 'preview' ) ); ?>" target="_blank">
-										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!-- Font Awesome Pro 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license (Commercial License) --><path d="M572.52 241.4C518.29 135.59 410.93 64 288 64S57.68 135.64 3.48 241.41a32.35 32.35 0 0 0 0 29.19C57.71 376.41 165.07 448 288 448s230.32-71.64 284.52-177.41a32.35 32.35 0 0 0 0-29.19zM288 400a144 144 0 1 1 144-144 143.93 143.93 0 0 1-144 144zm0-240a95.31 95.31 0 0 0-25.31 3.79 47.85 47.85 0 0 1-66.9 66.9A95.78 95.78 0 1 0 288 160z"/></svg>
+									<a href="<?php echo esc_url( Arr::get( $kubio_demo, 'preview' ) ); ?>" target="_blank">
+										<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!-- Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) --><path d="M572.52 241.4C518.29 135.59 410.93 64 288 64S57.68 135.64 3.48 241.41a32.35 32.35 0 0 0 0 29.19C57.71 376.41 165.07 448 288 448s230.32-71.64 284.52-177.41a32.35 32.35 0 0 0 0-29.19zM288 400a144 144 0 1 1 144-144 143.93 143.93 0 0 1-144 144zm0-240a95.31 95.31 0 0 0-25.31 3.79 47.85 47.85 0 0 1-66.9 66.9A95.78 95.78 0 1 0 288 160z"/></svg>
 										<span><?php esc_html_e( 'Preview', 'kubio' ); ?></span>
 									</a>
 								</div>
@@ -56,17 +60,17 @@ if ( ! current_user_can( 'edit_theme_options' ) ) {
 
 						<div class="<?php kubio_admin_page_component_class( 'template-body' ); ?>">
 							<div class="<?php kubio_admin_page_component_class( 'template-title' ); ?>">
-								<?php echo esc_html( Arr::get( $demo, 'name', __( 'Untitled', 'kubio' ) ) ); ?>
+								<?php echo esc_html( Arr::get( $kubio_demo, 'name', __( 'Untitled', 'kubio' ) ) ); ?>
 							</div>
 
 							<div class="<?php kubio_admin_page_component_class( 'template-buttons' ); ?>">
 								<button class="button button-primary"
-										data-slug="<?php echo esc_attr( Arr::get( $demo, 'slug', '' ) ); ?>">
+										data-slug="<?php echo esc_attr( Arr::get( $kubio_demo, 'slug', '' ) ); ?>">
 									<?php esc_html_e( 'Import site', 'kubio' ); ?>
 								</button>
 
 
-								<a href="<?php echo esc_url( kubio_try_demo_url( Arr::get( $demo, 'slug', '' ) ) ); ?>" target="_blank"
+								<a href="<?php echo esc_url( kubio_try_demo_url( Arr::get( $kubio_demo, 'slug', '' ) ) ); ?>" target="_blank"
 									rel="nofollow"
 									class="button ">
 									<?php esc_html_e( 'Try Online', 'kubio' ); ?>
@@ -161,7 +165,7 @@ if ( ! current_user_can( 'edit_theme_options' ) ) {
 								class="<?php kubio_admin_page_component_class( 'template-installing-success-buttons', array( 'hidden' ) ); ?>">
 								<div class="kubio-admin-row">
 									<div class="kubio-admin-col">
-										<p><?php esc_html_e( 'Demo site imported sucessfuly', 'kubio' ); ?></p>
+										<p><?php esc_html_e( 'Demo site imported successfully', 'kubio' ); ?></p>
 									</div>
 									<div class="kubio-admin-col">
 

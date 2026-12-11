@@ -86,6 +86,7 @@ const getBlockBgImage = async ( {
 
 		prefetchVariationImages( imgVariants );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 };
@@ -120,6 +121,7 @@ const getBlockBgSlideshow = async ( { imageData, block, styledComponent } ) => {
 
 		prefetchVariationImages( imgVariants );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 };
@@ -147,6 +149,7 @@ const getImageBlock = async ( { imageData, heroBlock } ) => {
 
 		prefetchVariationImages( imgVariants );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 };

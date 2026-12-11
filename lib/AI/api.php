@@ -1,11 +1,15 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
 use Kubio\Flags;
 use Kubio\Ai\ShopContent;
 use Kubio\Ai\BlogContent;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_action(
 	'rest_api_init',
@@ -286,39 +290,12 @@ add_action(
 
 		register_rest_route(
 			$namespace,
-			'/commercial-flow',
-			array(
-				'methods'             => 'GET',
-				'callback'            => 'kubio_get_commercial_flow_settings',
-				'permission_callback' => function () {
-					return current_user_can( 'edit_theme_options' );
-				},
-			)
-		);
-
-
-
-		register_rest_route(
-			$namespace,
-			'/commercial-flow',
-			array(
-				'methods'             => 'POST',
-				'callback'            => 'kubio_store_commercial_flow_settings',
-				'permission_callback' => function () {
-					return current_user_can( 'edit_theme_options' );
-				},
-			)
-		);
-
-
-		register_rest_route(
-			$namespace,
 			'/ai/generate-blog-structure',
 			array(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_get_blog_structure',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -329,7 +306,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_get_blog_structure_and_articles',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -340,7 +317,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_get_category_articles',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -352,7 +329,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_save_articles_by_category',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -364,7 +341,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_get_translate_site_structure',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -377,7 +354,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_get_shop_structure',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -389,7 +366,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_check_shop_categories_exist',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -400,7 +377,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_get_category_products',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -412,7 +389,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_save_products_by_category',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -423,7 +400,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_save_products_categories',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -435,7 +412,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_check_pages_exist',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -447,11 +424,10 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_ai_check_categories_exist',
 				'permission_callback' => function () {
-					return  current_user_can( 'edit_theme_options' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
-
 	}
 );
 
@@ -470,21 +446,6 @@ function kubio_ai_get_general_settings() {
 
 function kubio_ai_store_general_settings( WP_REST_Request $request ) {
 	Flags::set( 'aiSettings', $request['settings'] );
-	return true;
-}
-
-function kubio_get_commercial_flow_settings() {
-	return (object) Flags::get( 'commercialFlowSettings', array() );
-}
-
-
-function kubio_store_commercial_flow_settings( WP_REST_Request $request ) {
-	Flags::set(
-		'commercialFlowSettings',
-		array(
-			'disabled' => $request->get_param( 'disabled' ),
-		)
-	);
 	return true;
 }
 
@@ -600,7 +561,7 @@ function kubio_ai_get_generated_data_stored_in_the_database( WP_REST_Request $re
 			'theme'                    => Arr::get( $request, 'theme', null ),
 			'importDesignIndex'        => Arr::get( $request, 'importDesignIndex', null ),
 			'colorSchemeAndTypography' => Arr::get( $request, 'colorSchemeAndTypography', null ),
-			'testing'				   => $with_tests
+			'testing'                  => $with_tests,
 		)
 	);
 }
@@ -971,8 +932,19 @@ function kubio_ai_check_pages_exist( WP_REST_Request $request ) {
 	if ( ! empty( $pages ) ) {
 		foreach ( $pages as $page ) {
 			// get wp post by title
-			// phpcs:disable WordPress.WP.DeprecatedFunctions.get_page_by_titleFound
-			$post = get_page_by_title( $page, OBJECT, 'page' );
+			$found = get_posts(
+				array(
+					'post_type'              => 'page',
+					'title'                  => $page,
+					'post_status'            => 'any',
+					'numberposts'            => 1,
+					'orderby'                => 'post_date ID',
+					'order'                  => 'ASC',
+					'update_post_term_cache' => false,
+					'update_post_meta_cache' => false,
+				)
+			);
+			$post  = $found ? $found[0] : null;
 
 			if ( $post ) {
 				$existing_pages[ $page ] = array(
@@ -1108,5 +1080,3 @@ function kubio_ai_save_products_categories( WP_REST_Request $request ) {
 		'content' => $posts,
 	);
 }
-
-

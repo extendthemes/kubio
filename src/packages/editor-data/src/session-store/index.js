@@ -1,48 +1,38 @@
 import {
+	EMPTY_ARRAY,
 	GLOBAL_SESSION_ID,
 	SESSION_STORE_KEY,
 	STORE_KEY,
 } from '@kubio/constants';
 import { useEffectAsync } from '@kubio/core-hooks';
 import { createHigherOrderComponent } from '@wordpress/compose';
+import { registerStore, useRegistry, useSelect } from '@wordpress/data';
 import {
-	registerStore,
-	select as globalSelect,
-	useDispatch,
-	useSelect,
-} from '@wordpress/data';
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
-import { get, isArray, isFunction, merge, noop, set } from 'lodash';
+import { get, isArray, isFunction, noop } from 'lodash';
 import isEqual from 'react-fast-compare';
-import { generate as generateId } from 'shortid';
 
 const defaultState = {};
 
-registerStore( SESSION_STORE_KEY, {
+const store = registerStore( SESSION_STORE_KEY, {
 	reducer: ( state = defaultState, { type, clientId, prop, value } ) => {
 		switch ( type ) {
 			case 'SET_PROP':
-				const dummyValue = 'kubio-dummy-value' + generateId();
-				const currentValue = get(
-					state,
-					`${ clientId }.${ prop }`,
-					dummyValue
-				);
-				if (
-					currentValue === dummyValue ||
-					! isEqual( currentValue, value )
-				) {
-					const newValue = set(
-						state,
-						`${ clientId }.${ prop }`,
-						value
-					);
-					return { ...merge( {}, state, newValue ) };
-				}
-
-				return state;
+				return {
+					...state,
+					[ clientId ]: {
+						...state[ clientId ],
+						[ prop ]: value,
+					},
+				};
 		}
 	},
 	actions: {
@@ -66,40 +56,66 @@ registerStore( SESSION_STORE_KEY, {
 	},
 } );
 
-const useSessionProp = ( clientId, prop, fallback = null ) => {
-	const value = useSelect(
-		( select ) =>
-			select( SESSION_STORE_KEY ).getProp( clientId, prop, fallback ),
-		[]
-	);
-	const { setProp: setSessionProp } = useDispatch( SESSION_STORE_KEY );
+const { subscribe } = store;
 
-	const result = useMemo( () => {
-		const setValue = ( nextValue ) => {
-			const currentValue = globalSelect( SESSION_STORE_KEY ).getProp(
-				clientId,
-				prop,
-				fallback
-			);
+const useSessionProp = ( clientId, prop, fallback = null ) => {
+	const registry = useRegistry();
+
+	const value = useSyncExternalStore(
+		subscribe,
+		() => {
+			return registry
+				.select( SESSION_STORE_KEY )
+				.getProp( clientId, prop, fallback );
+		},
+		[ clientId, fallback, prop ]
+	);
+
+	const setValue = useCallback(
+		( nextValue ) => {
+			const currentValue = registry
+				.select( SESSION_STORE_KEY )
+				.getProp( clientId, prop, fallback );
 
 			if ( isFunction( nextValue ) ) {
 				nextValue = nextValue( currentValue );
 			}
 
 			if ( ! isEqual( currentValue, nextValue ) ) {
+				const { setProp: setSessionProp } =
+					registry.dispatch( SESSION_STORE_KEY );
 				setSessionProp( clientId, prop, nextValue );
 			}
-		};
+		},
+		[ clientId, fallback, prop, registry ]
+	);
 
-		return [ value, setValue ];
-	}, [ clientId, fallback, prop, setSessionProp, value ] );
-
-	return result;
+	return [ value, setValue ];
 };
 
+// only the setter: no subscription to the value ( every block sets the blocks owner document: subscribed, all of them
+// rendered again when the first one set it )
 const useSetGlobalSessionProp = ( prop ) => {
-	const [ , setValue ] = useSessionProp( GLOBAL_SESSION_ID, prop );
-	return setValue;
+	const registry = useRegistry();
+
+	return useCallback(
+		( nextValue ) => {
+			const currentValue = registry
+				.select( SESSION_STORE_KEY )
+				.getProp( GLOBAL_SESSION_ID, prop, null );
+
+			if ( isFunction( nextValue ) ) {
+				nextValue = nextValue( currentValue );
+			}
+
+			if ( ! isEqual( currentValue, nextValue ) ) {
+				registry
+					.dispatch( SESSION_STORE_KEY )
+					.setProp( GLOBAL_SESSION_ID, prop, nextValue );
+			}
+		},
+		[ prop, registry ]
+	);
 };
 
 const useGetGlobalSessionProp = ( prop, fallback = null ) => {
@@ -128,17 +144,23 @@ const useEditorIsLoadedChanged = ( action = noop ) => {
 	const isReady = useGetGlobalSessionProp( 'ready', false );
 	const [ current, setCurrent ] = useState( null );
 
+	const actionRef = useRef( action );
+	actionRef.current = action;
+
 	useEffect( () => {
 		if ( current === null || isReady !== current ) {
 			setCurrent( current );
-			return action( isReady );
+			return actionRef.current( isReady );
 		}
-	}, [ isReady ] );
+	}, [ current, isReady ] );
 };
 
 const useOwnerDocumentChanged = ( action = noop ) => {
 	const ownerDocument = useBlocksOwnerDocument();
 	const currentDoc = useRef( null );
+
+	const actionRef = useRef( action );
+	actionRef.current = action;
 
 	useEffect( () => {
 		if (
@@ -146,38 +168,10 @@ const useOwnerDocumentChanged = ( action = noop ) => {
 			! ownerDocument.isSameNode( currentDoc.current )
 		) {
 			currentDoc.current = ownerDocument;
-			return action( ownerDocument );
+			return actionRef.current( ownerDocument );
 		}
 	}, [ ownerDocument ] );
 };
-
-const withSessionProps = () =>
-	createHigherOrderComponent(
-		( WrappedComponent ) => ( ownProps ) => {
-			const { clientId } = ownProps;
-			const { getProp } = useSelect(
-				( select ) => select( SESSION_STORE_KEY ),
-				[ clientId ]
-			);
-
-			const { setProp } = useDispatch( SESSION_STORE_KEY );
-
-			const sessionProps = {
-				getValue: ( prop, fallback ) =>
-					getProp( clientId, prop, fallback ),
-				setValue: ( prop, nextValue ) =>
-					setProp( clientId, prop, nextValue ),
-			};
-
-			return (
-				<WrappedComponent
-					{ ...ownProps }
-					sessionProps={ sessionProps }
-				/>
-			);
-		},
-		'withSessionProps'
-	);
 
 const withBlocksOwnerDocument = () =>
 	createHigherOrderComponent(
@@ -217,7 +211,7 @@ const useCurrentPageBodyClasses = () => {
 
 		setPagesClasses( {
 			...pagesClasses,
-			[ currentPagePath ]: [],
+			[ currentPagePath ]: EMPTY_ARRAY,
 		} );
 
 		window
@@ -236,7 +230,7 @@ const useCurrentPageBodyClasses = () => {
 	}, [ isEditorReady, currentPagePath, setPagesClasses, pagesClasses ] );
 
 	const classes = useMemo(
-		() => pagesClasses?.[ currentPagePath ] || [],
+		() => pagesClasses?.[ currentPagePath ] || EMPTY_ARRAY,
 		[ pagesClasses, currentPagePath ]
 	);
 
@@ -325,18 +319,17 @@ const useCurrentPageTitle = (
 };
 
 export {
-	useSessionProp,
-	SESSION_STORE_KEY,
 	GLOBAL_SESSION_ID,
-	withSessionProps,
-	useGlobalSessionProp,
+	SESSION_STORE_KEY,
 	useBlocksOwnerDocument,
-	withBlocksOwnerDocument,
-	useOwnerDocumentChanged,
 	useCurrentPageBodyClasses,
 	useCurrentPageTitle,
-	useSetGlobalSessionProp,
-	useGetGlobalSessionProp,
 	useEditorIsLoadedChanged,
+	useGetGlobalSessionProp,
+	useGlobalSessionProp,
+	useOwnerDocumentChanged,
+	useSessionProp,
+	useSetGlobalSessionProp,
 	useSetPageTitle,
+	withBlocksOwnerDocument,
 };

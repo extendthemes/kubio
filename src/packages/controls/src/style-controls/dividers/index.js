@@ -1,4 +1,4 @@
-import { Separator } from '@kubio/core';
+import { Separator, withComputedData } from '@kubio/core';
 import { separatorConfig } from '@kubio/style-manager';
 import { ToggleControl, Tooltip } from '@wordpress/components';
 import { useRef, useState } from '@wordpress/element';
@@ -9,12 +9,62 @@ import { RangeWithUnitControl, ToggleGroup } from '../../components';
 import ColorIndicatorPopover from '../../components/color/color-indicator-popover';
 import { PreviewBoxControl } from '../../components/preview-box-control';
 import { ControlNotice } from '../../notices';
-import { ProItem } from '@kubio/pro';
-import { withComputedData } from '@kubio/core';
+import { ProMoreOptions } from '@kubio/pro';
 
+// the shapes the picker offers in every build
+let pickerShapes = [ 'tilt', 'tilt-flipped' ];
+
+// the divider picker options; built here, not in @kubio/style-manager, which the styles worker loads
+// without the pro helpers
+const createTypeOptions = () => {
+	const options = [];
+	_.each( separatorConfig.separators, ( separator, key ) => {
+		if ( pickerShapes && ! pickerShapes.includes( key ) ) {
+			return;
+		}
+		const divider = {
+			label: separator.label || _.upperFirst( _.camelCase( key ) ),
+			value: key,
+			negative: false,
+		};
+
+		options.push( divider );
+		if ( separator.hasNegative ) {
+			options.push( { ...divider, negative: true } );
+		}
+	} );
+
+	return options;
+};
+
+const typeOptions = createTypeOptions();
+
+// the picker's options, plus the shape the block already has
+const getTypeOptions = ( type, negative ) => {
+	if (
+		! type ||
+		typeOptions.some(
+			( option ) =>
+				option.value === type && option.negative === !! negative
+		)
+	) {
+		return typeOptions;
+	}
+	const shape = separatorConfig.separators?.[ type ];
+	return [
+		...typeOptions,
+		{
+			label: shape?.label || _.upperFirst( _.camelCase( type ) ),
+			value: type,
+			negative: !! negative,
+		},
+	];
+};
+
+// top before bottom, like on the page; the bottom divider stays the one selected first
 const selectOptions = [
-	{ value: 'bottom', label: __( 'Bottom', 'kubio' ) },
 	{ value: 'top', label: __( 'Top', 'kubio' ) },
+	{ value: 'bottom', label: __( 'Bottom', 'kubio' ) },
 ];
 const heightOptionsByUnit = {
 	px: {
@@ -113,15 +163,13 @@ const SeparatorControl_ = ( props ) => {
 	const popupContent = (
 		<>
 			<PerfectScrollbar className={ 'kubio-divider-list' }>
-				{ separatorConfig.typeOptions.map( ( divider, index ) => {
+				{ getTypeOptions( type, negative ).map( ( divider, index ) => {
 					return (
 						<Tooltip
 							text={ divider.label }
 							key={ divider.value + '-' + index }
 						>
-							<ProItem
-								tag={ 'div' }
-								item={ divider }
+							<div
 								role={ 'button' }
 								tabIndex={ 0 }
 								key={ divider.value + divider?.negative }
@@ -134,9 +182,14 @@ const SeparatorControl_ = ( props ) => {
 								onClick={ () => {
 									onDividerChange( divider );
 								} }
-								urlArgs={ {
-									source: 'style-divider',
-									content: divider.value,
+								onKeyDown={ ( event ) => {
+									if (
+										event.key === 'Enter' ||
+										event.key === ' '
+									) {
+										event.preventDefault();
+										onDividerChange( divider );
+									}
 								} }
 							>
 								<Separator
@@ -148,11 +201,15 @@ const SeparatorControl_ = ( props ) => {
 									color={ dividerDefaultBgColor }
 									enabledByMedia={ { desktop: true } }
 								/>
-							</ProItem>
+							</div>
 						</Tooltip>
 					);
 				} ) }
 			</PerfectScrollbar>
+			<ProMoreOptions
+				label={ __( 'More dividers in PRO', 'kubio' ) }
+				urlArgs={ { source: 'style-divider', content: 'more' } }
+			/>
 		</>
 	);
 

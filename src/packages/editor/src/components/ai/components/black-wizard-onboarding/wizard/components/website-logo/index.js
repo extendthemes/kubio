@@ -1,24 +1,19 @@
 import { WizardControl } from '../wizard-control';
 import { __ } from '@wordpress/i18n';
-import { InputControl } from '@kubio/controls';
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useMemo, useState } from '@wordpress/element';
 import { uploadMedia } from '@wordpress/media-utils';
 
 import { FormFileUpload, Spinner, Icon } from '@wordpress/components';
-import { useSiteLogoImages } from '@kubio/global-data';
 import classnames from 'classnames';
 
 const WebsiteLogo = ( { ...props } ) => {
 	const [ showLogo, setShowLogo ] = useState( false );
 	return (
 		<div className="kubio-black-wizard-onboarding__logo__container">
+			{ /* eslint-disable-next-line jsx-a11y/anchor-is-valid -- a link-styled toggle, a <button> would need a style reset */ }
 			<a
+				role="button"
+				tabIndex={ 0 }
 				className={ classnames(
 					'kubio-black-wizard-onboarding__logo__toggler',
 					{
@@ -27,6 +22,12 @@ const WebsiteLogo = ( { ...props } ) => {
 					}
 				) }
 				onClick={ () => setShowLogo( ! showLogo ) }
+				onKeyDown={ ( event ) => {
+					if ( event.key === 'Enter' || event.key === ' ' ) {
+						event.preventDefault();
+						setShowLogo( ! showLogo );
+					}
+				} }
 			>
 				{ __( 'Add logo', 'kubio' ) }
 			</a>
@@ -97,24 +98,15 @@ const WebsiteLogoInner = ( {
 	};
 
 	const onFileChange = ( files, inputElement ) => {
-		// First call is with blob. Ignore it
-		if ( ! onFileChange?.calledOnce ) {
-			onFileChange.calledOnce = true;
-			return;
-		}
-
 		setFile( files[ 0 ] );
 		const websiteLogoValue = {
 			id: files[ 0 ].id,
 			url: files[ 0 ].url,
 		};
-		const id = files[ 0 ].id;
 		websiteLogo.onChange( websiteLogoValue );
 
 		inputElement.value = ''; // Reset input
 		setIsUploading( false );
-
-
 	};
 
 	const removeLogo = () => {

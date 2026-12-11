@@ -82,7 +82,6 @@ import { name as postAuthorAvatar } from './post-author-avatar/block.json';
 import { name as postAuthorName } from './post-author-name/block.json';
 import { name as postAuthorBio } from './post-author-bio/block.json';
 
-
 import { name as sliderName } from './slider/blocks/slider/block.json';
 
 import { name as sliderContentName } from './slider/blocks/slider-content/block.json';

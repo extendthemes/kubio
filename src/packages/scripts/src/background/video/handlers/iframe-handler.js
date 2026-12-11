@@ -3,6 +3,7 @@
  */
 
 import BaseHandler from './base-handler';
+import { safeMediaUrl } from './safe-url';
 
 export default class IframeHandler extends BaseHandler {
 	constructor( element, settings ) {
@@ -15,16 +16,16 @@ export default class IframeHandler extends BaseHandler {
 	}
 
 	ready() {
-		if ( this.settings.poster ) {
-			this.element.style.backgroundImage = `url("${ this.settings.poster }")`;
-		}
+		this.setPoster();
 
-		if ( ! this.settings.videoUrl ) {
+		const videoUrl = safeMediaUrl( this.settings.videoUrl );
+
+		if ( ! videoUrl ) {
 			return;
 		}
 
 		const iframe = document.createElement( 'iframe' );
-		iframe.src = this.settings.videoUrl;
+		iframe.src = videoUrl;
 		iframe.style.opacity = '0';
 
 		iframe.addEventListener( 'load', () => {

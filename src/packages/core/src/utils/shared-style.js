@@ -1,8 +1,8 @@
 import { select as globalSelect, useSelect } from '@wordpress/data';
 import { useMemo } from '@wordpress/element';
 import _ from 'lodash';
-import shortid from 'shortid';
 import { handleBlockStream } from '../common';
+import { generateId } from '@kubio/utils';
 
 const walkBlockTree = ( tree, callback, index = 0, parent = null ) => {
 	if ( _.isArray( tree ) ) {
@@ -123,7 +123,7 @@ const regenerateStyleRef = ( attributes ) => {
 		...attributes,
 		kubio: {
 			...attributes?.kubio,
-			styleRef: shortid.generate(),
+			styleRef: generateId(),
 		},
 	};
 };

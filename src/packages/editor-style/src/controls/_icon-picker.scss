@@ -1,0 +1,51 @@
+// the icon picker: light rounded tiles ( the white border is the gap between the virtualized cells ), the selected
+// icon uses the theme color, the icon libraries are rounded rows like the soft dropdown menus
+body.toplevel_page_kubio .iconsWrapper {
+	.icon-container {
+		border: 3px solid var(--kubio-soft-fill);
+		border-radius: calc(var(--kubio-soft-inner-radius) + 3px);
+		background-color: var(--kubio-soft-fill-hover);
+		background-clip: padding-box;
+
+		&:hover {
+			background-color: var(--kubio-soft-active);
+		}
+	}
+
+	#icons-list .icon-container.is-selected {
+		border: 3px solid var(--kubio-soft-fill);
+		background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+	}
+
+	.package-filter {
+		flex: 0 0 auto;
+		min-width: 180px;
+		border-left-color: var(--kubio-soft-line);
+		padding: 0 8px;
+
+		h3 {
+			margin: 16px 12px 8px;
+			color: $gray-700;
+			font-size: 11px;
+			font-weight: 500;
+		}
+
+		.package-filter-name {
+			white-space: nowrap;
+			margin: 2px 0;
+			padding: 6px 10px;
+			border: none;
+			border-radius: var(--kubio-soft-inner-radius);
+			color: $gray-900;
+
+			&:hover {
+				background-color: var(--kubio-soft-fill-hover);
+			}
+
+			&.is-selected {
+				border: none;
+				background-color: var(--kubio-soft-active);
+			}
+		}
+	}
+}

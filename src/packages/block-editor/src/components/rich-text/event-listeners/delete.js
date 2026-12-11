@@ -1,8 +1,10 @@
-/**
- * WordPress dependencies
- */
 import { DELETE, BACKSPACE } from '@wordpress/keycodes';
-import { isCollapsed, isEmpty } from '@wordpress/rich-text';
+import {
+	isCollapsed,
+	isEmpty,
+} from '@wordpress/rich-text';
+// kubio: from the compat module ( core's private APIs, or the 7.2 copies on WP 7.0 )
+import { subscribeOwnedListener } from '../../../kubio-compat/rich-text-private';
 
 export default ( props ) => ( element ) => {
 	function onKeyDown( event ) {
@@ -46,8 +48,5 @@ export default ( props ) => ( element ) => {
 		}
 	}
 
-	element.addEventListener( 'keydown', onKeyDown );
-	return () => {
-		element.removeEventListener( 'keydown', onKeyDown );
-	};
+	return subscribeOwnedListener( element, 'keydown', onKeyDown );
 };

@@ -1,5 +1,6 @@
 import { useDebounce } from '@kubio/core';
 import {
+	Fragment,
 	memo,
 	useCallback,
 	useMemo,
@@ -66,7 +67,8 @@ const SectionsList = memo( ( { list, onSelect } ) => {
 					loadMore={ onLoadMoreDebounce }
 					hasMore={ hasMore }
 					threshold={ 2000 }
-					loader={ <></> }
+					// a keyed loader: the scroller adds it to its children list ( "unique key" warning otherwise )
+					loader={ <Fragment key="loader" /> }
 				>
 					{ loadedItems.map( ( item, index ) => (
 						<SectionsListItem

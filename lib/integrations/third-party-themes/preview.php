@@ -3,7 +3,11 @@
 
 // function kubio_preview_third_pa
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_third_party_theme_preview_content( $content ) {
 	$autosaved_posts = kubio_get_current_changeset_data( 'autosaves', array() );
@@ -12,8 +16,9 @@ function kubio_third_party_theme_preview_content( $content ) {
 	foreach ( $autosaved_posts as $map ) {
 		if ( Arr::get( $map, 'parent' ) === $post_id ) {
 			$autosaved = get_post( Arr::get( $map, 'id' ) );
-			if ( ! is_wp_error( $autosaved ) ) {
-				$content = $autosaved->post_content;
+			if ( $autosaved && ! is_wp_error( $autosaved ) ) {
+				// the same filter WordPress applies when the content is saved by a user without unfiltered_html
+				$content = current_user_can( 'unfiltered_html' ) ? $autosaved->post_content : wp_kses_post( $autosaved->post_content );
 			}
 			break;
 		}

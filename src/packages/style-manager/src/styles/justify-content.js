@@ -1,7 +1,7 @@
 import { createGroup } from '../utils';
 const defaultValue = '';
 
-const justifyContent = function ( style = {}, value ) {
+const justifyContent = function ( style, value ) {
 	if ( value === 'right' ) {
 		value = 'flex-end';
 	}

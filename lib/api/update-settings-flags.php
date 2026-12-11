@@ -2,6 +2,10 @@
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_api_update_ui_version( WP_REST_Request $request ) {
 	$next_version       = intval( $request['version'] );
 	$available_versions = array( 1, 2 );

@@ -1,6 +1,5 @@
 import { BaseMeta } from '../base-meta';
 import { useMemo } from '@wordpress/element';
-import _ from 'lodash';
 
 import moment from 'moment';
 

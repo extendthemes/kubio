@@ -1,11 +1,15 @@
 import { addFilter } from '@wordpress/hooks';
 import _ from 'lodash';
 
+// runs when the pattern content is first used, the content is computed lazily
 addFilter(
-	'kubio.firebasePatterns.beforeRegisterPattern',
+	'kubio.firebasePatterns.patternContent',
 	'kubioMetadata',
-	( pattern ) => {
-		const content = pattern.content;
+	( content, pattern ) => {
+		if ( ! content ) {
+			return content;
+		}
+
 		const category = pattern.categories[ 0 ] || '';
 		const attributes = content[ 1 ] || [];
 		const kubioMetadataPath = 'kubioAI.meta';
@@ -31,6 +35,6 @@ addFilter(
 		//cleanup old place where category was saved. Because multiple sections were saved with this
 		_.unset( attributes, `kubio.props.aiData.category` );
 
-		return pattern;
+		return content;
 	}
 );

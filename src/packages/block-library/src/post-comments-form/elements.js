@@ -55,6 +55,7 @@ const elementsByName = {
 		},
 	},
 	[ ElementsEnum.COMMENT_FORM_INPUTS ]: {
+		// translators: a style element of the comment form: the input fields ( name, email, website ), form inputs, not electrical inputs
 		label: __( 'Inputs', 'kubio' ),
 		supports: {
 			styles: [
@@ -91,6 +92,7 @@ const elementsByName = {
 		},
 	},
 	[ ElementsEnum.COMMENT_FORM_NOTES ]: {
+		// translators: a style element of the comment form: the notes ( the intro and help texts ) shown around the form, e.g. "Your email address will not be published"
 		label: __( 'Notes', 'kubio' ),
 		supports: {
 			styles: [

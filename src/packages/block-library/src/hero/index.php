@@ -4,6 +4,10 @@ namespace Kubio\Blocks;
 
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class HeroBlock extends SectionBlock {
 	const INLINE_SCRIPT = 'inlineScript';
 

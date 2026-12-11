@@ -17,13 +17,13 @@ import {
 import { __ } from '@wordpress/i18n';
 import { find, flatten, isArray, isUndefined, merge, noop, omit } from 'lodash';
 import isEqual from 'react-fast-compare';
-import { generate } from 'shortid';
 import { gutentagMenuEntity, MENU_ITEM_BLOCK } from './const';
+import { generateId } from '@kubio/utils';
 
 const menuEntity = {};
 
-const initialChangeUID = generate();
-let loadMenuLocationUID = generate();
+const initialChangeUID = generateId();
+let loadMenuLocationUID = generateId();
 
 const getEntity = () => {
 	if ( ! menuEntity.context ) {
@@ -136,7 +136,9 @@ export function useEntityProp( prop, _id, fields = {} ) {
 			const newContent = {
 				...content,
 				[ prop ]: newValue,
-				lastReloadUID: forceReload ? generate() : content.lastReloadUID,
+				lastReloadUID: forceReload
+					? generateId()
+					: content.lastReloadUID,
 			};
 
 			// check if the items are equal desipite their order
@@ -159,7 +161,7 @@ export function useEntityProp( prop, _id, fields = {} ) {
 				id,
 				{
 					data: JSON.stringify( newContent ),
-					lastChange: generate(),
+					lastChange: generateId(),
 				}
 			);
 		},
@@ -299,7 +301,7 @@ const createPrimaryMenu = async ( menuName = __( 'Main menu', 'kubio' ) ) => {
 				id,
 			},
 		} );
-		loadMenuLocationUID = generate();
+		loadMenuLocationUID = generateId();
 		await storeSelect( 'core' ).getMenuLocations( {
 			_: loadMenuLocationUID,
 		} );

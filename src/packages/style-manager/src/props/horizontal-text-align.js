@@ -1,5 +1,3 @@
-const defaultValue = 'left';
-
 const HorizontalTextAlignValues = {
 	LEFT: 'left',
 	CENTER: 'center',

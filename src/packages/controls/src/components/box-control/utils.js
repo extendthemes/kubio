@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { isEmpty } from 'lodash';
+import { get, isEmpty } from 'lodash';
 import isEqual from 'react-fast-compare';
 
 export const LABELS = {
@@ -8,6 +8,10 @@ export const LABELS = {
 	bottom: __( 'Bottom', 'kubio' ),
 	left: __( 'Left', 'kubio' ),
 	right: __( 'Right', 'kubio' ),
+	topLeft: __( 'Top left', 'kubio' ),
+	topRight: __( 'Top right', 'kubio' ),
+	bottomLeft: __( 'Bottom left', 'kubio' ),
+	bottomRight: __( 'Bottom right', 'kubio' ),
 	mixed: __( 'Mixed', 'kubio' ),
 };
 
@@ -26,30 +30,12 @@ export const DEFAULT_VISUALIZER_VALUES = {
 };
 
 /**
- * Gets an items with the most occurance within an array
- * https://stackoverflow.com/a/20762713
- *
- * @param {Array<any>} arr Array of items to check.
- * @return {any} The item with the most occurances.
- */
-function mode( arr ) {
-	return arr
-		.sort(
-			( a, b ) =>
-				arr.filter( ( v ) => v === a ).length -
-				arr.filter( ( v ) => v === b ).length
-		)
-		.pop();
-}
-
-/**
  * Gets the 'all' input value and unit from values data.
  *
  * @param {Object} values Box values.
- * @param {Object} units  Supported units for the box values.
  * @return {string} A value + unit for the 'all' input.
  */
-export function getAllValue( values = {}, units ) {
+export function getAllValue( values = {} ) {
 	// if (
 	// 	values &&
 	// 	Object.keys(values).length === 0 &&
@@ -62,8 +48,8 @@ export function getAllValue( values = {}, units ) {
 	}
 
 	const parsedValues = Object.values( values ).map( ( parsedValue ) => {
-		const value = _.get( parsedValue, 'value' );
-		const unit = _.get( parsedValue, 'unit' );
+		const value = get( parsedValue, 'value' );
+		const unit = get( parsedValue, 'unit' );
 		return [ value, unit ];
 	} );
 

@@ -1,4 +1,4 @@
-import { useUndoTrapDispatch } from '@kubio/core';
+import { useRegistry } from '@wordpress/data';
 import { useCallback, useMemo, useRef } from '@wordpress/element';
 import { get } from 'lodash';
 import { ColumnElementsEnum } from './elements';
@@ -29,9 +29,11 @@ const updateResizedWithValue = ( dataHelper, nextWidth, parent ) => {
 			columnWidthOptions
 		);
 	} else {
-		const parentWidth = parent
-			.closest( '[data-kubio="kubio/row"]' )
-			.getBoundingClientRect().width;
+		// the width the resize handle measured against ( the column's parent ): the row's own box can be wider ( its
+		// gutters ), the % then came out smaller than what was dragged
+		const parentWidth = (
+			parent.parentElement || parent.closest( '[data-kubio="kubio/row"]' )
+		).getBoundingClientRect().width;
 
 		const nextValue = 100 * ( parseFloat( nextWidth ) / parentWidth );
 
@@ -54,7 +56,7 @@ const updateResizedWithValue = ( dataHelper, nextWidth, parent ) => {
 const useOnResizeChange = ( dataHelper ) => {
 	const dataHelperRef = useRef();
 	const containerRef = useRef();
-	const applyUndoTrap = useUndoTrapDispatch();
+	const registry = useRegistry();
 
 	const currentWidth = dataHelper.getStyle(
 		'columnWidth',
@@ -84,7 +86,8 @@ const useOnResizeChange = ( dataHelper ) => {
 			}
 		}
 
-		applyUndoTrap( () => {
+		// one undo step for both columns ( the undo manager was switched off for it before: the resize had no undo )
+		registry.batch( () => {
 			updateResizedWithValue( currentHelper, current, container );
 			if ( siblingHelper ) {
 				updateResizedWithValue(

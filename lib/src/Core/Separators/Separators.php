@@ -6,6 +6,10 @@ use Kubio\Config;
 use Kubio\Core\Element;
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Separators extends Element {
 	function __construct( $tag_name, $props, $children, $block ) {
 		parent::__construct( Element::FRAGMENT, $props, $children, $block );

@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_register_menus_locations() {
 	$current_locations = array_keys( get_registered_nav_menus() );
 

@@ -1,7 +1,4 @@
-@import "sections-list/style";
-@import "advanced-block-inspector/style";
 @import "areas/style";
-@import "settings-header/style";
 
 // $kubio-sidebar-transition: all 0.3s;
 $kubio-sidebar-transition: none;
@@ -10,10 +7,6 @@ $kubio-sidebar-transition: none;
 	width: $sidebar-width;
 	transition: $kubio-sidebar-transition;
 
-	&-hidden {
-		margin-right: -($sidebar-width + 30);
-	}
-
 	.kubio-subsidebar-title {
 		font-weight: 600;
 		color: $ui-menu-item;
@@ -21,13 +14,13 @@ $kubio-sidebar-transition: none;
 		padding-right: 2px;
 		padding-left: 12px;
 
-		> button {
+		>button {
 			display: flex;
 			width: 100%;
 			text-align: left;
 
-			> span,
-			> strong {
+			>span,
+			>strong {
 				flex-grow: 1;
 				font-size: 14px;
 			}
@@ -41,56 +34,15 @@ $kubio-sidebar-transition: none;
 		}
 	}
 
-	.kubio-sidebar-header-block {
-		> div:nth-child(2) {
-			margin-bottom: 0;
-			border-bottom: none;
-		}
-
-		.components-panel__header.interface-complementary-area-header {
-			border-bottom: 1px solid #e2e4e7;
-			align-self: flex-start;
-			width: 100%;
-		}
-	}
-
-	.kubio-sidebar-header--has-back {
-		margin-left: -16px;
-		display: flex;
-		flex-direction: row;
-		align-items: center !important;
-		padding: 0 2px;
-	}
-
-	//on safari the panels gets stuck
-	&[data-sidebar-name="kubio/edit-site/sidebar/document/style-presets"] {
-		.interface-complementary-area {
-			&.components-animate__slide-in {
-				transform: translateX(0%);
-			}
-		}
-	}
-	.interface-complementary-area {
-		background-color: $interface-colors-gray;
-
-		@include break-medium() {
-			width: auto;
-		}
-
-		.kubio-sidebar-header.accordion-section-title {
-			cursor: default;
-		}
-	}
-
 	.interface-complementary-area-header {
 		height: auto;
-		border-bottom: 4px solid #007cba;
+		border-bottom: 4px solid var(--wp-admin-theme-color);
 		display: flex;
 
 		justify-content: space-between;
 
 		&.kubio-subsidebar-title {
-			> .components-button {
+			>.components-button {
 				padding: 0px 0;
 			}
 		}
@@ -109,80 +61,44 @@ $kubio-sidebar-transition: none;
 		justify-content: center;
 	}
 
-	.kubio-subsidebar-container + .kubio-subsidebar-container {
-		margin-top: 8px;
-	}
-
 	.kubio-subsidebar-container {
-		margin-top: 8px;
+		margin-top: 0px;
 	}
 
-	.kubio-sidebar-header {
-		display: flex;
-		align-items: flex-start;
+	.kubio-subsidebar-container+.kubio-subsidebar-container {
+		margin-top: 8px;
 	}
 
 	.components-panel {
 		border: none;
 	}
 
-	.interface-complementary-area-header
-		.kubio-sidebar-header
-		+ .components-button.has-icon {
-		display: none;
-	}
-
-	> .components-panel {
+	>.components-panel {
 		border-left: 0;
 		border-right: 0;
 		margin-bottom: -1px;
 		margin-top: -1px;
 
-		> .components-panel__header {
+		>.components-panel__header {
 			background: $gray-200;
 		}
 	}
 
-	.block-editor-block-inspector__card {
-		margin: 0;
-	}
-
 	.kubio-advanced-block-inspector {
 		--tabs-height: 64px;
+
 		// padding-top: var(--tabs-height);
+		// the tabs look ( a filled pill ) is in the soft panels
 		.kubio-inspector-tabs {
 			height: var(--tabs-height);
 			display: flex;
 			align-items: stretch;
-			border-bottom: 1px solid $interface-colors-light-gray-border;
-			border-left: 0;
-			border-right: 0;
-			top: 71px;
-			position: sticky;
 			z-index: 100;
-			width: 100%;
 
+			// !important: the core tabs set their height with !important
 			.components-tab-panel__tabs-item {
-				height: 64px;
-				justify-content: center;
-				flex: 1 0 33.33%;
-				box-shadow: unset;
-				border: 1px solid transparent;
-				border-bottom: 3px solid transparent;
 				height: auto !important;
-
-				&.is-active {
-					background-color: rgba(0, 124, 186, 0.1);
-					color: $theme-controls-primary-color;
-					border: 1px solid $theme-controls-primary-color;
-					border-bottom: 3px solid $theme-controls-primary-color;
-					box-shadow: unset;
-
-					&:focus {
-						box-shadow: unset;
-						border-bottom: 3px solid $theme-controls-primary-color;
-					}
-				}
+				justify-content: center;
 			}
 		}
 
@@ -196,26 +112,6 @@ $kubio-sidebar-transition: none;
 		height: 15px;
 		padding-right: 0;
 		cursor: move;
-	}
-
-	.kubio-sidebar-header-back-button {
-		margin-right: 16px;
-		width: 60px;
-		height: 70px;
-		display: flex;
-		justify-content: center;
-		align-items: center;
-		background-color: $ui-light-gray;
-
-		span.dashicons-arrow-left-alt {
-			color: #727272;
-			font-size: 14px;
-			line-height: 1.4;
-
-			&:hover {
-				color: #1e1e1e;
-			}
-		}
 	}
 
 	.kubio-advanced-block-inspector {
@@ -236,13 +132,6 @@ $kubio-sidebar-transition: none;
 		flex-grow: 0;
 	}
 
-	.interface-complementary-area.kubio-sidebar-header-block {
-		display: flex;
-		flex-direction: column;
-		// overflow: hidden;
-		// height: 100%;
-	}
-
 	.components-panel {
 		flex-grow: 1;
 		flex-direction: column;
@@ -250,40 +139,9 @@ $kubio-sidebar-transition: none;
 		background: #f1f2f4;
 	}
 
-	.components-panel > div {
+	.components-panel>div {
 		&:not(.kubio-subsidebar-container) {
 			height: 100%;
-		}
-	}
-
-	.kubio-subsidebar-content {
-		.components-panel {
-			//margin-top: 10px;
-			> div {
-				height: auto;
-				margin-top: 8px;
-			}
-
-			> .components-panel__body:last-child {
-				border-bottom: 1px solid #dddddd;
-			}
-		}
-	}
-
-	.page-section-item.kubio-list-item-is-sorting .input-container {
-		width: 220px;
-	}
-
-	.kubio-multiple-selection {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		p {
-			font-size: 1.25em;
-			opacity: 0.7;
-			max-width: 80%;
-			text-align: center;
 		}
 	}
 
@@ -314,15 +172,6 @@ $kubio-sidebar-transition: none;
 	}
 }
 
-.kubio-secondary-sidebar {
-	transition: $kubio-sidebar-transition;
-	border-right: 1px solid #dddddd;
-	height: 100%;
-
-	&-hidden {
-		margin-left: -($sidebar-width + 30);
-	}
-}
 .components-panel__header.interface-complementary-area-header {
 	border-top: none;
 
@@ -345,6 +194,20 @@ $kubio-sidebar-transition: none;
 	margin-top: 0 !important;
 }
 
+// the menu name popover of Site settings > Menus: room around the field and the button
+.kubio-create-menu-name-popover .components-popover__content {
+	width: 260px;
+	padding: 16px;
+
+	.components-base-control {
+		margin-bottom: 0;
+	}
+
+	.components-base-control + .components-base-control {
+		margin-top: 12px;
+	}
+}
+
 // default blocks color picker
 
 .kubio-sidebar {
@@ -352,4 +215,28 @@ $kubio-sidebar-transition: none;
 		width: 100%;
 		display: block !important;
 	}
+}
+
+// Settings > AI Settings, Editor Settings: the toggles, the notices and the buttons in one column, 12px apart
+.kubio-ai-settings,
+.kubio-editor-settings {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+
+	> .components-base-control.components-base-control,
+	> .components-button.components-button {
+		margin: 0;
+	}
+
+	// between the groups ( a setting and its note ): the column gap is the space around it
+	.kubio-separator-line {
+		margin-top: 4px;
+		margin-bottom: 4px;
+	}
+}
+
+.kubio-ai-settings__button.components-button,
+.kubio-editor-settings__button.components-button {
+	justify-content: center;
 }

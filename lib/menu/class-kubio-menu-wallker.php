@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Kubio_Nav_Menu_Walker extends \Walker_Nav_Menu {
 
 	/**
@@ -178,6 +182,7 @@ class Kubio_Nav_Menu_Walker extends \Walker_Nav_Menu {
 		}
 
 		/** This filter is documented in wp-includes/post-template.php */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, as the core nav walker applies it
 		$title = apply_filters( 'the_title', $menu_item->title, $menu_item->ID );
 
 		$item_output  = $args->before;

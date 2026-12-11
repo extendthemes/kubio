@@ -19,7 +19,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Menu Items', 'kubio' ),
 	parent: [ NamesOfBlocks.DROPDOWN_MENU, NamesOfBlocks.ACCORDION_MENU ],
 	icon: BlockIcons.MenuItem,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -1,7 +1,7 @@
 ( function ( $, Colibri ) {
 	const className = 'offcanvas';
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = 'offcanvas';
 		this.defaults = {
 			target: null, // selector

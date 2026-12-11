@@ -39,7 +39,7 @@
 	border-radius: 30px;
 	overflow: hidden;
 	@include transparent-bg-grid;
-	border: 1px solid #cccccc;
+	border: 1px solid $gray-400;
 	position: relative;
 
 	.kubio-color-popover-indicator-preview {
@@ -55,8 +55,8 @@
 
 .kubio-color-popover {
 	// z-index: 10000000; // this breaks other areas where the class is used
+	// a KubioPopover ( size small ): the width and the padding come from it
 	.components-popover__content {
-		padding: 10px;
 		overflow-x: hidden !important;
 		overflow-y: auto !important;
 
@@ -68,7 +68,7 @@
 	.kubio-color-popover-additional-button.components-button {
 		font-weight: 500;
 		text-decoration: underline;
-		color: #007cba;
+		color: var(--wp-admin-theme-color);
 		text-transform: uppercase;
 		font-size: 11px;
 	}
@@ -103,6 +103,25 @@
 	flex-wrap: nowrap;
 	margin-top: 10px;
 
+	// the scheme colors spread over the full row ( wp 7.1 wraps them in an option group )
+	.components-circular-option-picker {
+		width: 100%;
+		min-width: 0;
+	}
+
+	.components-circular-option-picker .components-circular-option-picker__swatches {
+		display: block;
+	}
+
+	// rows of 6 spread over the full row, more colors wrap under them ( 62522 )
+	.components-circular-option-picker .components-circular-option-picker__swatches .components-circular-option-picker__option-group {
+		display: grid;
+		grid-template-columns: repeat(6, auto);
+		justify-content: space-between;
+		gap: 8px 4px;
+		width: 100%;
+	}
+
 	.components-circular-option-picker__option.components-button:focus:after {
 		box-shadow: inset 0 0 0 14px;
 	}
@@ -110,6 +129,39 @@
 
 .kubio-color-palette-wrapper {
 	.components-base-control__field {
+		margin-bottom: 0;
+	}
+}
+
+// the color popover as tall as the window lets it ( core's resize sets the popover's max-height ): its content
+// scrolls, as a toolbar popover's ( KubioPopup keeps the popover itself from scrolling )
+.kubio-color-popover {
+	.components-popover__content > div {
+		max-height: inherit;
+	}
+
+	.kubio-popover__content {
+		max-height: inherit;
+		overflow-x: hidden;
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+}
+
+// the background tokens' row (Surface, Subtle surface) under the palette
+.kubio-color-palette-backgrounds {
+	display: flex;
+	flex-direction: column;
+	// its label as far from its swatches as the palette's label from the palette ( a gap: in a toolbar popover the
+	// labels' margins are reset )
+	gap: 10px;
+	margin-top: 12px;
+
+	.components-base-control__label {
+		margin: 0;
+	}
+
+	.components-circular-option-picker {
 		margin-bottom: 0;
 	}
 }
@@ -150,7 +202,7 @@
 
 .kubio-color-picker-control {
 	.alpha-picker {
-		border: 1px solid #cccccc;
+		border: 1px solid $gray-400;
 		height: 8px !important;
 		max-width: 100%;
 
@@ -189,7 +241,7 @@
 
 				input {
 					color: #454545 !important;
-					border: 1px solid #cccccc;
+					border: 1px solid $gray-400;
 					padding: 2px;
 					font-size: inherit !important;
 				}
@@ -258,8 +310,8 @@
 		}
 
 		input[type="number"] {
-			border: 1px solid #ccc;
-			border-radius: 2px;
+			border: 1px solid var(--kubio-control-border-color, #{$gray-400});
+			border-radius: var(--kubio-control-radius, #{$radius-small});
 		}
 	}
 
@@ -290,4 +342,104 @@
 
 .components-color-picker__inputs-wrapper {
 	min-width: 0;
+}
+
+// the color picker with the palette fills its popover ( a KubioPopover sets the width ), the same in every popover
+// that shows it ( the sidebar color popover, the toolbar text color… ): the scheme colors and the shades each span the
+// full row ( wp 7.1 wraps the swatches in an option group; nested selectors win over the swatches grid of the circular
+// option picker and the core group )
+.kubio-color-picker-with-palette {
+	box-sizing: border-box;
+	width: 100%;
+
+	// the button ( a gradient stop's remove ): small, on its own row before the color scheme, at the end
+	.kubio-color-picker-with-palette__button.components-button {
+		display: flex;
+		margin: 0 0 4px auto;
+		width: 24px;
+		min-width: 24px;
+		height: 24px;
+		padding: 0;
+		justify-content: center;
+
+		svg {
+			width: 18px;
+			height: 18px;
+		}
+	}
+
+	// the opacity under the palette ( for any color ), the palette's gap above it
+	.kubio-color-picker-control--opacity {
+		margin-top: 12px;
+	}
+
+	// the custom color folded under the palette ( FoldSection ), a gap above its line; no line under it at the
+	// picker's end ( the popover's edge )
+	.kubio-color-picker-custom-fold {
+		margin-top: 12px;
+
+		// the header's hover runs edge to edge, across the popover's padding
+		.kubio-fold-section__header {
+			width: calc(100% + 2 * var(--kubio-fold-section-bleed, 0px));
+			margin-right: calc(-1 * var(--kubio-fold-section-bleed, 0px));
+			margin-left: calc(-1 * var(--kubio-fold-section-bleed, 0px));
+			padding-right: var(--kubio-fold-section-bleed, 0px);
+			padding-left: var(--kubio-fold-section-bleed, 0px);
+
+			&:hover {
+				background: var(--kubio-soft-fill-hover, #{$gray-100});
+			}
+		}
+
+		&:last-child {
+			border-bottom: 0;
+
+			// folded at the picker's end: the header sits on the popover's edge, no padding under it
+			&:not(.is-open) {
+				margin-bottom: calc(-1 * var(--kubio-popover-padding, 0px));
+			}
+		}
+	}
+
+	// the custom color in the folded section's tag, before its value
+	.kubio-color-picker-custom-fold__swatch {
+		display: inline-block;
+		width: 10px;
+		height: 10px;
+		margin-right: 4px;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+		vertical-align: -1px;
+	}
+
+	.kubio-color-palette-picker,
+	.kubio-color-palette-variants-picker {
+		.components-circular-option-picker {
+			flex: 1 1 auto;
+			width: 100%;
+			min-width: 0;
+		}
+
+		.components-circular-option-picker .components-circular-option-picker__swatches {
+			display: block;
+		}
+	}
+
+	.kubio-color-palette-picker .components-circular-option-picker .components-circular-option-picker__swatches .components-circular-option-picker__option-group {
+		// rows of 6: the scheme colors with core's 12px gap fill the 228px content exactly, a pixel less wrapped the last
+		// one. A small gap and space between spread them the same way and leave room; a scheme with more colors wraps
+		// them in rows of 6 under the same columns, not squeezed on one row ( 62522 )
+		display: grid;
+		grid-template-columns: repeat(6, auto);
+		justify-content: space-between;
+		gap: 8px 4px;
+		width: 100%;
+	}
+
+	.kubio-color-palette-variants-picker .components-circular-option-picker .components-circular-option-picker__swatches .components-circular-option-picker__option-group {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 6px;
+		width: 100%;
+	}
 }

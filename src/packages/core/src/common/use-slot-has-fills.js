@@ -1,5 +1,7 @@
 import {
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalUseSlot as useSlot,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalUseSlotFills as useSlotFills,
 } from '@wordpress/components';
 import { isFunction } from 'lodash';

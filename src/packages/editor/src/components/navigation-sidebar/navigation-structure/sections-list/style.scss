@@ -1,0 +1,445 @@
+.kubio-sidebar {
+	.section-icon-container svg,
+	.kubio-section-list-item button.has-icon svg {
+		height: 20px;
+	}
+
+	label.components-input-control__label,
+	.components-base-control__label {
+		text-transform: none !important;
+		font-weight: normal !important;
+		font-size: 13px !important;
+	}
+
+	.section-icon-container {
+		margin: 5px;
+
+		svg {
+			height: 20px;
+			width: 20px;
+		}
+	}
+
+	.section-icon-container:hover {
+		color: $theme-controls-primary-color;
+	}
+
+	.section-list-header-buttons-holder {
+		display: flex;
+
+		>button {
+			margin: 13px 5px 10px 10px;
+			width: 20px !important;
+			height: 20px !important;
+			min-width: unset;
+			padding: 0px !important;
+		}
+	}
+
+	.kubio-interface {
+		// background-color: $interface-colors-gray;
+		padding: 0;
+		//TODO: Remove this after fixing
+		overflow: hidden;
+	}
+
+	.input-name {
+		display: flex;
+		align-items: center;
+		font-size: 12px;
+		width: 100%;
+		background: transparent;
+		border-bottom: 1px solid transparent;
+		border: none !important;
+		border-color: transparent !important;
+		padding: 0;
+		color: $theme-descriptive-text;
+		text-overflow: ellipsis;
+		line-height: 2;
+		min-height: 30px;
+
+		&:focus {
+			outline: none;
+			border-color: $theme-controls-primary-color;
+		}
+
+		&.input-id {
+			margin-left: 5px;
+		}
+	}
+
+	.kubio-section-list-item button {
+		padding: 0px !important;
+		margin-right: 0px;
+		width: 20px !important;
+		min-width: unset;
+
+		&:last-of-type {
+			margin-left: 6px;
+			margin-right: 0px;
+		}
+	}
+
+	.kubio-subsidebar-container {
+		border-left: 3px solid transparent;
+		border-bottom: 1px solid #e2e4e7;
+		background-color: #ffffff;
+
+		&:hover {
+			border-left: 3px solid $layout-color;
+
+			.section-icon-container {
+				//background-color: #d2d1d1;
+				color: $theme-controls-primary-color;
+			}
+
+			.kubio-subsidebar-title {
+				color: $layout-color;
+			}
+		}
+
+		.interface-complementary-area-header {
+			border-bottom: unset !important;
+		}
+	}
+
+	.h-control-notice {
+		.h-control-notice__content {
+			color: #454545;
+			font-weight: 400;
+		}
+	}
+
+	//.kubio-subsidebar-block {
+	//	background-color: red;
+	//}
+
+	.draggable-item {
+		margin-right: 10px;
+		width: 15px;
+		height: 15px;
+		padding-right: 0;
+		cursor: move;
+	}
+
+	.icon-close {
+		display: none;
+	}
+
+	.icon-close {
+		color: $theme-controls-red;
+	}
+
+	.page-section-item:hover,
+	.page-section-item.hovered {
+		border: solid 1px $theme-controls-primary-color;
+
+		.icon-close {
+			display: inline-flex;
+		}
+
+		.icon-settings {
+			color: $theme-controls-primary-color;
+			width: 13px;
+			height: 24px;
+		}
+	}
+
+	.kubio-section-list-item {
+		//After Update
+		box-sizing: border-box;
+
+		padding-top: 12px;
+		padding-bottom: 13px;
+		padding-left: 10px;
+		padding-right: 10px;
+
+		background-color: white;
+		height: 40px;
+		display: flex;
+		flex-wrap: nowrap;
+		flex-direction: row;
+		justify-content: flex-start;
+		align-items: center;
+
+		.input-drag-text {
+			display: flex;
+			align-items: center;
+			position: relative;
+
+			input:not(#extra-1) {
+				position: absolute;
+				left: 0;
+				top: 0;
+				width: 100%;
+			}
+
+			&__size {
+				visibility: hidden;
+				height: 30px;
+				padding-right: 10px;
+			}
+		}
+
+		//drag icon
+		>*:first-child {
+			flex: 0 0 auto;
+		}
+
+		.input-container {
+			flex: 0 0 auto;
+			max-width: 55%;
+
+			>div {
+				margin-bottom: 3px;
+
+				&:last-child {
+					margin-bottom: 0px;
+				}
+			}
+		}
+
+		.page-section-item__select-area {
+			flex: 1;
+			cursor: pointer;
+			padding: 20px 0;
+			margin: -20px 0;
+		}
+
+		//setting buttons
+		>*:last-child {
+			flex: 0 0 auto;
+			display: flex;
+			justify-content: flex-end;
+		}
+	}
+
+	.kubio-section-list-item.list-item-full-height {
+		height: 100%;
+
+		.input-name {
+			box-shadow: 0px 0px 0px 0px;
+			min-height: auto;
+			border-radius: 0px;
+			border: 0px;
+			border-bottom: 1px solid #454545 !important;
+			padding: 2px 3px;
+
+			&:active,
+			&:focus {
+				border-radius: 4px;
+				border: 1px solid #0b8fbf !important;
+			}
+		}
+	}
+
+	.kubio-section-list-item:hover,
+	.kubio-section-list-item.hovered {
+		background: $theme-controls-primary-color-background;
+	}
+
+	.page-section-item {
+		border-radius: 2px;
+		width: calc(100% - 24px);
+		border: 1px solid #cccccc;
+		display: block;
+
+		* {
+			user-select: none;
+		}
+
+		img.kubio-block-preview {
+			max-width: 100%;
+		}
+	}
+
+	.id-div {
+		display: flex;
+		flex-wrap: nowrap;
+		flex-direction: row;
+		align-items: center;
+
+		.kubio-section-list-item {
+			height: 100% !important;
+		}
+	}
+
+	.kubio-full-section {
+		margin-top: 0px;
+		position: relative;
+
+		.kubio-full-section-overlay {
+			display: none;
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			z-index: 9999999999;
+			cursor: pointer;
+			background: transparent;
+			transition: background-color 0.3s ease;
+
+			&--show-popup {
+				background: rgba(255, 255, 255, 0.6);
+			}
+		}
+
+		&.kubio-full-section--unlocked {
+			.kubio-full-section-overlay {
+				display: none;
+			}
+		}
+
+		&.kubio-full-section--locked {
+			.kubio-full-section-overlay {
+				display: block;
+			}
+		}
+
+		&--placeholder {
+			.h-control-notice {
+				margin: 10px;
+				text-transform: initial;
+			}
+		}
+	}
+}
+
+.align-items-center {
+	display: flex;
+
+	>button {
+		margin: 0 6px;
+
+		&:last-of-type {
+			margin: 0 0 0 5px;
+		}
+	}
+
+	//svg {
+	//	width: 20px;
+	//	height: 20px;
+	//}
+}
+
+.accordion-section-title {
+	//margin-bottom: 16px;
+	height: 100%;
+	//margin-top: 10px;
+	display: flex;
+	flex-direction: column;
+	border: none;
+	padding: 5px;
+	background-color: $white;
+	justify-content: flex-start;
+	color: $interface-colors-dark-gray;
+}
+
+.preview-notice {
+	font-weight: 700;
+	font-size: 13px;
+	margin: 12px 0 5px 0;
+	display: block;
+}
+
+.panel-title {
+	margin-top: 5px;
+	font-size: 20px;
+	font-weight: 300;
+}
+
+.kubio-sidebar-title-text {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: $gray-700;
+}
+
+.kubio-subsidebar-title-header {
+	height: 57px;
+}
+
+.kubio-create-menu-popover {
+	.components-popover__content {
+		width: 400px;
+	}
+
+	.wp-block-navigation-placeholder__actions {
+		width: 100%;
+	}
+
+	.kubio-create-menu-popover-description * {
+		font-size: 85%;
+	}
+
+	.kubio-create-menu-popover-input-control {
+		margin-bottom: 1em;
+	}
+}
+
+.kubio-section-list:not(#extra-1) {
+	height: auto;
+}
+
+.kubio-sections-list {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	padding: 10px;
+}
+
+@keyframes kubio-handled-preview-placeholder-animation {
+	0% {
+		background-position: -200% 0;
+	}
+
+	100% {
+		background-position: 200% 0;
+	}
+}
+
+@keyframes kubio-handled-preview-placeholder-animation-wave {
+	0% {
+		transform: translateX(-100%);
+	}
+
+	100% {
+		transform: translateX(100%);
+	}
+}
+
+@import "list-item/style";
+
+// the empty area message, above its add button ( not the uppercase area title look )
+.kubio-section-list-empty {
+	margin: 4px 0 12px;
+	padding: 0 16px;
+	color: $gray-700;
+	font-size: 11px;
+	font-weight: 400;
+	line-height: 1.5;
+	letter-spacing: normal;
+	text-align: center;
+	text-transform: none;
+}
+
+// a template / page without any block ( manager/empty-structure-area.js ): one card with the message and the ways to
+// start, the Kubio Library button like the area buttons and the blocks inserter as a quieter link under it
+.kubio-empty-structure {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 20px 0 8px;
+
+	.kubio-empty-structure__message {
+		margin-bottom: 4px;
+		font-size: 13px;
+	}
+
+	.kubio-empty-structure__add-blocks {
+		margin: -8px 0 4px;
+	}
+}

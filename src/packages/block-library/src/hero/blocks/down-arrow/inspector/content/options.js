@@ -1,13 +1,15 @@
 import _ from 'lodash';
 import { __ } from '@wordpress/i18n';
 import { useSelect, useDispatch } from '@wordpress/data';
-import { PanelBody, FormToggle } from '@wordpress/components';
+import { FormToggle } from '@wordpress/components';
 import { withComputedData, useTransformStyle } from '@kubio/core';
 import {
 	InlineLabeledControl,
 	SeparatorHorizontalLine,
 	RangeWithUnitControl,
 	ToggleGroup,
+	KubioPanelBody,
+	ControlNotice,
 } from '@kubio/controls';
 import { ElementsEnum } from '../../elements';
 import defaultValues from '../../block.json';
@@ -21,9 +23,17 @@ const styledInner = {
 	styledComponent: ElementsEnum.INNER,
 };
 
-const Panel = ( { computed } ) => {
-	const { horizontalOffset, verticalOffset, dataHelper, downarrowType } =
-		computed;
+// the toolbar shows the parts in their own popovers: withPanel false, showOffsets / showOptions to pick them,
+// showChildProperties false without the icon / button settings ( the toolbar has its own controls for them )
+const Panel = ( {
+	computed,
+	dataHelper,
+	withPanel = true,
+	showOffsets = true,
+	showOptions = true,
+	showChildProperties = true,
+} ) => {
+	const { horizontalOffset, verticalOffset, downarrowType } = computed;
 	const hasBounce = !! dataHelper.getProp( 'bounce' );
 	const { getBlocksByClientId } = useSelect( ( select ) =>
 		select( 'core/block-editor' )
@@ -50,56 +60,93 @@ const Panel = ( { computed } ) => {
 		insertBlock( block, 0, dataHelper.clientId, false );
 	};
 
-	return (
+	const content = (
 		<>
-			<PanelBody title={ __( 'Options', 'kubio' ) }>
-				<InlineLabeledControl
-					label={ __( 'Bounce animation', 'kubio' ) }
-				>
-					<FormToggle
-						checked={ hasBounce }
-						onChange={ () => {
-							const newValue = ! dataHelper.getProp( 'bounce' );
-							dataHelper.setProp( 'bounce', newValue );
-						} }
+			{ showOptions && (
+				<>
+					<InlineLabeledControl
+						label={ __( 'Bounce animation', 'kubio' ) }
+					>
+						<FormToggle
+							checked={ hasBounce }
+							onChange={ () => {
+								const newValue =
+									! dataHelper.getProp( 'bounce' );
+								dataHelper.setProp( 'bounce', newValue );
+							} }
+						/>
+					</InlineLabeledControl>
+					{ /* the canvas stops the bounce while the arrow is selected ( component.js ) */ }
+					{ hasBounce && (
+						<ControlNotice
+							showLabel={ false }
+							content={ __(
+								'The animation is paused while the block is selected.',
+								'kubio'
+							) }
+						/>
+					) }
+				</>
+			) }
+
+			{ showOptions && showOffsets && (
+				<SeparatorHorizontalLine fit={ false } />
+			) }
+
+			{ showOffsets && (
+				<>
+					<RangeWithUnitControl
+						label={ __( 'Horizontal offset', 'kubio' ) }
+						min={ -500 }
+						max={ 500 }
+						step={ 1 }
+						capMin={ false }
+						{ ...horizontalOffset }
+						{ ...styledInner }
 					/>
-				</InlineLabeledControl>
 
-				<SeparatorHorizontalLine fit={ false } />
+					<RangeWithUnitControl
+						label={ __( 'Vertical offset', 'kubio' ) }
+						min={ -500 }
+						max={ 500 }
+						step={ 1 }
+						capMin={ false }
+						{ ...verticalOffset }
+						{ ...styledInner }
+					/>
+				</>
+			) }
 
-				<RangeWithUnitControl
-					label={ __( 'Horizontal offset', 'kubio' ) }
-					min={ -500 }
-					max={ 500 }
-					step={ 1 }
-					capMin={ false }
-					{ ...horizontalOffset }
-					{ ...styledInner }
-				/>
+			{ showOptions && (
+				<>
+					<SeparatorHorizontalLine fit={ false } />
 
-				<RangeWithUnitControl
-					label={ __( 'Vertical offset', 'kubio' ) }
-					min={ -500 }
-					max={ 500 }
-					step={ 1 }
-					capMin={ false }
-					{ ...verticalOffset }
-					{ ...styledInner }
-				/>
+					<ToggleGroup
+						label={ __( 'Type', 'kubio' ) }
+						value={ downarrowType }
+						options={ downarrowTypeOptions }
+						onChange={ changeDownArrowType }
+					/>
+				</>
+			) }
 
-				<SeparatorHorizontalLine fit={ false } />
-
-				<ToggleGroup
-					label={ __( 'Type', 'kubio' ) }
-					value={ downarrowType }
-					options={ downarrowTypeOptions }
-					onChange={ changeDownArrowType }
-				/>
-
-				<DownArrowIcon />
-				<DownArrowButton />
-			</PanelBody>
+			{ showChildProperties && (
+				<>
+					<DownArrowIcon />
+					<DownArrowButton />
+				</>
+			) }
 		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Options', 'kubio' ) }>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 
@@ -110,7 +157,7 @@ function getDefaultValue( path ) {
 	);
 }
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper ) => {
 	/**
 	 * The vertical and horizontal offset values
 	 */

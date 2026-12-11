@@ -13,7 +13,7 @@
 		},
 	};
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.scrollingContainer = $( '.edit-site-visual-editor' );
 		this.defaults = {
@@ -129,8 +129,14 @@
 			}
 			const paddingTop =
 				this.overlapTarget.offsetHeight + 'px !important;';
+			// (the height as the editor keeps it too, `--kubio-navigation-padding`: what a part placed in the hero from
+			// the top of its content adds to stand below the navigation as the content does)
 			this.$sheet.innerHTML =
-				'.h-navigation-padding{padding-top:' + paddingTop + '}';
+				'.h-navigation-padding{padding-top:' +
+				paddingTop +
+				'}:root{--kubio-navigation-padding:' +
+				this.overlapTarget.offsetHeight +
+				'px}';
 		},
 
 		startSticky( data ) {
@@ -140,10 +146,13 @@
 			this.$element.fixTo( 'body', data );
 
 			// console.warn('move ->', this.opts);
-			this.opts.sticky.prepare && this.prepareSticky();
+			if ( this.opts.sticky.prepare ) {
+				this.prepareSticky();
+			}
 
 			this.$element.on( 'fixto-added.sticky', function () {
 				self.$element.attr( 'data-in-sticky-state', true );
+				self.writeStuckFoot();
 			} );
 
 			this.$element.on( 'fixto-add.sticky', function () {
@@ -156,15 +165,32 @@
 			this.$element.on( 'fixto-removed.sticky', function () {
 				self.$element.removeAttr( 'data-in-sticky-state' );
 				self.resetParentHeight();
+				self.writeStuckFoot();
 			} );
 
 			$( window ).on(
 				'resize.sticky orientationchange.sticky',
 				function () {
 					setTimeout( self.resizeCallback.bind( self ), 50 );
+					setTimeout( self.writeStuckFoot.bind( self ), 60 );
 				}
 			);
 			$( window ).trigger( 'resize.sticky' );
+
+			// the bar's height while it is stuck: it shrinks to its sticky look after `fixto-added` ( a transition on its
+			// padding, the logo… ), so the height read then is the normal one, ~40px too much ( a sticky part stopped
+			// that far below the bar ). Its own height followed, as the canvas's resize hook does.
+			if ( window.ResizeObserver && this.$element.get( 0 ) ) {
+				this.stuckFootObserver = new window.ResizeObserver( () => {
+					if ( self.$element.is( '[data-in-sticky-state]' ) ) {
+						self.writeStuckFoot();
+					}
+				} );
+				// the border box: the shrink is mostly padding, which the content box doesn't see
+				this.stuckFootObserver.observe( this.$element.get( 0 ), {
+					box: 'border-box',
+				} );
+			}
 		},
 
 		stopSticky() {
@@ -176,6 +202,10 @@
 				$( window ).off( '.sticky' );
 				this.$element.removeData( 'fixto-instance' );
 				this.resetParentHeight();
+				this.$element.removeAttr( 'data-in-sticky-state' );
+				this.stuckFootObserver?.disconnect();
+				this.stuckFootObserver = null;
+				this.writeStuckFoot();
 			}
 		},
 
@@ -195,6 +225,26 @@
 			this.resetTimeoutAnimation = setTimeout( () => {
 				navOuter.css( 'animation-duration', '' );
 			}, delay + 50 );
+		},
+
+		// --kubio-sticky-navigation-height: how far down the screen a stuck bar reaches (its top, the admin bar's height,
+		// plus its own height; its height doesn't move with the slide-in animation), 0 when it isn't stuck. A part
+		// sticking at the top (Position sticky and its Top offset, style-manager's position.js) adds it, so it stops
+		// under the bar instead of sliding beneath it.
+		writeStuckFoot() {
+			const element = this.$element.get( 0 );
+			if ( ! element ) {
+				return;
+			}
+			const stuck = this.$element.is( '[data-in-sticky-state]' );
+			const foot = stuck
+				? ( parseFloat( window.getComputedStyle( element ).top ) ||
+						0 ) + element.offsetHeight
+				: 0;
+			document.documentElement.style.setProperty(
+				'--kubio-sticky-navigation-height',
+				Math.max( 0, Math.round( foot ) ) + 'px'
+			);
 		},
 
 		clearResetTimeouts() {
@@ -240,8 +290,8 @@
 		moveElementsToSticky() {
 			const stickyEls = this.sticky.find( '[data-placeholder]' );
 			const self = this;
-			stickyEls.each( function ( index, el ) {
-				$this = $( this );
+			stickyEls.each( function () {
+				const $this = $( this );
 
 				const type = $this.attr( 'data-placeholder' );
 
@@ -264,8 +314,8 @@
 		moveElementsToNormal() {
 			const stickyEls = this.sticky.find( '[data-placeholder]' );
 			const self = this;
-			stickyEls.each( function ( index, el ) {
-				$this = $( this );
+			stickyEls.each( function () {
+				const $this = $( this );
 
 				const type = $this.attr( 'data-placeholder' );
 
@@ -297,14 +347,14 @@
 
 		resizeCallback() {
 			if ( window.innerWidth < 1024 ) {
-				var data = this.$element.data();
+				const data = this.$element.data();
 				const stickData = data.stickData;
 
 				if ( ! stickData ) {
 					return;
 				}
 
-				var fixToInstance = data.fixtoInstance;
+				const fixToInstance = data.fixtoInstance;
 				if ( ! fixToInstance ) {
 					return true;
 				}
@@ -317,12 +367,12 @@
 					fixToInstance.stop();
 				}
 			} else {
-				var data = this.$element.data();
+				const data = this.$element.data();
 				if ( ! data ) {
 					return;
 				}
 
-				var fixToInstance = data.fixtoInstance;
+				const fixToInstance = data.fixtoInstance;
 				if ( ! fixToInstance ) {
 					return true;
 				}

@@ -2,6 +2,10 @@
 
 namespace Kubio\Core;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ElementBase {
 
 	protected $value   = array();

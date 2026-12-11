@@ -1,10 +1,10 @@
-import { BaseControl, Flex, FlexItem, PanelBody } from '@wordpress/components';
+import { BaseControl, Flex, FlexItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import {
 	GutentagSelectControl,
 	HorizontalTextAlign,
-	InputControl,
+	InlineRichTextWithPath,
 	LinkControlWithData,
 	MediaPicker,
 	PopoverOptionsButton,
@@ -12,19 +12,21 @@ import {
 	TextareaControlWithPath,
 	ToggleControl,
 	ToggleControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 
 import { UNSET_VALUE } from '@kubio/constants';
 import { useImageSize, withComputedData, WithDataPathTypes } from '@kubio/core';
-import { useInheritedTextAlign } from '@kubio/global-data';
 import { useSelect } from '@wordpress/data';
-import { escape, get, unescape } from 'lodash';
-import { DEFAULT_SIZE_SLUG } from '../../edit/constants';
+import { get } from 'lodash';
 import { ElementsEnum } from '../../elements';
+import { defaultRichTextFormats } from '@kubio/format-library';
+import { Dimensions } from './dimensions';
+import { useImageAlign } from '../../hooks/use-image-align';
+import { useOnSelectImage } from '../../hooks/use-image-editing';
 
 const Panel = ( { computed, ...rest } ) => {
 	const {
-		captionProperties,
 		url,
 		captionEnabled,
 		onImageChange,
@@ -42,7 +44,7 @@ const Panel = ( { computed, ...rest } ) => {
 	  When a slider is focused the tooltip is show, and the tooltip was over the label we added a dummy control to take focus
 	 */
 	return (
-		<PanelBody title={ __( 'Image Properties', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Image Properties', 'kubio' ) }>
 			<MediaPicker
 				label={ __( 'Image', 'kubio' ) }
 				value={ url }
@@ -61,9 +63,13 @@ const Panel = ( { computed, ...rest } ) => {
 				path="captionEnabled"
 			/>
 			{ captionEnabled && (
-				<InputControl
+				// a rich text as the canvas caption's ( the same formats ): the plain input showed its html as text and
+				// escaped it on typing, the bold and links became visible tags ( image review A2 )
+				<InlineRichTextWithPath
 					label={ __( 'Caption', 'kubio' ) }
-					{ ...captionProperties }
+					type={ WithDataPathTypes.ATTRIBUTE }
+					path="caption"
+					allowedFormats={ defaultRichTextFormats }
 				/>
 			) }
 			<TextareaControlWithPath
@@ -113,23 +119,16 @@ const Panel = ( { computed, ...rest } ) => {
 					</FlexItem>
 				</Flex>
 			) }
+			<Dimensions />
 			<LinkControlWithData />
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 const useComputed = ( dataHelper ) => {
-	const defaultTextAlign = useInheritedTextAlign();
-	const onImageChange = ( image ) => {
-		const { url, caption, id } = image;
-
-		// set multiple attributes once to reduce the undos created
-		dataHelper.setAttributes( {
-			url,
-			caption,
-			id,
-			sizeSlug: DEFAULT_SIZE_SLUG,
-		} );
-	};
+	// the device being edited's alignment ( the style ), not the attribute all devices share
+	const alignValue = useImageAlign( dataHelper );
+	// the toolbar's handler: the same alt, caption, size and link from either "Change image" ( image review A8 )
+	const onImageChange = useOnSelectImage( dataHelper );
 	const id = dataHelper.getAttribute( 'id' );
 
 	let imageSizeOptions = useImageSize( id );
@@ -141,8 +140,8 @@ const useComputed = ( dataHelper ) => {
 
 	const image = useSelect(
 		( select ) => {
-			const { getMedia } = select( 'core' );
-			return id ? getMedia( id ) : null;
+			const { getEntityRecord } = select( 'core' );
+			return id ? getEntityRecord( 'postType', 'attachment', id ) : null;
 		},
 		[ id ]
 	);
@@ -156,14 +155,14 @@ const useComputed = ( dataHelper ) => {
 	};
 
 	const align = {
-		value: dataHelper.getAttribute( 'align', defaultTextAlign ),
+		value: alignValue,
 		onChange: onAlignChange,
 		onReset: () => onAlignChange( '', { unset: true } ),
 	};
 
 	const onSlugChange = ( newSize ) => {
-		const getUrlForSlug = ( image, sizeSlug ) => {
-			return get( image, [
+		const getUrlForSlug = ( media, sizeSlug ) => {
+			return get( media, [
 				'media_details',
 				'sizes',
 				sizeSlug,
@@ -182,7 +181,7 @@ const useComputed = ( dataHelper ) => {
 	};
 	const url = dataHelper.getAttribute( 'url' );
 	const sizeSlug = {
-		//if there is no url then don't show the size property. https://mantis.iconvert.pro/view.php?id=51763
+		//if there is no url then don't show the size property.
 		value: url ? dataHelper.getAttribute( 'sizeSlug' ) : null,
 		onChange: onSlugChange,
 	};
@@ -211,17 +210,6 @@ const useComputed = ( dataHelper ) => {
 		};
 	};
 
-	const useCaptionProperties = () => {
-		const caption = dataHelper.getAttribute( 'caption', null );
-
-		return {
-			value: unescape( caption ),
-			onChange: ( newValue ) => {
-				dataHelper.setAttribute( 'caption', escape( newValue ) );
-			},
-		};
-	};
-
 	const maxWidth = useMaxProperty( 'maxWidth' );
 	const maxHeight = useMaxProperty( 'maxHeight' );
 
@@ -229,7 +217,6 @@ const useComputed = ( dataHelper ) => {
 		url,
 		caption: dataHelper.getAttribute( 'caption' ),
 		captionEnabled: dataHelper.getAttribute( 'captionEnabled' ),
-		captionProperties: useCaptionProperties(),
 		imageSizeOptions,
 		onImageChange,
 		align,

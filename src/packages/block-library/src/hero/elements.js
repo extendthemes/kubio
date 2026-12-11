@@ -8,15 +8,17 @@ const elementsByName = _.merge( {}, sectionElementsByName, {
 	[ SectionElementsEnum.OUTER ]: {
 		supports: {
 			filters: {
+				// the hero's background: every type and the overlay
 				background: {
-					showOverlayOptionsOnFree: true,
-					freeTypes: [
+					types: [
 						'none',
 						'image',
 						'gradient',
 						'video',
 						'slideshow',
 					],
+					showOverlayOptions: true,
+					showLayers: true,
 				},
 			},
 		},

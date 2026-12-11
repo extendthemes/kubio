@@ -1,11 +1,15 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\AssetsDependencyInjector;
 use Kubio\Core\Utils;
 use Kubio\DemoSites\DemoSitesRepository;
 use Kubio\Flags;
 use Kubio\Core\KubioFrontPageRevertNotice;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_override_script( $scripts, $handle, $src, $deps = array(), $ver = false, $in_footer = false ) {
 	$script = $scripts->query( $handle, 'registered' );
@@ -57,6 +61,10 @@ function kubio_register_kubio_scripts_scripts_dependencies( $version ) {
 			$version
 		);
 	}
+
+	// alias for the core masonry script, so it is handled like the other kubio dependencies
+	// ( e.g. always loaded in the editor canvas, where masonry can be toggled )
+	AssetsDependencyInjector::registerKubioScriptsDependency( 'jquery-masonry', false, array( 'jquery-masonry' ), $version );
 }
 
 function kubio_register_frontend_script( $handle ) {
@@ -107,12 +115,8 @@ function kubio_register_packages_scripts() {
 
 		switch ( $handle ) {
 			case 'kubio-editor':
+				// wp-editor also registers the `core/interface` store ( the panels, the modals )
 				array_push( $dependencies, 'wp-dom-ready', 'editor', 'wp-editor' );
-
-				if ( kubio_is_kubio_editor_page() ) {
-					array_push( $dependencies, 'kubio-interface-store' );
-				}
-
 				break;
 
 			case 'kubio-format-library':
@@ -142,14 +146,6 @@ function kubio_register_packages_scripts() {
 				if ( wp_script_is( 'wp-experiments', 'registered' ) ) {
 					$dependencies[] = 'wp-experiments';
 				}
-
-				//For backward compatability to 6.1
-				if ( Utils::wpVersionCompare( '6.4', '<' ) ) {
-					if ( ( $key = array_search( 'wp-commands', $dependencies ) ) !== false ) {
-						unset( $dependencies[ $key ] );
-					}
-				}
-				array_push( $dependencies, 'wp-block-directory' );
 				break;
 
 		}
@@ -204,12 +200,6 @@ function kubio_replace_default_scripts( $scripts ) {
 		$dependencies = isset( $asset['dependencies'] ) ? $asset['dependencies'] : array();
 		$version      = isset( $asset['version'] ) ? $asset['version'] : filemtime( $script_path );
 
-		//For backward compatability to 6.1
-		if ( Utils::wpVersionCompare( '6.4', '<' ) ) {
-			if ( ( $key = array_search( 'wp-commands', $dependencies ) ) !== false ) {
-				unset( $dependencies[ $key ] );
-			}
-		}
 		kubio_override_script(
 			$scripts,
 			$old,
@@ -258,6 +248,11 @@ function kubio_register_packages_styles() {
 				$dependencies = array( 'wp-edit-blocks' );
 				break;
 
+			// the kubio editor look is printed after the base styles it changes
+			case 'kubio-editor-style':
+				$dependencies = array( 'wp-block-editor', 'kubio-editor', 'kubio-controls', 'kubio-block-library-editor' );
+				break;
+
 			case 'kubio-format-library':
 				array_push( $dependencies, 'wp-format-library' );
 				break;
@@ -295,7 +290,7 @@ function kubio_register_packages_styles() {
 				break;
 
 			case 'kubio-block-library':
-				$dependencies = array( /* 'wp-block-library' */ );
+				$dependencies = array( 'kubio-icons' );
 				break;
 		}
 
@@ -315,6 +310,8 @@ function kubio_register_packages_styles() {
 
 		}
 	}
+
+	do_action( 'kubio_styles_registered', $registered );
 }
 
 
@@ -341,105 +338,155 @@ add_action( 'init', 'kubio_register_packages_styles' );
 add_action( 'wp_default_styles', 'kubio_replace_default_styles' );
 add_action( 'wp_default_scripts', 'kubio_replace_default_scripts' );
 
+/**
+ * For themes without theme.json, core adds `wp-editor-classic-layout-styles` ( edit-post/classic.css ) as a
+ * dependency of `wp-edit-blocks`. Kubio replaces the theme templates with block ( FSE ) templates, so the
+ * classic default layout and margin styles conflict with the Kubio layout. Runs after core's
+ * wp_default_styles ( priority 10 ) so the dependency is already registered.
+ *
+ * @param WP_Styles $styles
+ */
+function kubio_remove_classic_layout_editor_styles( $styles ) {
+	if ( ! apply_filters( 'kubio/remove_classic_layout_editor_styles', true ) ) {
+		return;
+	}
+
+	if ( ! isset( $styles->registered['wp-edit-blocks'] ) ) {
+		return;
+	}
+
+	$edit_blocks       = $styles->registered['wp-edit-blocks'];
+	$edit_blocks->deps = array_values( array_diff( $edit_blocks->deps, array( 'wp-editor-classic-layout-styles' ) ) );
+}
+
+add_action( 'wp_default_styles', 'kubio_remove_classic_layout_editor_styles', 20 );
+
+
+function kubio_get_utils_inline_data() {
+	global $wp_version;
+	$is_wpml_active     = kubio_wpml_is_active();
+	$is_polylang_active = kubio_polylang_is_active();
+
+	return 'window.kubioUtilsData=' . wp_json_encode(
+		array_merge(
+			kubio_get_site_urls(),
+			array(
+				'defaultAssetsURL'               => kubio_url( 'static/default-assets' ),
+				'staticAssetsURL'                => kubio_url( 'static' ),
+				'patternsAssetsUrl'              => kubio_url( 'static/patterns' ),
+				'kubioCloudPresetsUrl'           => Utils::getGlobalSnippetsURL(),
+				// the sections' rhythm, a theme with the background colors only ( kubio_surface_colors, global-data.php )
+				'kubioRhythmCss'                 => current_theme_supports( 'kubio_surface_colors' ) ? Utils::getRhythmCss() : '',
+				'kubioCloudPresetCategoriesUrl'  => Utils::getGlobalSnippetsCategoriesURL(),
+				'kubioCloudPresetTagsUrl'        => Utils::getGlobalSnippetsTagsURL(),
+				'kubioCloudUrl'                  => Utils::getCloudURL(),
+				'kubioRemoteContent'             => Utils::getSnippetsURL( '/globals' ),
+				'kubioLocalContentFile'          => kubio_url( 'static/patterns/content-converted.json' ),
+				'kubioEditorURL'                 => add_query_arg( 'page', 'kubio', admin_url( 'admin.php' ) ),
+				'kubioEditorGenerateAIURL'       => add_query_arg(
+					array(
+						'page'                  => 'kubio',
+						'generate-ai-frontpage' => 1,
+						'_wpnonce'              => wp_create_nonce( 'kubio-generate-ai-frontpage' ),
+					),
+					admin_url( 'admin.php' )
+				),
+				'showFreeImagesTab'              => Utils::getIsImageHubPluginActive(),
+				'iConvertEmailMarketerIsActive'	=> Utils::getIsIconvertEmailMarketerActive(),
+				'patternsOnTheFly'               => ( defined( 'KUBIO_PATTERNS_ON_THE_FLY' ) && KUBIO_PATTERNS_ON_THE_FLY ) ? KUBIO_PATTERNS_ON_THE_FLY : '',
+				'base_url'                       => site_url(),
+				'admin_url'                      => admin_url(),
+				'admin_plugins_url'              => admin_url( 'plugins.php' ),
+				'demo_sites_url'                 => Utils::getStarterSitesURL(),
+				'demo_parts_url'                 => Utils::getStarterPartsURL(),
+				'plugins_states'                 => DemoSitesRepository::getInstance()->getPluginsStates(),
+				'last_imported_starter'          => Flags::get( 'last_imported_starter' ),
+				'demo_site_ajax_nonce'           => wp_create_nonce( 'kubio-ajax-demo-site-verification' ),
+				'ajax_url'                       => admin_url( 'admin-ajax.php' ),
+				'kubio_ajax_nonce'               => wp_create_nonce( 'kubio_ajax_nonce' ),
+				'enable_starter_sites'           => apply_filters( 'kubio/starter-sites/enabled', true ),
+				'wpVersion'                      => preg_replace( '/([0-9]+).([0-9]+).*/', '$1.$2', $wp_version ),
+				'enable_try_online'              => Utils::isTryOnlineEnabled(),
+				'supplementary_upgrade_to_pro'   => apply_filters( 'kubio/show-supplementary-upgrade-to-pro', false ),
+				'kubioAIPricingURL'              => Utils::getCloudURL( '/ui-route/my-plans?purchase_ai=1' ),
+				'kubioAIParallelCalls'           => apply_filters( 'kubio/ai/parallel-calls', 5 ),
+				'showInternalFeatures'           => defined( '\KUBIO_INTERNAL' ) && \KUBIO_INTERNAL,
+				'sectionStylesTags'              => array( 'shadow', 'flat', 'outlined', 'rounded', 'minimal' ),
+				'kubio_is_ai_site_editor'        => Utils::getIsAISiteEditor(),
+				'featuresVersion'                => Flags::getSetting( 'featuresVersion', 1 ),
+				'allowSiteLeadsRecommendations'  => Flags::getSetting( 'allowSiteLeadsRecommendations', false ),
+				'siteName'                       => get_bloginfo( 'name' ),
+				'wpAdminUpgradePage'             => add_query_arg(
+					array(
+						'tab'  => 'pro-upgrade',
+						'page' => 'kubio-get-started',
+					),
+					admin_url( 'admin.php' )
+				),
+				'adminLanguage'                  => get_user_locale(),
+				'autoStartBlackWizardOnboarding' => Flags::get( 'auto_start_black_wizard_onboarding', false ),
+				'importDesignIndex'              => Flags::get( 'import_design_index', null ),
+				'importDesignAiStructure'        => Flags::get( 'import_design_ai_structure', null ),
+				'aiWizardDescriptionOptional'    => Flags::getSetting( 'aiWizardDescriptionOptional', false ),
+				'showFrontPageRevertNotice'      => KubioFrontPageRevertNotice::getShowNoticeInEditor(),
+				'frontPageRevertBackupData'      => KubioFrontPageRevertNotice::getInstance()->getFrontPageBackupData(),
+				'allow3rdPartyBlogOverride'      => apply_filters( 'kubio/allow_3rd_party_blog_override', true ),
+				'kubioRecommendationSettings'    => (object) kubio_get_recommendations_settings(),
+				'multilanguage'                  => array(
+					'hasTranslator'    => $is_wpml_active || $is_polylang_active,
+					'isWpmlActive'     => $is_wpml_active,
+					'isPolylangActive' => $is_polylang_active,
+					'polylang_add_page_translation_nonce' => wp_create_nonce( 'kubio_api_polylang_add_page_translation' ),
+				),
+
+				'bpaNonce'                       => wp_create_nonce( 'bpa_wp_nonce' ),
+				// open the block settings when a block is selected: on for the sites that had Kubio ( like the old
+				// inspector ), off for the new ones ( set on the first activation )
+				'defaultBlockSettingsOnSelect'   => Flags::getSetting( 'kubio-show-block-settings-on-select-by-default', true ),
+			),
+			apply_filters( 'kubio/kubio-utils-data/extras', array() )
+		)
+	);
+}
+
+/**
+ * The utils data reads options, transients and runs filters, so it is added only when
+ * kubio-utils / kubio-admin-panel are about to be printed, not on every request ( e.g. the frontend ).
+ */
+function kubio_maybe_add_utils_inline_data( $to_do ) {
+	foreach ( array( 'kubio-utils', 'kubio-admin-panel' ) as $handle ) {
+		if ( ! in_array( $handle, $to_do, true ) ) {
+			continue;
+		}
+
+		$before = wp_scripts()->get_data( $handle, 'before' );
+		if ( is_array( $before ) && strpos( implode( '', $before ), 'window.kubioUtilsData=' ) !== false ) {
+			continue;
+		}
+
+		wp_add_inline_script( $handle, kubio_get_utils_inline_data(), 'before' );
+	}
+
+	return $to_do;
+}
+
+add_filter( 'print_scripts_array', 'kubio_maybe_add_utils_inline_data' );
 
 add_action(
 	'kubio_registered_script',
 	function ( $handle, $version ) {
-		global $wp_version;
-		if ( $handle === 'kubio-utils' || $handle === 'kubio-admin-panel' ) {
-			$include_test_templates = defined( 'KUBIO_INCLUDE_TEST_TEMPLATES' ) && KUBIO_INCLUDE_TEST_TEMPLATES === true;
-			$is_wpml_active         = kubio_wpml_is_active();
-			$is_polylang_active     = kubio_polylang_is_active();
-
-			$data = 'window.kubioUtilsData=' . wp_json_encode(
-				array_merge(
-					kubio_get_site_urls(),
-					array(
-						'defaultAssetsURL'               => kubio_url( 'static/default-assets' ),
-						'staticAssetsURL'                => kubio_url( 'static' ),
-						'patternsAssetsUrl'              => kubio_url( 'static/patterns' ),
-						'kubioRemoteContentFile'         => 'https://static-assets.kubiobuilder.com/content-2022-05-17.json',
-						'kubioCloudPresetsUrl'           => Utils::getGlobalSnippetsURL(),
-						'kubioCloudPresetCategoriesUrl'  => Utils::getGlobalSnippetsCategoriesURL(),
-						'kubioCloudPresetTagsUrl'        => Utils::getGlobalSnippetsTagsURL(),
-						'kubioCloudUrl'                  => Utils::getCloudURL(),
-						'kubioRemoteContent'             => Utils::getSnippetsURL( '/globals' ),
-						'kubioLocalContentFile'          => kubio_url( 'static/patterns/content-converted.json' ),
-						'kubioEditorURL'                 => add_query_arg( 'page', 'kubio', admin_url( 'admin.php' ) ),
-						'showFreeImagesTab'              => Utils::getIsImageHubPluginActive(),
-						'patternsOnTheFly'               => ( defined( 'KUBIO_PATTERNS_ON_THE_FLY' ) && KUBIO_PATTERNS_ON_THE_FLY ) ? KUBIO_PATTERNS_ON_THE_FLY : '',
-						'base_url'                       => site_url(),
-						'admin_url'                      => admin_url(),
-						'admin_plugins_url'              => admin_url( 'plugins.php' ),
-						'demo_sites_url'                 => Utils::getStarterSitesURL(),
-						'demo_parts_url'                 => Utils::getStarterPartsURL(),
-						'plugins_states'                 => DemoSitesRepository::getInstance()->getPluginsStates(),
-						'last_imported_starter'          => Flags::get( 'last_imported_starter' ),
-						'demo_site_ajax_nonce'           => wp_create_nonce( 'kubio-ajax-demo-site-verification' ),
-						'ajax_url'                       => admin_url( 'admin-ajax.php' ),
-						'kubio_ajax_nonce'               => wp_create_nonce( 'kubio_ajax_nonce' ),
-						'enable_starter_sites'           => apply_filters( 'kubio/starter-sites/enabled', true ),
-						'wpVersion'                      => preg_replace( '/([0-9]+).([0-9]+).*/', '$1.$2', $wp_version ),
-						'enable_try_online'              => Utils::isTryOnlineEnabled(),
-						'supplementary_upgrade_to_pro'   => apply_filters( 'kubio/show-supplementary-upgrade-to-pro', false ),
-						'kubioAIPricingURL'              => Utils::getCloudURL( '/ui-route/my-plans?purchase_ai=1' ),
-						'kubioAIParallelCalls'           => apply_filters( 'kubio/ai/parallel-calls', 5 ),
-						'showInternalFeatures'           => defined( '\KUBIO_INTERNAL' ) && \KUBIO_INTERNAL,
-						'sectionStylesTags'              => array( 'shadow', 'flat', 'outlined', 'rounded', 'minimal' ),
-						'kubio_is_ai_site_editor'        => Utils::getIsAISiteEditor(),
-						'activatedOnStage2'              => Flags::getSetting( 'activatedOnStage2', false ),
-						'aiStage2'                       => Flags::getSetting( 'aiStage2', false ),
-						'advancedMode'                   => Flags::getSetting( 'advancedMode', true ),
-						'featuresVersion'                => Flags::getSetting( 'featuresVersion', 1 ),
-						'allowSiteLeadsRecommendations'  => Flags::getSetting( 'allowSiteLeadsRecommendations', false ),
-						'siteName'                       => get_bloginfo( 'name' ),
-						'wpAdminUpgradePage'             => add_query_arg(
-							array(
-								'tab'  => 'pro-upgrade',
-								'page' => 'kubio-get-started',
-							),
-							admin_url( 'admin.php' )
-						),
-						'adminLanguage'                  => get_user_locale(),
-						'autoStartBlackWizardOnboarding' => Flags::get( 'auto_start_black_wizard_onboarding', false ),
-						'importDesignIndex'              => Flags::get( 'import_design_index', null ),
-						'importDesignAiStructure'        => Flags::get( 'import_design_ai_structure', null ),
-						'aiWizardDescriptionOptional'    => Flags::getSetting( 'aiWizardDescriptionOptional', false ),
-						'showFrontPageRevertNotice'      => KubioFrontPageRevertNotice::getShowNoticeInEditor(),
-						'frontPageRevertBackupData'      => KubioFrontPageRevertNotice::getInstance()->getFrontPageBackupData(),
-						'frontPageRevertNoticeNonce'     => wp_create_nonce( KubioFrontPageRevertNotice::$nonceKey ),
-						'allow3rdPartyBlogOverride'      => apply_filters( 'kubio/allow_3rd_party_blog_override', true ),
-						'kubioRecommendationSettings'    => (object) kubio_get_recommendations_settings(),
-						'multilanguage'                  => array(
-							'hasTranslator'    => $is_wpml_active || $is_polylang_active,
-							'isWpmlActive'     => $is_wpml_active,
-							'isPolylangActive' => $is_polylang_active,
-							'polylang_add_page_translation_nonce' => wp_create_nonce( 'kubio_api_polylang_add_page_translation' ),
-						),
-
-						'bpaNonce'                       => wp_create_nonce( 'bpa_wp_nonce' ),
-					),
-					apply_filters( 'kubio/kubio-utils-data/extras', array() )
-				)
-			);
-
-			wp_add_inline_script( $handle, $data, 'before' );
-		}
-
 		if ( $handle === 'kubio-style-manager' ) {
-
-			$url = add_query_arg(
-				array(
-					'action'   => 'kubio_style_manager_web_worker',
-					'_wpnonce' => wp_create_nonce( 'kubio_style_manager_web_worker_nonce' ),
-					'v'        => filemtime( KUBIO_ROOT_DIR . '/defaults/style-manager-web-worker-template.js' ) . '-' . ( Utils::isDebug() ? time() : KUBIO_VERSION . '-' . $wp_version ),
-				),
-				admin_url( 'admin-ajax.php' )
+			// the default images' URL ( style-manager does not load kubio-utils and its kubioUtilsData ); printed in the
+			// styles worker too
+			wp_add_inline_script(
+				$handle,
+				'window.kubioStyleManagerData=' . wp_json_encode( array( 'defaultAssetsURL' => kubio_url( 'static/default-assets' ) ) ),
+				'before'
 			);
 
 			wp_add_inline_script(
 				$handle,
-				'var _kubioStyleManagerWorkerURL=' . wp_json_encode( $url ),
+				'var _kubioStyleManagerWorkerURL=' . wp_json_encode( kubio_get_style_manager_worker_url() ),
 				'before'
 			);
 		}
@@ -447,6 +494,73 @@ add_action(
 	10,
 	2
 );
+
+/**
+ * The styles worker script URL ( kubio_print_style_manager_web_worker ). The same on the whole request: the early
+ * workers and the editor scripts use one URL, so the browser fetches it once.
+ *
+ * @return string
+ */
+function kubio_get_style_manager_worker_url() {
+	global $wp_version;
+	static $url = null;
+
+	if ( null === $url ) {
+		$url = add_query_arg(
+			array(
+				'action'   => 'kubio_style_manager_web_worker',
+				'_wpnonce' => wp_create_nonce( 'kubio_style_manager_web_worker_nonce' ),
+				'v'        => filemtime( KUBIO_ROOT_DIR . '/defaults/style-manager-web-worker-template.js' ) . '-' . ( Utils::isDebug() ? time() : KUBIO_VERSION . '-' . $wp_version ),
+			),
+			admin_url( 'admin-ajax.php' )
+		);
+	}
+
+	return $url;
+}
+
+/**
+ * Starts the styles workers in the head, before any other script: they load ( ~0.5s in Chrome, ~2s in Firefox ) while
+ * the editor scripts download and run, instead of after them. createWorkerPromise ( style-manager worker.js ) takes
+ * them by name; their listeners keep whether they loaded or failed before that.
+ */
+function kubio_print_early_style_workers() {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( ! kubio_is_kubio_editor_page() && ! ( $screen && $screen->is_block_editor() ) ) {
+		return;
+	}
+
+	$names = array( 'block-style-renderer', 'block-style-renderer-dynamic' );
+	ob_start();
+	?>
+	<script>
+	( function ( url, names ) {
+		if ( ! window.Worker ) {
+			return;
+		}
+		var workers = ( window.kubioStyleWorkers = {} );
+		names.forEach( function ( name ) {
+			try {
+				var entry = { worker: new Worker( url ), loaded: false, failed: false };
+				entry.worker.addEventListener( 'message', function ( event ) {
+					if ( event.data === 'WORKER_LOADED' ) {
+						entry.loaded = true;
+					}
+				} );
+				entry.worker.addEventListener( 'error', function () {
+					entry.failed = true;
+				} );
+				workers[ name ] = entry;
+			} catch ( e ) {}
+		} );
+	} )( <?php echo wp_json_encode( kubio_get_style_manager_worker_url() ); ?>, <?php echo wp_json_encode( $names ); ?> );
+	</script>
+	<?php
+	wp_print_inline_script_tag( kubio_script_from_buffer( ob_get_clean() ) );
+}
+
+// before print_head_scripts ( 20 ): the first script of the page
+add_action( 'admin_print_scripts', 'kubio_print_early_style_workers', 1 );
 
 function kubio_print_style_manager_web_worker() {
 	check_ajax_referer( 'kubio_style_manager_web_worker_nonce' );
@@ -493,7 +607,7 @@ function kubio_print_style_manager_web_worker() {
 		header( 'Etag: ' . md5( $content ) );
 	}
 
-	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a JavaScript file ( the style manager web worker ) built from the plugin's own files, not HTML
 	die( $content );
 }
 
@@ -567,3 +681,13 @@ function kubio_defer_kubio_styles( $tag, $handle, $href, $media ) {
 }
 
 add_filter( 'style_loader_tag', 'kubio_defer_kubio_styles', 10, 4 );
+
+
+add_action(
+	'kubio_styles_registered',
+	function ( $registered ) {
+		wp_add_inline_style( 'kubio-block-library', kubio_get_shapes_css() );
+	},
+	10,
+	1
+);

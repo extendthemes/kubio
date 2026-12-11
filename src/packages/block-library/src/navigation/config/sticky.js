@@ -1,12 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { types } from './types';
-import { addProTagToItems } from '@kubio/pro';
 
 const StickyStartAtValues = types.StickyStartAtValues;
 
-const StickyStartAtFreeValues = [ StickyStartAtValues.IMMEDIATELY ];
-
-let stickyStartAtItemsOptions = [
+const stickyStartAtItemsOptions = [
 	{
 		label: __( 'Immediately', 'kubio' ),
 		value: StickyStartAtValues.IMMEDIATELY,
@@ -17,13 +14,4 @@ let stickyStartAtItemsOptions = [
 	},
 ];
 
-stickyStartAtItemsOptions = addProTagToItems(
-	stickyStartAtItemsOptions,
-	StickyStartAtFreeValues
-);
-
-export {
-	StickyStartAtValues,
-	StickyStartAtFreeValues,
-	stickyStartAtItemsOptions,
-};
+export { StickyStartAtValues, stickyStartAtItemsOptions };

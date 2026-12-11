@@ -1,6 +1,5 @@
 import { Text } from './component';
 
-import { withPropsChecker } from '@kubio/core';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
 
@@ -14,4 +13,4 @@ function TextEdit( props ) {
 	);
 }
 
-export default withPropsChecker( TextEdit );
+export default TextEdit;

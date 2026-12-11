@@ -26,19 +26,13 @@ import {
 	useNewsletters,
 	useRecommendationPages,
 } from './hooks';
+import { useSetGlobalSessionProp } from '@kubio/editor-data';
 import {
-	useGlobalSessionProp,
-	useSetGlobalSessionProp,
-} from '@kubio/editor-data';
-import {
-	defaultSettingsBaseURL,
 	useShouldImportDefaults,
 	useShowButtonActionOptions,
 } from './hooks/use-generic-plugin';
 import { registerRecommendationStore } from './store';
 import { useDispatch } from '@wordpress/data';
-import apiFetch from '@wordpress/api-fetch';
-import { addQueryArgs } from '@wordpress/url';
 import { GenericLoader, InstallingLoader } from './components';
 
 //register the store
@@ -177,6 +171,7 @@ const Control = ( { computed, dataHelper } ) => {
 									recommendationChanges
 								);
 
+								// eslint-disable-next-line no-restricted-syntax -- not an id, a new value that refreshes the preview
 								setRefreshSiteLeadsPreview( Math.random() );
 
 								const defaultWidgetId = defaultItem?.value;
@@ -201,14 +196,6 @@ const Control = ( { computed, dataHelper } ) => {
 					}
 
 					shouldImportDefaults.setImportDefaults( newValue, false );
-
-					try {
-						await apiFetch( {
-							path: addQueryArgs( defaultSettingsBaseURL, {
-								plugin: newValue,
-							} ),
-						} );
-					} catch ( err ) {}
 
 					break;
 			}
@@ -378,6 +365,8 @@ const useComputed = ( dataHelper ) => {
 };
 const LinkRecommendationsControlWithData =
 	withComputedData( useComputed )( Control );
+
+LinkRecommendationsControlWithData.linkTypeValues = linkTypeValues;
 
 const RecommendationsControlsGenericLoader = GenericLoader;
 const RecommendationsControlInstallingLoader = InstallingLoader;

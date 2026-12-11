@@ -4,11 +4,18 @@ import { createHigherOrderComponent } from '@wordpress/compose';
 import {
 	createContext,
 	useContext,
-	useEffect,
+	useLayoutEffect,
 	useRef,
 	useState,
 } from '@wordpress/element';
 
+/**
+ * The block list root element ( `.is-root-container` ) the blocks are rendered in: their document, their elements
+ * found inside their own list ( the query loop previews repeat the block ids ), the block a preview is in.
+ *
+ * The Kubio block editor ( the fork ) provides it from its block list. Core does not ( removed upstream ), so in the
+ * default editor the top level Kubio blocks find it and give it to the blocks inside them.
+ */
 const rootElementContext = createContext( null );
 
 const elementContext =
@@ -20,32 +27,48 @@ const useRootElementContext = () => {
 	return useContext( elementContext );
 };
 
+/**
+ * The root from the Kubio block around this one; a top level block finds it: a placeholder first, the root found
+ * from it before the browser paints, then the block rendered once, with the root. The same two slots on every
+ * render ( the placeholder, the block ), so the block is never mounted again when the root comes or changes.
+ *
+ * @param {Object} props
+ * @param {Object} props.BlockListBlock the block list block to render
+ */
 const KubioRootElementProvider = ( { BlockListBlock, ...props } ) => {
-	const [ rootElement, setRootElement ] = useState();
-	const ref = useRef();
+	const parentRootElement = useContext( rootElementContext );
+	// undefined: not looked for yet, null: not found
+	const [ foundRootElement, setFoundRootElement ] = useState();
+	const placeholderRef = useRef();
 
-	useEffect( () => {
-		const root = ref.current?.closest( '.is-root-container' );
-		if ( root ) {
-			setRootElement( root );
+	const rootElement = parentRootElement || foundRootElement;
+	const isLooking = rootElement === undefined;
+
+	useLayoutEffect( () => {
+		if ( ! isLooking ) {
+			return;
 		}
-	}, [] );
+
+		setFoundRootElement(
+			placeholderRef.current?.closest( '.is-root-container' ) || null
+		);
+	}, [ isLooking ] );
 
 	return (
 		<>
-			{ ! hasGutenbergElementContext && ! rootElement && (
-				<style ref={ ref }></style>
+			{ isLooking && <style ref={ placeholderRef }></style> }
+			{ ! isLooking && (
+				<rootElementContext.Provider value={ rootElement }>
+					<BlockListBlock { ...props } />
+				</rootElementContext.Provider>
 			) }
-			<rootElementContext.Provider value={ rootElement }>
-				<BlockListBlock { ...props } />
-			</rootElementContext.Provider>
 		</>
 	);
 };
 
 const withRootElement = createHigherOrderComponent( ( BlockListBlock ) => {
 	return ( props ) => {
-		if ( ! hasKubioSupport( props.name ) ) {
+		if ( hasGutenbergElementContext || ! hasKubioSupport( props.name ) ) {
 			return <BlockListBlock { ...props } />;
 		}
 

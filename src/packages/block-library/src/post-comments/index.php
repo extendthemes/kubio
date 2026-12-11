@@ -6,6 +6,10 @@ use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 use Kubio_Walker_Comment;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PostCommentsBlock extends BlockBase {
 
 	const CONTAINER = 'commentsContainer';

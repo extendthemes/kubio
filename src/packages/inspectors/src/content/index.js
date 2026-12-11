@@ -1,43 +1,59 @@
-import { BlockInspector, useBlockEditContext } from '@wordpress/block-editor';
+import { BlockInspector } from '@wordpress/block-editor';
 import { ContentInspectorControls } from './content-inspector';
 
-import {
-	ProModalTextContext,
-	useProModal,
-	isFreeVersion,
-	ProBadge,
-	UpgradeToProOverlay
-} from '@kubio/pro';
+import { useState } from '@wordpress/element';
+import { useRefEffect } from '@wordpress/compose';
+import { __ } from '@wordpress/i18n';
+import { ControlNotice } from '@kubio/controls';
 
-import { blockIsFromPro } from "@kubio/utils"
-import { store as blockEditorStore } from '@wordpress/block-editor';
-import { useSelect } from '@wordpress/data';
+// the inspector shows nothing for the block: no rendered element with a height, other than the skip to block button
+const isInspectorEmpty = ( node ) => {
+	const inspector = node.querySelector( '.block-editor-block-inspector' );
+	if ( ! inspector ) {
+		return false;
+	}
+
+	return ! Array.from( inspector.children ).some(
+		( child ) =>
+			! child.classList.contains(
+				'block-editor-skip-to-selected-block'
+			) && child.getBoundingClientRect().height > 0
+	);
+};
+
+/**
+ * The "no settings" notice when the tab has nothing for the block, like the style tab's notice. The fills come from
+ * many slots ( kubio's and core's inspector groups ), so the rendered inspector is checked instead of each slot.
+ */
+const useIsEmptyInspector = () => {
+	const [ isEmpty, setIsEmpty ] = useState( false );
+	const ref = useRefEffect( ( node ) => {
+		const update = () => setIsEmpty( isInspectorEmpty( node ) );
+		const { defaultView } = node.ownerDocument;
+		const observer = new defaultView.MutationObserver( update );
+		observer.observe( node, { childList: true, subtree: true } );
+		update();
+		return () => observer.disconnect();
+	}, [] );
+
+	return [ ref, isEmpty ];
+};
 
 const ContentBlockInspector = () => {
-	const {
-		selectedBlockName,
-	} = useSelect((select) => {
-		const {
-			getSelectedBlockClientId,
-			getBlockName,
-		} = select(blockEditorStore);
-	
-		const selectedBlockClientId = getSelectedBlockClientId();
-		return {
-			selectedBlockName: selectedBlockClientId
-				? getBlockName(selectedBlockClientId)
-				: null
-		};
-	}, []);
-
-	const flag = blockIsFromPro(selectedBlockName);
+	const [ emptyRef, isEmpty ] = useIsEmptyInspector();
 
 	return (
-		<div style={{ position: 'relative' }}>
-			<UpgradeToProOverlay flag={flag} urlArgs={{
-				source: "sidebar-content/" + selectedBlockName,
-				content: selectedBlockName,
-			}} />
+		<div style={ { position: 'relative' } } ref={ emptyRef }>
+			{ isEmpty && window.isKubioBlockEditor && (
+				<div className="kubio-editing-header">
+					<ControlNotice
+						content={ __(
+							'Current block has no settings in this tab',
+							'kubio'
+						) }
+					/>
+				</div>
+			) }
 			<BlockInspector />
 		</div>
 	);

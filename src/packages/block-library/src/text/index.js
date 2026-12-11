@@ -10,7 +10,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Paragraph', 'kubio' ),
 	keywords: [ __( 'text', 'kubio' ), __( 'paragraph', 'kubio' ) ],
 	icon: BlockIcons.Paragraph,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

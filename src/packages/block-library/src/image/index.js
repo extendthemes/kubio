@@ -1,5 +1,5 @@
 import edit from './edit';
-import { elementsByName } from './elements';
+import { elementsByName, ElementsEnum } from './elements';
 import metadata from './block.json';
 import { __ } from '@wordpress/i18n';
 import { extendBlockMeta } from '@kubio/colibri';
@@ -20,7 +20,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'picture', 'kubio' ),
 	],
 	attributes: {},
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
@@ -34,6 +34,7 @@ const settings = extendBlockMeta( metadata, {
 			const { caption, alt, url } = attributes;
 
 			if ( ! url ) {
+				// translators: accessibility description of an image block that has no image selected yet: empty, nothing set
 				return __( 'Empty', 'kubio' );
 			}
 
@@ -50,6 +51,21 @@ const settings = extendBlockMeta( metadata, {
 	save: ( { attributes } ) => (
 		<RichText.Content value={ attributes.caption } />
 	),
+	kubioTypographyPath: ( dataHelper, contentRef ) => {
+		if (
+			contentRef.current.classList.contains(
+				'wp-block-kubio-image__caption'
+			)
+		) {
+			return {
+				options: {
+					styledComponent: ElementsEnum.CAPTION,
+				},
+			};
+		}
+
+		return {};
+	},
 } );
 
 export { metadata, settings };

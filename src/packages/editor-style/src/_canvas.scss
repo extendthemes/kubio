@@ -1,0 +1,174 @@
+// The Kubio editor canvas ( an iframe, its html has the kubio-iframe class )
+
+// the kubio editor canvas uses the kubio purple like the rest of the kubio editor ( the selection outline, the
+// resize handles, the section placeholder buttons ). The kubio canvas iframe has the kubio-iframe class on its html.
+html.kubio-iframe body {
+	@include admin-scheme($kubio-purple);
+	@include kubio-soft-vars;
+}
+
+// the block placeholders in the kubio canvas look like the soft sidebar cards and use the soft controls
+html.kubio-iframe .h-block-placeholder {
+	@include kubio-soft-controls;
+	border: 1px solid var(--kubio-soft-line);
+	border-radius: var(--kubio-soft-radius);
+	background-color: var(--kubio-soft-fill-hover);
+	color: $gray-900;
+
+	.h-block-placeholder__title svg {
+		fill: var(--wp-admin-theme-color);
+	}
+
+	.h-block-placeholder__description {
+		color: $gray-700;
+	}
+}
+
+// the core block placeholders ( the media placeholders of the image, video and gallery blocks ) use the soft controls
+// and look like the kubio placeholders above. The dashed illustration of an unselected placeholder stays the core one
+html.kubio-iframe .components-placeholder {
+	@include kubio-soft-controls;
+
+	&:not(.has-illustration) {
+		border-radius: var(--kubio-soft-radius);
+		background-color: var(--kubio-soft-fill-hover);
+		box-shadow: inset 0 0 0 1px var(--kubio-soft-line);
+	}
+}
+
+// the selection / hover outline of a block that shows only a placeholder follows the rounded card ( the outline radius
+// is in editor/src/style.scss )
+html.kubio-iframe .block-editor-block-list__block:has(> .h-block-placeholder, > .components-placeholder:not(.has-illustration)) {
+	--kubio-block-outline-radius: var(--kubio-soft-radius);
+}
+
+// the section inserter of an empty page / between sections and the front page suggestions: a soft card on a light
+// band, a faint purple dashed outline and rounded buttons
+// an empty section's layouts ( a blank section ): no band behind the card ( its square corners showed around the
+// rounded card ), nor its 60px padding; the page's section inserter at the end ( in the post content's column ) keeps
+// both
+html.kubio-iframe .wp-block-kubio-section__inner > #section-insert {
+	background-color: transparent;
+	padding: 0;
+}
+
+html.kubio-iframe #section-insert {
+	background-color: var(--kubio-soft-fill-hover);
+
+	.insert-options-container,
+	.kubio-front-page-suggestions {
+		border: 1px dashed rgba(var(--wp-admin-theme-color--rgb), 0.35);
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+	}
+
+	.insert-options {
+		gap: var(--kubio-soft-gap);
+	}
+
+	.components-button {
+		border-radius: var(--kubio-soft-inner-radius);
+	}
+
+	// the section layouts: soft tiles, the columns as rounded bars with gaps, the theme color on hover
+	.insert-options-container .layout-structures {
+		.layout-structures-title {
+			margin-bottom: var(--kubio-soft-gap);
+			font-size: 15px;
+			color: $gray-900;
+		}
+
+		.layout-structures-close-button {
+			top: 12px;
+			right: 12px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			color: $gray-600;
+
+			&:hover {
+				background-color: var(--kubio-soft-fill-hover);
+				color: $gray-900;
+			}
+		}
+
+		// a grid of 6 ( 2 rows ), 3 on a narrow canvas: the h-col classes of the items wrapped them to 5 with the gaps
+		.structures-list:not(.is-hero) {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: var(--kubio-soft-gap);
+			width: 720px;
+			max-width: calc(100% - 2 * var(--kubio-soft-gap));
+			margin-right: auto;
+			margin-left: auto;
+
+			@media (max-width: 767px) {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+
+			> span {
+				flex: none;
+				width: auto;
+				max-width: none;
+				padding-right: 0;
+				padding-left: 0;
+			}
+
+			.section-layout {
+				height: 64px;
+				padding: 8px 6px;
+				border: 1px solid var(--kubio-soft-line);
+				border-radius: var(--kubio-soft-inner-radius);
+				background-color: $white;
+				transition: border-color 0.1s, box-shadow 0.1s;
+
+				// the column widths are percentages: the gaps are inside each column, the bar is drawn in it
+				.section-layout-column {
+					position: relative;
+					background-color: transparent;
+
+					&:not(:last-child) {
+						border-right: 0;
+					}
+
+					&::before {
+						content: "";
+						position: absolute;
+						inset: 0 2px;
+						border-radius: 4px;
+						background-color: $gray-300;
+						transition: background-color 0.1s;
+					}
+				}
+
+				&:hover,
+				&:focus-visible {
+					border-color: var(--wp-admin-theme-color, #007cba);
+					box-shadow: var(--kubio-soft-shadow);
+
+					.section-layout-column {
+						background-color: transparent;
+
+						&::before {
+							background-color: rgba(var(--wp-admin-theme-color--rgb), 0.55);
+						}
+					}
+				}
+
+				&:focus-visible {
+					outline: 2px solid var(--wp-admin-theme-color, #007cba);
+					outline-offset: 2px;
+				}
+			}
+		}
+	}
+}
+
+html.kubio-iframe .kubio-front-page-suggestions {
+	border: 1px dashed rgba(var(--wp-admin-theme-color--rgb), 0.35);
+	border-radius: var(--kubio-soft-radius);
+	box-shadow: var(--kubio-soft-shadow);
+}

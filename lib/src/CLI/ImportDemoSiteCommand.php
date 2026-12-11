@@ -2,10 +2,14 @@
 
 namespace Kubio\CLI;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\DemoSites\DemoSitesImporter;
 use Kubio\DemoSites\DemoSitesRepository;
 use WP_CLI;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ImportDemoSiteCommand {
 	/**
@@ -40,11 +44,11 @@ class ImportDemoSiteCommand {
 	 * @throws \WP_CLI\ExitException
 	 */
 	public function __invoke( $args, $assoc_args ) {
-
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-		@ini_set( 'max_execution_time', 0 );
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-		set_time_limit( 0 );
+		// A large starter site can take longer than a time limit set in the CLI's php.ini; only for this command.
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- scoped to this WP-CLI import command
+			set_time_limit( 0 );
+		}
 
 		if ( ! defined( 'KUBIO_IS_STARTER_SITES_IMPORT' ) ) {
 			define( 'KUBIO_IS_STARTER_SITES_IMPORT', true );

@@ -1,4 +1,3 @@
-import { ProItem } from '@kubio/pro';
 import { BaseControl, Button, Tooltip } from '@wordpress/components';
 import classnames from 'classnames';
 import { isArray } from 'lodash';
@@ -18,21 +17,14 @@ const getIcon = ( item ) => {
 	}
 	return icon;
 };
-const ItemComponent = ( { item, onChange, value, utmSource = 'option' } ) => {
+const ItemComponent = ( { item, onChange, value } ) => {
 	return (
-		<Tooltip
-			key={ item.value }
-			text={ item.label }
-			position={ 'top center' }
-		>
-			<ProItem
-				tag={ Button }
-				item={ item }
+		<Tooltip key={ item.value } text={ item.label } placement="top">
+			<Button
 				className={ classnames( 'h-select-with-icon__item', {
 					'h-select-with-icon__item--active': item.value === value,
 					'h-select-with-icon__item--dummy': item.isDummy,
 				} ) }
-				urlArgs={ { source: utmSource, content: item.value } }
 				key={ item.value }
 				icon={ getIcon( item ) }
 				onClick={ () => {
@@ -45,36 +37,42 @@ const ItemComponent = ( { item, onChange, value, utmSource = 'option' } ) => {
 	);
 };
 const SelectWithIconControl = ( props ) => {
-	const { label = '', value, options = [], onChange, utmSource } = props;
+	const {
+		label = '',
+		value,
+		options = [],
+		onChange,
+		// the tiles per row ( 3 by default )
+		columns,
+		// "previews": smaller tiles drawing what each option does ( the glass, the filters )
+		variant,
+	} = props;
 
 	return (
 		<BaseControl className="kubio-control">
-			<BaseControl.VisualLabel>{ label } </BaseControl.VisualLabel>
-			<div className="h-select-with-icon">
+			{ !! label && (
+				<BaseControl.VisualLabel>{ label } </BaseControl.VisualLabel>
+			) }
+			<div
+				className={ classnames( 'h-select-with-icon', {
+					[ `h-select-with-icon--${ variant }` ]: !! variant,
+				} ) }
+				style={
+					columns
+						? { '--kubio-select-with-icon-columns': columns }
+						: undefined
+				}
+			>
 				{ options.map( ( item ) => (
 					<ItemComponent
 						key={ item.value }
 						item={ item }
 						value={ value }
 						onChange={ onChange }
-						utmSource={ utmSource }
 					/>
 				) ) }
 			</div>
 		</BaseControl>
-	);
-};
-const IconButton = ( { item, value, onChange } ) => {
-	return (
-		<Button
-			className={ classnames( 'h-select-with-icon__item', {
-				'h-select-with-icon__item--active': item.value === value,
-			} ) }
-			icon={ () => item.icon }
-			onClick={ () => {
-				onChange( item.value );
-			} }
-		/>
 	);
 };
 export { SelectWithIconControl };

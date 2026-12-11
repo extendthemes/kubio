@@ -1,10 +1,14 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\AssetsDependencyInjector;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_is_kubio_editor_page() {
 	global $pagenow;
@@ -12,8 +16,8 @@ function kubio_is_kubio_editor_page() {
 	$is = false;
 	if ( substr( $pagenow, 0, -4 ) === 'admin' ) {
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$page = sanitize_text_field( Arr::get( $_REQUEST, 'page', false ) );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- which admin page is loading, only read to route the request
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : false;
 
 		if ( $page === 'kubio' ) {
 			$is = true;
@@ -78,14 +82,74 @@ function kubio_edit_site_get_template_id( $loaded_id, $postType ) {
 	}
 	return $resultPostId;
 }
+/**
+ * Whether the postId of the Kubio editor URL names something the editor can open: a post of the postType that exists,
+ * is not in the trash and the user can edit, or a template / template part that exists.
+ *
+ * @param string|int  $post_id   The postId query arg.
+ * @param string|null $post_type The postType query arg.
+ *
+ * @return bool
+ */
+function kubio_edit_site_is_openable_post_id( $post_id, $post_type ) {
+	if ( is_numeric( $post_id ) ) {
+		$post = get_post( intval( $post_id ) );
+
+		// a post of another type opens an empty builder too ( after a reset, id 8 was a page and is now a template )
+		return $post instanceof WP_Post
+			&& ( ! $post_type || $post->post_type === $post_type )
+			&& ! in_array( $post->post_status, array( 'trash', 'auto-draft' ), true )
+			&& current_user_can( 'edit_post', $post->ID );
+	}
+
+	if ( ! $post_type ) {
+		return false;
+	}
+
+	$template = kubio_get_block_template( $post_id, $post_type );
+
+	return $template && ! is_wp_error( $template );
+}
+
+/**
+ * A Kubio editor link to a post that is gone ( a link kept from before a site reset or an import, a trashed page ) opens
+ * an empty builder: send it to the editor's default instead ( the front page, or the index template when the front page
+ * shows the latest posts ), so the address bar names what the editor shows.
+ *
+ * @return void
+ */
+function kubio_edit_site_redirect_missing_post() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$raw_post_id = isset( $_GET['postId'] ) ? sanitize_text_field( wp_unslash( $_GET['postId'] ) ) : '';
+
+	if ( $raw_post_id === '' ) {
+		return;
+	}
+
+	// a post ID or a template ID ( theme//slug ): anything else opens nothing
+	$post_id = kubio_sanitize_editor_post_id( $raw_post_id );
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$post_type = isset( $_GET['postType'] ) ? sanitize_key( wp_unslash( $_GET['postType'] ) ) : null;
+
+	if ( null !== $post_id && kubio_edit_site_is_openable_post_id( $post_id, $post_type ) ) {
+		return;
+	}
+
+	wp_safe_redirect( Utils::kubioGetEditorURL() );
+	exit;
+}
+
+add_action( 'load-toplevel_page_kubio', 'kubio_edit_site_redirect_missing_post' );
+
 function kubio_edit_site_get_edited_entity() {
 	$pag_on_front = intval( get_option( 'page_on_front' ) );
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$loaded_id = isset( $_GET['postId'] ) ? intval( $_GET['postId'] ) : $pag_on_front;
+	$loaded_id = isset( $_GET['postId'] ) ? absint( $_GET['postId'] ) : $pag_on_front;
 
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-	$post_type = isset( $_GET['postType'] ) ? sanitize_text_field( $_GET['postType'] ) : null;
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$post_type = isset( $_GET['postType'] ) ? sanitize_key( wp_unslash( $_GET['postType'] ) ) : null;
 
 	if ( ! post_type_exists( $post_type ) || ! is_numeric( $loaded_id ) ) {
 		return array();
@@ -223,121 +287,80 @@ function kubio_get_patterns_categories() {
 }
 
 function kubio_get_editor_style( $get_css = false, $skiped_handlers = array() ) {
-	$style_handles = array(
-		'wp-edit-blocks',
-		'wp-block-editor',
-		'wp-block-library',
-		'wp-block-library-theme',
-		'kubio-editor',
-		'kubio-controls',
-		'kubio-utils',
-		'kubio-format-library',
-		'kubio-pro',
-		'kubio-block-library-editor',
-		'kubio-third-party-blocks',
-		'kubio-icons',
-	);
 
-	if ( kubio_wpml_is_active() ) {
-		$styles_to_copy = array(
-			'legacy-dropdown',
-			'legacy-dropdown-click',
-			'legacy-list-horizontal',
-			'legacy-list-vertical',
-			'legacy-post-translations',
-			'menu-item',
+		$style_handles = array(
+			'kubio-editor',
+			'kubio-controls',
+			'kubio-utils',
+			'kubio-format-library',
+			'kubio-pro',
+			'kubio-block-library-editor',
+			'kubio-third-party-blocks',
+			'kubio-icons',
 		);
 
-		foreach ( $styles_to_copy as $style ) {
-			$style_handles[] = "kubio-copy-of-wpml-{$style}";
-		}
-	}
+		if ( kubio_wpml_is_active() ) {
+			$styles_to_copy = array(
+				'legacy-dropdown',
+				'legacy-dropdown-click',
+				'legacy-list-horizontal',
+				'legacy-list-vertical',
+				'legacy-post-translations',
+				'menu-item',
+			);
 
-	$style_handles = apply_filters( 'kubio/kubio_get_editor_style/style_handles', $style_handles );
-
-	$wp_styles = wp_styles();
-	foreach ( array_keys( $wp_styles->registered ) as $handle ) {
-		if ( strpos( $handle, AssetsDependencyInjector::KUBIO_DEPENENCY_PREFIX ) === 0 ) {
-			$style_handles[] = $handle;
-		}
-	}
-
-	foreach ( $skiped_handlers as $index => $handler ) {
-		$handler                   = preg_replace( '#(.*?)-inline-css$#', '$1', $handler );
-		$handler                   = preg_replace( '#(.*?)-css$#', '$1', $handler );
-		$skiped_handlers[ $index ] = $handler;
-	}
-
-	$skiped_handlers = array_unique( $skiped_handlers );
-	$style_handles   = array_diff( $style_handles, $skiped_handlers );
-
-	$block_registry = WP_Block_Type_Registry::get_instance();
-
-	foreach ( $block_registry->get_all_registered() as $block_type ) {
-		if ( ! empty( $block_type->style ) ) {
-			$style_handles[] = $block_type->style;
+			foreach ( $styles_to_copy as $style ) {
+				$style_handles[] = "kubio-copy-of-wpml-{$style}";
+			}
 		}
 
-		if ( ! empty( $block_type->editor_style ) ) {
-			$style_handles[] = $block_type->editor_style;
+		$style_handles = apply_filters( 'kubio/kubio_get_editor_style/style_handles', $style_handles );
+
+		$wp_styles = wp_styles();
+		foreach ( array_keys( $wp_styles->registered ) as $handle ) {
+			if ( strpos( $handle, AssetsDependencyInjector::KUBIO_DEPENENCY_PREFIX ) === 0 ) {
+				$style_handles[] = $handle;
+			}
 		}
-	}
 
-	$style_handles = Arr::flatten( $style_handles );
-	$style_handles = array_values( array_unique( $style_handles ) );
-	$done          = wp_styles()->done;
-	ob_start();
-
-	?>
-		<style>
-			<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo wp_get_global_stylesheet();
-			?>
-		</style>
-	<?php
-	wp_styles()->done = $skiped_handlers;
-	wp_styles()->do_items( $style_handles );
-	wp_styles()->done = $done;
-
-	$style = ob_get_clean();
-
-	if ( $get_css ) {
-		$style = preg_replace( "#<link(.*)href='(.*?)'(.*)/>#", '@import url($2);', $style );
-		$style = preg_replace( '#<style(.*)>#', '', $style );
-		$style = preg_replace( '#</style>#', '', $style );
-	}
-
-	return $style;
-}
-
-function kubio_get_editor_scripts( $skiped_handlers = array() ) {
-	$script_handles = kubio_get_frontend_scripts();
-
-	$wp_scripts = wp_scripts();
-	foreach ( array_keys( $wp_scripts->registered ) as $handle ) {
-		if ( strpos( $handle, AssetsDependencyInjector::KUBIO_DEPENENCY_PREFIX ) === 0 ) {
-			array_unshift( $script_handles, $handle );
+		foreach ( $skiped_handlers as $index => $handler ) {
+			$handler                   = preg_replace( '#(.*?)-inline-css$#', '$1', $handler );
+			$handler                   = preg_replace( '#(.*?)-css$#', '$1', $handler );
+			$skiped_handlers[ $index ] = $handler;
 		}
-	}
 
-	foreach ( $skiped_handlers as $index => $handler ) {
-		$handler                   = preg_replace( '#(.*?)-js-after#', '$1', $handler );
-		$handler                   = preg_replace( '#(.*?)-js-before#', '$1', $handler );
-		$handler                   = preg_replace( '#(.*?)-js-translations#', '$1', $handler );
-		$handler                   = preg_replace( '#(.*?)-js-extra#', '$1', $handler );
-		$skiped_handlers[ $index ] = $handler;
-	}
+		$skiped_handlers = array_unique( $skiped_handlers );
+		$style_handles   = array_diff( $style_handles, $skiped_handlers );
 
-	$script = '';
-	$done   = wp_scripts()->done;
-	ob_start();
-	wp_scripts()->done = $skiped_handlers;
-	wp_scripts()->do_items( $script_handles );
-	wp_scripts()->done = $done;
-	$script            = ob_get_clean();
+		$block_registry = WP_Block_Type_Registry::get_instance();
 
-	return $script;
+		foreach ( $block_registry->get_all_registered() as $block_type ) {
+			if ( ! empty( $block_type->style ) ) {
+				$style_handles[] = $block_type->style;
+			}
+
+			if ( ! empty( $block_type->editor_style ) ) {
+				$style_handles[] = $block_type->editor_style;
+			}
+		}
+
+		$style_handles = Arr::flatten( $style_handles );
+		$style_handles = array_values( array_unique( $style_handles ) );
+		$done          = wp_styles()->done;
+		ob_start();
+		wp_styles()->done = $skiped_handlers;
+		wp_styles()->do_items( $style_handles );
+		wp_styles()->done = $done;
+
+		$style = ob_get_clean();
+
+		if ( $get_css ) {
+			$style = preg_replace( "#<link(.*)href='(.*?)'(.*)/>#", '@import url($2);', $style );
+			$style = preg_replace( '#<style(.*)>#', '', $style );
+			$style = preg_replace( '#</style>#', '', $style );
+		}
+
+		return trim( $style );
 }
 
 function kubio_enqueue_editor_page_assets() {
@@ -359,18 +382,11 @@ function kubio_enqueue_editor_page_assets() {
 		wp_enqueue_style( 'kubio-utils' );
 		wp_enqueue_style( 'kubio-scripts' );
 		wp_enqueue_style( 'kubio-wp-global-styles' );
+		// the kubio editor look, after the base styles
+		wp_enqueue_style( 'kubio-editor-style' );
 }
 
-function kubio_extend_block_editor_styles_html() {
-	$script = kubio_get_editor_scripts();
-	$style  = kubio_get_editor_style();
-	$script = "<template id='kubio-scripts-template'>{$script}</template>";
 
-	printf(
-		'<script>window.__kubioEditorStyles = %s</script>',
-		wp_json_encode( array( 'html' => $style . $script ) )
-	);
-}
 
 function kubio_edit_site_get_settings() {
 	$max_upload_size = wp_max_upload_size();
@@ -381,6 +397,7 @@ function kubio_edit_site_get_settings() {
 	// This filter is documented in wp-admin/includes/media.php.
 	// This filter is documented in wp-admin/includes/media.php.
 	$image_size_names      = apply_filters(
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, as core's editor applies it
 		'image_size_names_choose',
 		array(
 			'thumbnail' => __( 'Thumbnail', 'kubio' ),
@@ -397,18 +414,12 @@ function kubio_edit_site_get_settings() {
 		);
 	}
 
-	global $current_screen;
 	if ( function_exists( '_register_core_block_patterns_and_categories' ) ) {
 		_register_core_block_patterns_and_categories();
 	}
 
-	if ( function_exists( '_load_remote_block_patterns' ) ) {
-		_load_remote_block_patterns();
-	}
-
-	if ( function_exists( '_load_remote_featured_patterns' ) ) {
-		_load_remote_featured_patterns( $current_screen );
-	}
+	// Remote ( directory / featured ) patterns are not loaded here, the block patterns REST endpoint loads them
+	// when the editor requests patterns, and the editor settings do not include them.
 
 	global $wp_version;
 	$block_editor_context = new WP_Block_Editor_Context( array( 'name' => 'core/edit-site' ) );
@@ -436,10 +447,6 @@ function kubio_edit_site_get_settings() {
 		$settings = get_block_editor_settings( $settings, $block_editor_context );
 	}
 
-	if ( function_exists( 'gutenberg_experimental_global_styles_settings' ) ) {
-		$settings = gutenberg_experimental_global_styles_settings( $settings );
-	}
-
 	$settings['state'] = array(
 		'entity' => kubio_edit_site_get_edited_entity(),
 	);
@@ -453,12 +460,15 @@ function kubio_edit_site_get_settings() {
 
 	$settings['supportsTemplateMode'] = kubio_theme_has_block_templates_support();
 
+	$settings['kubioIframePreviewStyles'] = kubio_get_iframe_preview_editor_styles();
+
 	global $post;
-	$settings                  = apply_filters( 'block_editor_settings_all', $settings, $post );
+	// block_editor_settings_all already ran inside get_block_editor_settings(); a second run appended the duotone
+	// styles again ( WP_Duotone::add_editor_settings: svgs + presets twice in the canvas ) and ran every filter twice
 	$settings                  = apply_filters( 'kubio/block_editor_settings', $settings, $post );
 	$settings['isWooCommerce'] = function_exists( 'WC' );
 
-	$settings['defaultTemplatePartAreas'] = kubio_get_allowed_template_part_areas();
+	$settings['defaultTemplatePartAreas'] = get_allowed_block_template_part_areas();
 	$settings['classicThemeTemplates']    = kubio_get_classic_theme_templates();
 	$settings['kubioThemeAssetsUrlBase']  = untrailingslashit( apply_filters( 'kubio/importer/kubio-url-placeholder-replacement', '' ) );
 
@@ -480,37 +490,31 @@ function kubio_edit_site_get_settings() {
 
 	LodashBasic::set( $settings, '__experimentalFeatures.layout', $layout );
 	LodashBasic::set( $settings, '__experimentalFeatures.blocks.core/post-content.layout', $layout );
+	return $settings;
+}
 
-	// use array_values to ensure that json_encode sees it as array not object
-		$styles = array_values(
-			array_merge(
-				function_exists( 'get_block_editor_theme_styles' ) ? get_block_editor_theme_styles() : array(),
-				array(
-					array(
-						'css'            => kubio_get_editor_style( true ),
-						'__unstableType' => 'theme',
-					),
-				)
-			)
-		);
+/**
+ * The kubio_snippet_remote_label theme support: add_theme_support( 'kubio_snippet_remote_label' ) for every section, or
+ * add_theme_support( 'kubio_snippet_remote_label', array( 'inner-headers', 'kubio-header/headers' ) ) for those
+ * categories only; 'navigation' in the list: while the Library picks a navigation ( Cobalt: array( 'navigation' ) ).
+ *
+ * @return bool|string[] false when the theme doesn't declare it, true for every category, else the categories
+ */
+function kubio_get_snippet_remote_label_support() {
+	$support = get_theme_support( 'kubio_snippet_remote_label' );
 
-	if ( function_exists( 'wp_get_global_stylesheet' ) ) {
-		$block_classes = array(
-			'css'            => 'base-layout-styles',
-			'__unstableType' => 'base-layout',
-			'isGlobalStyles' => true,
-		);
-		$actual_css    = wp_get_global_stylesheet( array( $block_classes['css'] ) );
-
-		if ( $actual_css ) {
-			$block_classes['css'] = $actual_css;
-			$styles[]             = $block_classes;
-		}
+	if ( ! $support ) {
+		return false;
 	}
 
-	$settings['styles'] = array_merge( $settings['styles'], $styles );
+	// add_theme_support() keeps its extra arguments in an array: array( array( 'inner-headers', ... ) )
+	if ( is_array( $support ) && isset( $support[0] ) && is_array( $support[0] ) ) {
+		$categories = array_values( array_filter( array_map( 'strval', $support[0] ) ) );
 
-	return $settings;
+		return $categories ? $categories : false;
+	}
+
+	return true;
 }
 
 function kubio_block_editor_general_settings( $settings ) {
@@ -518,44 +522,23 @@ function kubio_block_editor_general_settings( $settings ) {
 	$settings['enableFSEBlocks']                       = true;
 	$settings['kubioGlobalSettings']                   = (object) Flags::getSettings();
 
-	// settings for outside Kubio editor
-	// __unstableResolvedAssets was added in WP 6.0
-	if ( isset( $settings['__unstableResolvedAssets'] ) && ! kubio_is_kubio_editor_page() ) {
-		$current_style   = Arr::get( $settings, '__unstableResolvedAssets.styles', '' );
-		$current_scripts = Arr::get( $settings, '__unstableResolvedAssets.scripts', '' );
-
-		preg_match_all( "#id='(.*?)'#m", $current_style, $matches );
-		$style_ids = Arr::get( $matches, 1, array() );
-
-		preg_match_all( "#id='(.*?)'#m", $current_scripts, $matches );
-		$script_ids = Arr::get( $matches, 1, array() );
-
-		$style = array(
-			sprintf( '<style>%s</style>', kubio_render_global_colors() ),
-			kubio_get_editor_style( false, $style_ids ),
-		);
-
-		$script = kubio_get_editor_scripts( $script_ids );
-
-		Arr::set(
-			$settings,
-			'__unstableResolvedAssets.styles',
-			$current_style . "\n\n" . implode( "\n", $style )
-		);
-
-		Arr::set(
-			$settings,
-			'__unstableResolvedAssets.scripts',
-			$current_scripts . "\n\n$script"
-		);
-
-		// kubio_enqueue_frontend_scripts();
-
-	}
-
 	$settings['kubioLoaded'] = true;
 
 	$settings['kubioThemesBaseURL'] = get_theme_root_uri();
+
+	// the Kubio features a theme turns on ( add_theme_support( 'kubio_<name>' ) ), read in JS by hasKubioThemeSupport()
+	$settings['kubioThemeSupports'] = array(
+		// the background colors ( Surface, Subtle surface ) in Color scheme and the color pickers; the tokens' CSS
+		// ( --kubio-surface, --kubio-surface-subtle ) is printed always
+		'surfaceColors'      => current_theme_supports( 'kubio_surface_colors' ),
+		// a header's navigation swapped alone ( Swap navigation, its canvas arrows ); else its Swap section replaces the
+		// whole header
+		'changeNavigation'   => current_theme_supports( 'kubio_change_navigation' ),
+		// the Kubio Library's section cards named by their own title ( the remote one ), not "<category> #<n>": true for
+		// every section, or a list of section categories ( 'kubio-header/inner-headers', or only 'inner-headers' ) and / or
+		// 'navigation' ( the navigation picker; Cobalt: array( 'navigation' ) )
+		'snippetRemoteLabel' => kubio_get_snippet_remote_label_support(),
+	);
 	return $settings;
 }
 
@@ -568,7 +551,7 @@ function kubio_load_gutenberg_assets() {
 
 	AssetsDependencyInjector::injectKubioScriptDependencies( 'fancybox' );
 	AssetsDependencyInjector::injectKubioFrontendStyleDependencies( 'fancybox' );
-	AssetsDependencyInjector::injectKubioScriptDependencies( 'jquery-masonry', false );
+	AssetsDependencyInjector::injectKubioScriptDependencies( 'jquery-masonry' );
 
 	do_action( 'kubio/editor/load_gutenberg_assets' );
 	wp_enqueue_style( 'kubio-pro' );
@@ -581,11 +564,8 @@ function kubio_load_gutenberg_assets() {
 			'inGutenbergEditor' => ! kubio_is_kubio_editor_page(),
 		)
 	);
-
-	wp_add_inline_style( 'kubio-block-library', kubio_get_shapes_css() );
 }
 
-//https://mantis.iconvert.pro/view.php?id=54771
 function kubio_fix_template_and_parts_default_editor() {
 
 	global $post;
@@ -611,7 +591,7 @@ function kubio_fix_template_and_parts_default_editor() {
 	if ( ! $theme_data ) {
 		return;
 	}
-	//Very dirty method of fixing the bug(https://mantis.iconvert.pro/view.php?id=54771). But could not find any other method. The normal preload did not seem to fix the issue.
+	//Very dirty method of fixing the bug. But could not find any other method. The normal preload did not seem to fix the issue.
 	wp_add_inline_script(
 		'wp-core-data',
 		sprintf( 'wp.data.select("core").getCurrentTheme = () => { return %s }', wp_json_encode( $theme_data ) ),
@@ -649,10 +629,131 @@ function kubio_add_endpoint_details(
 	$results_per_page = null
 ) {
 	$vars = array( 'context' => 'edit' );
+
 	if ( $results_per_page !== null ) {
 		$vars['per_page'] = $results_per_page;
 	}
+
 	return $url . '?' . build_query( $vars );
+}
+
+/**
+ * The block template the front end renders a post or page with: what the editor asks for with a `_wp-find-template`
+ * request before it loads the template. Resolved here the same way ( the template loader order for a singular post and
+ * Kubio's full width rule for empty pages ), so the template and its parts can be preloaded. Null when the theme has no
+ * block templates or none matches.
+ *
+ * @param WP_Post $post The post or page loaded in the editor.
+ * @return WP_Block_Template|null
+ */
+function kubio_edit_site_resolve_post_template( $post ) {
+	// the editor looks the template up on Kubio themes ( no block theme for WordPress, the templates come through Kubio's
+	// template loader, lib/full-site-editing/template-loader.php ) and on block themes
+	$has_block_templates = kubio_theme_has_kubio_block_support() || wp_is_block_theme();
+	if ( ! ( $post instanceof WP_Post ) || ! function_exists( 'resolve_block_template' ) || ! $has_block_templates ) {
+		return null;
+	}
+
+	$post_id        = (int) $post->ID;
+	$is_page        = 'page' === $post->post_type;
+	$custom         = get_page_template_slug( $post );
+	$static_front   = 'page' === get_option( 'show_on_front' );
+	$is_front_page  = $static_front && (int) get_option( 'page_on_front' ) === $post_id;
+	$is_posts_page  = $static_front && (int) get_option( 'page_for_posts' ) === $post_id;
+	$is_privacy     = (int) get_option( 'wp_page_for_privacy_policy' ) === $post_id;
+	$name           = $post->post_name;
+	$decoded_name   = $name ? urldecode( $name ) : '';
+	$candidates     = array();
+	$custom_allowed = $custom && 0 === validate_file( $custom );
+
+	// lib/filters.php: an empty page never saved in Kubio, with no template of its own, opens with the full width template
+	// ( is_page() there: not the posts page, the front end treats that one as home )
+	if ( $is_page && ! $is_front_page && ! $is_posts_page && kubio_theme_has_kubio_block_support() && ! $custom &&
+		! Utils::isTrue( get_post_meta( $post_id, 'saved_in_kubio', true ) ) && '' === trim( $post->post_content ) ) {
+		// located directly there, without the hierarchy filter
+		$candidates[] = array( 'page', array( 'full-width.php' ), false );
+		$candidates[] = array( 'page', array( 'kubio-full-width.php' ), false );
+	}
+
+	// wp-includes/template-loader.php order for a singular post
+	if ( $is_front_page ) {
+		$candidates[] = array( 'frontpage', array( 'front-page.php' ) );
+	}
+	if ( $is_posts_page ) {
+		$candidates[] = array( 'home', array( 'home.php', 'index.php' ) );
+	}
+	if ( $is_privacy ) {
+		$candidates[] = array( 'privacypolicy', array( 'privacy-policy.php' ) );
+	}
+
+	$singular = array();
+	if ( $custom_allowed ) {
+		$singular[] = $custom;
+	}
+	if ( $is_page ) {
+		if ( $decoded_name && $decoded_name !== $name ) {
+			$singular[] = "page-{$decoded_name}.php";
+		}
+		if ( $name ) {
+			$singular[] = "page-{$name}.php";
+		}
+		$singular[]   = "page-{$post_id}.php";
+		$singular[]   = 'page.php';
+		$candidates[] = array( 'page', $singular );
+	} else {
+		if ( $decoded_name && $decoded_name !== $name ) {
+			$singular[] = "single-{$post->post_type}-{$decoded_name}.php";
+		}
+		if ( $name ) {
+			$singular[] = "single-{$post->post_type}-{$name}.php";
+		}
+		$singular[]   = "single-{$post->post_type}.php";
+		$singular[]   = 'single.php';
+		$candidates[] = array( 'single', $singular );
+	}
+	$candidates[] = array( 'singular', array( 'singular.php' ) );
+	$candidates[] = array( 'index', array( 'index.php' ) );
+
+	foreach ( $candidates as $candidate ) {
+		$type      = $candidate[0];
+		$templates = $candidate[1];
+		if ( ! isset( $candidate[2] ) || $candidate[2] ) {
+			// the filter get_query_template() applies ( the type without dashes: frontpage_template_hierarchy )
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- core filter, as get_query_template() applies it
+			$templates = apply_filters( "{$type}_template_hierarchy", $templates );
+		}
+		$template = resolve_block_template( $type, $templates, '' );
+		if ( $template ) {
+			return $template;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * The ids of the template parts a template's blocks point to ( Kubio header / footer / sidebar, core template part ).
+ *
+ * @param string $content The template content.
+ * @return string[] Ids like `kubio//header`.
+ */
+function kubio_edit_site_get_template_part_ids( $content ) {
+	$part_blocks = array( 'core/template-part', 'kubio/header', 'kubio/footer', 'kubio/sidebar' );
+	$ids         = array();
+	$walk        = function ( $blocks ) use ( &$walk, &$ids, $part_blocks ) {
+		foreach ( $blocks as $block ) {
+			if ( in_array( $block['blockName'], $part_blocks, true ) && ! empty( $block['attrs']['slug'] ) ) {
+				$theme = ! empty( $block['attrs']['theme'] ) ? $block['attrs']['theme'] : get_stylesheet();
+				$ids[] = $theme . '//' . $block['attrs']['slug'];
+			}
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$walk( $block['innerBlocks'] );
+			}
+		}
+	};
+	$walk( parse_blocks( (string) $content ) );
+
+	return array_values( array_unique( $ids ) );
 }
 
 function kubio_edit_site_init( $hook ) {
@@ -669,42 +770,50 @@ function kubio_edit_site_init( $hook ) {
 	$settings = kubio_edit_site_get_settings();
 	// Preload block editor paths.
 	// most of these are copied from edit-forms-blocks.php.
+
 	$preload_paths = array(
 		array( '/wp/v2/media', 'OPTIONS' ),
 		'/wp/v2/types?context=view',
-		'/wp/v2/types/wp_template?context=edit',
-		'/wp/v2/types/wp_template-part?context=edit',
-		'/wp/v2/templates?context=edit&per_page=-1',
-		'/wp/v2/template-parts?context=edit&per_page=-1',
-		'/wp/v2/themes?context=edit&status=active',
-		'/wp/v2/users/me',
 
-		// contact and subscribe
-		'/kubio/v1/contact-form/forms_by_type',
-		'/kubio/v1/subscribe-form/forms_by_type',
+		'/wp/v2/themes?context=edit&status=active',
 
 		// menu locations and menus
 		'/__experimental/menu-locations?context=edit',
 		'/wp/v2/menu-locations?context=edit',
-		'/wp/v2/users/me?context=edit',
 
-		// taxonimies
+		// taxonomies
 		'/wp/v2/taxonomies?context=view',
 
 		// global data
-		'/wp/v2/kubio/global-data/' . kubio_global_data_post_id(),
 		array( '/wp/v2/kubio/global-data/' . kubio_global_data_post_id(), 'OPTIONS' ),
-		'/wp/v2/kubio/global-data/' . kubio_global_data_post_id() . '?context=edit',
 
 		// general
-		'/wp/v2/settings',
 		array( '/wp/v2/settings', 'OPTIONS' ),
+		'/wp/v2/settings',
+		kubio_add_endpoint_details( '/wp/v2/kubio/global-data/' . kubio_global_data_post_id() ),
 
-		kubio_add_endpoint_details( "/wp/v2/template-parts/{$active_theme}//footer" ),
-		kubio_add_endpoint_details( "/wp/v2/template-parts/{$active_theme}//front-header" ),
-		kubio_add_endpoint_details( "/wp/v2/templates/{$active_theme}//front-page" ),
-		kubio_add_endpoint_details( "/wp/v2/templates/{$active_theme}//full-width" ),
-		kubio_add_endpoint_details( "/wp/v2/templates/{$active_theme}//front-page" ),
+		// the site info core-data asks for: the same fields in the same order as edit-form-blocks.php
+		'/?_fields=' . implode(
+			',',
+			array(
+				'description',
+				'gmt_offset',
+				'home',
+				'image_max_bit_depth',
+				'image_sizes',
+				'image_size_threshold',
+				'image_strip_meta',
+				'name',
+				'site_icon',
+				'site_icon_url',
+				'site_logo',
+				'timezone_string',
+				'url',
+				'page_for_posts',
+				'page_on_front',
+				'show_on_front',
+			)
+		),
 
 	);
 
@@ -719,8 +828,8 @@ function kubio_edit_site_init( $hook ) {
 			$preload_paths,
 			array(
 				'/wp/v2/global-styles/' . $wp_global_style . '?context=edit',
-				'/wp/v2/global-styles/' . $wp_global_style,
-				'/wp/v2/global-styles/themes/' . $active_theme,
+				array( '/wp/v2/global-styles/' . $wp_global_style, 'OPTIONS' ),
+				'/wp/v2/global-styles/themes/' . $active_theme . '?context=view',
 			)
 		);
 	}
@@ -729,23 +838,17 @@ function kubio_edit_site_init( $hook ) {
 	$menus = wp_get_nav_menus();
 	foreach ( $menus as $menu_term ) {
 		$preload_paths[] = "/kubio/v1/menu/{$menu_term->term_id}";
-		$preload_paths[] = "/kubio/v1/menu/{$menu_term->term_id}?context=edit";
 	}
-
-	$preload_data = array_reduce(
-		$preload_paths,
-		'rest_preload_api_request',
-		array()
-	);
 
 	// prepare editor context
 	$editor_context_props = array( 'name' => 'core/edit-site' );
 
+	// a post ID or a template ID ( theme//slug ), null for anything else
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$query_post_id = Arr::get( $_REQUEST, 'postId', null );
+	$query_post_id = isset( $_REQUEST['postId'] ) ? kubio_sanitize_editor_post_id( sanitize_text_field( wp_unslash( $_REQUEST['postId'] ) ) ) : null;
 
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$query_post_type = Arr::get( $_REQUEST, 'postType', null );
+	$query_post_type = isset( $_REQUEST['postType'] ) ? sanitize_key( wp_unslash( $_REQUEST['postType'] ) ) : null;
 	$page_on_front   = get_option( 'page_on_front', null );
 	$post_to_load    = null;
 
@@ -779,25 +882,57 @@ function kubio_edit_site_init( $hook ) {
 
 		$editor_context_props['post'] = get_post( $post_to_load_id );
 		$rest_path                    = rest_get_route_for_post( $post_to_load_id );
-		$preload_paths[]              = $rest_path;
-		$preload_paths[]              = add_query_arg( 'context', 'edit', $rest_path );
-		$preload_paths[]              = sprintf( '/wp/v2/types/%s?context=edit', $post_to_load_type );
+		// $preload_paths[]              = $rest_path;
+		$preload_paths[] = add_query_arg( 'context', 'edit', $rest_path );
+		$preload_paths[] = sprintf( '/wp/v2/types/%s?context=edit', $post_to_load_type );
 	}
+
+	// the template the page renders with and its parts: the editor asks for them one after the other before the canvas
+	// shows the page
+	$template_to_load = null;
+	if ( $post_to_load instanceof WP_Post ) {
+		$template_to_load = kubio_edit_site_resolve_post_template( $post_to_load );
+		if ( $template_to_load ) {
+			$preload_paths[] = kubio_add_endpoint_details( '/wp/v2/templates/' . $template_to_load->id );
+		}
+	} elseif ( $post_to_load instanceof WP_Block_Template ) {
+		// a template or a template part opened on its own: the editor asks for it by id
+		$rest_base       = 'wp_template' === $post_to_load->type ? 'templates' : 'template-parts';
+		$preload_paths[] = kubio_add_endpoint_details( "/wp/v2/{$rest_base}/{$post_to_load->id}" );
+		if ( 'wp_template' === $post_to_load->type ) {
+			$template_to_load = $post_to_load;
+		}
+	}
+
+	if ( $template_to_load ) {
+		foreach ( kubio_edit_site_get_template_part_ids( $template_to_load->content ) as $part_id ) {
+			$preload_paths[] = kubio_add_endpoint_details( '/wp/v2/template-parts/' . $part_id );
+		}
+	} else {
+		// no block template resolved: the Kubio theme's usual ones
+		$preload_paths = array_merge(
+			$preload_paths,
+			array(
+				kubio_add_endpoint_details( "/wp/v2/template-parts/{$active_theme}//footer" ),
+				kubio_add_endpoint_details( "/wp/v2/template-parts/{$active_theme}//front-header" ),
+				kubio_add_endpoint_details( "/wp/v2/templates/{$active_theme}//front-page" ),
+				kubio_add_endpoint_details( "/wp/v2/templates/{$active_theme}//full-width" ),
+			)
+		);
+	}
+
+	$preload_paths_uniq = array();
+	foreach ( $preload_paths as $path ) {
+		if ( in_array( $path, $preload_paths_uniq, true ) ) {
+			continue;
+		}
+		$preload_paths_uniq[] = $path;
+	}
+	$preload_paths = $preload_paths_uniq;
 
 	$block_editor_context = new \WP_Block_Editor_Context( $editor_context_props );
 
-	if ( function_exists( 'block_editor_rest_api_preload' ) ) {
-		block_editor_rest_api_preload( $preload_paths, $block_editor_context );
-	} else {
-		wp_add_inline_script(
-			'wp-api-fetch',
-			sprintf(
-				'wp.apiFetch.use( wp.apiFetch.createPreloadingMiddleware( %s ) );',
-				wp_json_encode( $preload_data )
-			),
-			'after'
-		);
-	}
+	block_editor_rest_api_preload( $preload_paths, $block_editor_context );
 
 	$server_side_settings = get_block_editor_server_block_settings();
 	foreach ( array_keys( $server_side_settings ) as $server_side_block_name ) {
@@ -853,8 +988,10 @@ function kubio_edit_site_init( $hook ) {
 		);
 	}
 
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	if ( isset( $_REQUEST['generate-ai-frontpage'] ) && ! Flags::get( 'generated_from_getting_started', false ) ) {
+	// the starter wizard's link ( kubioEditorGenerateAIURL ): the editor starts the AI generation on load
+	if ( isset( $_GET['generate-ai-frontpage'], $_GET['_wpnonce'] ) &&
+		wp_verify_nonce( sanitize_key( wp_unslash( $_GET['_wpnonce'] ) ), 'kubio-generate-ai-frontpage' ) &&
+		! Flags::get( 'generated_from_getting_started', false ) ) {
 		$settings['startGeneratingAIFrontPage'] = true;
 		Flags::set( 'generated_from_getting_started', true );
 	}
@@ -869,10 +1006,12 @@ function kubio_edit_site_init( $hook ) {
 		'after'
 	);
 
-	wp_add_inline_style( 'kubio-editor', kubio_get_shapes_css() );
 	wp_add_inline_style( 'kubio-editor', kubio_render_global_colors() );
 
-	add_action( 'admin_footer', 'kubio_extend_block_editor_styles_html' );
+	// No block directory ( "Available to install" plugin suggestions ) in the Kubio editor's inserter.
+	remove_action( 'enqueue_block_editor_assets', 'wp_enqueue_editor_block_directory_assets' );
+
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core action: other plugins load their editor assets
 	do_action( 'enqueue_block_editor_assets' );
 	do_action( 'kubio/editor/enqueue_assets' );
 
@@ -887,15 +1026,13 @@ function kubio_edit_site_init( $hook ) {
 
 add_action( 'admin_enqueue_scripts', 'kubio_edit_site_init' );
 
-// Add tinymce scripts within the Kubio Editor and WordPress Editor since we need them in blocks like Subscribe form.
-// we use the `enqueue_block_editor_assets` action since it is called in both editors.
+// The code editor ( CodeMirror ) for the CSS fields ( Additional CSS ), in both editors: `enqueue_block_editor_assets`
+// runs in both. TinyMCE is not loaded anymore: the text fields with tags ( copyright, posts not found ) use the inline
+// rich text.
 add_action(
 	'enqueue_block_editor_assets',
 	function () {
-		wp_enqueue_script( 'wp-tinymce' );
-		wp_enqueue_editor();
 		wp_enqueue_code_editor( array() );
-		wp_tinymce_inline_scripts();
 	}
 );
 
@@ -906,65 +1043,111 @@ add_action(
  */
 function kubio_edit_site_render_block_editor() {
 	?>
-	<style>
-		div#wpcontent,
-		#wpbody-content {
-			position: fixed;
-			z-index: 1000000;
-			width: 100vw;
-			height: 100vh;
-			background: #fff;
-			top: 0%;
-			left: 0%;
-			right: 0;
-			border: 0;
-			display: block;
-			box-sizing: border-box;
-		}
+	<div id="kubio-editor" class="kubio"></div>
+	<?php
+}
 
-		#wp-link-backdrop {
-			z-index: 1000050;
-		}
-
-		#wp-link-wrap {
-			z-index: 1000100;
-		}
-
-		#kubio-editor {
-			position: absolute;
-			top: 0;
-			bottom: 0;
-			left: 0;
-			right: 0;
-			z-index: 1000;
-			width: 100%;
-			height: 100%;
-			display: block !important;
-		}
-
-		.kubio-loading-editor {
-			position: absolute;
-			top: 50%;
-			left: 50%;
-			display: block;
-			font-size: 1.5em;
-			transform: translate(-50%, -50%);
-		}
-
-		.kubio-loading-editor iframe {
-			margin: 0px auto 0px auto;
-		}
-	</style>
-	<div id="kubio-editor" class="kubio">
-		<div class="kubio-loading-editor">
-			<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo kubio_get_iframe_loader( array( 'size' => '120px' ) );
-			?>
-		</div>
+/**
+ * The editor loader: one full screen loader, over the whole page until the canvas is ready ( removed by the editor,
+ * iframe-wrapper.js ). An iframe, its animation keeps going while the editor scripts run. Printed at the start of the
+ * admin content ( not in #wpbody-content, its other children are hidden ), before the admin menu and the editor.
+ *
+ * @return void
+ */
+function kubio_edit_site_print_editor_loader() {
+	if ( ! kubio_is_kubio_editor_page() ) {
+		return;
+	}
+	?>
+	<div id="kubio-editor-loader" class="kubio-loading-editor">
+		<?php
+		echo wp_kses(
+			kubio_get_iframe_loader(
+				array(
+					'size'       => '96px',
+					'frame_size' => '100%',
+					'bg-color'   => '#f5f5f8',
+					'fullscreen' => '1',
+					'message'    => __( 'Loading the editor', 'kubio' ),
+				)
+			),
+			kubio_iframe_loader_allowed_html()
+		);
+		?>
 	</div>
 	<?php
 }
+
+add_action( 'in_admin_header', 'kubio_edit_site_print_editor_loader' );
+
+/**
+ * The Kubio editor page's own style: the editor over the whole admin page and the loader.
+ */
+function kubio_edit_site_enqueue_page_style() {
+	if ( ! kubio_is_kubio_editor_page() ) {
+		return;
+	}
+
+	// no file: a handle only to carry the inline style
+	wp_register_style( 'kubio-editor-page', false, array(), KUBIO_VERSION );
+	wp_enqueue_style( 'kubio-editor-page' );
+	wp_add_inline_style(
+		'kubio-editor-page',
+		'
+div#wpcontent,
+#wpbody-content {
+	position: fixed;
+	z-index: 1000000;
+	width: 100vw;
+	height: 100vh;
+	background: #fff;
+	top: 0%;
+	left: 0%;
+	right: 0;
+	border: 0;
+	display: block;
+	box-sizing: border-box;
+}
+
+#wp-link-backdrop {
+	z-index: 1000050;
+}
+
+#wp-link-wrap {
+	z-index: 1000100;
+}
+
+#kubio-editor {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 1000;
+	width: 100%;
+	height: 100%;
+	display: block !important;
+}
+
+
+.kubio-loading-editor {
+	position: fixed;
+	inset: 0;
+	z-index: 1000040;
+	background: #f5f5f8;
+	transition: opacity 0.3s ease;
+}
+
+.kubio-loading-editor.is-hidden {
+	opacity: 0;
+	pointer-events: none;
+}
+
+'
+	);
+}
+
+add_action( 'admin_enqueue_scripts', 'kubio_edit_site_enqueue_page_style' );
 
 /**
  * Registers the new WP Admin Menu
@@ -981,7 +1164,7 @@ function kubio_edit_site_add_menu_page() {
 		__( 'Kubio', 'kubio' ),
 		sprintf(
 			'<span class="kubio-menu-item"><span class="kubio-menu-item--icon">%s</span><span>%s</span></span>',
-			wp_kses_post( KUBIO_LOGO_SVG ),
+			kubio_get_logo_svg(),
 			__( 'Kubio', 'kubio' )
 		),
 		'edit_posts',
@@ -1031,125 +1214,75 @@ add_action( 'admin_menu', 'kubio_admin_page_submenu_hook', 200 );
 
 add_action( 'admin_menu', 'kubio_edit_site_add_menu_page' );
 
+/**
+ * The Kubio item of the admin menu ( on every admin screen, like the menu ): an inline style on WordPress' admin-menu
+ * style.
+ */
 function kubio_admin_menu_style() {
-	?>
-	<style>
-		#adminmenu .toplevel_page_kubio .wp-menu-image {
-			display: none;
-		}
-
-		.wp-admin.folded #adminmenu .toplevel_page_kubio .wp-menu-image {
-			display: block;
-			background-size: 16px auto;
-		}
-
-		#adminmenu .kubio-menu-item {
-			display: flex;
-			align-items: center;
-		}
-
-		#adminmenu .kubio-menu-item>span {
-			display: block;
-			line-height: 1;
-		}
-
-		#adminmenu .kubio-menu-item--icon {
-			color: rgba(240, 246, 252, .6);
-		}
-
-		#adminmenu .wp-menu-name:hover .kubio-menu-item--icon {
-			color: inherit;
-		}
-
-		#adminmenu .kubio-menu-item--icon svg {
-			fill: currentColor;
-			height: 15px;
-			margin-right: 11px;
-		}
-
-		#adminmenu .wp-menu-open .kubio-menu-item--icon svg {
-			fill: #fff;
-		}
-
-		#adminmenu .toplevel_page_kubio div.wp-menu-name {
-			padding: 8px 8px 8px 10px;
-		}
-
-		#adminmenu .wp-submenu .kubio-menu-item--icon {
-			display: none;
-		}
-	</style>
-	<?php
+	wp_add_inline_style(
+		'admin-menu',
+		'
+#adminmenu .toplevel_page_kubio .wp-menu-image {
+	display: none;
 }
 
-add_action( 'admin_head', 'kubio_admin_menu_style' );
+.wp-admin.folded #adminmenu .toplevel_page_kubio .wp-menu-image {
+	display: block;
+	background-size: 16px auto;
+}
+
+#adminmenu .kubio-menu-item {
+	display: flex;
+	align-items: center;
+}
+
+#adminmenu .kubio-menu-item>span {
+	display: block;
+	line-height: 1;
+}
+
+#adminmenu .kubio-menu-item--icon {
+	color: rgba(240, 246, 252, .6);
+}
+body:not(.admin-color-fresh)  #adminmenu .kubio-menu-item--icon {
+	color: hsl(0, 7%, 95%);
+}
+
+#adminmenu .wp-menu-name:hover .kubio-menu-item--icon {
+	color: inherit;
+}
+
+#adminmenu .kubio-menu-item--icon svg {
+	fill: currentColor;
+	height: 15px;
+	margin-right: 11px;
+}
+
+#adminmenu .wp-menu-open .kubio-menu-item--icon svg {
+	fill: #fff;
+}
+
+#adminmenu .toplevel_page_kubio div.wp-menu-name {
+	padding: 8px 8px 8px 10px;
+}
+
+#adminmenu .wp-submenu .kubio-menu-item--icon {
+	display: none;
+}
+
+'
+	);
+}
+
+add_action( 'admin_enqueue_scripts', 'kubio_admin_menu_style' );
 
 /**
- * Register a core site setting for front page information.
+ * Removes Jetpack Notifications' styles and scripts.
+ *
+ * This used to register show_on_front, page_on_front, page_for_posts and site_icon for the REST settings. WordPress 7.0+
+ * registers them itself ( register_initial_settings and the Site Logo block ), with its own sanitizing.
  */
 function kubio_register_site_editor_homepage_settings() {
-	global $wp_registered_settings;
-
-	if ( ! isset( $wp_registered_settings['show_on_front'] ) ) {
-
-		// phpcs:ignore PluginCheck.CodeAnalysis.SettingSanitization.register_settingDynamic
-		register_setting(
-			'reading',
-			'show_on_front',
-			array(
-				'show_in_rest' => true,
-				'type'         => 'string',
-				'description'  => __( 'What to show on the front page', 'kubio' ),
-			)
-		);
-	}
-
-	if ( ! isset( $wp_registered_settings['page_on_front'] ) ) {
-		// phpcs:ignore PluginCheck.CodeAnalysis.SettingSanitization.register_settingDynamic
-		register_setting(
-			'reading',
-			'page_on_front',
-			array(
-				'show_in_rest' => true,
-				'type'         => 'number',
-				'description'  => __(
-					'The ID of the page that should be displayed on the front page',
-					'kubio'
-				),
-			)
-		);
-	}
-	if ( ! isset( $wp_registered_settings['page_for_posts'] ) ) {
-		// phpcs:ignore PluginCheck.CodeAnalysis.SettingSanitization.register_settingDynamic
-		register_setting(
-			'reading',
-			'page_for_posts',
-			array(
-				'show_in_rest' => true,
-				'type'         => 'number',
-				'description'  => __(
-					'The ID of the page that displays the posts',
-					'kubio'
-				),
-			)
-		);
-	}
-
-	if ( ! isset( $wp_registered_settings['site_icon'] ) ) {
-		// phpcs:ignore PluginCheck.CodeAnalysis.SettingSanitization.register_settingDynamic
-		register_setting(
-			'general',
-			'site_icon',
-			array(
-				'show_in_rest' => array(
-					'name' => 'site_icon',
-				),
-				'type'         => 'integer',
-				'description'  => __( 'Site icon.', 'kubio' ),
-			)
-		);
-	}
-
 	if ( class_exists( 'Jetpack_Notifications' ) ) {
 		remove_action( 'wp_head', array( Jetpack_Notifications::init(), 'styles_and_scripts' ), 120 );
 		remove_action( 'admin_head', array( Jetpack_Notifications::init(), 'styles_and_scripts' ) );
@@ -1194,6 +1327,8 @@ add_action(
 			$has_valid_req = Utils::validateRequirements();
 
 			if ( is_wp_error( $has_valid_req ) ) {
+				// the requirements page goes through wp_die(), which prints its own page without the enqueue queue: its
+				// style ( and the notice's, kubio_requirements_notice_css ) is printed with the content on purpose
 				ob_start();
 				?>
 			<style>
@@ -1233,11 +1368,13 @@ add_action(
 				#error-page p.kubio-mrn-rollback-message>a {
 					display: inline;
 				}
+
+				<?php echo wp_strip_all_tags( kubio_requirements_notice_css() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the plugin's own static CSS, no tags ?>
 			</style>
 				<?php
 				_kubio_requirements_not_met_notice();
 				$content = ob_get_clean();
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the requirements notice, escaped where it is built ( _kubio_requirements_not_met_notice ) and its static style
 				wp_die( $content );
 			}
 
@@ -1352,12 +1489,11 @@ function kubio_load_block_bindings_sources() {
 				'usesContext' => $source->uses_context,
 			);
 		}
-		$encoded_data = wp_json_encode( $filtered_sources );
 		ob_start();
 		?>
 		<script>
 			(function() {
-				var kubioBindingSources = JSON.parse('<?php echo wp_kses_post( $encoded_data ); ?>');
+				var kubioBindingSources = <?php echo wp_json_encode( $filtered_sources, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 
 				let bindingSourcesAreSupported = wp.blocks && wp.blocks.getBlockBindingsSource && wp.blocks.registerBlockBindingsSource;
 				if (!bindingSourcesAreSupported) {
@@ -1370,8 +1506,7 @@ function kubio_load_block_bindings_sources() {
 		</script>
 		<?php
 
-		// phpcs:disable WordPress.WP.AlternativeFunctions.strip_tags_strip_tags
-		$script = strip_tags( ob_get_clean() );
+		$script = kubio_script_from_buffer( ob_get_clean() );
 		wp_add_inline_script(
 			'wp-blocks',
 			$script
@@ -1381,41 +1516,171 @@ function kubio_load_block_bindings_sources() {
 
 add_action( 'enqueue_block_editor_assets', 'kubio_load_block_bindings_sources', 5 );
 
-//0057618: Button styles do not work in kubio editor
-//Make the classic theme as a depedency for the block style variations to load the styles in the correct order so the classic
-//theme css does not override the variation styles
-add_action(
-	'wp_enqueue_scripts',
-	function () {
-		$variation_handle = 'block-style-variation-styles';
-		$classic_handle   = 'classic-theme-styles';
-		// Ensure both styles are registered before modifying them
-		if ( wp_style_is( $classic_handle, 'registered' ) && wp_style_is( $variation_handle, 'registered' ) ) {
+add_filter(
+	'doing_it_wrong_trigger_error',
+	static function ( $trigger, $function_name, $message ) {
+		if (
+			'WP_Styles::add' === $function_name
+			&& str_contains( $message, 'block-style-variation-styles' )
+			&& str_contains( $message, 'global-styles' )
+		) {
+			return false;
+		}
 
-			$style  = wp_styles()->registered[ $variation_handle ];
-			$handle = $style->handle;
-			$src    = $style->src;
-			$deps   = $style->deps;
-			$ver    = $style->ver;
-			$media  = $style->args;
-			$extra  = $style->extra;
+		return $trigger;
+	},
+	10,
+	3
+);
 
-			if ( ! in_array( $classic_handle, $deps ) ) {
-				$deps[] = $classic_handle;
-			}
 
-			$inline_styles = LodashBasic::get( $extra, 'after', array() );
+/**
+ * Style handles enqueued on `enqueue_block_assets` for the editors ( and the kubio editor iframe preview ).
+ *
+ * @param bool $with_kubio_editor Include the kubio editor style ( only loaded on the kubio editor page ).
+ * @return string[]
+ */
+function kubio_get_editor_block_assets_style_handles( $with_kubio_editor = false ) {
+	$style_handles = array();
 
-			// Deregister and re-register the style with updated dependencies
-			wp_deregister_style( $handle );
-			wp_register_style( $handle, $src, $deps, $ver, $media );
+	if ( $with_kubio_editor ) {
+		$style_handles = array( 'kubio-editor', 'kubio-editor-style' );
+	}
+
+	$style_handles = array_merge(
+		$style_handles,
+		array(
+			'kubio-controls',
+			'kubio-utils',
+			'kubio-format-library',
+			'kubio-pro',
+			'kubio-block-library-editor',
+			'kubio-third-party-blocks',
+			'kubio-icons',
+		)
+	);
+
+	if ( kubio_wpml_is_active() ) {
+		$styles_to_copy = array(
+			'legacy-dropdown',
+			'legacy-dropdown-click',
+			'legacy-list-horizontal',
+			'legacy-list-vertical',
+			'legacy-post-translations',
+			'menu-item',
+		);
+
+		foreach ( $styles_to_copy as $style ) {
+			$style_handles[] = "kubio-copy-of-wpml-{$style}";
+		}
+	}
+
+	$style_handles = apply_filters( 'kubio/kubio_get_editor_style/style_handles', $style_handles );
+
+	$wp_styles = wp_styles();
+	foreach ( array_keys( $wp_styles->registered ) as $handle ) {
+		if ( strpos( $handle, AssetsDependencyInjector::KUBIO_DEPENENCY_PREFIX ) === 0 ) {
+			array_unshift( $style_handles, $handle );
+		}
+	}
+
+	return $style_handles;
+}
+
+function kubio_editor_include_block_assets() {
+
+	// enqueue_block_assets also runs on the public frontend. These are editor assets, so load them only
+	// in the admin editors ( and their iframed assets ) and in the kubio editor iframe preview
+	if ( ! is_admin() && ! kubio_is_hybdrid_theme_iframe_preview() ) {
+		return;
+	}
+
+	$style_handles = kubio_get_editor_block_assets_style_handles( kubio_is_kubio_editor_page() );
+
+	foreach ( $style_handles as $handle ) {
+		if ( wp_style_is( $handle, 'registered' ) ) {
 			wp_enqueue_style( $handle );
+		}
+	}
 
-			// Reapply the captured inline styles
-			foreach ( $inline_styles as $inline_style ) {
-				wp_add_inline_style( $handle, $inline_style );
+	$script_handles = kubio_get_frontend_scripts();
+
+	$wp_scripts = wp_scripts();
+	foreach ( array_keys( $wp_scripts->registered ) as $handle ) {
+		if ( strpos( $handle, AssetsDependencyInjector::KUBIO_DEPENENCY_PREFIX ) === 0 ) {
+			array_unshift( $script_handles, $handle );
+		}
+	}
+
+	foreach ( $script_handles as $handle ) {
+		if ( wp_script_is( $handle, 'registered' ) ) {
+			wp_enqueue_script( $handle );
+		}
+	}
+}
+
+add_action( 'enqueue_block_assets', 'kubio_editor_include_block_assets' );
+
+/**
+ * Styles for the kubio editor iframe that loads the real page ( `__kubio-site-edit-iframe-preview` ).
+ *
+ * `__unstableResolvedAssets` contains everything the block editor content needs ( the `enqueue_block_assets`
+ * styles and scripts, `wp-edit-blocks` and the blocks editor styles ). The page loaded in the iframe already
+ * prints the `enqueue_block_assets` part and its own scripts, so adding the resolved assets on top of it loads
+ * them twice. This returns only the editor styles the page does not print ( like _wp_get_iframed_editor_assets,
+ * without `enqueue_block_assets`, scripts and font faces ).
+ *
+ * @return string
+ */
+function kubio_get_iframe_preview_editor_styles() {
+	global $wp_styles;
+
+	$current_wp_styles = $wp_styles;
+
+	// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	$wp_styles             = new WP_Styles();
+	$wp_styles->registered = $current_wp_styles->registered;
+
+	$wp_styles->done = array_merge(
+		// printed by the page itself
+		kubio_get_editor_block_assets_style_handles(),
+		array(
+			'classic-theme-styles',
+			// admin and classic editor styles, they would style the page
+			'common',
+			'forms',
+			'wp-reset-editor-styles',
+			'wp-editor-classic-layout-styles',
+		)
+	);
+
+	wp_enqueue_style( 'wp-edit-blocks' );
+	wp_enqueue_style( 'kubio-editor' );
+	wp_enqueue_style( 'kubio-editor-style' );
+
+	foreach ( WP_Block_Type_Registry::get_instance()->get_all_registered() as $block_type ) {
+		if ( isset( $block_type->editor_style_handles ) && is_array( $block_type->editor_style_handles ) ) {
+			foreach ( $block_type->editor_style_handles as $style_handle ) {
+				wp_enqueue_style( $style_handle );
 			}
 		}
-	},
-	100
-);
+	}
+
+	$has_emoji_styles = has_action( 'wp_print_styles', 'print_emoji_styles' );
+	if ( $has_emoji_styles ) {
+		remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	}
+
+	ob_start();
+	wp_print_styles();
+	$styles = ob_get_clean();
+
+	if ( $has_emoji_styles ) {
+		add_action( 'wp_print_styles', 'print_emoji_styles' );
+	}
+
+	// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	$wp_styles = $current_wp_styles;
+
+	return $styles;
+}

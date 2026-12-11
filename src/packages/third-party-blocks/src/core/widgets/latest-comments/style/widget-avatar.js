@@ -1,9 +1,9 @@
 import {
 	BordersAndRadiusWithPath,
 	RangeWithUnitWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { WithDataPathTypes } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { elementsEnum } from '../settings';
 
@@ -14,7 +14,7 @@ const WidgetBoxPanel = () => {
 	};
 
 	return (
-		<PanelBody title={ __( 'Widget Avatar', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Widget Avatar', 'kubio' ) }>
 			<RangeWithUnitWithPath
 				label={ __( 'Image size', 'kubio' ) }
 				path={ [ 'width', 'height' ] }
@@ -26,7 +26,7 @@ const WidgetBoxPanel = () => {
 				path={ 'border' }
 				{ ...widgetAvatarOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

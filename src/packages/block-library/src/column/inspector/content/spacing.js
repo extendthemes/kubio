@@ -1,3 +1,4 @@
+import { EMPTY_OBJECT } from '@kubio/constants';
 import {
 	InnerSpacingWithPath,
 	InputControlWithPath,
@@ -18,6 +19,7 @@ import { BaseControl } from '@wordpress/components';
 import { compose } from '@wordpress/compose';
 import { useCallback, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { noop } from 'lodash';
 
 const defaultValue = [
 	{ axis: 'x', value: { value: 0, unit: 'px' } },
@@ -102,19 +104,36 @@ const ColumnOverlap = ( { computed, dataHelper } ) => {
 	);
 };
 
+// the column inner spacing, in the spacing panel and the query loop item toolbar
+export const ColumnInnerSpacingControls = () => (
+	<>
+		<InnerSpacingWithPath
+			path="layout.horizontalInnerGap"
+			type="prop"
+			media="current"
+			label={ __( 'Horizontal column inner spacing', 'kubio' ) }
+		/>
+
+		<InnerSpacingWithPath
+			path="layout.verticalInnerGap"
+			type="prop"
+			media="current"
+			label={ __( 'Vertical column inner spacing', 'kubio' ) }
+		/>
+	</>
+);
+
 const SpacingSection_ = ( props ) => {
 	const {
 		computed,
 		canOverlap,
 		withContentElementsVerticalSpacing = true,
+		withPanel = true,
 	} = props;
 	const { row, vSpaceDefault } = computed;
 
-	return (
-		<KubioPanelBody
-			initialOpen={ false }
-			title={ __( 'Spacing and alignment', 'kubio' ) }
-		>
+	const content = (
+		<>
 			<SpacingSelect
 				label={ __( 'Horizontal space between columns', 'kubio' ) }
 				{ ...row?.hSpacing }
@@ -125,19 +144,7 @@ const SpacingSection_ = ( props ) => {
 				{ ...row?.vSpacing }
 			/>
 
-			<InnerSpacingWithPath
-				path="layout.horizontalInnerGap"
-				type="prop"
-				media="current"
-				label={ __( 'Horizontal column inner spacing', 'kubio' ) }
-			/>
-
-			<InnerSpacingWithPath
-				path="layout.verticalInnerGap"
-				type="prop"
-				media="current"
-				label={ __( 'Vertical column inner spacing', 'kubio' ) }
-			/>
+			<ColumnInnerSpacingControls />
 
 			{ withContentElementsVerticalSpacing && (
 				<RangeWithUnitWithPath
@@ -150,6 +157,19 @@ const SpacingSection_ = ( props ) => {
 			) }
 
 			{ canOverlap && <ColumnOverlap { ...props } /> }
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			initialOpen={ false }
+			title={ __( 'Spacing and alignment', 'kubio' ) }
+		>
+			{ content }
 		</KubioPanelBody>
 	);
 };
@@ -159,25 +179,37 @@ const SpacingSection = compose(
 		const { globalStyle } = useGlobalDataStyle();
 		const parentDataHelper = dataHelper.withParent();
 
-		const row = {
-			hSpacing: parentDataHelper.usePropPath( 'layout.horizontalGap', {
-				media: 'current',
-			} ),
-			vSpacing: parentDataHelper.usePropPath( 'layout.verticalGap', {
-				media: 'current',
-			} ),
+		let row = {
+			hSpacing: {
+				onchange: noop,
+			},
+			vSpacing: { onchange: noop },
 		};
+
+		if ( parentDataHelper ) {
+			row = {
+				hSpacing: parentDataHelper.usePropPath(
+					'layout.horizontalGap',
+					{
+						media: 'current',
+					}
+				),
+				vSpacing: parentDataHelper.usePropPath( 'layout.verticalGap', {
+					media: 'current',
+				} ),
+			};
+		}
 
 		const transformDataHelper = useTransformStyle( dataHelper );
 
 		const translateX = transformDataHelper.useStylePath(
 			'transform.translate.x',
-			{},
+			EMPTY_OBJECT,
 			{ value: 0, unit: 'px' }
 		);
 		const translateY = transformDataHelper.useStylePath(
 			'transform.translate.y',
-			{},
+			EMPTY_OBJECT,
 			{ value: 0, unit: 'px' }
 		);
 

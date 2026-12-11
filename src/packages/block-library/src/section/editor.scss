@@ -1,4 +1,6 @@
-@import './components/section-options/style';
+@import './section-placeholder/style.scss';
+
+
 
 
 
@@ -9,22 +11,258 @@
 }
 
 // inside the default editor disable the first section overlap to allow changing page / post title
-*:not(.kubio-hybrid-template-content-edit)
-	> .block-editor-writing-flow
-	> .block-editor-block-list__layout.is-root-container
-	> .wp-block-kubio-section:first-of-type
-	> .wp-block-kubio-section__inner {
+*:not(.kubio-hybrid-template-content-edit)>.block-editor-writing-flow>.block-editor-block-list__layout.is-root-container>.wp-block-kubio-section:first-of-type>.wp-block-kubio-section__inner {
+	margin-top: 0 !important;
+}
+
+// wp 7: the canvas body is no writing flow anymore, the title is a sibling of the content ( the default editor, the
+// site editor page content ): the first section does not overlap the title either ( 61841 )
+.editor-visual-editor__post-title-wrapper ~ .is-root-container > .wp-block-kubio-section:first-child > .wp-block-kubio-section__inner,
+// a kubio header shown as a placeholder ( the template in the site editor ): its hero is not there to overlap
+.kubio-template-part-placeholder ~ .wp-block-post-content > .wp-block-kubio-section:first-child > .wp-block-kubio-section__inner {
 	margin-top: 0 !important;
 }
 
 .kubio-hybrid-template-content-edit {
-	> .block-editor-writing-flow {
+	>.block-editor-writing-flow {
 		max-width: unset;
 	}
 
-	> div:not([class]):not([id]),
-	> div[tabindex]:not([class]) {
+	>div:not([class]):not([id]),
+	>div[tabindex]:not([class]) {
 		display: none !important;
 		margin: 0;
 	}
+}
+
+// placeholder section style
+[data-is-section-placeholder].wp-block:not(#undefined) {
+	position: relative;
+	display: block;
+	padding: 0;
+	margin: 0;
+	max-width: 100% !important;
+	width: 100%;
+
+
+	.wp-block-kubio-section {
+		max-width: 100%;
+		width: 100%;
+	}
+
+
+}
+
+// the section cog ( section/components/section-cog ): one in each section / hero, absolute in its top right corner
+// ( 16px in, the hero's below a navigation that overlaps it ), above everything, shown while hovered ( 40px ). Kubio
+// purple with a white icon and the block toolbar's edge ( a light line outside ), visible on dark photos too ( no
+// background detection, user 2026-11-17 ), in both editors. Its own values for everything a theme could set on a button.
+// doubled: it is a div in the section, its `> div` rule ( style.scss: z-index 1, flex ) must not reach it
+.kubio-section-cog.kubio-section-cog {
+	position: absolute;
+	display: block;
+	top: 16px;
+	right: 16px;
+	left: auto;
+	bottom: auto;
+	z-index: 999999;
+
+	&.is-hero {
+		top: calc(16px + var(--kubio-navigation-padding, 0px));
+	}
+	margin: 0;
+	padding: 0;
+	line-height: 0;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.2s ease-in, visibility 0.2s;
+
+	&.is-visible {
+		opacity: 1;
+		visibility: visible;
+	}
+
+	.components-button.kubio-section-cog__button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: none;
+		border-radius: 10px;
+		outline: none;
+		background-color: #5246f1;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+		color: #fff;
+		margin: 0;
+		min-width: 0;
+		font: inherit;
+		letter-spacing: normal;
+		text-transform: none;
+		text-shadow: none;
+		cursor: pointer;
+
+		&:hover:not(:disabled),
+		&.is-pressed,
+		&.is-pressed:hover:not(:disabled),
+		&:focus {
+			outline: none;
+			background-color: #4337d9;
+			box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+			color: #fff;
+		}
+
+		svg {
+			width: 24px;
+			height: 24px;
+		}
+	}
+}
+
+// the cog's menu: spaced items with a short description ( like the toolbar's AI menu ), the items per row as one row of
+// counts in a small sub menu
+.kubio-section-cog__popover .components-popover__content {
+	width: 300px;
+	padding: 8px;
+}
+
+// a bit of room between the items, like the block toolbar's ⋮ menu ( user, 2026-11-20 ); the submenu items sit in
+// their dropdown's wrapper, so a gap on the group, not a sibling margin
+.kubio-section-cog__popover .components-menu-group > [role="group"] {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.kubio-section-cog__popover .components-menu-item__button.kubio-section-cog__item {
+	// one line per item, no descriptions ( user, 2026-11-20 ): the icon, the label and the suffix centered on it
+	align-items: center;
+	height: auto;
+	min-height: 36px;
+	padding: 6px 12px;
+	border-radius: 8px;
+
+	text-align: left;
+
+	// every icon in the same 24px column ( the AI icons are wider )
+	> svg {
+		flex-shrink: 0;
+		width: 24px;
+		height: 24px;
+		margin-top: 0;
+		margin-right: 12px;
+		// the text color, whatever colors the icon brings ( the blank section's purple ) ( user, 2026-11-20 )
+		color: currentColor;
+		// the Kubio block icons ( the blank section's ) color through this variable
+		--kubio-block-icon-color-primary: currentColor;
+		fill: currentColor;
+
+		[fill]:not([fill="none"]) {
+			fill: currentColor;
+		}
+
+		[stroke]:not([stroke="none"]) {
+			stroke: currentColor;
+		}
+	}
+
+	.components-menu-item__info-wrapper {
+		flex: 1 1 auto;
+		min-width: 0;
+		align-items: flex-start;
+		justify-content: center;
+		text-align: left;
+	}
+
+	.components-menu-item__item {
+		font-weight: 500;
+	}
+
+	.components-menu-item__info {
+		margin-top: 2px;
+		font-size: 12px;
+		line-height: 1.4;
+		white-space: normal;
+		color: #757575;
+	}
+
+	&.is-open {
+		background-color: #efeff3;
+		color: #1e1e1e;
+	}
+
+	.components-menu-item__shortcut {
+		align-self: center;
+	}
+}
+
+// the sub menu's wrapper ( a Dropdown, inline-block ) takes the whole row, like the other items
+.kubio-section-cog__submenu {
+	display: block;
+	width: 100%;
+
+	.components-menu-item__button {
+		width: 100%;
+	}
+}
+
+.kubio-section-cog__suffix {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: #757575;
+	font-weight: 500;
+
+	svg {
+		fill: currentColor;
+	}
+}
+
+.components-popover.kubio-section-cog__counts-popover .components-popover__content {
+	width: 216px;
+	padding: 6px;
+}
+
+// the counts fill the sub menu
+.components-popover .kubio-section-cog__counts {
+	display: flex;
+	gap: 4px;
+
+	.components-button.kubio-section-cog__count {
+		flex: 1 1 0;
+		justify-content: center;
+		min-width: 0;
+		height: 36px;
+		padding: 0;
+		border-radius: 8px;
+		color: #1e1e1e;
+		font-weight: 500;
+
+		&:hover:not(:disabled) {
+			background-color: #ebebf0;
+			color: #1e1e1e;
+		}
+
+		&.is-selected,
+		&.is-selected:hover:not(:disabled) {
+			background-color: #5246f1;
+			color: #fff;
+		}
+
+		// the ring only from the keyboard, around the whole button
+		&:focus {
+			outline: none;
+			box-shadow: none;
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 2px #fff, 0 0 0 4px #5246f1;
+		}
+	}
+}
+
+// the selection outline inside the block, it reaches the canvas edges
+.wp-block-kubio-section {
+	@include kubio-selection-at-canvas-edges;
 }

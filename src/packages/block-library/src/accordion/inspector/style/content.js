@@ -17,7 +17,7 @@ const ContentPanel_ = ( { computed } ) => {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.CONTENT,
 	};
-	const { vSpacingDefault, defaultTextAlign } = computed;
+	const { vSpacingDefault } = computed;
 	return (
 		<KubioPanelBody
 			title={ __( 'Content', 'kubio' ) }
@@ -34,12 +34,7 @@ const ContentPanel_ = ( { computed } ) => {
 				{ ...commonOptions }
 			/>
 
-			<HorizontalTextAlignControlWithPath
-				label={ __( 'Horizontal align', 'kubio' ) }
-				path="textAlign"
-				defaultValue={ defaultTextAlign }
-				{ ...commonOptions }
-			/>
+			<AccordionContentAlignControl />
 			<BoxShadowWithPath path={ 'boxShadow' } { ...commonOptions } />
 
 			<BoxUnitValueControlWithPath
@@ -60,14 +55,27 @@ const ContentPanel_ = ( { computed } ) => {
 	);
 };
 
+const AccordionContentAlignControl = ( {
+	label = __( 'Horizontal align', 'kubio' ),
+} ) => {
+	const defaultTextAlign = useInheritedTextAlign();
+	return (
+		<HorizontalTextAlignControlWithPath
+			label={ label }
+			path="textAlign"
+			defaultValue={ defaultTextAlign }
+			type={ WithDataPathTypes.STYLE }
+			style={ ElementsEnum.CONTENT }
+		/>
+	);
+};
+
 const useComputed = () => {
 	const { globalStyle } = useGlobalDataStyle();
-	const defaultTextAlign = useInheritedTextAlign();
 	return {
-		defaultTextAlign,
 		vSpacingDefault: globalStyle.getPropInMedia( 'vSpace' ),
 	};
 };
 
 const ContentPanel = withComputedData( useComputed )( ContentPanel_ );
-export { ContentPanel };
+export { ContentPanel, AccordionContentAlignControl };

@@ -1,5 +1,8 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_save_entity_rest_endpoint( WP_REST_Request $request ) {
 	$post_data  = (object) $request['postData'];

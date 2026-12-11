@@ -1,0 +1,422 @@
+@include c(flipbox) {
+  //slide
+  @-webkit-keyframes slideOutDownNew {
+	0% {
+	  -webkit-transform: translateZ(0);
+	  transform: translateZ(0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, -100%, 0);
+	  transform: translate3d(0, -100%, 0);
+	  visibility: hidden
+	}
+  }
+
+  @keyframes slideOutDownNew {
+	0% {
+	  -webkit-transform: translateZ(0);
+	  transform: translateZ(0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, -100%, 0);
+	  transform: translate3d(0, -100%, 0);
+	  visibility: hidden
+	}
+  }
+
+  .slideOutDown {
+	-webkit-animation-name: slideOutDownNew;
+	animation-name: slideOutDownNew
+  }
+
+  @-webkit-keyframes slideOutUpNew {
+	0% {
+	  -webkit-transform: translateZ(0);
+	  transform: translateZ(0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, 100%, 0);
+	  transform: translate3d(0, 100%, 0);
+	  visibility: hidden
+	}
+  }
+
+  @keyframes slideOutUpNew {
+	0% {
+	  -webkit-transform: translateZ(0);
+	  transform: translateZ(0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, 100%, 0);
+	  transform: translate3d(0, 100%, 0);
+	  visibility: hidden
+	}
+  }
+
+  .slideOutUp {
+	-webkit-animation-name: slideOutUpNew;
+	animation-name: slideOutUpNew
+  }
+
+  //zoom
+  @-webkit-keyframes zoomOutDownNew {
+	40% {
+	  -webkit-animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  -webkit-transform: scale3d(.475, .475, .475) translate3d(0, 60px, 0);
+	  animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  opacity: 1;
+	  transform: scale3d(.475, .475, .475) translate3d(0, 60px, 0)
+	}
+	to {
+	  -webkit-animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  -webkit-transform: scale3d(.1, .1, .1) translate3d(0, -2000px, 0);
+	  -webkit-transform-origin: center bottom;
+	  animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  opacity: 0;
+	  transform: scale3d(.1, .1, .1) translate3d(0, -2000px, 0);
+	  transform-origin: center bottom
+	}
+  }
+
+  @keyframes zoomOutDownNew {
+	40% {
+	  -webkit-animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  -webkit-transform: scale3d(.475, .475, .475) translate3d(0, 60px, 0);
+	  animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  opacity: 1;
+	  transform: scale3d(.475, .475, .475) translate3d(0, 60px, 0)
+	}
+	to {
+	  -webkit-animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  -webkit-transform: scale3d(.1, .1, .1) translate3d(0, -2000px, 0);
+	  -webkit-transform-origin: center bottom;
+	  animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  opacity: 0;
+	  transform: scale3d(.1, .1, .1) translate3d(0, -2000px, 0);
+	  transform-origin: center bottom
+	}
+  }
+
+  .zoomOutDown {
+	-webkit-animation-name: zoomOutDownNew;
+	animation-name: zoomOutDownNew
+  }
+
+  @-webkit-keyframes zoomOutUpNew {
+	40% {
+	  -webkit-animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  -webkit-transform: scale3d(.475, .475, .475) translate3d(0, -60px, 0);
+	  animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  opacity: 1;
+	  transform: scale3d(.475, .475, .475) translate3d(0, -60px, 0)
+	}
+	to {
+	  -webkit-animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  -webkit-transform: scale3d(.1, .1, .1) translate3d(0, 2000px, 0);
+	  -webkit-transform-origin: center bottom;
+	  animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  opacity: 0;
+	  transform: scale3d(.1, .1, .1) translate3d(0, 2000px, 0);
+	  transform-origin: center bottom
+	}
+  }
+
+  @keyframes zoomOutUpNew {
+	40% {
+	  -webkit-animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  -webkit-transform: scale3d(.475, .475, .475) translate3d(0, -60px, 0);
+	  animation-timing-function: cubic-bezier(.55, .055, .675, .19);
+	  opacity: 1;
+	  transform: scale3d(.475, .475, .475) translate3d(0, -60px, 0)
+	}
+	to {
+	  -webkit-animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  -webkit-transform: scale3d(.1, .1, .1) translate3d(0, 2000px, 0);
+	  -webkit-transform-origin: center bottom;
+	  animation-timing-function: cubic-bezier(.175, .885, .32, 1);
+	  opacity: 0;
+	  transform: scale3d(.1, .1, .1) translate3d(0, 2000px, 0);
+	  transform-origin: center bottom
+	}
+  }
+
+  .zoomOutUp {
+	-webkit-animation-name: zoomOutUpNew;
+	animation-name: zoomOutUpNew
+  }
+
+  //rotate
+  @-webkit-keyframes rotateOutUpLeftNew {
+	0% {
+	  -webkit-transform-origin: left bottom;
+	  opacity: 1;
+	  transform-origin: left bottom
+	}
+	to {
+	  -webkit-transform: rotate(45deg);
+	  -webkit-transform-origin: left bottom;
+	  opacity: 0;
+	  transform: rotate(45deg);
+	  transform-origin: left bottom
+	}
+  }
+
+  @keyframes rotateOutUpLeftNew {
+	0% {
+	  -webkit-transform-origin: left bottom;
+	  opacity: 1;
+	  transform-origin: left bottom
+	}
+	to {
+	  -webkit-transform: rotate(45deg);
+	  -webkit-transform-origin: left bottom;
+	  opacity: 0;
+	  transform: rotate(45deg);
+	  transform-origin: left bottom
+	}
+  }
+
+  .rotateOutUpLeft {
+	-webkit-animation-name: rotateOutUpLeftNew;
+	animation-name: rotateOutUpLeftNew
+  }
+
+  @-webkit-keyframes rotateOutUpRightNew {
+	0% {
+	  -webkit-transform-origin: right bottom;
+	  opacity: 1;
+	  transform-origin: right bottom
+	}
+	to {
+	  -webkit-transform: rotate(-45deg);
+	  -webkit-transform-origin: right bottom;
+	  opacity: 0;
+	  transform: rotate(-45deg);
+	  transform-origin: right bottom
+	}
+  }
+
+  @keyframes rotateOutUpRightNew {
+	0% {
+	  -webkit-transform-origin: right bottom;
+	  opacity: 1;
+	  transform-origin: right bottom
+	}
+	to {
+	  -webkit-transform: rotate(-45deg);
+	  -webkit-transform-origin: right bottom;
+	  opacity: 0;
+	  transform: rotate(-45deg);
+	  transform-origin: right bottom
+	}
+  }
+
+  .rotateOutUpRight {
+	-webkit-animation-name: rotateOutUpRightNew;
+	animation-name: rotateOutUpRightNew
+  }
+
+  @-webkit-keyframes rotateOutDownLeftNew {
+	0% {
+	  -webkit-transform-origin: left bottom;
+	  opacity: 1;
+	  transform-origin: left bottom
+	}
+	to {
+	  -webkit-transform: rotate(-45deg);
+	  -webkit-transform-origin: left bottom;
+	  opacity: 0;
+	  transform: rotate(-45deg);
+	  transform-origin: left bottom
+	}
+  }
+
+  @keyframes rotateOutDownLeftNew {
+	0% {
+	  -webkit-transform-origin: left bottom;
+	  opacity: 1;
+	  transform-origin: left bottom
+	}
+	to {
+	  -webkit-transform: rotate(-45deg);
+	  -webkit-transform-origin: left bottom;
+	  opacity: 0;
+	  transform: rotate(-45deg);
+	  transform-origin: left bottom
+	}
+  }
+
+  .rotateOutDownLeft {
+	-webkit-animation-name: rotateOutDownLeftNew;
+	animation-name: rotateOutDownLeftNew
+  }
+
+  @-webkit-keyframes rotateOutDownRightNew {
+	0% {
+	  -webkit-transform-origin: right bottom;
+	  opacity: 1;
+	  transform-origin: right bottom
+	}
+	to {
+	  -webkit-transform: rotate(90deg);
+	  -webkit-transform-origin: right bottom;
+	  opacity: 0;
+	  transform: rotate(90deg);
+	  transform-origin: right bottom
+	}
+  }
+
+  @keyframes rotateOutDownRightNew {
+	0% {
+	  -webkit-transform-origin: right bottom;
+	  opacity: 1;
+	  transform-origin: right bottom
+	}
+	to {
+	  -webkit-transform: rotate(90deg);
+	  -webkit-transform-origin: right bottom;
+	  opacity: 0;
+	  transform: rotate(90deg);
+	  transform-origin: right bottom
+	}
+  }
+
+  .rotateOutDownRight {
+	-webkit-animation-name: rotateOutDownRightNew;
+	animation-name: rotateOutDownRightNew
+  }
+
+  //fade
+  @-webkit-keyframes fadeOutDownNew {
+	0% {
+	  opacity: 1
+	}
+	to {
+	  -webkit-transform: translate3d(0, -100%, 0);
+	  opacity: 0;
+	  transform: translate3d(0, -100%, 0)
+	}
+  }
+
+  @keyframes fadeOutDownNew {
+	0% {
+	  opacity: 1
+	}
+	to {
+	  -webkit-transform: translate3d(0, -100%, 0);
+	  opacity: 0;
+	  transform: translate3d(0, -100%, 0)
+	}
+  }
+
+  .fadeOutDown {
+	-webkit-animation-name: fadeOutDownNew;
+	animation-name: fadeOutDownNew
+  }
+
+  @-webkit-keyframes fadeOutUpNew {
+	0% {
+	  opacity: 1
+	}
+	to {
+	  -webkit-transform: translate3d(0, 100%, 0);
+	  opacity: 0;
+	  transform: translate3d(0, 100%, 0)
+	}
+  }
+
+  @keyframes fadeOutUpNew {
+	0% {
+	  opacity: 1
+	}
+	to {
+	  -webkit-transform: translate3d(0, 100%, 0);
+	  opacity: 0;
+	  transform: translate3d(0, 100%, 0)
+	}
+  }
+
+  .fadeOutUp {
+	-webkit-animation-name: fadeOutUpNew;
+	animation-name: fadeOutUpNew
+  }
+
+  //bounce
+  @-webkit-keyframes bounceOutDownNew {
+	20% {
+	  -webkit-transform: translate3d(0, -10px, 0);
+	  transform: translate3d(0, -10px, 0)
+	}
+	40%, 45% {
+	  -webkit-transform: translate3d(0, 20px, 0);
+	  opacity: 1;
+	  transform: translate3d(0, 20px, 0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, -2000px, 0);
+	  opacity: 0;
+	  transform: translate3d(0, -2000px, 0)
+	}
+  }
+
+  @keyframes bounceOutDownNew {
+	20% {
+	  -webkit-transform: translate3d(0, -10px, 0);
+	  transform: translate3d(0, -10px, 0)
+	}
+	40%, 45% {
+	  -webkit-transform: translate3d(0, 20px, 0);
+	  opacity: 1;
+	  transform: translate3d(0, 20px, 0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, -2000px, 0);
+	  opacity: 0;
+	  transform: translate3d(0, -2000px, 0)
+	}
+  }
+
+  .bounceOutDown {
+	-webkit-animation-name: bounceOutDownNew;
+	animation-name: bounceOutDownNew
+  }
+
+  @-webkit-keyframes bounceOutUpNew {
+	20% {
+	  -webkit-transform: translate3d(0, 10px, 0);
+	  transform: translate3d(0, 10px, 0)
+	}
+	40%, 45% {
+	  -webkit-transform: translate3d(0, -20px, 0);
+	  opacity: 1;
+	  transform: translate3d(0, -20px, 0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, 2000px, 0);
+	  opacity: 0;
+	  transform: translate3d(0, 2000px, 0)
+	}
+  }
+
+  @keyframes bounceOutUpNew {
+	20% {
+	  -webkit-transform: translate3d(0, 10px, 0);
+	  transform: translate3d(0, 10px, 0)
+	}
+	40%, 45% {
+	  -webkit-transform: translate3d(0, -20px, 0);
+	  opacity: 1;
+	  transform: translate3d(0, -20px, 0)
+	}
+	to {
+	  -webkit-transform: translate3d(0, 2000px, 0);
+	  opacity: 0;
+	  transform: translate3d(0, 2000px, 0)
+	}
+  }
+
+  .bounceOutUp {
+	-webkit-animation-name: bounceOutUpNew;
+	animation-name: bounceOutUpNew
+  }
+}

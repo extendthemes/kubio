@@ -2,8 +2,12 @@
 
 namespace Kubio\Core;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Activation {
 
@@ -15,27 +19,17 @@ class Activation {
 
 	public function __construct() {
 
-
 		add_action(
 			'activated_plugin',
 			function ( $plugin ) {
 
 				if ( $plugin === plugin_basename( KUBIO_ENTRY_FILE ) ) {
 
-					$hash = uniqid( 'activate-' );
-					Flags::set( 'activation-hash', $hash );
-
-					$url = add_query_arg(
-						array(
-							'page'                  => 'kubio-get-started',
-							'kubio-activation-hash' => $hash,
-						),
-						admin_url( 'admin.php' )
-					);
+					$url = $this->getActivationUrl();
 
 					// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 					if ( ! $this->isCLI() && ! Arr::has( $_REQUEST, 'tgmpa-activate' ) && ! $this->isAJAX() ) {
-						wp_redirect( $url );
+						wp_safe_redirect( $url );
 						exit();
 					} else {
 
@@ -63,24 +57,15 @@ class Activation {
 			'init',
 			function () {
 
-				if ( ! is_admin() ) {
+				// wait for a page load in wp-admin by a user who can finish the activation ( never an AJAX request )
+				if ( ! is_admin() || wp_doing_ajax() || ! current_user_can( 'activate_plugins' ) ) {
 					return;
 				}
 
 				if ( Flags::get( 'activated_from_tgmpa_or_ajax' ) ) {
 					Flags::delete( 'activated_from_tgmpa_or_ajax' );
 
-					$hash = uniqid( 'activate-' );
-					Flags::set( 'activation-hash', $hash );
-					$url = add_query_arg(
-						array(
-							'page'                  => 'kubio-get-started',
-							'kubio-activation-hash' => $hash,
-						),
-						admin_url( 'admin.php' )
-					);
-
-					wp_redirect( $url );
+					wp_safe_redirect( $this->getActivationUrl() );
 					exit();
 				}
 			},
@@ -91,14 +76,21 @@ class Activation {
 			'init',
 			function () use ( $self ) {
 
-				if ( ! is_admin() ) {
+				// No nonce: the hash is the request's token, a one-time value saved in the flags before the redirect ( by
+				// getActivationUrl, or by the Kubio themes after they activate the plugin, which send only the hash ).
+				// phpcs:disable WordPress.Security.NonceVerification.Recommended
+				if ( ! is_admin() || ! isset( $_GET['kubio-activation-hash'] ) ) {
 					return;
 				}
 
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$hash       = sanitize_text_field( Arr::get( $_REQUEST, 'kubio-activation-hash', null ) );
+				if ( ! current_user_can( 'activate_plugins' ) ) {
+					return;
+				}
+
 				$saved_hash = Flags::get( 'activation-hash', false );
-				if ( $saved_hash === $hash ) {
+				$hash       = sanitize_text_field( wp_unslash( $_GET['kubio-activation-hash'] ) );
+				// phpcs:enable WordPress.Security.NonceVerification.Recommended
+				if ( is_string( $saved_hash ) && '' !== $saved_hash && hash_equals( $saved_hash, $hash ) ) {
 					Flags::delete( 'activation-hash' );
 					$self->activate();
 				}
@@ -107,6 +99,23 @@ class Activation {
 		);
 
 		add_action( 'after_switch_theme', array( $this, 'afterSwitchTheme' ) );
+	}
+
+	/**
+	 * The Get Started URL that finishes the activation: a new random hash ( saved in the flags, used once ).
+	 * The hash is the request's token: no nonce.
+	 */
+	private function getActivationUrl() {
+		$hash = wp_generate_password( 32, false );
+		Flags::set( 'activation-hash', $hash );
+
+		return add_query_arg(
+			array(
+				'page'                  => 'kubio-get-started',
+				'kubio-activation-hash' => $hash,
+			),
+			admin_url( 'admin.php' )
+		);
 	}
 
 	public function isCLI() {
@@ -128,12 +137,12 @@ class Activation {
 	public function startWithBlackWizardOnboarding() {
 		//return false;
 		$onboarding_is_supported = kubio_is_black_wizard_onboarding_enabled() && Flags::get( 'import_design_ai_structure', false );
-		if(!$onboarding_is_supported) {
+		if ( ! $onboarding_is_supported ) {
 			return false;
 		}
 
-		$activated_from_notice = 	$this->activeWithFrontpage() &&  Flags::get( 'start_source', false ) == 'notice-homepage';
-		$activated_from_theme_customizer =  $this->activatedFromCustomizerOnboardingWizard();
+		$activated_from_notice           = $this->activeWithFrontpage() && Flags::get( 'start_source', false ) == 'notice-homepage';
+		$activated_from_theme_customizer = $this->activatedFromCustomizerOnboardingWizard();
 		return $activated_from_notice || $activated_from_theme_customizer;
 	}
 
@@ -143,7 +152,7 @@ class Activation {
 			return true;
 		}
 		$import_design = Flags::get( 'import_design', false );
-		return apply_filters( 'kubio/activation/activate_with_frontpage',  $import_design !== false );
+		return apply_filters( 'kubio/activation/activate_with_frontpage', $import_design !== false );
 	}
 
 	public function importUnmodifiedTemplates() {
@@ -172,7 +181,9 @@ class Activation {
 		if ( ! is_wp_error( $status ) ) {
 			$backup->deleteBackup( $identifier );
 		}
-		Flags::delete( $identifier );
+
+		$template = get_stylesheet();
+		Flags::deleteSetting( "deactivation_backup_key.{$template}" );
 	}
 
 
@@ -185,6 +196,10 @@ class Activation {
 		}
 
 		do_action( 'kubio/before_activation' );
+
+		// Kubio never activated on this site before ( kubio_activation_time is set below ): the defaults meant only for
+		// new sites ( kubio/after_first_activation ), not for a site that activates it again with another theme
+		$is_first_activation = ! Flags::get( 'kubio_activation_time', false );
 
 		// if free previously activated return
 		if ( Flags::get( 'kubio_activation_time', false ) ) {
@@ -216,10 +231,8 @@ class Activation {
 
 		wp_cache_flush();
 
-
 		//store current data to restore if user wants it
 		KubioFrontPageRevertNotice::getInstance()->backupUserData();
-
 
 		$this->importDesign();
 		$this->importTemplates();
@@ -227,6 +240,9 @@ class Activation {
 
 		wp_cache_flush();
 		do_action( 'kubio/after_activation' );
+		if ( $is_first_activation ) {
+			do_action( 'kubio/after_first_activation' );
+		}
 		//we wait for the template parts to import so we can backup them
 		KubioFrontPageRevertNotice::getInstance()->backupTemplateParts();
 		KubioFrontPageRevertNotice::getInstance()->backupGlobalData();
@@ -243,12 +259,11 @@ class Activation {
 				Flags::set( 'start_source', $start_source );
 			}
 
-
 			if ( $this->startWithAI() ) {
 				Flags::set( 'start_with_ai', false );
 				$ai_hash = md5( uniqid( 'start-with-ai' ) );
 				Flags::set( 'start_with_ai_hash', $ai_hash );
-				wp_redirect(
+				wp_safe_redirect(
 					Utils::kubioGetEditorURL(
 						array(
 							'ai' => $ai_hash,
@@ -257,7 +272,7 @@ class Activation {
 				);
 				exit();
 			}
-			if( $this->startWithBlackWizardOnboarding()) {
+			if ( $this->startWithBlackWizardOnboarding() ) {
 					$black_wizard_onboarding_hash = md5( uniqid( 'black-wizard-onboarding' ) );
 					Flags::set( 'black_wizard_onboarding_hash', $black_wizard_onboarding_hash );
 					$url = Utils::kubioGetEditorURL(
@@ -265,7 +280,7 @@ class Activation {
 							'black-wizard-onboarding' => $black_wizard_onboarding_hash,
 						)
 					);
-					wp_redirect( $url );
+					wp_safe_redirect( $url );
 					exit();
 			}
 
@@ -280,10 +295,10 @@ class Activation {
 						admin_url( 'admin.php' )
 					);
 
-					wp_redirect( $url );
+					wp_safe_redirect( $url );
 
 				} else {
-					wp_redirect(
+					wp_safe_redirect(
 						Utils::kubioGetEditorURL()
 					);
 				}
@@ -299,7 +314,7 @@ class Activation {
 					),
 					admin_url( 'admin.php' )
 				);
-				wp_redirect( $url );
+				wp_safe_redirect( $url );
 				exit();
 			}
 		}
@@ -333,9 +348,9 @@ class Activation {
 
 		if ( ! is_wp_error( $response ) && wp_remote_retrieve_response_code( $response ) === 200 /* && Utils::isProduction()  */ ) {
 			$content = wp_remote_retrieve_body( $response );
-			$data    = unserialize( $content );
+			$data    = Utils::maybeUnserializeSafe( $content );
 
-			if ( ! is_array( $data ) || Arr::get( $data, 'error' ) ) {
+			if ( ! is_array( $data ) || Utils::hasIncompleteObjects( $data ) || Arr::get( $data, 'error' ) ) {
 				return;
 			}
 
@@ -346,7 +361,7 @@ class Activation {
 			$this->remote_content = $data;
 		} else {
 			$content              = file_get_contents( KUBIO_ROOT_DIR . '/defaults/default-site.dat' );
-			$this->remote_content = unserialize( $content );
+			$this->remote_content = Utils::maybeUnserializeSafe( $content );
 		}
 
 		$global_data = Arr::get( $this->remote_content, 'global-data' );
@@ -379,7 +394,6 @@ class Activation {
 			return;
 		}
 
-
 		$result = $this->setPages();
 
 		// try to set the blog page and menu
@@ -389,7 +403,6 @@ class Activation {
 			// only set menu location
 			static::preparePrimaryMenu( false );
 		}
-
 	}
 
 	private function setPages( $data = array() ) {
@@ -397,7 +410,6 @@ class Activation {
 		if ( ! kubio_theme_has_kubio_block_support() ) {
 			return new \WP_Error( 'not_supported_themes' );
 		}
-
 
 		$data = array_merge(
 			array(
@@ -463,20 +475,20 @@ class Activation {
 
 		$content = '';
 
-		if ( $this->activeWithFrontpage()) {
+		if ( $this->activeWithFrontpage() ) {
 			$content = Importer::getTemplateContent( 'page', 'front-page' );
 		}
 
 		if ( $query->have_posts() && ! apply_filters( 'kubio/activation/force_front_page_creation', false ) ) {
 			if ( apply_filters( 'kubio/activation/override_front_page_content', false ) ) {
-				KubioFrontPageRevertNotice::getInstance()->backupUserUsedStarterContentFrontpage($page_on_front);
+				KubioFrontPageRevertNotice::getInstance()->backupUserUsedStarterContentFrontpage( $page_on_front );
 				wp_update_post(
 					array(
 						'ID'           => intval( $page_on_front ),
 						'post_content' => wp_slash( kubio_serialize_blocks( parse_blocks( $content ) ) ),
 					)
 				);
-				update_post_meta($page_on_front, '_wp_page_template', '');
+				update_post_meta( $page_on_front, '_wp_page_template', '' );
 			}
 
 			return intval( $page_on_front );

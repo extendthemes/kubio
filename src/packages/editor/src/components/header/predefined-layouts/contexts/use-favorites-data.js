@@ -23,13 +23,14 @@ const FavoritesDataWrapper = memo( ( { children } ) => {
 		{}
 	);
 
-	const { favoritesEntities } = useSelect( ( select ) => {
+	const favoritesEntities = useSelect( ( select ) => {
 		const { getEntityRecords, getEditedEntityRecord } = select( 'core' );
 		const query = {
 			per_page: -1,
 		};
 		const entityRecords =
 			getEntityRecords( 'postType', favoritesPostType, query ) || [];
+
 		const edits = entityRecords.map( ( entityRecord ) => {
 			return getEditedEntityRecord(
 				'postType',
@@ -37,9 +38,7 @@ const FavoritesDataWrapper = memo( ( { children } ) => {
 				entityRecord.id
 			);
 		} );
-		return {
-			favoritesEntities: edits,
-		};
+		return edits;
 	}, [] );
 
 	const { saveEntityRecord, editEntityRecord } = useDispatch( 'core' );

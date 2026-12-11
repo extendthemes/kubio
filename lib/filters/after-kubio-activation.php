@@ -2,15 +2,16 @@
 
 use Kubio\Flags;
 
-function kubio_set_editor_ui_version() {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function kubio_set_activation_flags() {
 	Flags::setSetting( 'editorUIVersion', 2 );
 	Flags::setSetting( 'editorMode', 'advanced' );
-	Flags::setSetting( 'activatedOnStage2', true );
-	Flags::setSetting( 'aiStage2', apply_filters( 'kubio/ai_stage_2', false ) || ( defined( 'KUBIO_AI_STAGE_2' ) && KUBIO_AI_STAGE_2 ) );
-	Flags::setSetting( 'advancedMode', apply_filters( 'kubio/advanced_mode_enabled', false ) );
 	Flags::setSetting( 'featuresVersion', apply_filters( 'kubio/featuresVersion', 2 ) );
 
-	//enable the fix for wordpress setting for blog as frontpage only for new users to not cause issues for current users
+	//enable the fix for WordPress setting for blog as frontpage only for new users to not cause issues for current users
 	Flags::setSetting( 'enableBlogAsFrontPageFromGeneralSettings', true );
 
 	//Enable the fix for "0057672: [ Business pro template ] - When hovering the buttons the text is not visible anymore"
@@ -19,22 +20,22 @@ function kubio_set_editor_ui_version() {
 	//who may encounter the issue
 	Flags::setSetting( 'enableTypographyBodySelector', true );
 
-	Flags::setSetting( 'allowSiteLeadsRecommendations', true);
+	Flags::setSetting( 'allowSiteLeadsRecommendations', true );
 }
 
 
-//after the theme changes update the aiStage2 flag
-add_filter(
-	'after_switch_theme',
-	function () {
-		Flags::setSetting( 'aiStage2', apply_filters( 'kubio/ai_stage_2', false ) || ( defined( 'KUBIO_AI_STAGE_2' ) && KUBIO_AI_STAGE_2 ) );
-	}
-);
+add_action( 'kubio/after_activation', 'kubio_set_activation_flags' );
 
-add_action( 'kubio/after_activation', 'kubio_set_editor_ui_version' );
+// the defaults of a new site only ( Kubio activated on it for the first time )
+function kubio_set_first_activation_flags() {
+	// the structure stays on block selection ( a site that had Kubio opens the block settings, like the old inspector )
+	Flags::setSetting( 'kubio-show-block-settings-on-select-by-default', false );
+}
+
+add_action( 'kubio/after_first_activation', 'kubio_set_first_activation_flags' );
 add_action( 'kubio/after_activation', '_kubio_set_fresh_site' );
 
-//For this issue. https://mantis.iconvert.pro/view.php?id=52025. On Bluehost all the rest api return 404 and needs a flush permalink to fix it
+//On Bluehost all the rest api return 404 and needs a flush permalink to fix it
 add_action( 'kubio/after_activation', 'flush_rewrite_rules' );
 add_action(
 	'kubio/after_activation',

@@ -1,36 +1,29 @@
 import { compose } from '@wordpress/compose';
 
-import { ElementsEnum } from './elements';
 import {
 	useBlockElementProps,
+	withCallbackOnEmptyInnerBlocks,
 	withColibriDataAutoSave,
 	withStyledElements,
-	withCallbackOnEmptyInnerBlocks,
 } from '@kubio/core';
-import { Disabled } from '@wordpress/components';
-import { properties, getAspectRatioClass } from './config';
-import { generateUrl, getInternalUrlAttributes } from './computed';
-import NamesOfBlocks from '../blocks-list';
-import { PosterContentDefault } from './generators/inner-block-default';
-import { useKubioInnerBlockProps } from '../common/hooks/use-kubio-inner-block-props';
-import { Fragment, useCallback, useMemo } from '@wordpress/element';
-import { useDispatch, useSelect } from '@wordpress/data';
-import { useCurrentInspectorTab } from '@kubio/inspectors';
-import { useUIOverlayFocus } from '../common/hooks/use-ui-overlay-focus';
-import _ from 'lodash';
-import { STORE_KEY } from '@kubio/constants';
-import { addQueryArgs } from '@wordpress/url';
 import { getBackendData } from '@kubio/utils';
+import { Disabled } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
+import { Fragment, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { addQueryArgs } from '@wordpress/url';
+import NamesOfBlocks from '../blocks-list';
+import { useKubioInnerBlockProps } from '../common/hooks/use-kubio-inner-block-props';
+import { generateUrl, getInternalUrlAttributes } from './computed';
+import { getAspectRatioClass, properties } from './config';
+import { ElementsEnum } from './elements';
+import { PosterContentDefault } from './generators/inner-block-default';
 
 const ALLOWED_BLOCKS = [
 	NamesOfBlocks.ICON,
 	NamesOfBlocks.BUTTON,
 	NamesOfBlocks.BUTTON_GROUP,
 ];
-
-const KUBIO_ICON = 'kubio/icon';
-const KUBIO_BUTTON = 'kubio/button';
 
 const template = [ PosterContentDefault ];
 
@@ -47,12 +40,6 @@ const Component = ( props ) => {
 		posterImage,
 	} = computed;
 
-	const [ , setDisplayedTab ] = useCurrentInspectorTab();
-	const { debouncedShowOverlay } = useUIOverlayFocus( {
-		scrollInView: true,
-	} );
-	const { openSidebar = _.noop } = useDispatch( STORE_KEY ) || {};
-
 	const getInnerWrapper = () => {
 		//make children not intractable when they are not selected. They should be selectable only from video panel
 		if ( ! childIsSelected ) {
@@ -62,19 +49,8 @@ const Component = ( props ) => {
 	};
 	const InnerWrapper = getInnerWrapper();
 
-	const handleClick = useCallback( ( e ) => {
-		const element = e.target.closest( '.block-editor-block-list__block' )
-			.dataset.kubio;
-
-		if ( element === KUBIO_ICON || element === KUBIO_BUTTON ) {
-			openSidebar( 'block-inspector' );
-			setDisplayedTab( 'content' );
-			debouncedShowOverlay( '.video-options-customize-play__container' );
-		}
-	}, [] );
-
 	const innerBlocksProps = useKubioInnerBlockProps(
-		{ onClick: handleClick },
+		{},
 		{
 			renderAppender: false,
 			templateLock: false,
@@ -123,7 +99,7 @@ const Component = ( props ) => {
 		</StyledElements.Outer>
 	);
 };
-const editorStyleMapper = ( { computed } ) => {
+const editorStyleMapper = () => {
 	return {
 		[ ElementsEnum.VIDEO ]: {
 			className: () => {
@@ -159,7 +135,7 @@ const stylesMapper = ( { computed } = {} ) => {
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper ) => {
 	const aspectRatio = dataHelper.getAttribute( 'aspectRatio' );
 	const parametersNames = [
 		'internalUrl',
@@ -215,7 +191,7 @@ const onDeleteVideoChild = ( hooks, { dataHelper } ) => {
 };
 
 const VideoCompose = compose(
-	withColibriDataAutoSave( computed ),
+	withColibriDataAutoSave( useComputed ),
 	withStyledElements( stylesMapper, editorStyleMapper ),
 	withCallbackOnEmptyInnerBlocks( onDeleteVideoChild )
 );

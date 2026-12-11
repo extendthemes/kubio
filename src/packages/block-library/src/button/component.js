@@ -2,6 +2,7 @@ import { compose, createHigherOrderComponent } from '@wordpress/compose';
 
 import { LinkConfig } from '@kubio/controls';
 import {
+	useOwnerDocumentContext,
 	useRootElementContext,
 	withColibriDataAutoSave,
 	withRedirectSelectionToParentCondition,
@@ -9,12 +10,12 @@ import {
 } from '@kubio/core';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { createPortal, useCallback, useEffect } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { properties } from './config';
 import { ElementsEnum } from './elements';
 
 const { getLinkAttributes } = LinkConfig;
 
-import { useOwnerDocumentContext } from '@kubio/core';
 import { useSessionProp } from '@kubio/editor-data';
 import { useEntityBlockEditor } from '@wordpress/core-data';
 import { Path, SVG } from '@wordpress/primitives';
@@ -34,7 +35,7 @@ const mapPropsToElements = ( { computed } = {} ) => {
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	const link = dataHelper.getAttribute( 'link' );
 	const linkAttributes = getLinkAttributes( link );
 
@@ -110,12 +111,21 @@ const ButtonActionPopup = ( {
 		setTimeout( () => {
 			onAutoSelectPrimaryBlock();
 		}, 0 );
-	}, [] );
+	}, [ blockNameToSelect, ownerDocument, selectBlock ] );
 
 	return (
 		<div className="kubio-recommendation-page-iframe__wrapper kubio-recommendation-page-iframe__wrapper--is-visible">
 			<span
+				role="button"
+				tabIndex={ 0 }
+				aria-label={ __( 'Close', 'kubio' ) }
 				onClick={ hidePopup }
+				onKeyDown={ ( event ) => {
+					if ( event.key === 'Enter' || event.key === ' ' ) {
+						event.preventDefault();
+						hidePopup();
+					}
+				} }
 				className="kubio-recommendation-page-iframe__close"
 			>
 				<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512">
@@ -205,7 +215,9 @@ const ButtonCompose = compose(
 		},
 		'checkParent'
 	),
-	withRedirectSelectionToParentCondition( [ NamesOfBlocks.DOWN_ARROW ] )
+	withRedirectSelectionToParentCondition( [ NamesOfBlocks.DOWN_ARROW ], {
+		skipKubioEditorCheck: true,
+	} )
 );
 
 const Button = ButtonCompose( Component );

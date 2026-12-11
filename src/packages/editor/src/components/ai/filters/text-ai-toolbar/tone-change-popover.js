@@ -4,13 +4,7 @@ import {
 	useAIData,
 } from '@kubio/ai';
 import { GutentagSelectControl } from '@kubio/controls';
-import {
-	Button,
-	Flex,
-	FlexBlock,
-	FlexItem,
-	Popover,
-} from '@wordpress/components';
+import { Button, Flex, FlexBlock, Popover } from '@wordpress/components';
 import { useCallback, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 

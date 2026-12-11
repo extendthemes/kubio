@@ -5,15 +5,21 @@ use Kubio\Core\Importer;
 use Kubio\Core\Utils;
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class KubioThirdPartyThemeBlockImporter {
 
 	public static function mapBlocksTemplateParts( $content ) {
 
-		$blocks         = parse_blocks( $content );
+		// the templates' images are bundled with the plugin ( static/default-assets/third-party-themes )
+		$blocks         = parse_blocks( Importer::replaceLocalAssetPlaceholder( $content ) );
 		$updated_blocks = kubio_blocks_update_template_parts_theme(
 			$blocks,
 			get_stylesheet()
 		);
+		$updated_blocks = Importer::ensureBlockStyleRefs( $updated_blocks );
 
 		return kubio_serialize_blocks( $updated_blocks );
 
@@ -271,7 +277,7 @@ class KubioThirdPartyThemeBlockImporter {
 			}
 
 			if ( $start_with_frontpage ) {
-				$fp_content = file_get_contents( KUBIO_ROOT_DIR . '/lib/integrations/third-party-themes/front-page.html' );
+				$fp_content = Importer::replaceLocalAssetPlaceholder( file_get_contents( KUBIO_ROOT_DIR . '/lib/integrations/third-party-themes/front-page.html' ) );
 			}
 
 			$posts_page_id = intval( get_option( 'page_for_posts' ) );
@@ -324,7 +330,7 @@ class KubioThirdPartyThemeBlockImporter {
 						'post_status'    => 'publish',
 						'post_type'      => 'page',
 						'page_template'  => 'kubio-full-width',
-						'post_content'   => wp_slash( kubio_serialize_blocks( parse_blocks( $fp_content ) ) ),
+						'post_content'   => wp_slash( kubio_serialize_blocks( Importer::ensureBlockStyleRefs( parse_blocks( $fp_content ) ) ) ),
 						'meta_input'     => array(
 							'_kubio_created_at_activation' => 1,
 						),
@@ -443,14 +449,14 @@ function kubio_new_template_get_appropriate_content( $data ) {
 
 		}
 
-		// header
+		// footer
 		$footer = file_get_contents( KUBIO_3RD_PARTY_DEFAULT_TEMPLATES_PATH . '/parts/kubio-footer.html' );
-			Importer::createTemplatePart(
-				'kubio-header',
-				KubioThirdPartyThemeBlockImporter::mapBlocksTemplateParts( $footer ),
-				false,
-				'kubio'
-			);
+		Importer::createTemplatePart(
+			'kubio-footer',
+			KubioThirdPartyThemeBlockImporter::mapBlocksTemplateParts( $footer ),
+			false,
+			'kubio'
+		);
 
 		// sidebar
 		if ( in_array( $template, array( 'index', 'single', 'search' ), true ) ) {

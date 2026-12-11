@@ -5,10 +5,6 @@
 		.components-popover__content {
 			overflow: hidden;
 		}
-
-		.kubio-color-picker-separator {
-			margin-bottom: 0;
-		}
 	}
 
 	.components-custom-gradient-picker__gradient-bar:not(.has-gradient) {
@@ -19,7 +15,7 @@
 		width: auto;
 		height: $button-size - 8;
 		margin-top: $grid-unit-15;
-		border: solid 1px #ddd;
+		border: solid 1px $gray-300;
 		border-radius: $button-size;
 		margin-bottom: $grid-unit-15;
 		padding-left: $components-custom-gradient-picker__padding * 0.5;
@@ -49,7 +45,7 @@
 		}
 
 		.components-custom-gradient-picker__control-point-button {
-			border: 1px solid #dddddd;
+			border: 1px solid $gray-300;
 			box-shadow: inset 0 0 0 $border-width-focus-fallback $white;
 			border-radius: 50%;
 			height: $button-size-small;
@@ -146,10 +142,6 @@
 		.components-input-control__container input[type="number"] {
 			width: 70px;
 		}
-
-		.components-input-control__backdrop {
-			border-color: #ccc !important;
-		}
 	}
 
 	.kubio-custom-angle-picker-container .components-base-control__field {
@@ -162,10 +154,6 @@
 				width: 70px;
 				flex: 1 1 0%;
 			}
-		}
-
-		.components-input-control__backdrop {
-			border-color: #ccc !important;
 		}
 
 		.components-popover__content & .components-flex-block,
@@ -187,4 +175,85 @@
 	.components-popover__content {
 		padding: 8px;
 	}
+
+	// a stop's color picker given less height than it holds ( the popover keeps to the room above its stop: a stop high
+	// on a short screen ) scrolls to its alpha row and its delete button: every kubio popup hides its overflow, and the
+	// picker's last row was cut in half
+	&.kubio-popup .components-popover__content {
+		overflow-x: hidden !important;
+		overflow-y: auto !important;
+	}
 }
+
+// the type ( a group of two: linear / radial ) and the angle ( an angle icon and degrees ) on one line
+.kubio-control .kubio-gradient-type-angle {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+
+	// the controls' own spacing ( base controls in a row ) made the line taller than them
+	> .components-base-control {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	> .kubio-streched-radio-group__container {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin-bottom: 0;
+
+		.components-base-control__field {
+			margin-bottom: 0;
+		}
+
+		// the group has no label here: its empty label row pushed it under the angle ( Firefox )
+		.components-base-control__field > .d-flex:first-child {
+			display: none;
+		}
+	}
+
+	.kubio-gradient-angle-input {
+		flex: 0 0 76px;
+		width: 76px;
+		// on the right, with the type switch or alone ( a composed linear gradient: no type switch )
+		margin-left: auto;
+
+		// the field fills its width ( its inner flex column was narrower: an empty strip on the right )
+		.components-base-control__field > .components-flex {
+			flex: 1 1 auto;
+			width: 100%;
+		}
+
+		.components-input-control__input {
+			padding-right: 8px;
+		}
+	}
+
+	.kubio-gradient-angle-input__icon {
+		display: flex;
+		padding-left: 6px;
+		color: $gray-700;
+	}
+}
+
+// an opacity-only gradient's stop ( a mask ): its opacity and the delete button, in place of the color picker
+.kubio-gradient-stop-opacity {
+	&__delete {
+		margin-top: 4px;
+	}
+}
+
+// the gradient's opacity ( gradient-points-opacity-control ), as the border's sides: the label and the link button on a
+// row, then one slider ( linked ) or a slider per stop ( unlinked )
+.components-custom-gradient-picker__opacity-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 8px;
+
+	.components-base-control__label {
+		margin-bottom: 0;
+	}
+}
+

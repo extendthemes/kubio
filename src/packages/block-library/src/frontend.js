@@ -7,7 +7,6 @@ import './tab/frontend';
 import './navigation/frontend';
 import './image-gallery/frontend';
 import './hero/blocks/down-arrow/frontend';
-import './footer/frontend';
 
 
 try {

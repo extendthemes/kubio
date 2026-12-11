@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_prepare_classic_theme_block_template_parts() {
 	require_once __DIR__ . '/kubio-block-header-template-part.php';
 	require_once __DIR__ . '/kubio-block-footer-template-part.php';
@@ -32,18 +36,18 @@ add_filter(
 					wp_enqueue_style( 'kubio-block-library' );
 
 					$style = array(
-						// shapes
-						kubio_get_shapes_css(),
 						// colors
 						kubio_render_global_colors(),
-						// global
-						kubio_get_global_data( 'additional_css' ),
+						// global Additional CSS (never printed with markup in it: CustomCss)
+						\Kubio\Core\StyleManager\CustomCss::clean( kubio_get_global_data( 'additional_css' ), false ),
 						// page css
 						kubio_get_page_css(),
 					);
 
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					echo '<style>' . implode( "\n", $style ) . '</style>';
+					// an inline-only style, printed with the late styles ( print_late_styles, wp_footer 20 ), after the block library
+					wp_register_style( 'kubio-supported-theme-partials', false, array( 'kubio-block-library' ), KUBIO_VERSION );
+					wp_enqueue_style( 'kubio-supported-theme-partials' );
+					wp_add_inline_style( 'kubio-supported-theme-partials', wp_strip_all_tags( implode( "\n", $style ) ) );
 				}
 			}
 		);

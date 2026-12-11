@@ -1,6 +1,10 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_hybdrid_theme_classic_content_frontend_style( $content ) {
 
@@ -53,7 +57,6 @@ function kubio_3rd_party_theme_is_previewing_theme_template() {
 
 function kubio_dequeue_theme_styles() {
 
-
 	if ( kubio_theme_has_kubio_block_support() ) {
 		return;
 	}
@@ -88,8 +91,14 @@ function kubio_dequeue_theme_styles() {
 	}
 
 	do_action( 'kubio/dequeue-theme-styles' );
+	add_filter( 'body_class', 'kubio_3rd_party_theme_add_no_theme_style_body_class' );
 }
 
+function kubio_3rd_party_theme_add_no_theme_style_body_class( $classes ) {
+	$classes[] = 'kubio-third-party-no-theme-style';
+
+	return $classes;
+}
 
 function kubio_maybe_dequeue_theme_styles() {
 
@@ -100,11 +109,10 @@ function kubio_maybe_dequeue_theme_styles() {
 	global $kubio_located_template_data;
 	global $_wp_current_template_content;
 
-
 	//If current template is non fse template we skip the logic bellow as it will only work if the list of templates contains
 	//some fse templates. resolve_block_template can't detect non fse templates;
-	$is_fse_template = !empty($_wp_current_template_content);
-	if(!$is_fse_template) {
+	$is_fse_template = ! empty( $_wp_current_template_content );
+	if ( ! $is_fse_template ) {
 		return;
 	}
 

@@ -6,6 +6,11 @@ use Kubio\AssetsDependencyInjector;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
+use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class VideoBlock extends BlockBase {
 
@@ -42,9 +47,8 @@ class VideoBlock extends BlockBase {
 		$shortcodeContent = $this->getShortcode( $params );
 
 		$frontendAttributes = $this->getFrontendScriptAttributes();
-		$url = $this->getAttribute('posterImage.url');
-		$url = $this->getEscapedUrl($url);
-
+		$url                = $this->getAttribute( 'posterImage.url' );
+		$url                = $this->getEscapedUrl( $url );
 
 		return array(
 			self::VIDEO  => array(
@@ -68,20 +72,11 @@ class VideoBlock extends BlockBase {
 		);
 	}
 
+	// Kept as the block's own entry point, but the check itself lives in Utils
+	// so every href and src in the plugin validates schemes the same way.
+	// Relative URLs are refused here, as this has always done.
 	public function getEscapedUrl($url) {
-		$url = esc_url($url);
-
-		// Allow only http/https
-		if (! empty($url)) {
-			$parsed = wp_parse_url($url);
-			if (! isset($parsed['scheme']) || ! in_array($parsed['scheme'], ['http', 'https'], true)) {
-				$url = '';
-			}
-		} else {
-			$url = '';
-		}
-
-		return $url;
+		return Utils::escapeUrl($url, false);
 	}
 	public function getVideoParameters() {
 		$paramList = array( 'internalUrl', 'youtubeUrl', 'vimeoUrl', 'videoCategory', 'displayAs', 'playerOptions' );
@@ -90,7 +85,8 @@ class VideoBlock extends BlockBase {
 		foreach ( $paramList as $paramName ) {
 			$params[ $paramName ] = $this->getAttribute( $paramName );
 			if ( $paramName === 'internalUrl' && empty( $params[ $paramName ] ) ) {
-				$params[ $paramName ] = 'https://static-assets.kubiobuilder.com/defaults/kubio-intro-video.mp4';
+				// the demo video bundled with the plugin
+				$params[ $paramName ] = Utils::getDefaultAssetsURL( 'demo-video.mp4' );
 			}
 		}
 
@@ -156,7 +152,8 @@ class VideoBlock extends BlockBase {
 		if ( ! $url ) {
 			return $url;
 		}
-		$youtubeRegex = '/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/i';
+		// youtube-nocookie.com too: an embed URL pasted from YouTube's "Enable privacy-enhanced mode"
+		$youtubeRegex = '/(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/i';
 		preg_match( $youtubeRegex, $url, $urlMatch );
 		if ( count( $urlMatch ) === 0 ) {
 			return $url;
@@ -181,7 +178,8 @@ class VideoBlock extends BlockBase {
 			$queryString[] = sprintf( 'playlist=%s', $playList );
 		}
 
-		if ( LodashBasic::get( $playerOptions, 'privacyMode' ) ) {
+		// a pasted privacy-enhanced ( youtube-nocookie.com ) URL stays privacy-enhanced
+		if ( LodashBasic::get( $playerOptions, 'privacyMode' ) || false !== stripos( $youtubeUrl, 'youtube-nocookie.com' ) ) {
 			$url = str_replace( 'youtube', 'youtube-nocookie', $url );
 		}
 
@@ -196,7 +194,10 @@ class VideoBlock extends BlockBase {
 			if ( gettype( $paramValue ) === 'boolean' ) {
 				$paramValue = $paramValue ? 1 : 0;
 			}
-			$queryString[] = sprintf( '%s=%s', $paramName, urlencode( $paramValue ) );
+			if(!empty($paramValue)) {
+				$paramValue = urlencode( $paramValue );
+			}
+			$queryString[] = sprintf( '%s=%s', $paramName, $paramValue );
 		}
 
 		return $queryString;
@@ -357,8 +358,8 @@ class VideoBlock extends BlockBase {
 
 	function doVideo( $url, $attributes ) {
 		$poster_url = $this->getAttribute( 'posterImage.url' );
-		$poster_url = $this->getEscapedUrl($poster_url);
-		if ( !empty($poster_url) ) {
+		$poster_url = $this->getEscapedUrl( $poster_url );
+		if ( ! empty( $poster_url ) ) {
 			$attributes .= ' poster="' . esc_url( $poster_url ) . '"';
 		}
 
@@ -366,7 +367,7 @@ class VideoBlock extends BlockBase {
 			'<video class="h-video-main" playsinline poster="%s" %s>' .
 			' <source src="%s" type="video/mp4" />' .
 			'</video>',
-			esc_attr($poster_url),
+			esc_attr( $poster_url ),
 			esc_attr( $attributes ),
 			esc_url( $url )
 		);

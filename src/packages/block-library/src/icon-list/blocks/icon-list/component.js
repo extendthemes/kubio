@@ -4,7 +4,6 @@ import _ from 'lodash';
 import NamesOfBlocks from '../../../blocks-list';
 import { useKubioInnerBlockProps } from '../../../common/hooks/use-kubio-inner-block-props';
 import { ElementsEnum } from './elements';
-import { ToolbarControl } from './toolbar';
 
 const ALLOWED_BLOCKS = [ NamesOfBlocks.ICON_LIST_ITEM ];
 const iconListComponentEnum = {
@@ -12,7 +11,7 @@ const iconListComponentEnum = {
 };
 
 const Component = ( props ) => {
-	const { StyledElements, clientId, isSelected } = props;
+	const { StyledElements } = props;
 
 	const innerBlocksProps = useKubioInnerBlockProps(
 		{},
@@ -25,12 +24,7 @@ const Component = ( props ) => {
 		}
 	);
 
-	return (
-		<>
-			<ToolbarControl isSelected={ isSelected } clientId={ clientId } />
-			<StyledElements.Outer { ...innerBlocksProps } />
-		</>
-	);
+	return <StyledElements.Outer { ...innerBlocksProps } />;
 };
 
 const useStylesMapper = ( { computed } ) => {

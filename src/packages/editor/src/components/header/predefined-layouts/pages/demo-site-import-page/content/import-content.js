@@ -28,7 +28,7 @@ const ImportContent = memo( () => {
 					</li>
 					<li className="text-danger">
 						{ __(
-							'Your current design will be completely overwritten by the new template. This process is irreversible. If you wish to be able to go back to the current design,please create a backup of your site before proceedingwith the import.',
+							'Your current design will be completely overwritten by the new template. This process is irreversible. If you wish to be able to go back to the current design, please create a backup of your site before proceeding with the import.',
 							'kubio'
 						) }
 					</li>

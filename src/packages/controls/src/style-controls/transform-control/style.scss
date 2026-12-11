@@ -4,19 +4,8 @@
 	box-sizing: border-box;
   }
 
-  .kubio-transform-container {
-	position: relative;
-	background-color: #f0f0f0;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	margin-bottom: 10px;
-	overflow: hidden;
-	cursor: pointer;
-  }
-
   .kubio-transform-preview:first-of-type {
-	border: dotted 1px #000;
+	border: dotted 1px $black;
 	position: absolute;
 	background: transparent;
 	border-radius: 4px;
@@ -31,7 +20,7 @@
 	transition: all 0.5s;
 	width: 60px;
 	height: 60px;
-	background-color: #007CBA;
+	background-color: var(--wp-admin-theme-color);
 	opacity: 0.3;
 	margin: 20px auto;
 	background-size: 8px 8px;
@@ -61,12 +50,23 @@
   .kubio-sortable-accordion .kubio-sortable-accordion-title .kubio-sortable-accordion-info .kubio-sortable-accordion-title__text {
   	max-width: unset;
 	width: 100%;
+	min-width: 0;
   	overflow: visible;
+
+	// the range control fits the row ( it kept its 240px and went past the panel edge, the drag handle beside it )
+	.kubio-range-with-unit,
+	.components-base-control__field {
+	  min-width: 0;
+	  max-width: 100%;
+	}
   }
 
+  // the axis rows: a sortable list ( bordered rows with the drag handle ), the controls inside the row
   .kubio-sortable-accordion .accordion__item, .kubio-sortable-accordion .accordion__item:hover {
-	border: none;
-	margin: 0;
+	margin: 0 0 8px;
+	border: 1px solid var(--kubio-control-border-color, #{$ui-menu-item-light});
+	border-radius: var(--kubio-control-radius, #{$radius-small});
+	overflow: hidden;
 	color: unset;
 
 	.accordion__button > div {
@@ -74,16 +74,16 @@
 	}
   }
 
+  .kubio-sortable-accordion .accordion__item:last-of-type {
+	margin-bottom: 0;
+  }
+
   .kubio-sortable-accordion .accordion__button:hover {
 	background: none;
   }
 
   .kubio-sortable-accordion .kubio-sortable-accordion-title .kubio-sortable-accordion-info {
-	margin: 0 0 10px 0;
-  }
-
-  .kubio-sortable-accordion .accordion__item:last-of-type .kubio-sortable-accordion-info {
-	margin: 0;
+	margin: 8px 10px 10px 4px;
   }
 
   .accordion__item.kubio-sortable-accordion-list {

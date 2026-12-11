@@ -13,7 +13,7 @@ import { useRecommendationPages } from '../hooks/use-recommendation-pages';
 import { BasePluginControlWrapper } from './base-plugin-control-wrapper';
 
 const ContactFormControls = ( { computed, dataHelper, pluginData } ) => {
-	const { itemsList = [], inited } = pluginData || {};
+	const { itemsList = [] } = pluginData || {};
 
 	const { recommendation } = computed;
 	const contactFormId = recommendation?.contactForm?.id;
@@ -56,7 +56,7 @@ const ContactFormControls = ( { computed, dataHelper, pluginData } ) => {
 					<BaseControl className="kubio-recommendation-control__button-group">
 						<Button
 							className="kubio-recommendation-control__edit-design-button"
-							isPrimary
+							variant="secondary"
 							onClick={ onEditDesign }
 						>
 							{ __( 'Edit design', 'kubio' ) }
@@ -108,7 +108,7 @@ const EditLink = ( { contactFormId } ) => {
 			href={ editLink }
 			target="_blank"
 			className={ 'w-100  justify-content-center' }
-			isPrimary
+			variant="secondary"
 		>
 			{ __( 'Edit settings', 'kubio' ) }
 		</Button>

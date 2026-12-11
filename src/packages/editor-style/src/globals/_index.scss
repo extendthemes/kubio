@@ -1,0 +1,20 @@
+// The soft controls library: one mixin per kind of control, all of them in kubio-soft-controls. Applied to the whole
+// kubio editor page ( _globals.scss ) and to the block placeholders in the canvas ( _canvas.scss ).
+
+@import "./buttons";
+@import "./inputs";
+@import "./segmented";
+@import "./units";
+@import "./notices";
+
+@mixin kubio-soft-controls {
+	// the kubio controls ( custom selects, the small square buttons, the segmented groups ) read their outline from these
+	--kubio-control-border-color: var(--kubio-soft-line);
+	--kubio-control-radius: var(--kubio-soft-inner-radius);
+
+	@include kubio-soft-buttons;
+	@include kubio-soft-inputs;
+	@include kubio-soft-segmented;
+	@include kubio-soft-units;
+	@include kubio-soft-notices;
+}

@@ -1,9 +1,8 @@
 import { sectionCategoryToLabel } from '@kubio/block-patterns';
 import { Log } from '@kubio/log';
-import { getBackendData, sleep, transformTemplateToBlock } from '@kubio/utils';
+import { generateId, sleep } from '@kubio/utils';
 import { __, sprintf } from '@wordpress/i18n';
-import { chunk, cloneDeep, get, set } from 'lodash';
-import shortid from 'shortid';
+import { chunk } from 'lodash';
 
 const makeSectionGeneratingText = ( section = '' ) => {
 	return sprintf(
@@ -45,14 +44,16 @@ export class BlackWizardSectionsQueue {
 
 		this.generateFunction = generateFunction;
 
-		this.showAnimation = showAnimation;	this.customNotifier = customNotifier;
-		this.generateFunctionExtraParams = generateFunctionExtraParams;		this.initialize( sections );
+		this.showAnimation = showAnimation;
+		this.customNotifier = customNotifier;
+		this.generateFunctionExtraParams = generateFunctionExtraParams;
+		this.initialize( sections );
 	}
 
 	initialize( sections ) {
 		for ( const section of sections ) {
 			let slug = section.slug;
-			const id = shortid.generate();
+			const id = generateId();
 
 			// create a unique slug for non CTA sections as they can be repeated
 			if ( ! duplicatedCategories.includes( section.category ) ) {
@@ -218,15 +219,15 @@ export class BlackWizardSectionsQueue {
 
 		const item = this.queuedSections.get( slug );
 
-	if ( this.showAnimation ) {
-		const notice = this.customNotifier && this.customNotifier( item );
-		this.notify(
-			notice ? notice : makeSectionGeneratingText( item.category )
-		);
-		//	this.notify( makeSectionGeneratingText( item.category ) );
+		if ( this.showAnimation ) {
+			const notice = this.customNotifier && this.customNotifier( item );
+			this.notify(
+				notice ? notice : makeSectionGeneratingText( item.category )
+			);
+			//	this.notify( makeSectionGeneratingText( item.category ) );
 		} else {
 			this.notify( 'Tailoring content sections' );
-		}		// if there still are sections in the generating phase wait a bit and try again
+		} // if there still are sections in the generating phase wait a bit and try again
 		if ( item.status !== sectionStatus.GENERATED ) {
 			await sleep( 200 );
 			return await this.showGeneratedSectionsInOrder();

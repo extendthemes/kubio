@@ -3,8 +3,13 @@
 namespace Kubio\Blocks;
 
 use Kubio\Core\Blocks\BlockBase;
+use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class MenuItemsBlock extends BlockBase {
 	const BLOCK_NAME        = 'kubio/menu-items';
@@ -72,6 +77,15 @@ class MenuItemsBlock extends BlockBase {
 
 		$location = $this->getAttribute( 'location', '' );
 		$id       = $this->getAttribute( 'id', '' );
+
+		// the offscreen menu items of a dropdown menu use the dropdown menu while they have no menu of their own
+		if ( empty( $location ) && empty( $id ) ) {
+			$dropdown_menu_items = $this->getOffcanvasDropdownMenuItems();
+			if ( $dropdown_menu_items ) {
+				$location = LodashBasic::get( $dropdown_menu_items, array( 'attrs', 'location' ), '' );
+				$id       = LodashBasic::get( $dropdown_menu_items, array( 'attrs', 'id' ), '' );
+			}
+		}
 
 		$menu = empty( $location ) ? $id : $location;
 		// Try to use a cached output for Menu Items based on this key.
@@ -149,6 +163,36 @@ class MenuItemsBlock extends BlockBase {
 		} else {
 			return '';
 		}
+	}
+
+	/**
+	 * Returns the dropdown menu items ( parsed block ) when these menu items are rendered inside the dropdown menu
+	 * offscreen ( accordion ) panel.
+	 *
+	 * @return array|null
+	 */
+	private function getOffcanvasDropdownMenuItems() {
+		$registry    = Registry::getInstance();
+		$parent      = $registry->getParentBlock();
+		$parent_name = $parent ? $parent->name() : null;
+
+		if ( $parent_name !== AccordionMenuBlock::BLOCK_NAME ) {
+			return null;
+		}
+
+		$dropdown_menu = $registry->getLastBlockOfName( DropDownMenuBlock::BLOCK_NAME );
+		if ( ! $dropdown_menu || ! $registry->getLastBlockOfName( MenuOffscreen::BLOCK_NAME ) ) {
+			return null;
+		}
+
+		$inner_blocks = LodashBasic::get( $dropdown_menu->block_data, 'innerBlocks', array() );
+		foreach ( $inner_blocks as $inner_block ) {
+			if ( LodashBasic::get( $inner_block, 'blockName' ) === static::BLOCK_NAME ) {
+				return $inner_block;
+			}
+		}
+
+		return null;
 	}
 
 	private function isForcedOnlyFirstLevel() {

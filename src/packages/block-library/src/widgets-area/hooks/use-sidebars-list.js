@@ -1,7 +1,7 @@
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 
-const useSidebarsList = ( useNone = true ) => {
+const useSidebarsList = () => {
 	const { sidebars } = useSelect( ( select ) => {
 		const _sidebars = select( 'core' ).getSidebars();
 		const options = [];

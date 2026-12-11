@@ -1,6 +1,8 @@
 @import "./styles/reset";
 
-@import "~@wordpress/interface/src/style";
+// kubio: the interface 4.18 styles of the copied interface components ( interface 11 changed the full screen mode and the skeleton )
+@import "./components/interface/style/index";
+@import "./components/block-breadcrumb/style";
 
 @import "./components/editor/style";
 @import "./components/entities-saved-states/style";
@@ -9,11 +11,8 @@
 @import "./components/header/fullscreen-mode-close/style";
 @import "./components/header/more-menu/style";
 @import "./components/sidebar/styles";
-@import "./components/template-switcher/style";
 @import "./components/block-editor/style";
-
-@import "./components/navigation-sidebar/navigation-toggle/style";
-@import "./components/navigation-sidebar/navigation-panel/style";
+@import "./components/navigation-sidebar/style.scss";
 @import "./components/template-details/style.scss";
 @import "./components/secondary-sidebar/style";
 @import "./components/multilanguage/style";
@@ -24,6 +23,9 @@
 @import "./components/notices/style";
 @import "./components/guest-ai-generated-sites-editor/style";
 @import "./components/ai/style";
+@import "./components/nested-sidebar/style";
+@import "./components/panel-header/style";
+@import "./components/advanced-block-inspector/style";
 @import "./components/site-leads-previewer/style";
 @import "./v2-styles";
 
@@ -73,7 +75,7 @@ body.toplevel_page_kubio {
 		min-height: calc(100vh - #{$admin-bar-height});
 	}
 
-	> .components-navigate-regions {
+	>.components-navigate-regions {
 		height: 100%;
 	}
 
@@ -116,8 +118,7 @@ body.toplevel_page_kubio {
 	.layout-structures-close-button,
 	.components-button,
 	button.components-button,
-	.block-editor-block-list__block[data-empty="true"]
-		[data-rich-text-placeholder] {
+	.block-editor-block-list__block[data-empty="true"] [data-rich-text-placeholder] {
 		font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
 			Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif !important;
 	}
@@ -126,11 +127,13 @@ body.toplevel_page_kubio {
 .interface-interface-skeleton__content {
 	background: #f1f3f5;
 	position: relative;
+	// clip, not hidden: a hidden box can still be scrolled by code, and a block scrolled into view in the canvas
+	// ( e.g. a section added from the library ) scrolled it and the canvas frame moved up
 	overflow: hidden;
+	overflow: clip;
 	justify-content: center;
 	align-items: center;
 	backface-visibility: visible;
-	//margin-bottom: 25px;
 
 	.edit-site-visual-editor {
 		width: 100%;
@@ -145,7 +148,9 @@ body.toplevel_page_kubio {
 	position: absolute;
 	height: 100%;
 	width: 100%;
+	// clip: never scrolled by a scrollIntoView in the canvas ( see .interface-interface-skeleton__content )
 	overflow: hidden;
+	overflow: clip;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -156,35 +161,25 @@ body.toplevel_page_kubio {
 	--kubio-ripple-initial-scale: 1;
 	--kubio-ripple-final-scale: 0;
 	--kubio-ripple-size: 100vmax;
-
-	&.kubio-editor-view--ripple-up {
-		--kubio-ripple-initial-scale: 0;
-		--kubio-ripple-final-scale: 1;
-		transition-delay: 10ms;
-	}
-
-	&.device-change-animation {
-		animation: kubioDeviceChangeAnimation 1.5s;
-	}
-}
-
-@keyframes kubioDeviceChangeAnimation {
-	from,
-	to {
-		transform: scale(1);
-	}
-	50% {
-		transform: scale(calc(1 + var(--kubio-device-change-anim-scale)));
-	}
 }
 
 @keyframes kubioShowAnimation {
 	0% {
 		opacity: 0;
 	}
+
 	100% {
 		opacity: 1;
 	}
+}
+
+// the canvas scale ( iframe-wrapper.js ): a registered property, so it is animated on the main thread together with
+// the width. A transform transition runs off the main thread: while a device switch kept the main thread busy, the
+// scaled desktop canvas reached the new scale long before its new width and showed wider than the view
+@property --kubio-canvas-scale {
+	syntax: "<number>";
+	inherits: false;
+	initial-value: 1;
 }
 
 #kubio-iframe-holder {
@@ -193,17 +188,31 @@ body.toplevel_page_kubio {
 	width: 100%;
 	overflow: hidden;
 	margin: auto;
+	--transition-duration-and-type: .3s ease-in-out;
+	transition: width var(--transition-duration-and-type),
+		height var(--transition-duration-and-type),
+		--kubio-canvas-scale var(--transition-duration-and-type),
+		border-radius var(--transition-duration-and-type), box-shadow var(--transition-duration-and-type);
+	transition-delay: 0ss;
+	flex-grow: 0;
+	max-height: 100%;
 
-	> iframe {
+	>iframe {
 		background-color: #fff;
 		width: 100%;
 		height: 100%;
 		display: flex;
 	}
 
+	// hidden while the editor loads, but not with display: none - firefox has no selection in a not displayed iframe
+	// ( getSelection() is null ), and the rich texts that mount meanwhile break on every click
 	visibility: hidden;
 	opacity: 0;
-	display: none;
+	display: block;
+	position: absolute;
+	top: 0;
+	left: 0;
+	pointer-events: none;
 }
 
 div#kubio-editor {
@@ -230,12 +239,15 @@ div#kubio-editor {
 }
 
 .kubio-iframe-holder--show {
+	// the canvas area: the panels gray with a faint dot grid ( like the editor / preview loaders )
 	.interface-interface-skeleton__body .interface-interface-skeleton__content {
-		background-color: #3d3d3d;
+		background: radial-gradient(circle, #dcdce4 1px, transparent 1.2px) 0 0 / 22px 22px, #f5f5f8;
 	}
 
 	#kubio-iframe-holder {
 		visibility: visible;
+		position: relative;
+		pointer-events: auto;
 		animation: kubioShowAnimation ease 0.3s;
 		animation-delay: 0.1s;
 		animation-iteration-count: 1;
@@ -259,143 +271,161 @@ div#kubio-editor {
 	margin-top: unset;
 	margin-bottom: unset;
 }
+
 .kubio-block-editor__block-list {
-  &.block-editor-block-list__layout {
-	--kubio-overlay-width: 2px;
-	--kubio-overlay-color: 85, 170, 212;
-	--kubio-overlay-hover-color: 85, 170, 212;
+	&.block-editor-block-list__layout {
+		--kubio-overlay-width: 2px;
+		--kubio-overlay-color: var(--wp-admin-theme-color--rgb);
+		--kubio-overlay-hover-color: var(--wp-admin-theme-color--rgb);
 
-	.block-editor-block-list__block {
-	  &:after {
-		top: 0 !important;
-		left: 0 !important;
-		right: 0 !important;
-		bottom: 0 !important;
-		border-radius: 0px !important;
-		position: absolute !important;
-		opacity: 0;
-		content: "";
-		transition: opacity 0.3s ease-in;
-		z-index: 10000 !important;
-		pointer-events: none !important;
-	  }
+		.block-editor-block-list__block {
+			&:after {
+				// a little out of the block ( none on the blocks that reach the canvas edges: --kubio-selection-space,
+				// block-library/src/common/editor.scss )
+				inset: calc(-1 * var(--kubio-selection-space, 0px)) !important;
+				// out of the block, inside the edges of the blocks that reach the canvas edges
+				// ( --kubio-selection-outline-offset ); core's outline mode sets it inside ( -2px ) with a stronger selector
+				outline-offset: var(--kubio-selection-outline-offset, 0px) !important;
+				// square, except around a block placeholder: rounded like its card ( editor-style/_canvas.scss )
+				border-radius: var(--kubio-block-outline-radius, 0) !important;
+				position: absolute !important;
+				opacity: 0;
+				content: "";
+				transition: opacity 0.3s ease-in;
+				z-index: 10000 !important;
+				pointer-events: none !important;
+			}
 
-	  &.is-selected::after,
-	  &.is-selected.is-hovered::after {
-		outline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color)) !important;
-		box-shadow: inset 0 0 0 var(--kubio-overlay-width) white !important;
-		width: auto;
-		display: block;
-		opacity: 1 !important;
-	  }
+			// a faded light edge outside the outline keeps it visible on dark backgrounds too
+			&.is-selected::after,
+			&.is-selected.is-hovered::after {
+				outline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color)) !important;
+				box-shadow: 0 0 0 calc(var(--kubio-overlay-width) + 0.5px) rgba(255, 255, 255, 0.3) !important;
+				width: auto;
+				display: block;
+				opacity: 1 !important;
+			}
 
-	  &.is-highlighted:not(.is-selected)::after,
-	  &.is-hovered:not(.is-selected)::after {
-		position: absolute;
-		outline: var(--kubio-overlay-width) dotted rgb(var(--kubio-overlay-color)) !important;
-		box-shadow: 0 0 0 var(--kubio-overlay-width) rgba(255, 255, 255, 0.8) !important;
-		width: auto;
-		display: block;
-		opacity: 1 !important;
-	  }
+			&.is-highlighted:not(.is-selected)::after,
+			&.is-hovered:not(.is-selected)::after {
+				position: absolute;
+				outline: var(--kubio-overlay-width) dotted rgb(var(--kubio-overlay-color)) !important;
+				box-shadow: 0 0 0 var(--kubio-overlay-width) rgba(255, 255, 255, 0.8) !important;
+				width: auto;
+				display: block;
+				opacity: 1 !important;
+			}
 
-	  // add overlay on dragged item
-	  &.is-hovered.kubio-is-hovered-on-drop:not(.is-selected)::after {
-		background-color: rgba(var(--kubio-overlay-color), 0.15);
-		pointer-events: none;
-	  }
+			// add overlay on dragged item
+			&.kubio-is-hovered-on-drop::after {
+				background-color: rgba(var(--kubio-overlay-color), 0.15) !important;
+				pointer-events: none;
+				outline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color)) !important;
+				box-shadow: inset 0 0 0 var(--kubio-overlay-width) white !important;
+				width: auto;
+				display: block;
+				opacity: 1 !important;
+			}
 
-	  &.is-highlighted::after,
-	  &.is-hovered::after {
-		opacity: 1;
-	  }
+			&.is-highlighted::after,
+			&.is-hovered::after {
+				opacity: 1;
+			}
 
-	  position: relative;
+			// a block that shows a part of it fixed on the screen ( the sticky navigation, data-kubio-fixed-on-screen ):
+			// its outline goes on that part too, the block's own place in the page is out of view ( its ::after is there )
+			&.is-selected [data-kubio-fixed-on-screen] {
+				outline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color));
+				outline-offset: calc(-1 * var(--kubio-overlay-width));
+			}
 
-	  &:focus {
-		outline: none;
+			&.is-highlighted:not(.is-selected) [data-kubio-fixed-on-screen],
+			&.is-hovered:not(.is-selected) [data-kubio-fixed-on-screen] {
+				outline: var(--kubio-overlay-width) dotted rgb(var(--kubio-overlay-color));
+				outline-offset: calc(-1 * var(--kubio-overlay-width));
+			}
 
-		&::after {
-		  position: absolute;
-		  z-index: 1;
-		  pointer-events: none;
-		  content: "";
-		  top: 0;
-		  bottom: 0;
-		  left: 0;
-		  right: 0;
-		  width: 100%;
-		  height: 100%;
-		  display: flex;
+			position: relative;
 
-		  // 2px outside.
-		  box-shadow: 0 0 0 $border-width-focus-fallback var(--wp-admin-theme-color);
-		  border-radius: $radius-block-ui - $border-width; // Border is outset, so so subtract the width to achieve correct radius.
+			&:focus {
+				outline: none;
 
-		  // Show a light color for dark themes.
-		  .is-dark-theme & {
-			box-shadow: 0 0 0 $border-width-focus-fallback $dark-theme-focus;
-		  }
+				&::after {
+					position: absolute;
+					z-index: 1;
+					pointer-events: none;
+					content: "";
+					// the place and the size are the outline's ( inset, --kubio-selection-space, above )
+					display: flex;
+
+					// 2px outside ( inside on the blocks that reach the canvas edges: --kubio-selection-shadow-inset )
+					box-shadow: var(--kubio-selection-shadow-inset,) 0 0 0 $border-width-focus-fallback var(--wp-admin-theme-color);
+					border-radius: $radius-block-ui - $border-width; // Border is outset, so so subtract the width to achieve correct radius.
+
+					// Show a light color for dark themes.
+					.is-dark-theme & {
+						box-shadow: var(--kubio-selection-shadow-inset,) 0 0 0 $border-width-focus-fallback $dark-theme-focus;
+					}
+				}
+			}
+
+			// Spotlight mode.
+			&.is-focus-mode:not(.is-multi-selected) {
+				opacity: 0.5;
+				transition: opacity 0.5s ease-in;
+				@include reduce-motion("transition");
+
+				&:not(.is-focused) .block-editor-block-list__block,
+				&.is-focused {
+					opacity: 1;
+				}
+			}
+
+			.components-spinner {
+				width: 16px;
+				height: 16px;
+				color: $theme-controls-primary-color;
+				overflow: visible;
+
+				circle {
+					fill: transparent;
+					stroke-width: 1.5px;
+					stroke: $theme-controls-primary-color-background;
+				}
+
+				path {
+					fill: transparent;
+					stroke-width: 1.5px;
+					stroke: currentcolor;
+					stroke-linecap: round;
+					transform-origin: 50% 50%;
+					animation: 1.4s linear 0s infinite normal both running spin;
+				}
+			}
+
+			.components-spinner {
+				width: 16px;
+				height: 16px;
+				color: $theme-controls-primary-color;
+				overflow: visible;
+
+				circle {
+					fill: transparent;
+					stroke-width: 1.5px;
+					stroke: $theme-controls-primary-color-background;
+				}
+
+				path {
+					fill: transparent;
+					stroke-width: 1.5px;
+					stroke: currentcolor;
+					stroke-linecap: round;
+					transform-origin: 50% 50%;
+					animation: 1.4s linear 0s infinite normal both running spin;
+				}
+			}
 		}
-	  }
-
-	  // Spotlight mode.
-	  &.is-focus-mode:not(.is-multi-selected) {
-		opacity: 0.5;
-		transition: opacity 0.5s ease-in;
-		@include reduce-motion("transition");
-
-		&:not(.is-focused) .block-editor-block-list__block,
-		&.is-focused {
-		  opacity: 1;
-		}
-	  }
-
-	  .components-spinner {
-		width: 16px;
-		height: 16px;
-		color: $theme-controls-primary-color;
-		overflow: visible;
-
-		circle {
-		  fill: transparent;
-		  stroke-width: 1.5px;
-		  stroke: $theme-controls-primary-color-background;
-		}
-
-		path {
-		  fill: transparent;
-		  stroke-width: 1.5px;
-		  stroke: currentcolor;
-		  stroke-linecap: round;
-		  transform-origin: 50% 50%;
-		  animation: 1.4s linear 0s infinite normal both running spin;
-		}
-	  }
-
-	  .components-spinner {
-		width: 16px;
-		height: 16px;
-		color: $theme-controls-primary-color;
-		overflow: visible;
-
-		circle {
-		  fill: transparent;
-		  stroke-width: 1.5px;
-		  stroke: $theme-controls-primary-color-background;
-		}
-
-		path {
-		  fill: transparent;
-		  stroke-width: 1.5px;
-		  stroke: currentcolor;
-		  stroke-linecap: round;
-		  transform-origin: 50% 50%;
-		  animation: 1.4s linear 0s infinite normal both running spin;
-		}
-	  }
 	}
-  }
 }
 
 #kubio {
@@ -417,12 +447,12 @@ div#kubio-editor {
 
 		&:hover {
 			box-shadow: none;
-			background-color: rgba($theme-controls-primary-color-hover, 0.2);
+			background-color: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.2);
 		}
 
 		&:focus {
 			box-shadow: none;
-			background-color: rgba($theme-controls-primary-color-hover, 0.2);
+			background-color: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.2);
 		}
 
 		&:active {
@@ -444,7 +474,7 @@ div#kubio-editor {
 				color: $white;
 			}
 
-			& > svg {
+			&>svg {
 				width: 24px;
 				background-color: $gray-900;
 				color: $white;
@@ -468,23 +498,15 @@ div#kubio-editor {
 }
 
 .interface-interface-skeleton__drawer {
-	z-index: 10000;
+	z-index: 100000;
+	display: flex;
+	max-height: calc(100svh - var(--kubio-breadcrumb-height));
 }
 
 #kubio-site-edit-content-holder .block-editor-writing-flow {
 	background: transparent;
 	width: auto;
 	max-width: unset;
-}
-
-// is this necessary inside the iframe ?
-//#kubio .block-editor-block-list__layout {
-//	padding: 0;
-//}
-
-// scrollbar style - might not work on all browsers
-* {
-	@include kubio-scrollbar();
 }
 
 .interface-interface-skeleton__sidebar {
@@ -516,11 +538,11 @@ div#kubio-editor {
 }
 
 #kubio-editor .interface-interface-skeleton__content {
-	> .components-notice-list {
+	>.components-notice-list {
 		width: 100%;
 	}
 
-	> .components-snackbar-list {
+	>.components-snackbar-list {
 		bottom: 0;
 		left: 0;
 	}
@@ -530,14 +552,9 @@ div#kubio-editor {
 	z-index: 9999999;
 }
 
-.components-modal__content
-	.components-button-group
-	.components-button.is-primary {
-	box-shadow: none !important;
-}
-
 .components-popover.block-editor-block-list__block-popover {
-	z-index: 10000000;
+	// under the sidebar's popups ( .kubio-popover-slot-container ), as the block popovers
+	z-index: 9999997;
 	position: absolute;
 }
 
@@ -582,4 +599,3 @@ div#kubio-toolbar-boundary {
 }
 
 @import "./wp-migrations/wp-6-1.scss";
-@import "./wp-migrations/wp-6-3.scss";

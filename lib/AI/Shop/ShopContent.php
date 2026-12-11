@@ -2,7 +2,12 @@
 namespace Kubio\Ai;
 
 use Kubio\Core\Importer;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+use Kubio\Core\LoremIpsum;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ShopContent {
 	public static function save_products_categories( $categories = array() ) {
@@ -104,12 +109,12 @@ class ShopContent {
 		$product->set_sale_price( $regular_price * 0.75 );
 
 		$product->set_short_description(
-			self::generate_ipsum(
+			LoremIpsum::paragraphs(
 				wp_rand( 1, 2 )
 			)
 		);
 		$product->set_description(
-			self::generate_ipsum(
+			LoremIpsum::paragraphs(
 				wp_rand( 5, 8 )
 			)
 		);
@@ -143,11 +148,5 @@ class ShopContent {
 		$product->save();
 
 		return $product->get_id();
-	}
-
-	public static function generate_ipsum( $paragraphs = 6 ) {
-		$faker = \Faker\Factory::create();
-		// faker lorem
-		return $faker->paragraphs( $paragraphs, true );
 	}
 }

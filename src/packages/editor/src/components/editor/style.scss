@@ -8,7 +8,7 @@ div[id*="portal/tooltip"] {
 }
 
 .edit-site-editor__toggle-save-panel {
-	z-index: z-index(".edit-site-editor__toggle-save-panel");
+	z-index: 100000; // z-index(".edit-site-editor__toggle-save-panel"), gone from base-styles 14
 	position: fixed !important; // Need to override the default relative positioning
 	top: -9999em;
 	bottom: auto;
@@ -42,21 +42,15 @@ div[id*="portal/tooltip"] {
 		background-color: $white;
 	}
 }
-.kubio-secondary-sidebar.kubio-secondary-sidebar--closed {
-	transform: scale(0);
-}
+
 .edit-site-editor__inserter-panel {
-	height: 100%;
+	height: calc(100svh - var(--kubio-breadcrumb-height));
 	display: flex;
 	flex-direction: column;
+	background: #fff;
 }
 
 .edit-site-editor__inserter-panel-header {
-	padding-top: $grid-unit-10;
-	padding-right: $grid-unit-10;
-	display: flex;
-	justify-content: flex-end;
-
 	@include break-medium() {
 		display: none;
 	}
@@ -71,20 +65,12 @@ div[id*="portal/tooltip"] {
 	}
 }
 
-// this class is used for scrolling to reduce store redeners
-.kubio-force-pointer-events-none {
-	&,
-	* {
-		pointer-events: none !important;
-	}
-}
-
 // link style icon alignment
 a.components-external-link {
 	display: flex;
 	align-items: center;
 
-	> svg {
+	>svg {
 		height: 1.5em;
 		max-height: 1.5em;
 	}
@@ -102,11 +88,4 @@ a.components-external-link {
 	position: fixed;
 }
 
-/**
-Don't show between inserter if the inserter is open
-*/
-body:has(.kubio-secondary-sidebar--opened) {
-		.block-editor-block-popover__inbetween-container:has(.block-editor-inserter__toggle) {
-		display: none !important;
-	}
-}
+@import "./styles/main-sidebar";

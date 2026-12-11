@@ -1,25 +1,17 @@
 import _ from 'lodash';
 import {
-	useAIData,
-	initGenerationSession,
 	normalizeCategorySlug,
-	generatePageStructure,
 	allowedSections,
-	saveAiGeneralSettings,
 	getDefaultHomepageSectionsSummariesByAnchor,
 	getFromGenerationSession,
 	updateDefaultHomepageSectionsUsedImages,
 	getDefaultHomepageSectionsUsedImages,
-	setInGenerationSession,
-	createSiteStructureAndUpdateMenu,
 	getAiOnboardingAllCachedImages,
 	initializeAiOnboardingCachedImagesByAnchor,
 	onAddCategoriesMetaToPageStructure,
 } from '@kubio/ai';
 
 import {
-	sleep,
-	kubioCloneDeep,
 	getBackendData,
 	getColorPalettesAreEqual,
 	transformBlockToTemplate,
@@ -41,7 +33,7 @@ import {
 	setInnerHeader,
 } from '../../../../../ai/hooks/set-inner-header';
 
-const importDesignIndex = getBackendData( 'importDesignIndex' );
+const defaultImportDesignIndex = getBackendData( 'importDesignIndex' );
 
 const onStoreUsedImages = ( { siteContext, theme, importDesignIndex } ) => {
 	const imagesQueryResults = getFromGenerationSession(
@@ -55,11 +47,9 @@ const onStoreUsedImages = ( { siteContext, theme, importDesignIndex } ) => {
 	// if ( _.isEmpty( smallerImagesQueryResultsObject ) ) {
 	// 	return;
 	// }
-	let missingItems = false;
 	const content = {};
 	_.each( smallerImagesQueryResultsObject, ( item, key ) => {
 		if ( _.isEmpty( item.items ) ) {
-			missingItems = true;
 			return;
 		}
 		const items = item.items.slice( 0, 15 );
@@ -77,17 +67,16 @@ const onStoreUsedImages = ( { siteContext, theme, importDesignIndex } ) => {
 		siteContext,
 		theme,
 		importDesignIndex,
-		content: JSON.stringify( content ),
 		content: JSON.stringify( images ),
 	} );
 };
 
 /**
  * If the site was already generated reuse pexels images found
- * @param root0
- * @param root0.siteContext
- * @param root0.theme
- * @param root0.importDesignIndex
+ * @param {Object} root0
+ * @param {Object} root0.siteContext
+ * @param {string} root0.theme
+ * @param {*}      root0.importDesignIndex
  */
 const onLoadPexelsImagesIfCached = async ( {
 	siteContext,
@@ -168,11 +157,12 @@ const getContentSectionsWithDescription = async ( options ) => {
 			siteContext,
 			pageContext,
 			theme: currentTheme,
-			importDesignIndex,
+			importDesignIndex: defaultImportDesignIndex,
 			colorSchemeAndTypography,
 			retries,
 		} );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 
@@ -312,7 +302,7 @@ const getSectionsBasedOnAiCategories = ( {
 	} );
 
 	//add meta for blog/shop
-	const { pageStructure: updatedPageStructure, unusedCategories } =
+	const { pageStructure: updatedPageStructure } =
 		onAddCategoriesMetaToPageStructure( {
 			pageStructure: pagesStructure,
 			categories,
@@ -370,7 +360,7 @@ const onGenerateInnerHeader = async ( {
 	const sectionParams = {
 		anchor: INNER_HERO_ANCHOR,
 		theme: currentTheme,
-		importDesignIndex,
+		importDesignIndex: defaultImportDesignIndex,
 	};
 
 	//the kubio header and attributes are not needed we pass it like this because of setInnerHeader wants this structure

@@ -1,0 +1,37 @@
+// The Kubio editor values: the soft variables and the kubio purple as the theme color, on the page ( the canvas
+// values are in _canvas.scss )
+
+// the soft values are shared by the whole kubio editor ( the portaled lists use them too )
+body.toplevel_page_kubio {
+	@include kubio-soft-vars;
+}
+
+// the kubio editor uses the kubio purple as the theme color, on the body ( the wp 6.9 theme color reset of the body,
+// the editor wrapper, the poppers and the controls is gone: no stronger selectors needed )
+body.toplevel_page_kubio {
+	@include admin-scheme($kubio-purple);
+}
+
+// the wp 7 design system brand colors follow the theme color too ( they are their own blue, #3858e9: e.g. the focus ring
+// of the controls, 61853 )
+body.toplevel_page_kubio {
+	--wpds-color-stroke-focus: var(--wp-admin-theme-color);
+	--wpds-color-stroke-interactive-brand: var(--wp-admin-theme-color);
+	--wpds-color-stroke-interactive-brand-active: var(--wp-admin-theme-color-darker-20);
+	--wpds-color-stroke-surface-brand: rgba(var(--wp-admin-theme-color--rgb), 0.4);
+	--wpds-color-stroke-surface-brand-strong: var(--wp-admin-theme-color);
+	--wpds-color-background-interactive-brand-strong: var(--wp-admin-theme-color);
+	--wpds-color-background-interactive-brand-strong-active: var(--wp-admin-theme-color-darker-10);
+	--wpds-color-background-interactive-brand-weak-active: rgba(var(--wp-admin-theme-color--rgb), 0.08);
+	--wpds-color-background-surface-brand: rgba(var(--wp-admin-theme-color--rgb), 0.06);
+	--wpds-color-background-thumb-brand: var(--wp-admin-theme-color);
+	--wpds-color-background-thumb-brand-active: var(--wp-admin-theme-color);
+	--wpds-color-foreground-interactive-brand: var(--wp-admin-theme-color);
+	--wpds-color-foreground-interactive-brand-active: var(--wp-admin-theme-color-darker-20);
+}
+
+// the kubio block icons ( inserter, block settings, structure ): a darker purple than the theme color, calmer next to
+// the core icons
+body.toplevel_page_kubio {
+	--kubio-block-icon-color-primary: #{$kubio-purple-dark};
+}

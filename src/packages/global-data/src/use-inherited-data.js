@@ -3,6 +3,7 @@ import { useMemo } from '@wordpress/element';
 import _ from 'lodash';
 import { useKubioGlobalStyleContext } from './with-global-style/global-style-context';
 import { useKubioInheritedStyleContext } from './with-global-style/inherited-style-context';
+import { EMPTY_OBJECT } from '@kubio/constants';
 
 const getInheritableStyle = ( dataHelper, options ) => {
 	const typography = dataHelper.getStyle(
@@ -79,10 +80,14 @@ const useGlobalFormStyleInherited = ( options = {} ) => {
 	const generalDataStyle = useKubioGlobalStyleContext();
 
 	//let the component pass the styled component. Because in most cases you'll want to get only one styled component.
-	const formStyle = generalDataStyle.globalStyle.getStyle( '', {}, options );
+	const formStyle = generalDataStyle.globalStyle.getStyle(
+		'',
+		EMPTY_OBJECT,
+		options
+	);
 
 	const style = useMemo( () => {
-		return formStyle;
+		return { ...formStyle };
 	}, [ formStyle ] );
 
 	return style;

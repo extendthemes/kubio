@@ -7,7 +7,6 @@ import { RowVariations } from './variations';
 
 import metadata from './block.json';
 import { extendBlockMeta } from '@kubio/colibri';
-import './right-click-menu-items';
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Columns', 'kubio' ),
@@ -20,7 +19,7 @@ const settings = extendBlockMeta( metadata, {
 	providesContext: {
 		'kubio/parentKubio': 'kubio',
 	},
-	apiVersion: 2,
+	apiVersion: 3,
 	variations: RowVariations,
 	supports: {
 		kubio: {

@@ -9,7 +9,16 @@ const pluginsStates = {
 	NOT_INSTALLED: 'NOT_INSTALLED',
 };
 
-const setDemosData = ( nextData ) => ( data = nextData );
+const setDemosData = ( nextData ) =>
+	( data = {
+		...data,
+		...nextData,
+		plugins_states: {
+			...data.plugins_states,
+			...nextData.plugins_states,
+		},
+	} );
+
 const getDemosData = () => data;
 
 const setSelectedDemo = ( nextSelected ) => ( selected = nextSelected );

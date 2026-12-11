@@ -1,7 +1,8 @@
 import { forwardRef, memo, useCallback, useMemo } from '@wordpress/element';
 import { RadioControl } from '@wordpress/components';
 import classnames from 'classnames';
-import { ProItem } from '@kubio/pro';
+import { __ } from '@wordpress/i18n';
+import { ProBadge, ProMoreOptions } from '@kubio/pro';
 
 const ImportCard = memo(
 	( {
@@ -30,25 +31,32 @@ const ImportCard = memo(
 			onClick();
 		}, [ onClick, isDisabled ] );
 
-		const Component = useMemo( () => {
-			return isFreeOnPro ? ProItem : Div;
-		}, [ isFreeOnPro ] );
-
-		const componentProps = useMemo( () => {
-			if ( ! isFreeOnPro ) {
-				return {};
-			}
-
-			return {
-				tag: Div,
-				urlArgs: {
-					urlArgs,
-				},
-			};
-		}, [ isFreeOnPro ] );
+		// not selectable: the card shows what the option does, with a link to where it is
+		if ( isFreeOnPro ) {
+			return (
+				<div className="kubio-pro-item kubio-predefined-layouts__preview-page__import-popup__card kubio-predefined-layouts__preview-page__import-popup__card--pro">
+					<img
+						className="kubio-predefined-layouts__preview-page__import-popup__card__image"
+						src={ image }
+						alt=""
+					/>
+					<div className="kubio-predefined-layouts__preview-page__import-popup__card__label">
+						{ label }
+					</div>
+					<div className="kubio-predefined-layouts__preview-page__import-popup__card__description">
+						{ description }
+					</div>
+					<ProMoreOptions
+						urlArgs={ urlArgs }
+						label={ __( 'Available in PRO', 'kubio' ) }
+					/>
+					<ProBadge item />
+				</div>
+			);
+		}
 
 		return (
-			<Component
+			<Div
 				className={ classnames(
 					'kubio-predefined-layouts__preview-page__import-popup__card',
 					{
@@ -59,11 +67,11 @@ const ImportCard = memo(
 					}
 				) }
 				onClick={ onCardClick }
-				{ ...componentProps }
 			>
 				<img
 					className="kubio-predefined-layouts__preview-page__import-popup__card__image"
 					src={ image }
+					alt=""
 				/>
 
 				<div className="kubio-predefined-layouts__preview-page__import-popup__card__label">
@@ -79,7 +87,7 @@ const ImportCard = memo(
 				{ isDisabled && (
 					<div className="kubio-predefined-layouts__preview-page__import-popup__card__disabled-overlay" />
 				) }
-			</Component>
+			</Div>
 		);
 	}
 );

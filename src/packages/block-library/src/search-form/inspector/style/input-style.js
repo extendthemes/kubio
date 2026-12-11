@@ -13,7 +13,7 @@ import { useState } from '@wordpress/element';
 import { ElementsEnum } from '../../elements';
 import { useInheritedTypographyValue } from '@kubio/global-data';
 
-const Panel_ = ( { dataHelper } ) => {
+const Panel_ = ( { dataHelper, withPanel = true } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.INPUT,
@@ -46,7 +46,7 @@ const Panel_ = ( { dataHelper } ) => {
 			state,
 		} );
 	};
-	const colorReset = ( event ) => {
+	const colorReset = () => {
 		dataHelper.setStyle(
 			'color',
 			{},
@@ -75,8 +75,8 @@ const Panel_ = ( { dataHelper } ) => {
 		onReset: colorReset,
 	};
 
-	return (
-		<KubioPanelBody title={ __( 'Input Style', 'kubio' ) }>
+	const content = (
+		<>
 			<ToggleGroup
 				options={ pickerOptions }
 				value={ state }
@@ -120,6 +120,17 @@ const Panel_ = ( { dataHelper } ) => {
 				withLineHeight={ false }
 				{ ...commonOptions }
 			/>
+		</>
+	);
+
+	// the toolbar Style popover shows it in a tab, without the panel
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Input Style', 'kubio' ) }>
+			{ content }
 		</KubioPanelBody>
 	);
 };

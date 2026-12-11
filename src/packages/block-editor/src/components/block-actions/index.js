@@ -1,87 +1,77 @@
-/**
- * WordPress dependencies
- */
 import { useDispatch, useSelect } from '@wordpress/data';
-import {
-	hasBlockSupport,
-	switchToBlockType,
-	store as blocksStore,
-} from '@wordpress/blocks';
-
-/**
- * Internal dependencies
- */
-import { useNotifyCopy } from '../../utils/use-notify-copy';
+import { hasBlockSupport, store as blocksStore } from '@wordpress/blocks';
 import usePasteStyles from '../use-paste-styles';
 import { store as blockEditorStore } from '../../store';
+import { groupBlocks } from '../../utils/group-blocks';
 
 export default function BlockActions( {
 	clientIds,
 	children,
 	__experimentalUpdateSelection: updateSelection,
 } ) {
-	const {
-		canCopyStyles,
-		canDuplicate,
-		canInsertDefaultBlock,
-		canRemove,
-		getGroupingBlockName,
-		rootClientId,
-		blocks,
-	} = useSelect(
+	const { getDefaultBlockName, getGroupingBlockName } =
+		useSelect( blocksStore );
+	const selected = useSelect(
 		( select ) => {
 			const {
 				canInsertBlockType,
 				getBlockRootClientId,
 				getBlocksByClientId,
-
+				getDirectInsertBlock,
 				canRemoveBlocks,
 			} = select( blockEditorStore );
 
-			const {
-				getDefaultBlockName,
-				getGroupingBlockName: _getGroupingBlockName,
-			} = select( blocksStore );
-
-			const _blocks = getBlocksByClientId( clientIds );
-			const _rootClientId = getBlockRootClientId( clientIds[ 0 ] );
-
-			const _canCopyStyles = _blocks.every( ( block ) => {
-				return (
-					!! block &&
-					( hasBlockSupport( block.name, 'color' ) ||
-						hasBlockSupport( block.name, 'typography' ) )
-				);
-			} );
-
-			const _canDuplicate = _blocks.every( ( block ) => {
-				return (
-					!! block &&
-					hasBlockSupport( block.name, 'multiple', true ) &&
-					canInsertBlockType( block.name, _rootClientId )
-				);
-			} );
-
-			const _canInsertDefaultBlock = canInsertBlockType(
+			const blocks = getBlocksByClientId( clientIds );
+			const rootClientId = getBlockRootClientId( clientIds[ 0 ] );
+			const canInsertDefaultBlock = canInsertBlockType(
 				getDefaultBlockName(),
-				_rootClientId
+				rootClientId
 			);
-
-			const _canRemove = canRemoveBlocks( clientIds, _rootClientId );
+			const directInsertBlock = rootClientId
+				? getDirectInsertBlock( rootClientId )
+				: null;
 
 			return {
-				canCopyStyles: _canCopyStyles,
-				canDuplicate: _canDuplicate,
-				canInsertDefaultBlock: _canInsertDefaultBlock,
-
-				canRemove: _canRemove,
-				getGroupingBlockName: _getGroupingBlockName,
-				rootClientId: _rootClientId,
-				blocks: _blocks,
+				// kubio start: the blocks and their root for the Kubio block settings menu
+				blocks,
+				rootClientId,
+				// kubio end
+				canRemove: canRemoveBlocks( clientIds ),
+				canInsertBlock: blocks.every( ( block ) => {
+					return (
+						( canInsertDefaultBlock || !! directInsertBlock ) &&
+						canInsertBlockType( block.name, rootClientId )
+					);
+				} ),
+				canCopyStyles: blocks.every( ( block ) => {
+					return (
+						!! block &&
+						( hasBlockSupport( block.name, 'color' ) ||
+							hasBlockSupport( block.name, 'typography' ) )
+					);
+				} ),
+				canDuplicate: blocks.every( ( block ) => {
+					return (
+						!! block &&
+						hasBlockSupport( block.name, 'multiple', true ) &&
+						canInsertBlockType( block.name, rootClientId )
+					);
+				} ),
 			};
 		},
-		[ clientIds ]
+		[ clientIds, getDefaultBlockName ]
 	);
+	const { getBlocksByClientId, getBlocks } = useSelect( blockEditorStore );
+
+	const {
+		canRemove,
+		canInsertBlock,
+		canCopyStyles,
+		canDuplicate,
+		// kubio: the blocks and their root for the Kubio block settings menu
+		blocks,
+		rootClientId,
+	} = selected;
 
 	const {
 		removeBlocks,
@@ -90,22 +80,20 @@ export default function BlockActions( {
 		insertAfterBlock,
 		insertBeforeBlock,
 		flashBlock,
-		setBlockMovingClientId,
-		setNavigationMode,
-		selectBlock,
 	} = useDispatch( blockEditorStore );
 
-	const notifyCopy = useNotifyCopy();
 	const pasteStyles = usePasteStyles();
 
 	return children( {
 		canCopyStyles,
 		canDuplicate,
-		canInsertDefaultBlock,
-
+		canInsertBlock,
 		canRemove,
+		// kubio start: the Kubio block settings menu reads these ( canInsertDefaultBlock is the old name of canInsertBlock )
+		canInsertDefaultBlock: canInsertBlock,
 		rootClientId,
 		blocks,
+		// kubio end
 		onDuplicate() {
 			return duplicateBlocks( clientIds, updateSelection );
 		},
@@ -113,27 +101,32 @@ export default function BlockActions( {
 			return removeBlocks( clientIds, updateSelection );
 		},
 		onInsertBefore() {
+			// kubio start: clientIds can be a single client id
 			const clientId = Array.isArray( clientIds )
 				? clientIds[ 0 ]
-				: clientId;
+				: clientIds;
 			insertBeforeBlock( clientId );
+			// kubio end
 		},
 		onInsertAfter() {
+			// kubio start: clientIds can be a single client id
 			const clientId = Array.isArray( clientIds )
 				? clientIds[ clientIds.length - 1 ]
-				: clientId;
+				: clientIds;
 			insertAfterBlock( clientId );
+			// kubio end
 		},
-
 		onGroup() {
-			if ( ! blocks.length ) {
+			if ( ! clientIds.length ) {
 				return;
 			}
 
 			const groupingBlockName = getGroupingBlockName();
 
-			// Activate the `transform` on `core/group` which does the conversion.
-			const newBlocks = switchToBlockType( blocks, groupingBlockName );
+			const newBlocks = groupBlocks(
+				getBlocksByClientId( clientIds ),
+				groupingBlockName
+			);
 
 			if ( ! newBlocks ) {
 				return;
@@ -141,12 +134,11 @@ export default function BlockActions( {
 			replaceBlocks( clientIds, newBlocks );
 		},
 		onUngroup() {
-			if ( ! blocks.length ) {
+			if ( ! clientIds.length ) {
 				return;
 			}
 
-			const innerBlocks = blocks[ 0 ].innerBlocks;
-
+			const innerBlocks = getBlocks( clientIds[ 0 ] );
 			if ( ! innerBlocks.length ) {
 				return;
 			}
@@ -154,15 +146,12 @@ export default function BlockActions( {
 			replaceBlocks( clientIds, innerBlocks );
 		},
 		onCopy() {
-			const selectedBlockClientIds = blocks.map(
-				( { clientId } ) => clientId
-			);
-			if ( blocks.length === 1 ) {
-				flashBlock( selectedBlockClientIds[ 0 ] );
+			if ( clientIds.length === 1 ) {
+				flashBlock( clientIds[ 0 ] );
 			}
 		},
 		async onPasteStyles() {
-			await pasteStyles( blocks );
+			await pasteStyles( getBlocksByClientId( clientIds ) );
 		},
 	} );
 }

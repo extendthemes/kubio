@@ -1,9 +1,9 @@
 @import "./styles/pro-banner";
 
-$btn-upgrade-color: rgba(0, 124, 186);
-$btn-upgrade-color-hover: rgba(0, 124, 186);
-$btn-upgrade-bg-color: rgba(0, 124, 186, 0.09);
-$btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
+$btn-upgrade-color: var(--wp-admin-theme-color);
+$btn-upgrade-color-hover: var(--wp-admin-theme-color);
+$btn-upgrade-bg-color: rgba(var(--wp-admin-theme-color--rgb), 0.09);
+$btn-upgrade-bg-color-hover: rgba(var(--wp-admin-theme-color--rgb), 0.2);
 
 $btn-try-color: rgb(235, 116, 66);
 $btn-try-color-hover: rgb(235, 116, 66);
@@ -26,28 +26,6 @@ $btn-try-bg-color-hover: rgba(235, 116, 66, 0.2);
 	left: 0;
 }
 
-.kubio-feature-upgrade-to-pro-overlay {
-	position: absolute;
-	top: 0;
-	bottom: 0;
-	left: 0;
-	right:0;
-	background-color: #ffffff9c;
-	z-index: 10;
-
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	
-	.kubio-feature-upgrade-to-pro {
-		width:  60%;
-		.upgrade-to-pro__content {
-			min-width: auto;
-			max-width: none;
-		}
-	}
-}
-
 .kubio-feature-upgrade-to-pro {
 	display: flex;
 	margin-top: 10px;
@@ -66,6 +44,15 @@ $btn-try-bg-color-hover: rgba(235, 116, 66, 0.2);
 		min-width: 250px;
 		max-width: 400px;
 		width: 100%;
+
+		.upgrade-to-pro__title {
+			width: 100%;
+			margin: 0 0 6px;
+			font-size: 14px;
+			font-weight: 600;
+			text-align: center;
+			cursor: default;
+		}
 
 		.label-title {
 			cursor: default;
@@ -129,5 +116,43 @@ $btn-try-bg-color-hover: rgba(235, 116, 66, 0.2);
 		&:focus {
 			box-shadow: 0 0 0 var(--wp-admin-border-width-focus) currentColor;
 		}
+	}
+}
+
+// the upgrade notice in place of a control ( e.g. Filters and effects ): the popup's content, without its frame
+.kubio-pro-inline-upgrade {
+	.kubio-feature-upgrade-to-pro {
+		justify-content: center;
+		margin: 0;
+		padding: 12px 8px;
+		border: 0;
+		background: transparent;
+	}
+}
+
+// the link to Kubio PRO under a control ( pro-more-options.js )
+.kubio-pro-more-options {
+	display: flex;
+	margin: -4px 0 12px;
+
+	.kubio-pro-more-options__link.components-button.is-link {
+		height: auto;
+		padding: 0;
+		font-size: 11px;
+		font-weight: 600;
+		line-height: inherit;
+		text-decoration: none;
+		text-transform: none;
+		color: var(--wp-admin-theme-color);
+
+		// the button is a flex box: its text and arrow would each draw their own underline, so only the text gets one
+		&:hover .kubio-pro-more-options__text,
+		&:focus .kubio-pro-more-options__text {
+			text-decoration: underline;
+		}
+	}
+
+	.kubio-pro-more-options__arrow {
+		margin-left: 4px;
 	}
 }

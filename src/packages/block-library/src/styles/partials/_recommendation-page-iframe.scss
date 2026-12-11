@@ -20,7 +20,7 @@ html:has(.single-kubio_recommend_page) {
 		height: 100%;
 		//visibility: hidden;
 		opacity: 0;
-		transition: opacity 0.3s ease-in-out;
+
 		pointer-events: none;
 		z-index: 99999999;
 		margin: 0 !important;
@@ -33,9 +33,14 @@ html:has(.single-kubio_recommend_page) {
 		}
 
 		&--is-visible {
+
 			visibility: visible;
 			opacity: 1;
 			pointer-events: initial;
+			transition: opacity 0.3s ease-in-out;
+		}
+		&:not(.kubio-recommendation-page-iframe__wrapper--is-visible) {
+			z-index:-99999;
 		}
 	}
 

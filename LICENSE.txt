@@ -690,13 +690,23 @@ Public License instead of this License.  But first, please read
 
 ----------------------------------------------------------------------------------
 
-The exceptions to this license are as follows:
+Third-party resources
 
-*   @fortawesome/fontawesome-svg-core
+Kubio includes the following third-party resources, each under its own GPL-compatible license.
+
+JavaScript libraries ( bundled in the plugin's scripts )
+
+*   @dnd-kit/core, @dnd-kit/sortable, @dnd-kit/utilities
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   @fortawesome/react-fontawesome
+*   @emotion/react, @emotion/styled, @emotion/utils
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @fortawesome/fontawesome-svg-core, @fortawesome/react-fontawesome
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   @fortawesome/free-brands-svg-icons
+    Icons licensed under the CC BY 4.0 license (https://fontawesome.com/license/free), code under the MIT license (https://opensource.org/licenses/MIT)
 
 *   @popperjs/core
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
@@ -707,49 +717,94 @@ The exceptions to this license are as follows:
 *   axios
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   cssobj-core
+*   change-case
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   cssobj-helper
+*   classnames
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   cssobj-plugin-cssom
+*   clean-deep
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   clsx
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   colord
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   cssobj-core, cssobj-helper, cssobj-plugin-cssom
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   debounce-promise
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   deep-diff
+*   deepdash
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   deepdash
+*   deepmerge
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   dequal
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   diff
+    Licensed under the BSD-3-Clause license (https://opensource.org/licenses/BSD-3-Clause)
+
+*   dom-scroll-into-view
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   downshift
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   element-ui
+*   escape-string-regexp
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   firebase
-    Licensed under the Apache-2.0 license (https://www.apache.org/licenses/LICENSE-2.0)
+*   fast-deep-equal
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   firebaseui
-    Licensed under the Apache-2.0 license (https://www.apache.org/licenses/LICENSE-2.0)
+*   free-transform
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   fuse.js
     Licensed under the Apache-2.0 license (https://www.apache.org/licenses/LICENSE-2.0)
 
+*   gradient-parser
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   is-plain-object
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   kashe
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   lodash.debounce
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   memize
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
+*   nanoid
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   normalize-wheel
+    Licensed under the BSD-3-Clause license (https://opensource.org/licenses/BSD-3-Clause)
+
+*   parsel-js
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   postcss, postcss-prefix-selector, postcss-urlrebase
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   raf-polyfill
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   react-accessible-accordion
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   react-autosize-textarea
+*   react-addons-update
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   react-bem-helper
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   react-color
@@ -758,69 +813,175 @@ The exceptions to this license are as follows:
 *   react-easy-crop
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   react-mutation-observer
+*   react-error-boundary
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   react-fast-compare
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   react-iframe
+    Licensed under the ISC license (https://opensource.org/licenses/ISC)
+
+*   react-infinite-scroller
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   react-perfect-scrollbar
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   react-resize-detector
-    Licensed under the MIT license (https://opensource.org/licenses/MIT)
-
 *   react-select
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   react-sortable-hoc
+*   react-sketch-canvas
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   react-use-gesture
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   reakit
+*   react-use-wizard
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   react-virtualized
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   rememo
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   shortid
+*   remove-accents
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   scroll-into-view
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   semver
+    Licensed under the ISC license (https://opensource.org/licenses/ISC)
+
+*   speakingurl
+    Licensed under the BSD-3-Clause license (https://opensource.org/licenses/BSD-3-Clause)
+
+*   string-similarity-js
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   string-template-parser
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   tinycolor2
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
+*   url-polyfill
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   use-memo-one
-    Licensed under the MIT license (https://opensource.org/licenses/MIT)
-
-*   v-click-outside
-    Licensed under the MIT license (https://opensource.org/licenses/MIT)
-
-*   vue
-    Licensed under the MIT license (https://opensource.org/licenses/MIT)
-
-*   vuex
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
 *   webfontloader
     Licensed under the Apache-2.0 license (https://www.apache.org/licenses/LICENSE-2.0)
 
+Bundled scripts and styles
+
+*   Block editor ( src/packages/block-editor ), a fork of @wordpress/block-editor - https://github.com/WordPress/gutenberg
+    Licensed under the GPL-2.0-or-later license (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+
+*   fancyBox v3.5.7 - https://fancyapps.com/fancybox/
+    Copyright (c) 2019 fancyApps
+    Licensed under the GPLv3 license (https://www.gnu.org/licenses/gpl-3.0.html)
+
+*   typed.js v2.0.9 - https://github.com/mattboldt/typed.js
+    Copyright (c) Matt Boldt
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   swiper - https://github.com/nolimits4web/Swiper
+    Copyright (c) Vladimir Kharlampidi
+    Licensed under the MIT license (https://github.com/nolimits4web/Swiper/raw/master/LICENSE)
+
+*   element-ui ( styles and fonts ) - https://github.com/ElemeFE/element
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   Bootstrap ( grid styles ) - https://getbootstrap.com
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   proteusthemes/wp-content-importer-v2 - https://github.com/proteusthemes/WordPress-Importer
+    Licensed under the GPL-2.0-or-later license (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
+
+Icon sets ( static/icons )
+
+*   Font Awesome, by Dave Gandy and Fonticons - https://fontawesome.com
+    The Font Awesome 4.7 icons: licensed under the SIL Open Font License 1.1, its text in static/icons/font-awesome/OFL.txt
+    The newer icons ( e.g. square-x-twitter, tiktok ): licensed under the CC BY 4.0 license (https://fontawesome.com/license/free)
+    All brand icons are trademarks of their respective owners
+
+*   Foundation Icons - https://zurb.com/playground/foundation-icon-fonts-3
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
+*   Icons8 Line Awesome - https://github.com/icons8/line-awesome
+    Licensed under the MIT license (https://opensource.org/licenses/MIT)
+
 *   Ionicons - https://ionicons.com
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   Icon by Font Awesome (https://fontawesome.com)
-    Licensed under the CC BY 4.0 license (https://fontawesome.com/license/free)
+*   Linea, by Dario Ferrando - https://linea.io ( https://github.com/linea-io/Linea-Iconset )
+    Licensed under the CC0 1.0 Universal license (https://creativecommons.org/publicdomain/zero/1.0/)
 
-*   Icons8 Line Awesome (https://github.com/icons8/line-awesome)
-    Licensed under the MIT  license (https://opensource.org/licenses/MIT)
+*   Material Icons, by Google - https://github.com/google/material-design-icons
+    Licensed under the Apache-2.0 license (https://www.apache.org/licenses/LICENSE-2.0)
 
-*   Kube.CSS & JS Framework - http://imperavi.com/kube/
-    Copyright (c) 2009-2017, Imperavi LLC.
+*   Simple Line Icons - https://github.com/thesabbir/simple-line-icons
     Licensed under the MIT license (https://opensource.org/licenses/MIT)
 
-*   Framework - Bootstrap
-    Licensed Under MIT license ( https://opensource.org/licenses/MIT)
+*   Socicon, by Teddy Payet - https://github.com/Ybbet/socicon
+    Licensed under the SIL Open Font License 1.1, its text in static/icons/socicon/OFL.txt
+    All brand icons are trademarks of their respective owners
 
-*   masonry-layout - https://github.com/desandro/masonry
-    Licensed under the MIT license (https://github.com/desandro/masonry)
+*   Typicons, by Stephen Hutchings - https://www.s-ings.com/typicons/
+    Licensed under the CC BY-SA 4.0 license (https://creativecommons.org/licenses/by-sa/4.0/)
 
-*   swiper - https://github.com/nolimits4web/Swiper
-    Licensed under the MIT license (https://github.com/nolimits4web/Swiper/raw/master/LICENSE)
+Images ( static/default-assets )
+
+*   background-image-1.jpg, background-image-2.jpg, background-image-3.jpg
+    Crops of https://pxhere.com/en/photo/1418296
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/1.jpg, gallery/masonry-4.jpg
+    https://pxhere.com/en/photo/548754
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/2.jpg, gallery/masonry-3.jpg
+    https://pxhere.com/en/photo/893394
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/3.jpg, gallery/masonry-6.jpg
+    https://pxhere.com/en/photo/628743
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/4.jpg, gallery/masonry-8.jpg
+    https://pxhere.com/en/photo/1169706
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/5.jpg, gallery/masonry-5.jpg
+    https://pxhere.com/en/photo/712117
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/6.jpg, gallery/masonry-7.jpg
+    https://pxhere.com/en/photo/628747
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/7.jpg, gallery/masonry-1.jpg, gallery/masonry-2.jpg
+    https://pxhere.com/en/photo/4342
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   gallery/8.jpg
+    https://pxhere.com/en/photo/628740
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   demo-video.mp4, demo-video-cover.webp ( a frame of the video )
+    https://isorepublic.com/video/snow-mountains-drone-footage/
+    Licensed under CC0 Public Domain (https://creativecommons.org/publicdomain/zero/1.0/)
+
+*   team-male.jpg, team-male-2.jpg, team-female.jpg, team-member-1.jpg, team-member-1-square.jpg, team-member-2.jpg, team-member-3.jpg
+    AI-generated images made by ExtendThemes for Kubio, not photos of real people
+    Our own, released under the license of this plugin
+
+*   default-image.png, featured-image-placeholder.png, avatar-image-placeholder.png, logo-fallback.png,
+    blank-section.svg, predesigned-layouts/content.webp, predesigned-layouts/full-page.webp,
+    predesigned-layouts/full-site.webp, inner-headers/1-inner-header-screenshot.webp ( made from background-image-2.jpg )
+    Made by ExtendThemes for Kubio
+    Our own, released under the license of this plugin

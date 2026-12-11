@@ -1,36 +1,22 @@
-import {
-	createContext,
-	useCallback,
-	useContext,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
-import { Button, Popover } from '@wordpress/components';
-import { arrowLeft, Icon, close } from '@wordpress/icons';
-import _ from 'lodash';
-import { __, sprintf } from '@wordpress/i18n';
-import { useGetGlobalSessionProp } from '@kubio/editor-data';
-import { OverlayClicked } from '../../black-wizard-skeleton/overlay-clicked';
-import apiFetch from '@wordpress/api-fetch';
-import { KubioAI } from '@kubio/icons';
-import { WizardContent } from './components';
-import { useDispatch } from '@wordpress/data';
 import { useAIData } from '@kubio/ai';
+import { Button } from '@wordpress/components';
+import { useDispatch } from '@wordpress/data';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import _ from 'lodash';
+import { OverlayClicked } from '../../black-wizard-skeleton/overlay-clicked';
+import { WizardContent } from './components';
 
-import { kubioCloneDeep } from '@kubio/utils';
-import { BlackWizardGenerator } from './black-wizard-generator';
+import {
+	removeCachedAllMergedAttributes,
+	useUnloadStoreEntities,
+} from '@kubio/core';
+import { getBackendData, kubioCloneDeep } from '@kubio/utils';
 import {
 	BlackWizardSidebarSlotFill,
 	useBlackWizardContext,
 } from '../../black-wizard-skeleton';
-import { getBackendData } from '@kubio/utils';
-import {
-	removeCachedAllMergedAttributes,
-	useResetUndoStack,
-	useUnloadStoreEntities,
-} from '@kubio/core';
+import { BlackWizardGenerator } from './black-wizard-generator';
 
 const autoStartBlackWizardOnboarding = getBackendData(
 	'autoStartBlackWizardOnboarding'
@@ -158,11 +144,10 @@ const Wizard = ( { onFinish, overlayClicked } ) => {
 		onFinish?.();
 	};
 	const resetEntities = useUnloadStoreEntities();
-	const resetUndoStack = useResetUndoStack();
 	const onResetChanges = ( callback ) => {
 		const { requestIdleCallback } = window;
 		resetEntities();
-		resetUndoStack();
+		// resetUndoStack();
 		removeCachedAllMergedAttributes();
 		// reset page context when changing the entity
 		const { onResetAiData } = localAIData;
@@ -170,6 +155,13 @@ const Wizard = ( { onFinish, overlayClicked } ) => {
 		requestIdleCallback( callback );
 	};
 	const onSkip = () => {
+		// skipped: a reload doesn't start the onboarding again ( the link works until a post is saved )
+		const url = new URL( window.location.href );
+		if ( url.searchParams.has( 'black-wizard-onboarding' ) ) {
+			url.searchParams.delete( 'black-wizard-onboarding' );
+			window.history.replaceState( null, '', url.toString() );
+		}
+
 		onResetChanges( () => {
 			onFinish?.();
 		} );

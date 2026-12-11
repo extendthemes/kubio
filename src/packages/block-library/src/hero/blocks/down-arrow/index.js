@@ -5,14 +5,13 @@ import metadata from './block.json';
 import { __ } from '@wordpress/i18n';
 import { extendBlockMeta } from '@kubio/colibri';
 import { BlockIcons } from '@kubio/icons';
-import './right-click-menu-items';
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Down Arrow', 'kubio' ),
 	icon: BlockIcons.DownArrow,
 	keywords: [],
 	parent: [ 'kubio/hero' ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

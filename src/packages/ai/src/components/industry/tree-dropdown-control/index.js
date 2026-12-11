@@ -1,22 +1,17 @@
-import Select, { components } from 'react-select';
-import { __experimentalInputControl as InputControl } from '@wordpress/components';
+import Select from 'react-select';
 import {
 	useEffect,
 	useState,
 	useMemo,
 	useRef,
-	createPortal,
 	useCallback,
-	createContext,
-	useContext,
 } from '@wordpress/element';
 import { useDebounce } from '@kubio/core';
 import Fuse from 'fuse.js';
 import _ from 'lodash';
-import classnames from 'classnames';
 import { getIndustriesOptions, dropdownHeight } from './utils';
 import { CustomMenuList } from './custom-menu-list';
-import { TreeDropdownContext, useTreeDropdownContext } from './context';
+import { TreeDropdownContext } from './context';
 import { CustomValueContainer } from './custom-value-container';
 import { CustomOption } from './custom-option';
 import { __ } from '@wordpress/i18n';
@@ -26,6 +21,7 @@ const TreeDropDownControl = ( props ) => {
 	const [ key, setKey ] = useState();
 
 	const onRefreshComponent = useCallback( () => {
+		// eslint-disable-next-line no-restricted-syntax -- a refresh key, not an id
 		setKey( Math.random() );
 	}, [] );
 	return (
@@ -36,10 +32,6 @@ const TreeDropDownControl = ( props ) => {
 		/>
 	);
 };
-const customClassNames = {
-	menu: () => 'custom-menu-class',
-};
-
 const TreeDropDownControl_ = ( {
 	value,
 	onChange: onChange_,
@@ -83,6 +75,7 @@ const TreeDropDownControl_ = ( {
 			const data = await getIndustriesOptions();
 			setIndustriesOptions( data?.industriesOptions || [] );
 			setIndustriesFlattenOptions( data?.industriesFlattenOptions || [] );
+			// eslint-disable-next-line no-restricted-syntax -- a refresh key, not an id
 			setForceRefresh( Math.random() );
 		};
 		fetchData();
@@ -204,7 +197,7 @@ const TreeDropDownControl_ = ( {
 	}, [] );
 
 	const visibleCategories = useMemo( () => {
-		const visibleCategories = [];
+		const nextVisibleCategories = [];
 		industriesOptions.forEach( ( option ) => {
 			let isVisible = false;
 			const categoryLabel = option.label;
@@ -213,10 +206,10 @@ const TreeDropDownControl_ = ( {
 			}
 
 			if ( isVisible ) {
-				visibleCategories.push( categoryLabel );
+				nextVisibleCategories.push( categoryLabel );
 			}
 		} );
-		return visibleCategories;
+		return nextVisibleCategories;
 	}, [ industriesOptions, openedCategories, inputValue ] );
 
 	const onClickCategory = useCallback(
@@ -247,59 +240,40 @@ const TreeDropDownControl_ = ( {
 		return fuse;
 	}, [ industriesFlattenOptions ] );
 
-	const {
-		industriesFilteredResultsByCategory,
-		industryValuesMatchingSearch,
-		industryCategoriesMatchingSearch,
-		sortedIndustryValues,
-	} = useMemo( () => {
-		if ( ! inputValue ) {
-			const industriesFilteredResultsByCategory = _.groupBy(
-				industriesFlattenOptions.filter(
-					( item ) => ! item?.isCategoryLabel
-				),
-				'category'
+	const { industriesFilteredResultsByCategory, sortedIndustryValues } =
+		useMemo( () => {
+			if ( ! inputValue ) {
+				return {
+					industriesFilteredResultsByCategory: _.groupBy(
+						industriesFlattenOptions.filter(
+							( item ) => ! item?.isCategoryLabel
+						),
+						'category'
+					),
+				};
+			}
+			const fuseResults = fuseResult.search( inputValue?.trim?.() );
+			const sortedFuseResults = _.sortBy(
+				fuseResults,
+				( { score } ) => score
 			);
+
+			const industriesResults = fuseResults.map( ( result ) => {
+				return result.item;
+			} );
+
 			return {
-				industryValuesMatchingSearch: [],
-				industryCategoriesMatchingSearch: [],
-				industriesFilteredResultsByCategory,
+				industriesFilteredResultsByCategory: _.groupBy(
+					industriesResults,
+					'category'
+				),
+				sortedIndustryValues: sortedFuseResults.map(
+					( sortedFuseResult ) => sortedFuseResult.item.value
+				),
 			};
-		}
-		const fuseResults = fuseResult.search( inputValue?.trim?.() );
-		const sortedFuseResults = _.sortBy(
-			fuseResults,
-			( { score } ) => score
-		);
+		}, [ industriesFlattenOptions, fuseResult, inputValue ] );
 
-		const sortedIndustryValues = sortedFuseResults.map(
-			( fuseResult ) => fuseResult.item.value
-		);
-
-		const industriesResults = fuseResults.map( ( result ) => {
-			return result.item;
-		} );
-
-		const industriesFilteredResultsByCategory = _.groupBy(
-			industriesResults,
-			'category'
-		);
-		const industryValuesMatchingSearch = industriesResults.map(
-			( item ) => item.value
-		);
-		const industryCategoriesMatchingSearch = _.uniq(
-			industriesResults.map( ( item ) => item.category )
-		);
-		return {
-			industriesFilteredResultsByCategory,
-
-			industryValuesMatchingSearch,
-			industryCategoriesMatchingSearch,
-			sortedIndustryValues,
-		};
-	}, [ industriesFlattenOptions, fuseResult, inputValue ] );
-
-	const customFilter = useCallback( ( option, rawInput ) => {
+	const customFilter = useCallback( () => {
 		return true;
 	}, [] );
 
@@ -326,43 +300,43 @@ const TreeDropDownControl_ = ( {
 	] );
 
 	const getVisibleOptionsWithNoFilter = ( {
-		industriesOptions,
-		visibleCategories,
+		industriesOptions: allIndustriesOptions,
+		visibleCategories: openCategories,
 	} ) => {
-		let visibleOptions = [];
-		industriesOptions.forEach( ( option ) => {
+		let nextVisibleOptions = [];
+		allIndustriesOptions.forEach( ( option ) => {
 			const subItems = option.items || [];
 			const categoryLabel = option.label;
 
-			visibleOptions.push( {
+			nextVisibleOptions.push( {
 				label: categoryLabel,
 				value: categoryLabel,
 				isCategoryLabel: true,
 			} );
-			if ( visibleCategories.includes( categoryLabel ) ) {
-				visibleOptions = visibleOptions.concat( subItems );
+			if ( openCategories.includes( categoryLabel ) ) {
+				nextVisibleOptions = nextVisibleOptions.concat( subItems );
 			}
 		} );
-		return visibleOptions;
+		return nextVisibleOptions;
 	};
 
 	const getVisibleOptionsWithFilter = ( {
-		industriesOptions,
-		visibleCategories,
-		sortedIndustryValues,
+		industriesOptions: allIndustriesOptions,
+		visibleCategories: openCategories,
+		sortedIndustryValues: sortedValues,
 	} ) => {
-		const industriesOptionsClone = _.cloneDeep( industriesOptions );
+		const industriesOptionsClone = _.cloneDeep( allIndustriesOptions );
 
 		//only show industries that are matching the search results
 		industriesOptionsClone.forEach( ( option ) => {
 			option.items = ( option.items || [] ).filter( ( item ) => {
-				return sortedIndustryValues.includes( item.value );
+				return sortedValues.includes( item.value );
 			} );
 		} );
 		//remove the categories that don't have any industries in the search
 		const filteredIndustryOptions = industriesOptionsClone.filter(
 			( option ) => {
-				if ( ! visibleCategories.includes( option.label ) ) {
+				if ( ! openCategories.includes( option.label ) ) {
 					return false;
 				}
 				const subItems = option.items || [];
@@ -375,7 +349,7 @@ const TreeDropDownControl_ = ( {
 			const subItems = option.items || [];
 			const industriesIndexInTheSearchResults = subItems.map(
 				( subItem ) => {
-					return _.indexOf( sortedIndustryValues, subItem.value );
+					return _.indexOf( sortedValues, subItem.value );
 				}
 			);
 
@@ -385,23 +359,23 @@ const TreeDropDownControl_ = ( {
 
 			return smallestIndex;
 		} );
-		let visibleOptions = [];
+		let nextVisibleOptions = [];
 		sortedOptions.forEach( ( option ) => {
 			const subItems = option.items || [];
 			const categoryLabel = option.label;
-			visibleOptions.push( {
+			nextVisibleOptions.push( {
 				label: categoryLabel,
 				value: categoryLabel,
 				isCategoryLabel: true,
 			} );
 
 			const sortedSubItems = _.sortBy( subItems, ( item ) => {
-				return _.indexOf( sortedIndustryValues, item.value );
+				return _.indexOf( sortedValues, item.value );
 			} );
-			visibleOptions = visibleOptions.concat( sortedSubItems );
+			nextVisibleOptions = nextVisibleOptions.concat( sortedSubItems );
 		} );
 
-		return visibleOptions;
+		return nextVisibleOptions;
 	};
 	const visibleOptions = useMemo( () => {
 		if ( ! inputValue ) {

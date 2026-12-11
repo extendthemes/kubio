@@ -10,15 +10,12 @@ import {
 } from '@kubio/core';
 import { dynamicStylesTransforms, LayoutHelper } from '@kubio/style-manager';
 import { compose } from '@wordpress/compose';
-import { useSelect, withSelect } from '@wordpress/data';
+import { withSelect } from '@wordpress/data';
 import { useLayoutEffect, useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import _, { isUndefined } from 'lodash';
+import _ from 'lodash';
 import { useKubioInnerBlockProps } from '../common/hooks/use-kubio-inner-block-props';
-import { Toolbar } from '../row/toolbar';
-import { ReorderBlocksControls } from '../row/toolbar/reorder-blocks-controls';
 import { ColumnElementsEnum } from './elements';
-import { BlockSettingsControls } from './toolbar/block-settings-controls';
 import { useOnResizeChange } from './use-canvas-resize-hook';
 
 const SNAP_PERCENTS = [
@@ -53,15 +50,18 @@ const Component = ( props ) => {
 		isSelected,
 		computed,
 		afterInnerBlocks = null,
-		clientId,
 	} = props;
 
 	const templateLock = useMemo(
-		normalizeTemplateLock( () =>
-			dataHelper.getAttribute( 'templateLock', false )
-		),
+		() =>
+			normalizeTemplateLock(
+				dataHelper.getAttribute( 'templateLock', false )
+			),
 		[ dataHelper ]
 	);
+
+	const { rowLayoutByMedia } = computed;
+	const equalWidth = rowLayoutByMedia?.desktop?.equalWidth;
 
 	const innerBlocksProps = useKubioInnerBlockProps(
 		{},
@@ -72,9 +72,6 @@ const Component = ( props ) => {
 
 	useFixCustomHeight( dataHelper, computed );
 
-	const { rowLayoutByMedia } = computed;
-	const equalWidth = rowLayoutByMedia?.desktop?.equalWidth;
-
 	const {
 		containerRef,
 		onChange: onResizeChange,
@@ -82,34 +79,31 @@ const Component = ( props ) => {
 		unit,
 	} = useOnResizeChange( dataHelper );
 
+	const enableCanvasResize = ! equalWidth;
+
 	return (
 		<>
-			{ isSelected && (
-				<>
-					<ReorderBlocksControls dataHelper={ dataHelper } />
-					<Toolbar dataHelper={ dataHelper.withParent() } />
-					<BlockSettingsControls dataHelper={ dataHelper } />
-				</>
-			) }
 			<StyledElements.Container ref={ containerRef }>
 				<StyledElements.Inner>
-					<Background />
+					{ Background }
 					<Separators />
 					<StyledElements.Align { ...innerBlocksProps } />
 					{ afterInnerBlocks }
 				</StyledElements.Inner>
-				<CanvasResizeControl
-					containerRef={ containerRef }
-					enabled={ ! equalWidth }
-					onChange={ onResizeChange }
-					maxToContainer={ true }
-					clientId={ dataHelper.clientId }
-					referance={ referance }
-					affectNext={ true }
-					forceVisible={ isSelected }
-					snapPoints={ SNAP_PERCENTS }
-					tooltipUnit={ unit }
-				/>
+				{ enableCanvasResize && (
+					<CanvasResizeControl
+						containerRef={ containerRef }
+						enabled={ true }
+						onChange={ onResizeChange }
+						maxToContainer={ true }
+						clientId={ dataHelper.clientId }
+						referance={ referance }
+						affectNext={ true }
+						forceVisible={ isSelected }
+						snapPoints={ SNAP_PERCENTS }
+						tooltipUnit={ unit }
+					/>
+				) }
 			</StyledElements.Container>
 		</>
 	);
@@ -196,7 +190,11 @@ const useComputed = ( dataHelper, ownProps ) => {
 
 	const rowDataHelper = dataHelper.withParent();
 
-	const rowLayoutByMedia = rowDataHelper.getPropByMedia( 'layout' );
+	// a row layout given by the block ( the query loop item takes the loop's: in the loop preview its parent row is
+	// in another registry ), or the parent row's
+	const rowLayoutByMedia =
+		ownProps.rowLayoutByMedia ||
+		( rowDataHelper ? rowDataHelper.getPropByMedia( 'layout' ) : {} );
 	const layoutByMedia = dataHelper.getPropByMedia( `layout` );
 
 	const columnWidthByMedia = dataHelper.getStyleByMedia(
@@ -246,7 +244,7 @@ function useFixCustomHeight( dataHelper, computed ) {
 				media,
 			} );
 		} );
-	}, [] );
+	}, [ customHeightOnContainerPerMedia, dataHelper ] );
 }
 
 const ColumnCompose = compose(

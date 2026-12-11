@@ -1,6 +1,5 @@
 import {
 	Utils,
-	types,
 	BackgroundParserUtils,
 	LodashBasic,
 } from '@kubio/style-manager';

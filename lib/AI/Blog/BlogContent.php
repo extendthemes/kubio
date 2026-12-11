@@ -1,18 +1,18 @@
 <?php
 namespace Kubio\Ai;
 
-class BlogContent {
-	public static function generate_ipsum( $paragraphs = 6 ) {
-		$faker = \Faker\Factory::create();
-		// faker lorem
-		return $faker->paragraphs( $paragraphs, true );
-	}
+use Kubio\Core\LoremIpsum;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class BlogContent {
 	public static function save_articles_by_category( $articles = array(), $category_id = 0 ) {
 		$posts = array();
 		if ( ! empty( $articles ) ) {
 			foreach ( $articles as $article ) {
-				$content = self::generate_ipsum(
+				$content = LoremIpsum::paragraphs(
 					wp_rand( 5, 8 )
 				);
 
@@ -23,7 +23,7 @@ class BlogContent {
 						'post_type'    => 'post',
 						'post_content' => $content,
 						'meta_input'   => array(
-							'_kubio_created_post' => 1,
+							'_kubio_created_post'        => 1,
 							'_kubio_post_image_keywords' => $article['imageKeywords'],
 						),
 					)

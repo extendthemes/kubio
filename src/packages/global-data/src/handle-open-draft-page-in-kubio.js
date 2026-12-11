@@ -91,6 +91,7 @@ const EditDraftInKubioModal = ( { url } ) => {
 						onChange={ () => {
 							setIsPrivate( ( state ) => ! state );
 						} }
+						className="kubio-make-page-private-toggle"
 					/>
 					<Button
 						style={ { display: 'inline-block' } }

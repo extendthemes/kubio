@@ -5,13 +5,14 @@
   flex-wrap: wrap;
 
   $elements-per-row: 3;
-  $border-radius: 2px;
+  // the controls radius: core in the default editor, soft in the kubio editor
+  $border-radius: var(--kubio-control-radius, #{$radius-small});
 
   .components-button.h-select-with-icon__item {
-	background-color: #f0f0f0;
-	border: 1px solid #dddddd;
+	background-color: $gray-100;
+	border: 1px solid var(--kubio-control-border-color, #{$gray-300});
 	color: #454545;
-	width: calc(100% / 3);
+	width: calc(100% / var(--kubio-select-with-icon-columns, 3));
 	height: 80px;
 	border-radius: 0;
 	justify-content: center !important;
@@ -27,26 +28,25 @@
 	}
 
 	&:hover:not(.h-select-with-icon__item--active):not(.h-select-with-icon__item--dummy) {
-	  border-color: #dddddd;
-	  background: #FFFFFF;
+	  border-color: $gray-300;
+	  background: $white;
 	  color: #454545;
 	  z-index: 3;
 	  box-shadow: none	;
 	}
 
-	&:focus {
+	// the selected tile keeps its ring ( a box-shadow ) while focused after the click
+	&:focus:not(.h-select-with-icon__item--active) {
 	  box-shadow: unset;
 	}
 	&:active {
 	  color: #454545;
 	}
+	// the shared selected option ( the theme color ring, the soft fill in the kubio editor )
 	&--active {
-	  color: #007cba;
-	  border: 1px solid $ui-menu-active;
-	  box-shadow: unset;
+	  color: var(--wp-admin-theme-color);
 	  z-index: 5;
-	  background-color: #E5F1F8;
-	  //color: var(--wp-admin-theme-color);
+	  @include kubio-option-selected;
 	}
 
 	&--dummy {
@@ -76,33 +76,8 @@
   }
 }
 
-//.hero-layout-type-container {
-//  margin-top: 10px;
-//  margin-bottom: 10px;
-//  width: 276px;
-//
-//  .components-button {
-//	background-color: #f0f0f0;
-//	border: 1px solid #dddddd;
-//
-//	width: 92px;
-//	height: 80px;
-//	border-radius: 0;
-//
-//	&:focus {
-//	  border: 1px solid $ui-menu-active;
-//	  box-shadow: unset;
-//	}
-//
-//	svg {
-//	  width: 50px;
-//	  height: auto;
-//	}
-//  }
-//}
-
-//.kubio-hero-media-type {
-//  > div:first-child {
-//	margin-bottom: 10px;
-//  }
-//}
+// the preview tiles ( the glass, the filters, the fade ): lower, the preview fills the tile
+.h-select-with-icon--previews .components-button.h-select-with-icon__item {
+	height: 52px;
+	padding: 6px;
+}

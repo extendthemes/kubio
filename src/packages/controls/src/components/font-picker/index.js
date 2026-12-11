@@ -20,12 +20,14 @@ const FontPicker = ( {
 		closePopover();
 	};
 
-	const { openSidebar } = useDispatch( STORE_KEY ) || {};
+	const { openNestedSidebar } = useDispatch( STORE_KEY ) || {};
 
 	let label;
 	const showPlaceholder = ! value;
 	if ( ! showPlaceholder ) {
-		label = ucwords( ( value || '' ).replace( /-/gi, ' ' ) );
+		label = value || 'Unknown Font';
+		label = label.replace( /["-]/g, '' );
+		label = ucwords( label );
 	} else {
 		label = placeholder;
 	}
@@ -75,12 +77,13 @@ const FontPicker = ( {
 									}
 									value={ value }
 								/>
-								{ openSidebar && (
+								{ openNestedSidebar && (
 									<div className={ 'kubio-font-footer' }>
 										<Button
 											onClick={ () =>
-												openSidebar(
-													'document/general-settings/typography'
+												openNestedSidebar(
+													'general-style',
+													'typography'
 												)
 											}
 										>

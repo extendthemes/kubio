@@ -1,19 +1,14 @@
 import { noop, isFunction, isNumber } from 'lodash';
 
-import { Button, FormToggle, Popover } from '@wordpress/components';
+import { Button, FormToggle } from '@wordpress/components';
 import { useEffect, useRef, useState, useCallback } from '@wordpress/element';
+import { KubioPopover } from './kubio-popover';
 import { InlineLabeledControl } from './inline-labeled-control/inline-labeled-control';
 import { CogIcon, ResetIcon } from '@kubio/icons';
-import { useOnClickOutside } from '@kubio/utils';
-import { useProModal } from '@kubio/pro';
-import { useInstanceId } from '@wordpress/compose';
-import {
-	PopupNestingContextProvider,
-	usePopupNestingContext,
-} from '@kubio/core';
 import classNames from 'classnames';
 import { useUIVersion } from '@kubio/core-hooks';
 
+// the cog button and its settings popover ( a KubioPopover: the cog opens / closes it, click outside closes it )
 const OptionsPopover = ( {
 	toggable,
 	toggleValue,
@@ -28,25 +23,12 @@ const OptionsPopover = ( {
 	onPopoverOpen,
 	popoverWidth,
 	popoverAnchorRef,
-	isProOnly = false,
-	upgradeUrlArgs = { upgradeUrlArgs },
-	minWidth = { minWidth },
+	minWidth = false,
 } ) => {
 	const [ localToggleValue, setToggleValue ] = useState( toggleValue );
-	const [ isPopoverVisible, setPopoverVisibility ] = useState( false );
-	const popperRef = useRef();
 	const ref = useRef();
-	const instanceIdClass = useInstanceId(
-		OptionsPopover,
-		'kubio-options-popover'
-	);
+	const popupRef = useRef();
 
-	const { instanceClassesWithChildrenSelector, contextProvider } =
-		usePopupNestingContext( instanceIdClass );
-
-	const buttonRefCurrent = popoverAnchorRef
-		? popoverAnchorRef.current
-		: ref?.current;
 	const updateToggleValue = () => {
 		const newValue = ! localToggleValue;
 		setToggleValue( newValue );
@@ -55,85 +37,21 @@ const OptionsPopover = ( {
 
 	useEffect( () => setToggleValue( toggleValue ), [ toggleValue ] );
 
-	const handleButtonClick = () => {
-		if ( isProOnly ) {
-			showModal( true );
-			return;
-		}
+	const closePopover = useCallback( () => popupRef.current?.close(), [] );
 
-		if ( isPopoverVisible ) {
-			onClose();
-		} else {
-			onOpen();
-		}
-	};
-
-	const onClose = useCallback(
-		( event ) => {
-			const target = event?.target;
-
-			//if the user clicked on the button ref let the button onClick handle the open/close logic so the popover
-			//does not change visibility from two places. This can lead to unexpected behaviour like clicking on the button
-			//only opening the popup.
-			const clickedPopper =
-				target && target.closest( instanceClassesWithChildrenSelector );
-			if (
-				buttonRefCurrent &&
-				target &&
-				( buttonRefCurrent.contains( target ) || clickedPopper )
-			) {
-				return;
-			}
-			setPopoverVisibility( false );
-			if ( onPopoverClose ) {
-				onPopoverClose();
-			}
-		},
-		[
-			buttonRefCurrent,
-			onPopoverClose,
-			setPopoverVisibility,
-			instanceClassesWithChildrenSelector,
-		]
-	);
-
-	const onOpen = () => {
-		setPopoverVisibility( true );
-		if ( onPopoverOpen ) {
-			onPopoverOpen();
-		}
-	};
-	let width;
-
-	if ( popoverWidth ) {
-		if (
-			parseInt( popoverWidth ).toString().length ===
-			popoverWidth.toString().length
-		) {
-			width = `${ popoverWidth }px`;
-		} else {
-			width = popoverWidth;
-		}
-	}
-	useOnClickOutside( popperRef, onClose );
-	const popupContent = (
-		<>
-			{ isFunction( children ) && children( onClose ) }
-			{ ! isFunction( children ) && children }
-		</>
-	);
+	const popupContent = isFunction( children )
+		? children( closePopover )
+		: children;
 
 	const anchorRef = useRef();
-	const [ ProModal, showModal ] = useProModal();
-	let disabledSettingsButton = ! localToggleValue;
-
-	if ( isProOnly ) {
-		disabledSettingsButton = true;
-	}
+	// the cog is disabled while the option is off, the popover does not open then
+	const disabledSettingsButton = ! localToggleValue;
 
 	if ( minWidth !== false ) {
 		minWidth = isNumber( minWidth ) ? `${ minWidth }px` : minWidth;
 	}
+
+	const buttonRef = popoverAnchorRef || ref;
 
 	return (
 		<div className={ 'kubio-popover-options-button__button-wrapper' }>
@@ -145,16 +63,8 @@ const OptionsPopover = ( {
 					<FormToggle
 						checked={ localToggleValue }
 						onChange={ ( newValue ) => {
-							if ( isProOnly ) {
-								showModal( true );
-								return;
-							}
 							updateToggleValue( newValue );
 						} }
-					/>
-					<ProModal
-						anchorRef={ buttonRefCurrent }
-						urlArgs={ upgradeUrlArgs }
 					/>
 				</div>
 			) }
@@ -162,16 +72,15 @@ const OptionsPopover = ( {
 				<Button
 					disabled={ disabledSettingsButton }
 					icon={ CogIcon }
-					// isPrimary
-					className={
-						'kubio-popover-options-button__options-item ' +
-						( localToggleValue
-							? 'kubio-popover-options-icon'
-							: 'kubio-popover-options-icon disabled-icon' )
-					}
+					className={ classNames(
+						'kubio-popover-options-button__options-item',
+						'kubio-popover-options-icon',
+						{
+							'disabled-icon': disabledSettingsButton,
+						}
+					) }
 					isSmall
 					iconSize={ iconSize }
-					onClick={ handleButtonClick }
 					ref={ ref }
 				/>
 				{ showReset && (
@@ -188,39 +97,30 @@ const OptionsPopover = ( {
 						onClick={ onReset }
 					/>
 				) }
-				{ isPopoverVisible && (
-					<Popover
-						position={ position }
-						className={ `kubio-options-popover ${ popoverClass } ${ instanceIdClass }` }
-						anchorRef={ buttonRefCurrent }
-						offset={ 6 }
-						shift={ true }
-						flip={ true }
-						resize={ false }
+				<KubioPopover
+					ref={ popupRef }
+					buttonRef={ ref }
+					anchorRef={ buttonRef }
+					position={ position }
+					size={ popoverWidth ? undefined : 'auto' }
+					width={ popoverWidth }
+					className={ classNames(
+						'kubio-options-popover',
+						popoverClass
+					) }
+					onOpen={ onPopoverOpen || noop }
+					onClose={ onPopoverClose || noop }
+					resize={ false }
+					// in a popup ( a toolbar popover ): beside it, not over it ( 62554 )
+					besideParent
+				>
+					<div
+						className="kubio-options-popover-components-wrapper"
+						style={ minWidth ? { minWidth } : undefined }
 					>
-						<PopupNestingContextProvider value={ contextProvider }>
-							<div
-								style={ { minWidth } }
-								ref={ popperRef }
-								className={
-									!! width
-										? ''
-										: 'kubio-options-popover-components-wrapper'
-								}
-							>
-								{ width && (
-									<div
-										className="kubio-options-popover-components-wrapper"
-										style={ { width } }
-									>
-										{ popupContent }
-									</div>
-								) }
-								{ ! width && popupContent }
-							</div>
-						</PopupNestingContextProvider>
-					</Popover>
-				) }
+						{ popupContent }
+					</div>
+				</KubioPopover>
 			</div>
 		</div>
 	);
@@ -242,9 +142,7 @@ const PopoverOptionsButton = ( {
 	onPopoverOpen = null,
 	popoverWidth,
 	popoverAnchorRef,
-	isProOnly = false,
 	minWidth = false,
-	upgradeUrlArgs = {},
 } ) => {
 	const { uiVersion: KUBIO_UI_VERSION } = useUIVersion();
 
@@ -290,9 +188,7 @@ const PopoverOptionsButton = ( {
 						onPopoverOpen={ onPopoverOpen }
 						popoverWidth={ popoverWidth }
 						popoverAnchorRef={ popoverAnchorRef }
-						isProOnly={ isProOnly }
 						minWidth={ minWidth }
-						upgradeUrlArgs={ upgradeUrlArgs }
 					>
 						{ popupContent }
 					</OptionsPopover>
@@ -303,3 +199,5 @@ const PopoverOptionsButton = ( {
 };
 
 export default PopoverOptionsButton;
+// the cog and its popover alone ( no label row ): a cog in a line of other controls
+export { OptionsPopover };

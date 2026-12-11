@@ -1,24 +1,20 @@
 import { ModalLayout } from '../../modal-layout';
 //import { SectionsList } from './sections-list';
+import { HERO_ACCENT_CATEGORY } from '@kubio/constants';
 import {
-	ALL_TAG,
 	cleanFontFamilyFromBlocks,
 	findBlockByName,
 	getNextSectionNameAndId,
-	KubioSectionsTags,
 	transformTemplateToBlock,
+	generateId,
 } from '@kubio/utils';
-import { HERO_ACCENT_CATEGORY } from '@kubio/constants';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
+import { useCallback, useMemo } from '@wordpress/element';
 import _, { find } from 'lodash';
-import shortid from 'shortid';
 import { useFilteredList } from '../../contexts';
 import { useModalPages } from '../../pages';
 import { scrollToBlockId } from '../../utils';
 import { SectionsList } from './sections-list-infinite-scroll';
-import { useDeepMemo } from '@kubio/core';
-import { useSectionPageContext } from './sections-page-wrapper';
 
 const Content = () => {
 	const { list } = useFilteredList();
@@ -47,20 +43,17 @@ const Content = () => {
 		const blocks = getBlocks() || [];
 
 		const contentBlock = findBlockByName( blocks, 'core/post-content' );
-		const contentClientId = contentBlock?.clientId;
+		const contentBlockClientId = contentBlock?.clientId;
 
-		const nrOfBlocksInsideContent =
-			getBlockOrder( contentClientId )?.length;
-
-		const sectionNameAndIdHooks = {
-			getClientIdsWithDescendants,
-			getBlock,
-		};
 		return {
 			patternCategories: __experimentalBlockPatternCategories,
-			contentClientId,
-			nrOfBlocksInsideContent,
-			sectionNameAndIdHooks,
+			contentClientId: contentBlockClientId,
+			nrOfBlocksInsideContent:
+				getBlockOrder( contentBlockClientId )?.length,
+			sectionNameAndIdHooks: {
+				getClientIdsWithDescendants,
+				getBlock,
+			},
 		};
 	}, [] );
 	const { onClose = _.noop } = useModalPages();
@@ -103,9 +96,12 @@ const Content = () => {
 	);
 
 	//refresh the component when changes are made to redo the infinite scroll from scratch
-	const refreshKey = useDeepMemo( () => {
-		return shortid.generate();
-	}, [ list ] );
+	// compare only the patterns names, a deep compare reads the ( lazy and big ) content of every pattern in the list
+	const listKey = list.map( ( item ) => item.name ).join( '|' );
+	const refreshKey = useMemo( () => {
+		return generateId();
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ listKey ] );
 
 	const onActionFunction = useCallback(
 		async ( section ) => {

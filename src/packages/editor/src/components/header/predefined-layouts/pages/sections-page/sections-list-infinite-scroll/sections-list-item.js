@@ -1,28 +1,48 @@
-import { memo, useRef } from '@wordpress/element';
-import { ScreenshotPreview } from '../../../common/screenshot-preview';
-import { __ } from '@wordpress/i18n';
 import { ProItem, ProModalTextContext } from '@kubio/pro';
-import { Tooltip } from '@wordpress/components';
+import { memo, useRef } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import { ScreenshotPreview } from '../../../common/screenshot-preview';
+import { CustomSectionPreview } from './custom-section-preview';
 
 let isFreeBuild = true;
 
 const SectionsListItem = memo( ( { value = {}, onSelect, onLoad } ) => {
-	const { screenshot, isProOnFree, label, name, categoryLabelWithIndex } =
-		value;
+	const {
+		screenshot,
+		isProOnFree,
+		label,
+		name,
+		categoryLabelWithIndex,
+		content,
+		categories,
+	} = value;
 
 	const ref = useRef();
 
 	const needsProBadge = isFreeBuild && isProOnFree;
-	const ComponentTag = needsProBadge ? ProItem : ScreenshotPreview;
+	let ComponentTag = needsProBadge ? ProItem : ScreenshotPreview;
+	let displayedLabel = categoryLabelWithIndex;
 
 	let extraProps = {};
 	if ( needsProBadge ) {
 		extraProps = {
+			isPro: isProOnFree,
+			proBadgeOnly: !! content,
 			urlArgs: {
 				source: 'templates_gallery',
 				content: label,
 			},
 		};
+	}
+
+	if ( categories.includes( 'kubio-content/custom' ) ) {
+		extraProps = {
+			...extraProps,
+			content,
+			name,
+		};
+		displayedLabel = label;
+		ComponentTag = CustomSectionPreview;
 	}
 
 	return (
@@ -37,9 +57,8 @@ const SectionsListItem = memo( ( { value = {}, onSelect, onLoad } ) => {
 				ref={ ref }
 				title={ label }
 				screenshot={ screenshot }
-				label={ categoryLabelWithIndex }
+				label={ displayedLabel }
 				uniqueId={ name }
-				isPro={ isProOnFree }
 				isLandscape={ true }
 				onClick={ () => onSelect( value ) }
 				favoriteType="section"

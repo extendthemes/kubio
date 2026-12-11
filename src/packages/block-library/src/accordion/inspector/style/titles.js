@@ -1,23 +1,17 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../blocks/accordion/elements';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import {
 	ColorWithPath,
 	BoxUnitValueControlWithPath,
-	BordersAndRadiusWithPath,
-	ColorIndicatorPopover,
 	SeparatorHorizontalLine,
 	TypographyControlPopupWithPath,
-	RangeWithUnitWithPath,
 	ToggleGroup,
-	ToggleGroupWithPath,
 	GradientColorPickerWithPath,
 	HorizontalTextAlignControlWithPath,
-	UIUtils,
 	BoxShadowWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
-import { setSidesData } from '@kubio/utils';
 
 import { useState } from '@wordpress/element';
 import { properties } from '../../config';
@@ -29,9 +23,9 @@ const TilesPanel_ = ( { computed } ) => {
 		style: ElementsEnum.TITLE,
 	};
 
-	const { currentState, setCurrentState, defaultTextAlign } = computed;
+	const { currentState, setCurrentState } = computed;
 	return (
-		<PanelBody title={ __( 'Titles', 'kubio' ) } initialOpen={ false }>
+		<KubioPanelBody title={ __( 'Titles', 'kubio' ) } initialOpen={ false }>
 			<ToggleGroup
 				label={ __( 'State', 'kubio' ) }
 				options={ properties.titlesStates.options }
@@ -60,14 +54,7 @@ const TilesPanel_ = ( { computed } ) => {
 				{ ...commonOptions }
 			/>
 
-			<HorizontalTextAlignControlWithPath
-				label={ __( 'Text align', 'kubio' ) }
-				path="textAlign"
-				defaultValue={ defaultTextAlign }
-				useContentAlignIcons={ false }
-				skipJustify
-				{ ...commonOptions }
-			/>
+			<AccordionTitleAlignControl />
 
 			<BoxShadowWithPath path={ 'boxShadow' } { ...commonOptions } />
 
@@ -78,22 +65,37 @@ const TilesPanel_ = ( { computed } ) => {
 				min={ 0 }
 				{ ...commonOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+const AccordionTitleAlignControl = ( {
+	label = __( 'Text align', 'kubio' ),
+} ) => {
 	const defaultTextAlign = useInheritedTextAlign();
+	return (
+		<HorizontalTextAlignControlWithPath
+			label={ label }
+			path="textAlign"
+			defaultValue={ defaultTextAlign }
+			useContentAlignIcons={ false }
+			skipJustify
+			type={ WithDataPathTypes.STYLE }
+			style={ ElementsEnum.TITLE }
+		/>
+	);
+};
+
+const useComputed = () => {
 	const [ currentState, setCurrentState ] = useState(
 		properties.titlesStates.values.NORMAL
 	);
 
 	return {
-		defaultTextAlign,
 		currentState,
 		setCurrentState,
 	};
 };
 
 const TilesPanel = withComputedData( useComputed )( TilesPanel_ );
-export { TilesPanel };
+export { TilesPanel, AccordionTitleAlignControl };

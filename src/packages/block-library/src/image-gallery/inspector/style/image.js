@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { UNSET_VALUE } from '@kubio/constants';
 
@@ -11,8 +10,9 @@ import {
 } from '@kubio/controls';
 
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
+import { ProMoreOptions } from '@kubio/pro';
 import { ElementsEnum } from './../../blocks/image/elements';
-import { ElementsEnum as galleryElementsEnum } from '../../blocks/gallery/elements';
+
 import { hoverEffectOptions, hoverEffectValues } from '../../config';
 
 const imageComponentEnum = {
@@ -27,62 +27,79 @@ const imageWrapperEnum = {
 	styledComponent: ElementsEnum.IMAGE_CAPTION_WRAPPER,
 };
 
-const Panel = ( { computed } ) => {
+const ImageStyleControls_ = ( {
+	computed,
+	withSpacing = true,
+	withHoverEffect = true,
+} ) => {
 	const { hoverEffect, spacingProps, effectDurationProps } = computed;
 
+	// the hover effect toggle: shown when the build has the option, or while the effect is on
+	let showHoverToggle = !! hoverEffect?.enabled;
+
 	return (
-		<KubioPanelBody title={ __( 'Image', 'kubio' ) }>
-			<RangeWithUnitControl
-				label={ __( 'Spacing', 'kubio' ) }
-				min={ 0 }
-				max={ 50 }
-				capMin={ true }
-				capMax={ true }
-				{ ...spacingProps }
-			/>
+		<>
+			{ withSpacing && (
+				<RangeWithUnitControl
+					label={ __( 'Spacing', 'kubio' ) }
+					min={ 0 }
+					max={ 50 }
+					capMin={ true }
+					capMax={ true }
+					{ ...spacingProps }
+				/>
+			) }
 
-			<ToggleControlWithPath
-				label={ __( 'Show hover effect', 'kubio' ) }
-				type={ WithDataPathTypes.PROP }
-				path="hoverEffect.enabled"
-				isProOnly={ true }
-				upgradeUrlArgs={ {
-					source: 'gallery',
-					content: 'hover-effect',
-				} }
-			/>
-
-			{ hoverEffect?.enabled && (
+			{ withHoverEffect && (
 				<>
-					<SelectControlWithPath
-						label={ __( 'Hover effect types', 'kubio' ) }
-						type={ WithDataPathTypes.PROP }
-						options={ hoverEffectOptions }
-						path="hoverEffect.type"
-					/>
-
-					{ [
-						hoverEffectValues.removeOverlay,
-						hoverEffectValues.addOverlay,
-					].includes( hoverEffect.type ) && (
-						<ColorWithPath
-							label={ __( 'Color', 'kubio' ) }
-							path={ 'background.color' }
-							type={ WithDataPathTypes.STYLE }
-							style={ ElementsEnum.IMAGE_OVERLAY }
+					{ showHoverToggle && (
+						<ToggleControlWithPath
+							label={ __( 'Show hover effect', 'kubio' ) }
+							type={ WithDataPathTypes.PROP }
+							path="hoverEffect.enabled"
 						/>
 					) }
-
-					<RangeWithUnitControl
-						label={ __( 'Effect duration', 'kubio' ) }
-						{ ...effectDurationProps }
-						defaultUnit="s"
-						min={ 0 }
-						max={ 5 }
+					<ProMoreOptions
+						label={ __( 'More hover effects in PRO', 'kubio' ) }
+						urlArgs={ {
+							source: 'gallery',
+							content: 'hover-effect',
+						} }
 					/>
+
+					{ hoverEffect?.enabled && (
+						<>
+							<SelectControlWithPath
+								label={ __( 'Hover effect types', 'kubio' ) }
+								type={ WithDataPathTypes.PROP }
+								options={ hoverEffectOptions }
+								path="hoverEffect.type"
+							/>
+
+							{ [
+								hoverEffectValues.removeOverlay,
+								hoverEffectValues.addOverlay,
+							].includes( hoverEffect.type ) && (
+								<ColorWithPath
+									label={ __( 'Color', 'kubio' ) }
+									path={ 'background.color' }
+									type={ WithDataPathTypes.STYLE }
+									style={ ElementsEnum.IMAGE_OVERLAY }
+								/>
+							) }
+
+							<RangeWithUnitControl
+								label={ __( 'Effect duration', 'kubio' ) }
+								{ ...effectDurationProps }
+								defaultUnit="s"
+								min={ 0 }
+								max={ 5 }
+							/>
+						</>
+					) }
 				</>
 			) }
-		</KubioPanelBody>
+		</>
 	);
 };
 const useComputed = ( dataHelper ) => {
@@ -156,6 +173,15 @@ const useComputed = ( dataHelper ) => {
 	};
 };
 
-const ImageStyleProperties = withComputedData( useComputed )( Panel );
+const ImageStyleControls =
+	withComputedData( useComputed )( ImageStyleControls_ );
 
-export { ImageStyleProperties };
+const ImageStyleProperties = () => {
+	return (
+		<KubioPanelBody title={ __( 'Image', 'kubio' ) }>
+			<ImageStyleControls />
+		</KubioPanelBody>
+	);
+};
+
+export { ImageStyleProperties, ImageStyleControls };

@@ -9,7 +9,7 @@ import { __ } from '@wordpress/i18n';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Tab navigation', 'kubio' ),
 	icon: BlockIcons.Tab,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -7,7 +7,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Subscribe Form', 'kubio' ),
 	icon: BlockIcons.Subscribe,
 	keywords: [ __( 'newsletter', 'kubio' ) ],
-	apiVersion: 2,
+	apiVersion: 3,
 	isPro: true,
 } );
 

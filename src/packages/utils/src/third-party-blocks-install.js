@@ -1,7 +1,4 @@
-import {
-	THIRD_PARTY_PLUGINS,
-	DEFAULT_PLUGIN_FOR_PURPOSE,
-} from '@kubio/constants';
+import { DEFAULT_PLUGIN_FOR_PURPOSE } from '@kubio/constants';
 import _ from 'lodash';
 
 const pluginsRejectedByUser = {};

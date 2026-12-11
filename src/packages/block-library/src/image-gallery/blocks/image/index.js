@@ -8,7 +8,7 @@ import { __ } from '@wordpress/i18n';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Image', 'kubio' ),
 	icon: BlockIcons.IconList,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

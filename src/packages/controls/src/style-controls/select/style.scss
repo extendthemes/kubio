@@ -9,15 +9,3 @@
 		flex-basis: 0;
 	}
 }
-
-.components-select-control {
-	> .components-input-control__container {
-		components-select-control__input.css-7wrw87-Select.e12x0a390 {
-			color: $ui-medium-gray;
-			font-size: 12px;
-		}
-		.components-input-control__backdrop {
-			border-color: $interface-colors-light-gray-border !important;
-		}
-	}
-}

@@ -54,10 +54,15 @@
 	}
 }
 
+// Lifts the editor's content width off Kubio blocks: WordPress's (.wp-block, a constrained layout's children) and a
+// theme's (`.entry-content > :not(.alignwide):not(.alignfull)…`, as many classes as it likes). Weighted as one id
+// (`:where(…):not(#_)`, 1,0,0): above any rule made of classes, below Kubio's own (`#kubio .style-…`, 1,1,0), so a
+// block's own max width (the Max width control, a computed value) shows in the editor as on the site.
 @mixin full-width-this-block-and-descendants {
-	&.wp-block,
-	[data-kubio]:not([class*="h-col-"]) {
-		max-width: unset !important;
+	$self: selector-append(&, ".wp-block");
+	$inside: selector-nest(&, '[data-kubio]:not([class*="h-col-"])');
+	@at-root :where(#{$self}, #{$inside}):not(#_) {
+		max-width: unset;
 	}
 }
 
@@ -79,4 +84,114 @@
 	text-decoration: inherit !important;
 }
 
+
+@mixin wp7-buttons-resetter-css {
+	.button {
+		padding: 0 10px;
+		line-height: 2.15384615;
+		min-height: 30px;
+		font-weight: 400;
+		border-radius: 3px;
+
+		.dashicons:before {
+			line-height: 1;
+		}
+
+		&.button-hero {
+			font-size: 14px;
+			min-height: 46px;
+			line-height: 3.14285714;
+			padding: 0 36px
+		}
+
+		&.button-small {
+			min-height: 26px;
+			line-height: 2.18181818;
+			padding: 0 8px;
+			font-size: 11px
+		}
+
+		&.button-large {
+			min-height: 32px;
+			line-height: 2.30769231;
+			padding: 0 12px;
+		}
+	}
+
+	// the font weight only: the color is the editor theme color ( the kubio purple in the kubio editor )
+	.button-link,
+	.button-primary {
+		font-weight: 400;
+	}
+
+	.button-primary {
+		padding: 0 10px;
+		min-height: 30px;
+		line-height: 2.15384615;
+	}
+}
+
+@mixin wp7-inputs-resetter-css {
+
+	input[type="date"],
+	input[type="datetime-local"],
+	input[type="datetime"],
+	input[type="email"],
+	input[type="month"],
+	input[type="number"],
+	input[type="password"],
+	input[type="search"],
+	input[type="tel"],
+	input[type="text"],
+	input[type="time"],
+	input[type="url"],
+	input[type="week"],
+	select {
+		min-height: 30px;
+		border-radius: 4px;
+		line-height: 2;
+		padding: 0 8px;
+	}
+
+	input[type=checkbox]:focus,
+	input[type=color]:focus,
+	input[type=date]:focus,
+	input[type=datetime-local]:focus,
+	input[type=datetime]:focus,
+	input[type=email]:focus,
+	input[type=month]:focus,
+	input[type=number]:focus,
+	input[type=password]:focus,
+	input[type=radio]:focus,
+	input[type=search]:focus,
+	input[type=tel]:focus,
+	input[type=text]:focus,
+	input[type=time]:focus,
+	input[type=url]:focus,
+	input[type=week]:focus,
+	select:focus,
+	textarea:focus {
+		border-color: var(--wp-admin-theme-color, #2271b1);
+		box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #2271b1);
+		outline: 2px solid transparent
+	}
+}
+
+// A selected option ( a tile, a swatch, a list row ): the core look is a theme color ring without a fill ( a box
+// shadow, so the layout does not move ). The kubio editor adds a light fill with --kubio-option-selected-background.
+@mixin kubio-option-selected {
+	box-shadow: inset 0 0 0 var(--wp-admin-border-width-focus, 1.5px) var(--wp-admin-theme-color, #007cba);
+	background-color: var(--kubio-option-selected-background, transparent);
+}
+
 @import "./mixins/ai-mixins";
+@import "./mixins/responsive-mixins";
+
+// a block that reaches the canvas edges ( section, hero, header, footer, navigation ), or sits edge to edge with its
+// siblings ( the columns ): no space around its selection outline, the outline ( and the focus ring ) inside its edges
+// ( --kubio-selection-*, block-library/src/common/editor.scss )
+@mixin kubio-selection-at-canvas-edges {
+	--kubio-selection-space: 0px;
+	--kubio-selection-outline-offset: -2px;
+	--kubio-selection-shadow-inset: inset;
+}

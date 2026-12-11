@@ -1,0 +1,32 @@
+// Segmented groups ( the stretched radio groups, the states switcher ) with a filled selection
+@mixin kubio-soft-segmented {
+	.components-button-group.kubio-streched-radio-group,
+	.components-button-group.kubio-states-control-radio-group {
+		padding: 3px;
+		gap: 0;
+		border: none;
+		background: $white;
+		border-radius: var(--kubio-soft-inner-radius);
+		box-shadow: inset 0 0 0 1px var(--kubio-soft-line);
+
+		.components-button {
+			border: none;
+			border-radius: 6px;
+			box-shadow: none;
+
+			&:not(.is-primary) {
+				background: transparent;
+				color: $gray-700;
+			}
+
+			&:focus {
+				outline: none;
+				box-shadow: none;
+			}
+
+			&:focus-visible {
+				box-shadow: 0 0 0 1.5px var(--wp-admin-theme-color, #007cba);
+			}
+		}
+	}
+}

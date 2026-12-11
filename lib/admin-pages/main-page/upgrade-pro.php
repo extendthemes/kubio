@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $kubio_upgrade_url = kubio_get_site_url_for(
 	'upgrade',
 	array(
@@ -47,7 +51,7 @@ $kubio_upgrade_url = kubio_get_site_url_for(
 							<?php
 							printf(
 								// Translators: %1$s: Install & Activate, %2$s: Add New.
-								esc_html__( '%1$s - Upload the ZIP file via WordPress > Plugins > %2$s, then enter your license key to activate PRO features instantly.', 'kubio' ),
+								esc_html__( '%1$s - Upload the Kubio PRO plugin\'s ZIP via WordPress > Plugins > %2$s and activate it.', 'kubio' ),
 								'<strong>' . esc_html__( 'Install & Activate', 'kubio' ) . '</strong>',
 								'<a href="' . esc_url( admin_url( 'plugin-install.php' ) ) . '" target="_blank" class="kubio-text-primary kubio-text-700">' . esc_html__( 'Add New', 'kubio' ) . '</a>'
 							);

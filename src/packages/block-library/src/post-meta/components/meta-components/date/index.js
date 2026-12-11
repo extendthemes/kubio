@@ -1,7 +1,6 @@
 import { BaseMeta } from '../base-meta';
 import { useMemo } from '@wordpress/element';
 import { phpToMomentFormat } from '../../../config';
-import _ from 'lodash';
 
 import moment from 'moment';
 const Date = ( props ) => {

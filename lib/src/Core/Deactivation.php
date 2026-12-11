@@ -4,6 +4,10 @@ namespace Kubio\Core;
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Deactivation {
 
 	private static $instance = null;
@@ -24,7 +28,7 @@ class Deactivation {
 
 		$active_plugins = get_option( 'active_plugins', array() );
 
-		$current_plugin_file = trim( str_replace( wp_normalize_path( WP_PLUGIN_DIR ), '', wp_normalize_path( KUBIO_ENTRY_FILE ) ), '/' );
+		$current_plugin_file = plugin_basename( KUBIO_ENTRY_FILE );
 		$active_plugins      = array_diff( $active_plugins, array( $current_plugin_file ) );
 
 		// if another kubio plugin is still active ( pro or free version ) skip backup
@@ -34,7 +38,8 @@ class Deactivation {
 			}
 		}
 
-		$identifier = uniqid( 'bkp-deactivation-' );
+		// random: the backup file is named after it ( ProtectedUploads )
+		$identifier = 'bkp-deactivation-' . strtolower( wp_generate_password( 20, false ) );
 		$backup     = new Backup();
 		$result     = $backup->backupSiteStructureAndStyle( $identifier );
 

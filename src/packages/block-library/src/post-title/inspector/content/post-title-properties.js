@@ -3,7 +3,7 @@ import {
 	ToggleGroupWithPath,
 	KubioPanelBody,
 } from '@kubio/controls';
-import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
+import { WithDataPathTypes } from '@kubio/core';
 import { __ } from '@wordpress/i18n';
 import { headingTypeOptions } from '../../config';
 import { ElementsEnum } from '../../elements';

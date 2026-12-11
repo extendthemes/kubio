@@ -1,7 +1,3 @@
-
-
-
-
 import { isGutentagPrefixed } from '@kubio/utils';
 import { speak } from '@wordpress/a11y';
 import { store as blocksStore } from '@wordpress/blocks';
@@ -14,7 +10,9 @@ import { Icon } from '@wordpress/icons';
 import { find, isEmpty } from 'lodash';
 import BlockTypesList from '../block-types-list';
 import __experimentalInserterMenuExtension from '../inserter-menu-extension';
-import useBlockTypesState from './hooks/use-block-types-state';
+import useBlockTypesState, {
+	KUBIO_SKIPPED_DEFAULT_CATEGORIES,
+} from './hooks/use-block-types-state';
 import useInsertionPoint from './hooks/use-insertion-point';
 import InserterNoResults from './no-results';
 import InserterPanel from './panel';
@@ -77,6 +75,24 @@ const FilteredBlockTypes = ( { filteredBlockTypes, ...props } ) => {
 	) );
 };
 
+// the quick inserter ( the + in the canvas ) without a search: the blocks with the isGutentagQuickInsertDefault flag, these
+// first and in this order ( user, 2026-10-14 ), the others ( e.g. the post author blocks in a post template ) after
+const QUICK_INSERT_ORDER = [
+	'kubio/row',
+	'kubio/text',
+	'kubio/heading',
+	'kubio/image',
+	'kubio/icon',
+	'kubio/buttongroup',
+];
+const sortByQuickInsertOrder = ( items ) => {
+	const position = ( { name } ) => {
+		const index = QUICK_INSERT_ORDER.indexOf( name );
+		return index === -1 ? QUICK_INSERT_ORDER.length : index;
+	};
+	return [ ...items ].sort( ( a, b ) => position( a ) - position( b ) );
+};
+
 function InserterSearchResults( {
 	filterValue,
 	onSelect,
@@ -120,10 +136,12 @@ function InserterSearchResults( {
 		let results = [];
 
 		if ( isEmpty( filterValue ) && isQuick ) {
-			results = blockTypes.filter(
-				( { name } ) =>
-					getBlockType( name )?.supports?.kubio
-						?.isGutentagQuickInsertDefault
+			results = sortByQuickInsertOrder(
+				blockTypes.filter(
+					( { name } ) =>
+						getBlockType( name )?.supports?.kubio
+							?.isGutentagQuickInsertDefault
+				)
 			);
 		}
 
@@ -152,15 +170,23 @@ function InserterSearchResults( {
 			);
 		}
 
-		return maxBlockTypes !== undefined
-			? results.slice( 0, maxBlockTypes )
-			: results;
+		results =
+			maxBlockTypes !== undefined
+				? results.slice( 0, maxBlockTypes )
+				: results;
+
+		return results.filter(
+			( { category } ) =>
+				! KUBIO_SKIPPED_DEFAULT_CATEGORIES.includes( category )
+		);
 	}, [
 		filterValue,
+		isQuick,
+		maxBlockTypes,
 		blockTypes,
+		getBlockType,
 		blockTypeCategories,
 		blockTypeCollections,
-		maxBlockTypes,
 	] );
 
 	// Announce search results on change
@@ -175,7 +201,7 @@ function InserterSearchResults( {
 			count
 		);
 		debouncedSpeak( resultsFoundMessage );
-	}, [ filterValue, debouncedSpeak ] );
+	}, [ filterValue, debouncedSpeak, filteredBlockTypes.length ] );
 
 	const hasItems = ! isEmpty( filteredBlockTypes );
 

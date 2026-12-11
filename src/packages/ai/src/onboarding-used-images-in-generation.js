@@ -47,7 +47,7 @@ const getAiOnboardingCachedImageUrl = async ( {
 	//with one missing
 	if ( Array.isArray( url ) ) {
 		for ( const urlItem of url ) {
-			const isValidUrl = await getIsValidUrl( url );
+			const isValidUrl = await getIsValidUrl( urlItem );
 			if ( ! isValidUrl ) {
 				allImagesAreValid = false;
 			}

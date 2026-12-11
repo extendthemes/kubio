@@ -1,12 +1,12 @@
-import { withPropsChecker } from '@kubio/core';
-
+import { Link } from './component';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
-import { Link } from './component';
+import { Toolbar } from './toolbar';
 
 function BlockEdit( props ) {
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style />
 			<Link { ...props } />
@@ -14,4 +14,4 @@ function BlockEdit( props ) {
 	);
 }
 
-export default withPropsChecker( BlockEdit );
+export default BlockEdit;

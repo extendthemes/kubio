@@ -2,7 +2,9 @@ import debounce from 'lodash.debounce';
 ( function ( $ ) {
 	if ( ! $.throttle ) {
 		$.throttle = function ( fn, threshhold, scope ) {
-			threshhold || ( threshhold = 250 );
+			if ( ! threshhold ) {
+				threshhold = 250;
+			}
 			let last, deferTimer;
 			return function () {
 				const context = scope || this;
@@ -48,7 +50,7 @@ import debounce from 'lodash.debounce';
 	}
 	if ( ! $.event.special.tap ) {
 		$.event.special.tap = {
-			setup( data, namespaces ) {
+			setup() {
 				const $elem = $( this );
 				$elem
 					.on( 'touchstart', $.event.special.tap.handler )
@@ -56,7 +58,7 @@ import debounce from 'lodash.debounce';
 					.on( 'touchend', $.event.special.tap.handler );
 			},
 
-			teardown( namespaces ) {
+			teardown() {
 				const $elem = $( this );
 				$elem
 					.off( 'touchstart', $.event.special.tap.handler )
@@ -95,13 +97,11 @@ import debounce from 'lodash.debounce';
 				return null;
 			}
 
-			const observer = new IntersectionObserver(
-				( entries, observer ) => {
-					entries.forEach( ( entry ) => {
-						callback( entry.intersectionRatio > 0 );
-					} );
-				}
-			);
+			const observer = new window.IntersectionObserver( ( entries ) => {
+				entries.forEach( ( entry ) => {
+					callback( entry.intersectionRatio > 0 );
+				} );
+			} );
 			observer.observe( this.get( 0 ) );
 			return observer;
 		};

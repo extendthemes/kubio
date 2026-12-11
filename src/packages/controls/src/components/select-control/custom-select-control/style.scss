@@ -1,11 +1,9 @@
 .h-select-control {
-
 	$base-font-size: 13px;
 	$base-line-height: 1.4em;
 	$base-text-color: #3c434a;
-	//$base-border-color: #dddddd;
-	$base-border-color: #ccc;
-	$base-border-radius: 2px;
+	$base-border-color: var(--kubio-control-border-color, #{$gray-600});
+	$base-border-radius: var(--kubio-control-radius, #{$radius-small});
 
 	@mixin typography-settings {
 		font-size: $base-font-size;
@@ -37,7 +35,6 @@
 	}
 
 	&__button {
-
 		&.components-button.is-small {
 			border: 1px solid $base-border-color;
 			border-radius: $base-border-radius;
@@ -72,27 +69,27 @@
 			position: relative;
 
 			input {
-			  position: absolute;
-			  left: 0;
-			  right: 24px;
-			  bottom: 1px;
-			  top: 1px;
-			  z-index: 2;
-			  border: none;
-			  color: #3c434a;
-			  padding: 0 8px;
-			  padding-right: 0;
-			  background: white;
-			  &:focus {
-				outline: none;
-			  }
+				position: absolute;
+				left: 0;
+				right: 24px;
+				bottom: 1px;
+				top: 1px;
+				z-index: 2;
+				border: none;
+				color: #3c434a;
+				padding: 0 8px;
+				padding-right: 0;
+				background: white;
+
+				&:focus {
+					outline: none;
+				}
 			}
 		}
 
 		&--placeholder {
 			color: gray !important;
 		}
-
 
 		// For all button sizes allow sufficient space for the
 		// dropdown "arrow" icon to display.
@@ -109,7 +106,8 @@
 			@include active-button-border;
 		}
 
-		&:focus:not(:disabled) {
+		// the outline on keyboard focus only, not after picking a value with the mouse
+		&:focus-visible:not(:disabled) {
 			@include active-button-border;
 		}
 
@@ -122,13 +120,7 @@
 		}
 	}
 
-	&__label {
-		display: block;
-		margin-bottom: $grid-unit-10;
-	}
-
 	&__menu {
-
 		// Hide when collapsed.
 		&[aria-hidden="true"] {
 			display: none;
@@ -149,24 +141,25 @@
 		margin: 0 !important;
 		position: relative !important;
 		border: none !important;
-		border-radius: $base-border-radius;
+		border-radius: $radius-small;
 		box-shadow: 0 0 0 1px #0000001a,
 		0 4px 11px #0000001a;
-		z-index: z-index(".components-popover");
+		z-index: 1000000; // z-index(".components-popover")
 	}
 
 	&__item {
+		box-sizing: border-box;
 		align-items: center;
 		display: flex;
 		list-style-type: none;
-		cursor: default;
-		padding: 4px 10px;
+		cursor: pointer;
+		padding: 8px 10px;
 		min-height: 25px;
 		margin: 0;
 		background: transparent;
 
 		&.is-highlighted {
-			background-color: #F0F0F0;
+			background-color: $gray-100;
 		}
 
 		.h-select-control__item-content {
@@ -191,7 +184,7 @@
 		}
 
 		&.is-active {
-			background-color: rgba(0, 124, 186, 0.1);
+			background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
 			color: var(--wp-admin-theme-color);
 			font-weight: 500;
 		}
@@ -205,7 +198,6 @@
 			margin-bottom: 0;
 		}
 	}
-
 
 	&__popover {
 		@include typography-settings;
@@ -226,12 +218,9 @@
 		.components-popover__content {
 			min-width: unset !important;
 			padding: 0 !important;
-
 		}
 	}
-
 }
-
 
 //variations
 .kubio-select-with-delete__option-container {
@@ -242,11 +231,35 @@
 	align-items: center;
 
 	button {
-		color: #cc1818 !important;
+		color: $alert-red !important;
 	}
 
 	button:focus,
 	button:hover {
 		color: #710d0d !important;
+	}
+}
+
+// the footer of the open list ( a link under the options, like the font picker's "Manage font providers" )
+.h-select-control__footer {
+	margin: 4px 0 0;
+	padding: 6px 4px 2px;
+	list-style: none;
+	border-top: 1px solid $gray-200;
+
+	&:empty {
+		display: none;
+	}
+
+	.kubio-pro-more-options {
+		margin: 0;
+
+		.kubio-pro-more-options__link.components-button.is-link {
+			padding: 2px 4px;
+			font-size: 13px;
+			font-weight: 500;
+			// one line: the list grows wider than the select for it ( up to its max width )
+			white-space: nowrap;
+		}
 	}
 }

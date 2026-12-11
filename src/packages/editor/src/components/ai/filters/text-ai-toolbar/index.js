@@ -1,26 +1,20 @@
 import { processContent, useAIData } from '@kubio/ai';
 import { getNamesOfBlocks } from '@kubio/block-library';
-import { useKubioBlockContext } from '@kubio/core';
-import { KubioAI } from '@kubio/icons';
-import { BlockControls } from '@wordpress/block-editor';
+import { KubioAI, TextAiRegenerate } from '@kubio/icons';
+import { Log } from '@kubio/log';
 import { ToolbarButton, ToolbarDropdownMenu } from '@wordpress/components';
+import { STORE_KEY } from '@kubio/constants';
 import { createHigherOrderComponent } from '@wordpress/compose';
+import { useSelect } from '@wordpress/data';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { addFilter } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { bug, handle, language, lineSolid, megaphone } from '@wordpress/icons';
-import { TextAiRegenerate } from '@kubio/icons';
+import { useIsAISetupComplete } from '../../hooks/use-is-ai-setup-complete';
 import { useIsBlockGenerating } from '../../hooks/use-is-block-generating';
 import { PromptPopover } from './prompt-popover';
 import { ToneChangePopover } from './tone-change-popover';
 import { TranslatePopover } from './translate-popover';
-import { useIsAISetupComplete } from '../../hooks/use-is-ai-setup-complete';
-import { useSelect } from '@wordpress/data';
-import { STORE_KEY } from '@kubio/constants';
-import { AI_IN_PRO } from '@kubio/utils';
-import { Log } from '@kubio/log';
-import { ProItem, useProModal } from '@kubio/pro';
-import classnames from 'classnames';
 
 const { HEADING, TEXT } = getNamesOfBlocks();
 const supportedBlocks = [ HEADING, TEXT ];
@@ -48,6 +42,7 @@ const options = [
 	},
 	{
 		icon: language,
+		// translators: translate into another language: the AI toolbar action on the selected text, and the WPML button for the page
 		title: __( 'Translate', 'kubio' ),
 		action: 'translate',
 	},
@@ -58,9 +53,8 @@ const options = [
 	},
 ];
 
-const AIWrapper = ( { BlockEdit, ...props } ) => {
-	const { dataHelper } = useKubioBlockContext();
-	const { name, clientId, isSelected } = props;
+const AIWrapper = ( { dataHelper } ) => {
+	const { blockName: name, clientId } = dataHelper;
 	const [ isGenerating, setIsGenerating ] = useIsBlockGenerating( clientId );
 	const [ { pageContext, siteContext, pageTitle } ] = useAIData();
 	const anchor = useRef();
@@ -130,62 +124,38 @@ const AIWrapper = ( { BlockEdit, ...props } ) => {
 			tag,
 		]
 	);
-	const toggleRef = useRef();
-	const [ ProModal, setShowProModal ] = useProModal();
+
 	return (
 		<>
 			{ aiSetupModal }
-			<BlockControls group="block">
-				{ isAIConnected && (
-					<>
-						<ToolbarDropdownMenu
-							ref={ anchor }
-							icon={ KubioAI }
-							className="kubio-toolbar-text-ai"
-							label={ __( 'Kubio AI', 'kubio' ) }
-							controls={ options.map( ( item ) => ( {
-								...item,
-								onClick: () => onClick( item ),
-							} ) ) }
-							popoverProps={ {
-								className: classnames(
-									'kubio-toolbar-text-ai__popover',
-									{
-										'kubio-toolbar-text-ai__popover--hidden':
-											AI_IN_PRO,
-									}
-								),
-							} }
-							toggleProps={ {
-								ref: toggleRef,
-								onClick: ( e ) => {
-									setShowProModal( true );
-								},
-							} }
-						/>
-						{ AI_IN_PRO && isSelected && (
-							<ProModal
-								anchorRef={ toggleRef.current }
-								urlArgs={ {
-									source: 'AI',
-									content: 'text-ai-toolbar',
-								} }
-							/>
-						) }
-					</>
-				) }
-				{ ! isAIConnected && (
-					<ProItem
-						isProItem={ AI_IN_PRO }
-						tag={ ToolbarButton }
-						ref={ anchor }
-						icon={ KubioAI }
-						className="kubio-toolbar-text-ai kubio-ai-button"
-						label={ __( 'Kubio AI', 'kubio' ) }
-						onClick={ aiSetup }
-					/>
-				) }
-			</BlockControls>
+			{ ! isAIConnected && (
+				<ToolbarButton
+					ref={ anchor }
+					icon={ KubioAI }
+					className="kubio-ai-toolbar-button"
+					label={ __( 'Kubio AI', 'kubio' ) }
+					onClick={ aiSetup }
+				/>
+			) }
+			{ isAIConnected && (
+				<ToolbarDropdownMenu
+					ref={ anchor }
+					icon={ KubioAI }
+					label={ __( 'Kubio AI', 'kubio' ) }
+					controls={ options.map( ( item ) => ( {
+						...item,
+						onClick: () => onClick( item ),
+					} ) ) }
+					popoverProps={ {
+						className: 'kubio-toolbar-text-ai__popover',
+					} }
+					toggleProps={ {
+						className: 'kubio-ai-toolbar-button',
+						isPressed: isPromptPopoverOpen,
+					} }
+					isDisabled={ isGenerating }
+				/>
+			) }
 
 			{ isPromptPopoverOpen && (
 				<PromptPopover
@@ -216,32 +186,37 @@ const AIWrapper = ( { BlockEdit, ...props } ) => {
 					setIsGenerating={ setIsGenerating }
 				/>
 			) }
-
-			<BlockEdit { ...props } />
 		</>
 	);
 };
 
 const withToolbarControls = createHigherOrderComponent(
-	( BlockEdit ) => ( props ) => {
-		const { name } = props;
+	( OtherExtras ) => ( props ) => {
+		const { dataHelper } = props;
 
+		// the "Kubio AI capabilities" switch hides the button
 		const isAIEnabled = useSelect( ( select ) => {
 			return select( STORE_KEY ).isAICapabilityEnabled();
 		}, [] );
 
-		if ( ! isAIEnabled || ! supportedBlocks.includes( name ) ) {
-			return <BlockEdit { ...props } />;
+		if (
+			isAIEnabled &&
+			supportedBlocks.includes( dataHelper?.blockName )
+		) {
+			return (
+				<>
+					<AIWrapper { ...props } />
+					<OtherExtras { ...props } />
+				</>
+			);
 		}
-
-		return <AIWrapper BlockEdit={ BlockEdit } { ...props } />;
+		return <OtherExtras { ...props } />;
 	},
 	'withKubioAIToolbarControls'
 );
 
 addFilter(
-	'editor.BlockEdit',
-	'kubio/ai/with-toolbar-controls',
-	withToolbarControls,
-	4
+	'kubio.ExtraToolbarControl',
+	'kubio/ai/with-text-ai-toolbar-controls',
+	withToolbarControls
 );

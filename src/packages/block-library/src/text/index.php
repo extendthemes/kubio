@@ -4,6 +4,10 @@ namespace Kubio\Blocks;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class TextBlock extends BlockBase {
 
 	const TEXT = 'text';

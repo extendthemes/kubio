@@ -1,5 +1,4 @@
-import { BlockControls } from '@wordpress/block-editor';
-import { ToolbarGroup, ToolbarButton } from '@wordpress/components';
+import { ToolbarButton } from '@wordpress/components';
 import {
 	chevronLeft,
 	chevronRight,
@@ -11,7 +10,7 @@ import { useActiveMedia, useAncestorContext, useDeepMemo } from '@kubio/core';
 import { useSelect } from '@wordpress/data';
 import { isRTL } from '@wordpress/i18n';
 import classnames from 'classnames';
-import { useEffect, useRef } from '@wordpress/element';
+import { useEffect, useState } from '@wordpress/element';
 
 const blockEditorStore = 'core/block-editor';
 
@@ -33,7 +32,8 @@ const ReorderBlocksControls = ( { dataHelper } ) => {
 		return _.orderBy( items, ( item ) => item.order );
 	}, [ items ] );
 
-	const ref = useRef();
+	// a state ( not a ref ): the controls mount later, in the toolbar region ( a portal ), so the effect waits for them
+	const [ node, setNode ] = useState( null );
 	const { orientation, currentIndex } = useSelect(
 		( select ) => {
 			const {
@@ -202,14 +202,12 @@ const ReorderBlocksControls = ( { dataHelper } ) => {
 	const medias = [ 'desktop', 'tablet', 'mobile' ];
 	const kubioMediaClasses = medias.map( ( media ) => `kubio-on--${ media }` );
 	useEffect( () => {
-		setTimeout( () => {
-			const node = ref.current;
+		let toolbar = null;
+		const timeout = setTimeout( () => {
 			if ( ! node ) {
 				return;
 			}
-			const toolbar = node.closest(
-				'.block-editor-block-contextual-toolbar'
-			);
+			toolbar = node.closest( '.block-editor-block-contextual-toolbar' );
 			if ( ! toolbar ) {
 				return;
 			}
@@ -223,7 +221,20 @@ const ReorderBlocksControls = ( { dataHelper } ) => {
 				toolbar.classList.add( `kubio-on--${ activeMedia }` );
 			} );
 		}, 0 );
-	}, [ activeMedia ] );
+
+		// the controls are not rendered on desktop, so the media class is removed here ( the core movers show again )
+		return () => {
+			clearTimeout( timeout );
+			toolbar?.classList.remove( `kubio-on--${ activeMedia }` );
+		};
+	}, [ activeMedia, node ] );
+
+	const onDesktop = activeMedia === 'desktop';
+
+	// on desktop the core movers are used; nothing is rendered so the toolbar region stays empty ( hidden )
+	if ( onDesktop ) {
+		return null;
+	}
 
 	const orientationClass = `is-${ orientation }`;
 	const leftIcon = getArrowIcon( 'left', orientation );
@@ -232,43 +243,39 @@ const ReorderBlocksControls = ( { dataHelper } ) => {
 	const leftIsDisabled = isFirst;
 	const rightIsDisabled = isLast;
 
-	const onDesktop = activeMedia === 'desktop';
-
+	// no block controls / toolbar group here: the toolbars render it in their lead region
 	return (
-		<BlockControls>
-			<div
-				ref={ ref }
-				className={ classnames(
-					'kubio-toolbar-reorder-controls',
-					'is-visible',
-					`is-${ orientation }`,
-					'block-editor-block-mover',
-					orientationClass,
-					{ 'd-none': onDesktop }
-				) }
-			>
-				<ToolbarGroup className="block-editor-block-mover__move-button-container">
-					<ToolbarButton
-						className={ classnames(
-							'block-editor-block-mover-button',
-							'is-up-button'
-						) }
-						icon={ leftIcon }
-						onClick={ onShiftLeft }
-						aria-disabled={ leftIsDisabled }
-					/>
-					<ToolbarButton
-						className={ classnames(
-							'block-editor-block-mover-button',
-							'is-down-button'
-						) }
-						icon={ rightIcon }
-						onClick={ onShiftRight }
-						aria-disabled={ rightIsDisabled }
-					/>
-				</ToolbarGroup>
+		<div
+			ref={ setNode }
+			className={ classnames(
+				'kubio-toolbar-reorder-controls',
+				'is-visible',
+				`is-${ orientation }`,
+				'block-editor-block-mover',
+				orientationClass
+			) }
+		>
+			<div className="block-editor-block-mover__move-button-container">
+				<ToolbarButton
+					className={ classnames(
+						'block-editor-block-mover-button',
+						'is-up-button'
+					) }
+					icon={ leftIcon }
+					onClick={ onShiftLeft }
+					aria-disabled={ leftIsDisabled }
+				/>
+				<ToolbarButton
+					className={ classnames(
+						'block-editor-block-mover-button',
+						'is-down-button'
+					) }
+					icon={ rightIcon }
+					onClick={ onShiftRight }
+					aria-disabled={ rightIsDisabled }
+				/>
 			</div>
-		</BlockControls>
+		</div>
 	);
 };
 function getArrowIcon( direction, orientation ) {

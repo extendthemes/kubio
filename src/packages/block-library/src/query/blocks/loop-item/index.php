@@ -5,6 +5,9 @@ namespace Kubio\Blocks;
 use Kubio\Core\Blocks\Query\QueryLoopItemBase;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class LoopItemBlock extends QueryLoopItemBase {
 

@@ -33,6 +33,18 @@ const computeStyle = (
 				unit: 'vh',
 			} );
 			break;
+		// Screen below navigation: the screen as it is seen (svh: with a phone's browser bars shown,
+		// `--kubio-screen-height`, 100vh where svh isn't known) less a navigation standing above, not over
+		// (`--kubio-navigation-above`, written by the navigation) — Full screen (100vh) under a 70px bar put a hero's
+		// buttons below a phone's screen. A type of its own: Full screen stays 100vh on every site made with it. Twin of
+		// CustomHeight.php, both from types.json
+		case HeightTypes.SCREEN_BELOW_NAVIGATION:
+			style = {
+				minHeight:
+					types.props.customHeight.config.minHeightByType
+						.SCREEN_BELOW_NAVIGATION.value,
+			};
+			break;
 		case HeightTypes.FIT_TO_CONTENT:
 			style = computeHeightStyle( value.type );
 			break;

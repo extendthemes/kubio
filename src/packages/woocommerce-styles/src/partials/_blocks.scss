@@ -1,0 +1,73 @@
+// the block shop ( General settings > Site > WooCommerce > Product catalog: Switch to blocks ): the products look like
+// the classic list ( _list.scss ): a bordered white card, centered, the title smaller and in the text color; the
+// add to cart button and the sale badge get the WooCommerce styles of Design ( style-types.json )
+.wp-block-woocommerce-product-template .wc-block-product {
+	text-align: center;
+	padding-bottom: 1rem;
+	background-color: #fff;
+	border: 1px solid rgba(var(--kubio-color-6-variant-1), 0.5);
+
+	.wp-block-post-title {
+		font-size: 1.2em;
+
+		a {
+			color: inherit;
+		}
+	}
+
+	// the badge is the Kubio one ( a filled pill ), not WooCommerce's bordered box
+	.wc-block-components-product-sale-badge {
+		border: none;
+	}
+}
+
+// the editor: the image's inner blocks ( the sale badge ) lie over the image; the block list's position: relative has
+// the same weight as WooCommerce's position: absolute and wins when it loads later ( Firefox ), the badge falls under
+// the image
+.wc-block-components-product-image__inner-container.block-editor-block-list__layout {
+	position: absolute;
+}
+
+// the block product page ( General settings > Site > WooCommerce > Product page: Switch to blocks ): the Product
+// Details tabs look like in the editor. WooCommerce styles the default style's tabs only under `div.product` ( the
+// classic page ) and in its editor stylesheet ( the same rules as below ); its own front-end CSS covers only the
+// Minimal style
+.wp-block-woocommerce-product-details:not(.is-style-minimal) .woocommerce-tabs {
+	ul.wc-tabs {
+		// a row: the tabs touch like in the editor, the whitespace between the items is no gap
+		display: flex;
+		flex-wrap: wrap;
+		list-style: none;
+		margin: 0 0 1.618em;
+		padding: 0 0 0 1em;
+		overflow: hidden;
+		position: relative;
+		border-bottom: 1px solid #e0e0e0;
+
+		li {
+			display: inline-block;
+			position: relative;
+			z-index: 0;
+			margin: 0;
+			padding: 0 1em;
+			border: 1px solid #e0e0e0;
+			border-radius: 4px 4px 0 0;
+
+			a {
+				display: inline-block;
+				padding: 0.5em 0;
+				font-weight: 700;
+				text-decoration: none;
+			}
+
+			&.active {
+				z-index: 2;
+			}
+		}
+	}
+
+	.panel {
+		margin: 0 0 2em;
+		padding: 0;
+	}
+}

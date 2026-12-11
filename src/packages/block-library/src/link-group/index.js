@@ -18,7 +18,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'links', 'kubio' ),
 		__( 'anchor', 'kubio' ),
 	],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
@@ -39,6 +39,8 @@ const settings = extendBlockMeta( metadata, {
 		},
 	],
 	innerBlocksDisableInBetweenInserter: true,
+	// a button / link can be dragged to another group ( use-block-drop-zone )
+	innerBlocksAllowItemsDrop: true,
 } );
 
 export { metadata, settings };

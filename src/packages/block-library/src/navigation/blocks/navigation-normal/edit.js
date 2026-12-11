@@ -1,5 +1,4 @@
 import { Items } from './component';
-import { withPropsChecker } from '@kubio/core';
 
 function TabItemsEdit( props ) {
 	return (
@@ -9,4 +8,4 @@ function TabItemsEdit( props ) {
 	);
 }
 
-export default withPropsChecker( TabItemsEdit );
+export default TabItemsEdit;

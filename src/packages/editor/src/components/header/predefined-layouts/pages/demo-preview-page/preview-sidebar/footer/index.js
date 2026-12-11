@@ -1,4 +1,4 @@
-import { memo, useMemo } from '@wordpress/element';
+import { memo } from '@wordpress/element';
 
 import { ModalLayout } from '../../../../modal-layout';
 import { DisabledNotice } from '../../disabled-notice';

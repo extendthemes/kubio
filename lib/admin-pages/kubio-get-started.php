@@ -1,6 +1,10 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_get_started_page_tabs() {
 	$default_tabs = array(

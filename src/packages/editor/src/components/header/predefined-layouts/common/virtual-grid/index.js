@@ -1,4 +1,4 @@
-import { Grid } from 'react-virtualized';
+import Grid from 'react-virtualized/dist/es/Grid';
 import {
 	memo,
 	useCallback,
@@ -12,6 +12,7 @@ import { useDebounce, useEffectDeep } from '@kubio/core';
 
 const VirtualGrid = memo( ( props ) => {
 	const [ isMounted, setIsMounted ] = useState( false );
+	// eslint-disable-next-line no-restricted-syntax -- a random key that forces the grid to remount, not an id
 	const [ gridKey, setGridKey ] = useState( Math.random() );
 	useEffect( () => {
 		setIsMounted( true );
@@ -31,6 +32,7 @@ const VirtualGrid = memo( ( props ) => {
 const VirtualGridInner = memo( ( { list, onSelect, ListItemComponent } ) => {
 	const containerRef = useRef();
 
+	// eslint-disable-next-line no-restricted-syntax -- a random key that forces the grid to remount, not an id
 	const [ gridKey, setGridKey ] = useState( Math.random() );
 	const [ elementsPerRow, setElementsPerRow ] = useState(
 		getNrOfElementsByMedia()
@@ -113,6 +115,7 @@ const VirtualGridInner = memo( ( { list, onSelect, ListItemComponent } ) => {
 		if ( currentNrOfElements !== elementsPerRow ) {
 			setElementsPerRow( currentNrOfElements );
 		}
+		// eslint-disable-next-line no-restricted-syntax -- a random key that forces the grid to remount, not an id
 		setGridKey( Math.random() );
 	}, [ elementsPerRow, setElementsPerRow, setGridKey ] );
 
@@ -153,7 +156,7 @@ const getNrOfElementsByMedia = () => {
 		return;
 	}
 	const itemsPerRow = parseInt(
-		getComputedStyle( node ).getPropertyValue( '--number-columns' )
+		window.getComputedStyle( node ).getPropertyValue( '--number-columns' )
 	);
 
 	return itemsPerRow;

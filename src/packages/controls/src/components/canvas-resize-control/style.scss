@@ -2,52 +2,92 @@
 	position: absolute;
 	top: 0;
 	left: 0;
-	border-radius: 300px;
 	z-index: 100000;
-	border: 2px solid var(--wp-admin-theme-color);
 	opacity: 0;
 	visibility: hidden;
 	pointer-events: none;
-	transition: opacity 0.3s linear, border-color 0.2s linear,
-		background-color 0.2s linear;
 	width: 16px;
 	height: 16px;
-	background-color: #fff;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 
+	// the pill; the handle itself stays full size, so it is the hit area from the first moment it shows
+	&::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: 300px;
+		border: 2px solid var(--wp-admin-theme-color);
+		background-color: $white;
+		transform: scale(0);
+		transition: border-color 0.2s linear, background-color 0.2s linear;
+	}
+
 	svg {
-		fill: var(--wp-admin-theme-color);
+		position: relative;
+		color: var(--wp-admin-theme-color);
+		transform: scale(0);
 	}
 
 	&:hover {
-		border-color: #fff;
-		background-color: var(--wp-admin-theme-color);
+		&::before {
+			border-color: $white;
+			background-color: var(--wp-admin-theme-color);
+		}
 
 		svg {
-			fill: #fff;
+			color: $white;
 		}
 	}
 
+	&:focus {
+		outline: none;
+	}
+
+	// shown like the in-between inserter's + button ( block-tools/insertion-point.jsx ): after a 0.4s wait the pill
+	// and the icon grow from the center ( scale 0 → 1 ) and fade in, a 0.3s tween; hidden at once.
+	// Only the pill and the icon scale: a handle at scale( 0 ) has no hit area, so the pointer over its outer half
+	// ( past the column's edge ) was over the next column, the column lost the hover and the handle blinked.
 	&--display {
 		opacity: 1;
 		visibility: visible;
 		pointer-events: all;
+		transition: opacity 0.3s ease-out 0.4s;
+
+		&::before {
+			transform: scale(1);
+			transition: transform 0.3s ease-out 0.4s, border-color 0.2s linear,
+				background-color 0.2s linear;
+		}
+
+		svg {
+			transform: scale(1);
+			transition: transform 0.3s ease-out 0.4s;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+
+			&::before {
+				transition: border-color 0.2s linear, background-color 0.2s linear;
+			}
+
+			svg {
+				transition: none;
+			}
+		}
 	}
 
 	&__horizontal {
 		--width: 16px;
 		left: auto;
 		top: 50%;
-		transform: translateY(-50%) scale(0);
+		transform: translateY(-50%);
 		cursor: ew-resize;
 		width: var(--width);
 		right: calc(-0.5 * var(--width) - 1px);
 		height: min(40px, 100%);
-	    &.kubio-canvas-resize--display {
-		  transform: translateY(-50%) scale(1);
-		}
 
 		svg {
 			min-width: 18px;
@@ -67,9 +107,9 @@
 		border-radius: 4px;
 		transform: translateX(-50%);
 		left: 50%;
-		color: #fff !important;
+		color: $white !important;
 		text-align: center;
-		outline: 1px solid #fff;
+		outline: 1px solid $white;
 		margin: 0;
 
 		> span {
@@ -110,11 +150,13 @@ body.kubio-resize-control--resizing {
 	}
 
 	.kubio-canvas-resize {
-		border-color: #fff;
-		background-color: var(--wp-admin-theme-color);
+		&::before {
+			border-color: $white;
+			background-color: var(--wp-admin-theme-color);
+		}
 
 		svg {
-			fill: #fff;
+			color: $white;
 		}
 	}
 

@@ -5,7 +5,6 @@ import metadata from './block.json';
 import { extendBlockMeta } from '@kubio/colibri';
 import { InnerBlocksSave } from '../../../common/utils';
 import { BlockIcons } from '@kubio/icons';
-import './right-click-menu-items';
 import { __ } from '@wordpress/i18n';
 
 const settings = extendBlockMeta( metadata, {
@@ -15,7 +14,7 @@ const settings = extendBlockMeta( metadata, {
 		'kubio'
 	),
 	icon: BlockIcons.Navigation,
-	apiVersion: 2,
+	apiVersion: 3,
 	keywords: [],
 	parent: [ 'kubio/header' ],
 	supports: {

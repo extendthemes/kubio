@@ -7,7 +7,7 @@ import {
 } from '@kubio/icons';
 import { BackgroundParserUtils, types } from '@kubio/style-manager';
 import { __ } from '@wordpress/i18n';
-import { each, isString, map } from 'lodash';
+import { each, isObject, isString, map } from 'lodash';
 import isEqual from 'react-fast-compare';
 
 const BackgroundTypesEnum = types.props.background.enums.types;
@@ -79,7 +79,9 @@ const ImageProperties = {
 	],
 	size: [
 		{ label: __( 'Auto', 'kubio' ), value: 'auto' },
+		// translators: CSS background-size option "cover": the image is scaled to cover the whole area ( may be cropped ), not a book or banner cover
 		{ label: __( 'Cover', 'kubio' ), value: 'cover' },
+		// translators: CSS background-size option "contain": the image is scaled to fit inside the area without cropping
 		{ label: __( 'Contain', 'kubio' ), value: 'contain' },
 		{ label: __( 'Custom', 'kubio' ), value: 'custom' },
 	],
@@ -102,6 +104,28 @@ const SlideShowDefault = BackgroundParserUtils.slideShowDefault;
 
 const DefaultValue = BackgroundParserUtils.defaultValue;
 
+// a custom position's side takes a unit ( background-position: a length or a % ), kept as `xUnit` / `yUnit` next to
+// x and y; `%` when there is none ( the focal point's and the presets' )
+const positionUnitOf = ( position, side ) =>
+	( isObject( position ) && position[ `${ side }Unit` ] ) || '%';
+const positionHasUnits = ( position ) =>
+	isObject( position ) && ( 'xUnit' in position || 'yUnit' in position );
+// a position as the presets are written ( x and y only ) when both its sides are in %
+const plainPosition = ( position ) =>
+	isObject( position ) &&
+	positionUnitOf( position, 'x' ) === '%' &&
+	positionUnitOf( position, 'y' ) === '%'
+		? { x: position.x, y: position.y }
+		: position;
+
+// the units of a background's custom position and size: the most used of the lengths background-position /
+// background-size take, and their sliders' ends
+const BG_LENGTH_UNITS = [ 'px', '%' ].map( ( unit ) => ( {
+	label: unit,
+	value: unit,
+} ) );
+const BG_LENGTH_MAX = { px: 1000, '%': 100 };
+
 const imagePositionToShorthand = ( value ) => {
 	let result = value;
 
@@ -110,7 +134,7 @@ const imagePositionToShorthand = ( value ) => {
 	}
 
 	each( ImagePositionMap, ( mapValue, mapKey ) => {
-		if ( isEqual( value, mapValue ) ) {
+		if ( isEqual( plainPosition( value ), mapValue ) ) {
 			result = mapKey;
 			// break loop
 			return false;
@@ -142,6 +166,7 @@ const overlayShapes = [
 	},
 
 	{
+		// translators: a film grain ( noise ) texture over the background, not cereal
 		label: __( 'Grain', 'kubio' ),
 		value: OverlayShapesValues.GRAIN,
 		isTile: false,
@@ -245,16 +270,14 @@ const overlayShapes = [
 ];
 
 const FiltersPreset = {
+	// sections, rows and columns ( the hero adds its own, hero/elements.js )
 	CONTAINER: {
 		background: {
-			types: [ 'none', 'image', 'gradient', 'video', 'slideshow' ],
-			image: {
-				showParallax: true,
-				featuredImage: {
-					show: true,
-				},
-			},
-			showOverlayOptions: true,
+			types: [
+				'none',
+				'image',
+				'gradient',
+			],
 		},
 	},
 	MARGINLESS_SPACING: {
@@ -266,7 +289,20 @@ Object.freeze( FiltersPreset.CONTAINER );
 Object.freeze( FiltersPreset.CONTAINER.background );
 Object.freeze( FiltersPreset.CONTAINER.background.types );
 
+// blocks whose background can show through their letters ( gradient text ): the ones that are words
+const TEXT_BLOCKS = new Set( [
+	'kubio/heading',
+	'kubio/text',
+	'kubio/copyright',
+	'kubio/page-title',
+	'kubio/post-title',
+	'kubio/post-excerpt',
+	'kubio/post-author-name',
+	'kubio/post-author-bio',
+] );
+
 export {
+	TEXT_BLOCKS,
 	BackgroundTypesEnum,
 	BackgroundTypesOptions,
 	OverlayDefault,
@@ -279,6 +315,11 @@ export {
 	ImageProperties,
 	ImagePositionMap,
 	imagePositionToShorthand,
+	positionUnitOf,
+	positionHasUnits,
+	plainPosition,
+	BG_LENGTH_UNITS,
+	BG_LENGTH_MAX,
 	videoTypes,
 	FiltersPreset,
 };

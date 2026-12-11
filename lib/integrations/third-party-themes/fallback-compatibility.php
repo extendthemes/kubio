@@ -2,6 +2,10 @@
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_mark_supported_themes_templates_fallback() {
 
 	if ( ! kubio_theme_has_kubio_block_support() ) {

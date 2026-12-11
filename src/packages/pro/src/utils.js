@@ -62,7 +62,36 @@ const tryOnline = ( urlArgs = {} ) => {
 	tryOnlineWindow?.focus?.();
 };
 
+/**
+ * The options plus the value a block already has, when it is not in the list ( e.g. a value saved
+ * by another version ), so the saved content stays visible and editable.
+ *
+ * @param {Array}  options the available options ( { label, value } )
+ * @param {*}      current the value the block has now
+ * @param {string} label   the label to show for it ( default: the value, in words )
+ * @return {Array} options, with the current value added when missing
+ */
+const withCurrentOption = ( options, current, label ) => {
+	if (
+		current === undefined ||
+		current === null ||
+		current === '' ||
+		options.some( ( option ) => option.value === current )
+	) {
+		return options;
+	}
+	const text = label || String( current ).replace( /[-_]+/g, ' ' );
+	return [
+		...options,
+		{
+			value: current,
+			label: label || text.charAt( 0 ).toUpperCase() + text.slice( 1 ),
+		},
+	];
+};
+
 export {
+	withCurrentOption,
 	noticeMessage,
 	upgradeToPro,
 	tryOnline,

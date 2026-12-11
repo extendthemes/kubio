@@ -1,6 +1,5 @@
 @import "./wizard/style";
 
-
 .kubio-editor-ai-post-generate-interface {
   background: rgb(30, 30, 32);
   width: 100vw;
@@ -66,11 +65,6 @@
 	  transition: border-width var(--transition-duration) var(--transition-timing);
 	  transition-delay: 0s;
 	}
-
-	.edit-site-navigation-toggle {
-	  transition: opacity 0.1s var(--transition-timing);
-	  transition-delay: var(--transition-duration);
-	}
   }
 
   &--show-wizard {
@@ -90,7 +84,6 @@
   }
 
   &.kubio-editor-ai-post-generate-interface--show-wizard {
-
 	.entities-saved-states__panel {
 	  display: none !important;
 	}
@@ -110,15 +103,6 @@
 	  .kubio-sidebar {
 		margin-left: calc(-1 * var(--sidebar-width));
 		border: none;
-	  }
-
-	  .kubio-secondary-sidebar {
-		border: none;
-	  }
-
-	  .edit-site-navigation-toggle {
-		opacity: 0;
-		transition-delay: 0s;
 	  }
 
 	  .interface-interface-skeleton__footer {
@@ -166,7 +150,5 @@
 			height: 14px;
 		}
 	}
-
-
   }
 }

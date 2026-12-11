@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/image",
 	"category": "kubio-basic",
 	"attributes": {
@@ -72,19 +73,19 @@
 				"FRAME_CONTAINER": "frameContainer"
 			},
 			"elementsByName": {
-				"outer": {
-					"default": true,
-					"wrapper": true,
-					"props": {
-						"tag": "figure"
-					}
-				},
 				"image": {
 					"props": {
 						"tag": "img",
 						"className": [
 							"d-flex"
 						]
+					}
+				},
+				"outer": {
+					"default": true,
+					"wrapper": true,
+					"props": {
+						"tag": "figure"
 					}
 				},
 				"caption": {

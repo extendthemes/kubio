@@ -9,6 +9,7 @@
 	"include": [
 		"src/**/*",
 		"src/types/types.json",
-		"src/props/separator/config.json"
+		"src/props/separator/config.json",
+		"src/bg-patterns/patterns.json"
 	]
 }

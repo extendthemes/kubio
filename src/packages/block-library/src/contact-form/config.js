@@ -4,12 +4,15 @@ import { __ } from '@wordpress/i18n';
 const noticesValues = {
 	INFO: 'info',
 	ERROR: 'error',
+	FIELD_ERRORS: 'fieldErrors',
 	SUCCESS: 'success',
 };
 
 const noticesOptions = [
 	{ label: __( 'Info', 'kubio' ), value: noticesValues.INFO },
 	{ label: __( 'Error', 'kubio' ), value: noticesValues.ERROR },
+	// the messages under the invalid fields: Contact Form 7 and Forminator only
+	{ label: __( 'Field errors', 'kubio' ), value: noticesValues.FIELD_ERRORS },
 	{ label: __( 'Success', 'kubio' ), value: noticesValues.SUCCESS },
 ];
 const notices = {

@@ -1,17 +1,15 @@
 /**
- * The `edit-site` settings here need to be in sync with the corresponding ones in `site-editor` package.
- * See `packages/edit-site/src/components/block-editor/inserter-media-categories.js`.
+ * The media tabs of the Kubio editor's inserter: the site's own images, videos and audio.
  *
- * In the future we could consider creating an Openvese package that can be used in both `editor` and `site-editor`.
- * The rest of the settings would still need to be in sync though.
+ * kubio: core's Openverse tab is left out ( wp.org review, 2026-12 ): it searched a remote service that Kubio does
+ * not need, so the Kubio editor makes no Openverse request.
  */
 
 /**
  * WordPress dependencies
  */
-import { __, sprintf, _x } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { resolveSelect } from '@wordpress/data';
-import { decodeEntities } from '@wordpress/html-entities';
 
 /**
  * Internal dependencies
@@ -21,108 +19,6 @@ import { store as coreStore } from '@wordpress/core-data';
 /** @typedef {import('@wordpress/block-editor').InserterMediaRequest} InserterMediaRequest */
 /** @typedef {import('@wordpress/block-editor').InserterMediaItem} InserterMediaItem */
 /** @typedef {import('@wordpress/block-editor').InserterMediaCategory} InserterMediaCategory */
-
-const getExternalLink = ( url, text ) =>
-	`<a ${ getExternalLinkAttributes( url ) }>${ text }</a>`;
-
-const getExternalLinkAttributes = ( url ) =>
-	`href="${ url }" target="_blank" rel="noreferrer noopener"`;
-
-const getOpenverseLicense = ( license, licenseVersion ) => {
-	let licenseName = license.trim();
-	// PDM has no abbreviation
-	if ( license !== 'pdm' ) {
-		licenseName = license.toUpperCase().replace( 'SAMPLING', 'Sampling' );
-	}
-	// If version is known, append version to the name.
-	// The license has to have a version to be valid. Only
-	// PDM (public domain mark) doesn't have a version.
-	if ( licenseVersion ) {
-		licenseName += ` ${ licenseVersion }`;
-	}
-	// For licenses other than public-domain marks, prepend 'CC' to the name.
-	if ( ! [ 'pdm', 'cc0' ].includes( license ) ) {
-		licenseName = `CC ${ licenseName }`;
-	}
-	return licenseName;
-};
-
-const getOpenverseCaption = ( item ) => {
-	const {
-		title,
-		foreign_landing_url: foreignLandingUrl,
-		creator,
-		creator_url: creatorUrl,
-		license,
-		license_version: licenseVersion,
-		license_url: licenseUrl,
-	} = item;
-	const fullLicense = getOpenverseLicense( license, licenseVersion );
-	const _creator = decodeEntities( creator );
-	let _caption;
-	if ( _creator ) {
-		_caption = title
-			? sprintf(
-					// translators: %1s: Title of a media work from Openverse; %2s: Name of the work's creator; %3s: Work's licence e.g: "CC0 1.0".
-					_x( '"%1$s" by %2$s/ %3$s', 'caption', 'kubio' ),
-					getExternalLink(
-						foreignLandingUrl,
-						decodeEntities( title )
-					),
-					creatorUrl
-						? getExternalLink( creatorUrl, _creator )
-						: _creator,
-					licenseUrl
-						? getExternalLink(
-								`${ licenseUrl }?ref=openverse`,
-								fullLicense
-						  )
-						: fullLicense
-			  )
-			: sprintf(
-					// translators: %1s: Link attributes for a given Openverse media work; %2s: Name of the work's creator; %3s: Works's licence e.g: "CC0 1.0".
-					_x( '<a %1$s>Work</a> by %2$s/ %3$s', 'caption', 'kubio' ),
-					getExternalLinkAttributes( foreignLandingUrl ),
-					creatorUrl
-						? getExternalLink( creatorUrl, _creator )
-						: _creator,
-					licenseUrl
-						? getExternalLink(
-								`${ licenseUrl }?ref=openverse`,
-								fullLicense
-						  )
-						: fullLicense
-			  );
-	} else {
-		_caption = title
-			? sprintf(
-					// translators: %1s: Title of a media work from Openverse; %2s: Work's licence e.g: "CC0 1.0".
-					_x( '"%1$s"/ %2$s', 'caption', 'kubio' ),
-					getExternalLink(
-						foreignLandingUrl,
-						decodeEntities( title )
-					),
-					licenseUrl
-						? getExternalLink(
-								`${ licenseUrl }?ref=openverse`,
-								fullLicense
-						  )
-						: fullLicense
-			  )
-			: sprintf(
-					// translators: %1s: Link attributes for a given Openverse media work; %2s: Works's licence e.g: "CC0 1.0".
-					_x( '<a %1$s>Work</a>/ %3$s', 'caption', 'kubio' ),
-					getExternalLinkAttributes( foreignLandingUrl ),
-					licenseUrl
-						? getExternalLink(
-								`${ licenseUrl }?ref=openverse`,
-								fullLicense
-						  )
-						: fullLicense
-			  );
-	}
-	return _caption.replace( /\s{2}/g, ' ' );
-};
 
 const coreMediaFetch = async ( query = {} ) => {
 	const mediaItems = await resolveSelect( coreStore ).getMediaItems( {
@@ -172,55 +68,6 @@ const inserterMediaCategories = [
 		async fetch( query = {} ) {
 			return coreMediaFetch( { ...query, media_type: 'audio' } );
 		},
-	},
-	{
-		name: 'openverse',
-		labels: {
-			name: __( 'Openverse', 'kubio' ),
-			search_items: __( 'Search Openverse', 'kubio' ),
-		},
-		mediaType: 'image',
-		async fetch( query = {} ) {
-			const defaultArgs = {
-				mature: false,
-				excluded_source: 'flickr,inaturalist,wikimedia',
-				license: 'pdm,cc0',
-			};
-			const finalQuery = { ...query, ...defaultArgs };
-			const mapFromInserterMediaRequest = {
-				per_page: 'page_size',
-				search: 'q',
-			};
-			const url = new URL(
-				'https://api.openverse.engineering/v1/images/'
-			);
-			Object.entries( finalQuery ).forEach( ( [ key, value ] ) => {
-				const queryKey = mapFromInserterMediaRequest[ key ] || key;
-				url.searchParams.set( queryKey, value );
-			} );
-			const response = await window.fetch( url, {
-				headers: {
-					'User-Agent': 'WordPress/inserter-media-fetch',
-				},
-			} );
-			const jsonResponse = await response.json();
-			const results = jsonResponse.results;
-			return results.map( ( result ) => ( {
-				...result,
-				// This is a temp solution for better titles, until Openverse API
-				// completes the cleaning up of some titles of their upstream data.
-				title: result.title?.toLowerCase().startsWith( 'file:' )
-					? result.title.slice( 5 )
-					: result.title,
-				sourceId: result.id,
-				id: undefined,
-				caption: getOpenverseCaption( result ),
-				previewUrl: result.thumbnail,
-			} ) );
-		},
-		getReportUrl: ( { sourceId } ) =>
-			`https://wordpress.org/openverse/image/${ sourceId }/report/`,
-		isExternalResource: true,
 	},
 ];
 

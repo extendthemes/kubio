@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Template types.
  *
@@ -12,10 +17,6 @@
  * @return array The default template types.
  */
 function kubio_get_default_template_types() {
-
-	if ( function_exists( 'gutenberg_get_default_template_types' ) ) {
-		return gutenberg_get_default_template_types();
-	}
 
 	if ( function_exists( 'get_default_template_types' ) ) {
 		return get_default_template_types();
@@ -35,6 +36,7 @@ function kubio_get_default_template_types() {
 			'description' => __( 'Template used to render the front page of the site, whether it displays blog posts or a static page. The front page template takes precedence over the "Home" template.', 'kubio' ),
 		),
 		'singular'       => array(
+			// translators: the name of the template used for any single post or page ( singular view ), not grammatical number
 			'title'       => _x( 'Singular', 'Template name', 'kubio' ),
 			'description' => __( 'Template used for displaying single views of the content. This template is a fallback for the Single, Post, and Page templates, which take precedence when they exist.', 'kubio' ),
 		),
@@ -67,6 +69,7 @@ function kubio_get_default_template_types() {
 			'description' => __( 'Archive template used to display a list of posts from a specific date.', 'kubio' ),
 		),
 		'tag'            => array(
+			// translators: the name of the template for tag archives ( posts with a given post tag ), not an HTML tag
 			'title'       => _x( 'Tag', 'Template name', 'kubio' ),
 			'description' => __( 'Archive template used to display a list of posts with a given tag.', 'kubio' ),
 		),
@@ -95,6 +98,7 @@ function kubio_get_default_template_types() {
 	 *
 	 * @since 5.x.x
 	 */
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter
 	return apply_filters( 'default_template_types', $default_template_types );
 }
 
@@ -112,10 +116,6 @@ function kubio_get_default_template_types() {
  * @return array The default template types as an indexed array.
  */
 function kubio_get_indexed_default_template_types() {
-
-	if ( function_exists( 'gutenberg_get_indexed_default_template_types()' ) ) {
-		return gutenberg_get_indexed_default_template_types();
-	}
 
 	$indexed_template_types = array();
 	$default_template_types = kubio_get_default_template_types();
@@ -136,7 +136,7 @@ function kubio_get_indexed_default_template_types() {
 function kubio_get_template_type_slugs() {
 
 	if ( function_exists( 'get_default_block_template_types' ) ) {
-		return array_keys( get_default_block_template_types());
+		return array_keys( get_default_block_template_types() );
 	}
 
 	return array_keys( kubio_get_default_template_types() );

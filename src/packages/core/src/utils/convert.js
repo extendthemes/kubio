@@ -4,7 +4,9 @@ import { Utils } from '@kubio/style-manager';
 const { toValueUnitString } = Utils;
 
 const stringToUnitValue = ( value ) => {
-	if ( _.isEmpty( value ) ) return {};
+	if ( _.isEmpty( value ) ) {
+		return {};
+	}
 	const match = ( value + '' ).match( /(^-?[0-9.]*)([a-z|%]*)/ );
 	const floatValue = parseFloat( match[ 1 ] );
 	return {

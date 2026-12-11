@@ -1,7 +1,7 @@
 @include c(link) {
 	@include e(outer) {
 		display: inline-flex;
-		// vertical-align: middle;
+		vertical-align: top;
 	}
 
 	@include e(link) {
@@ -26,4 +26,12 @@
 	}
 
 	@include e(text) {}
+}
+
+// a button or link that is only its icon ( no words, link/component.js and link/index.php ): the icon's margins are
+// for the space next to the words, and pushed the icon off the middle ( the user, 2026-12-03 ). !important beats the
+// generated `#kubio a.style-…-link .style-…-icon` margins
+.kubio-icon-only [class*='__icon'] {
+	margin-left: 0 !important;
+	margin-right: 0 !important;
 }

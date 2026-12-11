@@ -1,26 +1,19 @@
-import { ResetIcon } from '@kubio/icons';
 import { InputControl } from '@kubio/controls';
 import {
 	BaseControl,
 	Button,
 	Flex,
-	FlexBlock,
-	FlexItem,
-	FormToggle,
 	Modal,
 	Notice,
-	withFilters,
 } from '@wordpress/components';
 import {
 	forwardRef,
-	useCallback,
 	useImperativeHandle,
 	useRef,
 	useState,
 } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import classNames from 'classnames';
-import { isFunction, noop } from 'lodash';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import {
 	addImageSizeDataToPexelsUrl,
@@ -41,13 +34,13 @@ const PexelsGalleryPicker = ( { urls, onSelect } ) => {
 	const itemRefs = useRef( [] );
 	const [ localUrlsInputValues, setLocalsUrlInputValues ] = useState( urls );
 	const [ isBusy, setIsBusy ] = useState( false );
-	const onGetValidationErrorMessage = async ( urls ) => {
-		let validationError = false;
+	const onGetValidationErrorMessage = async ( urlsToValidate ) => {
+		let errorMessage = false;
 
-		for ( const url of urls ) {
+		for ( const url of urlsToValidate ) {
 			const isValid = getIsValidUrlForGeneratedSitesEditor( url );
 			if ( ! isValid ) {
-				validationError =
+				errorMessage =
 					'Image url is invalid, only image from pexels are allowed';
 			}
 
@@ -58,7 +51,7 @@ const PexelsGalleryPicker = ( { urls, onSelect } ) => {
 			}
 		}
 
-		return validationError;
+		return errorMessage;
 	};
 
 	const onUpdatePexelsUrl = async () => {
@@ -207,7 +200,11 @@ const IndividualInputControl = forwardRef( ( { url, index }, ref ) => {
 	return (
 		<BaseControl key={ index } ref={ ref }>
 			<InputControl
-				label={ __( `Pexels URL #${ index + 1 }`, 'kubio' ) }
+				label={ sprintf(
+					// translators: %d: the image number in the gallery
+					__( 'Pexels URL #%d', 'kubio' ),
+					index + 1
+				) }
 				value={ localInput }
 				onChange={ ( newValue ) => setLocalInput( newValue ) }
 			/>

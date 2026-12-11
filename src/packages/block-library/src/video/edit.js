@@ -1,11 +1,12 @@
+import { Video } from './component';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
-import { withPropsChecker } from '@kubio/core';
-import { Video } from './component';
+import { Toolbar } from './toolbar';
 
 function VideoEdit( props ) {
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style />
 			<Video { ...props } />
@@ -13,4 +14,4 @@ function VideoEdit( props ) {
 	);
 }
 
-export default withPropsChecker( VideoEdit );
+export default VideoEdit;

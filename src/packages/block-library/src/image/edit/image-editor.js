@@ -9,7 +9,6 @@ import classnames from 'classnames';
  * WordPress dependencies
  */
 
-import { BlockControls } from '@wordpress/block-editor';
 import { useState, useCallback } from '@wordpress/element';
 import {
 	search,
@@ -18,7 +17,7 @@ import {
 	aspectRatio as aspectRatioIcon,
 } from '@wordpress/icons';
 import {
-	ToolbarGroup,
+	Fill,
 	ToolbarButton,
 	ToolbarItem,
 	Spinner,
@@ -29,9 +28,9 @@ import {
 	Dropdown,
 } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
-import { useImageSize } from '@kubio/core';
+
 import _ from 'lodash';
 
 const MIN_ZOOM = 100;
@@ -168,6 +167,7 @@ export default function ImageEditor( {
 	clientWidth,
 	setIsEditingImage,
 	currentSlug,
+	cropControlsSlot,
 	ownerDocument = document,
 } ) {
 	const { createErrorNotice } = useDispatch( 'core/notices' );
@@ -192,12 +192,11 @@ export default function ImageEditor( {
 		( response ) => {
 			let newUrl = response.source_url;
 			if ( currentSlug ) {
-				newUrl = _.get( response, [
-					'media_details',
-					'sizes',
-					currentSlug,
-					'source_url',
-				] );
+				newUrl = _.get(
+					response,
+					[ 'media_details', 'sizes', currentSlug, 'source_url' ],
+					response.source_url
+				);
 			}
 			setAttributes( {
 				id: response.id,
@@ -224,16 +223,20 @@ export default function ImageEditor( {
 		}
 
 		attrs.src = url;
-		apiFetch( {
-			path: `/wp/v2/media/${ id }/edit`,
-			method: 'POST',
-			data: attrs,
-		} )
+		// The id comes from the saved block: only a numeric media id may go in the REST path ( WP 7.1.5 security fix, like core-data's isSafeEntityKey ).
+		const request = /^\d+$/.test( String( id ) )
+			? apiFetch( {
+					path: `/wp/v2/media/${ id }/edit`,
+					method: 'POST',
+					data: attrs,
+			  } )
+			: Promise.reject( new Error( __( 'Invalid media id.', 'kubio' ) ) );
+		request
 			.then( applySucess )
 			.catch( ( error ) => {
 				createErrorNotice(
 					sprintf(
-						/* translators: 1. Error message */
+						/* translators: %s: error message */
 						__( 'Could not edit image. %s', 'kubio' ),
 						error.message
 					),
@@ -337,59 +340,53 @@ export default function ImageEditor( {
 				/>
 				{ inProgress && <Spinner /> }
 			</div>
-			<BlockControls>
-				<ToolbarGroup>
-					<Dropdown
-						contentClassName="wp-block-image__zoom"
-						popoverProps={ POPOVER_PROPS }
-						renderToggle={ ( { isOpen, onToggle } ) => (
-							<ToolbarButton
-								icon={ search }
-								label={ __( 'Zoom', 'kubio' ) }
-								onClick={ onToggle }
-								aria-expanded={ isOpen }
-								disabled={ inProgress }
-							/>
-						) }
-						renderContent={ () => (
-							<RangeControl
-								min={ MIN_ZOOM }
-								max={ MAX_ZOOM }
-								label={ __( 'Zoom', 'kubio' ) }
-								value={ Math.round( zoom ) }
-								onChange={ setZoom }
-							/>
-						) }
-					/>
-					<ToolbarItem>
-						{ ( toggleProps ) => (
-							<AspectMenu
-								toggleProps={ toggleProps }
-								isDisabled={ inProgress }
-								onClick={ setAspect }
-								value={ aspect }
-								defaultValue={ naturalWidth / naturalHeight }
-							/>
-						) }
-					</ToolbarItem>
-				</ToolbarGroup>
-				<ToolbarGroup>
-					<ToolbarButton
-						icon={ rotateRightIcon }
-						label={ __( 'Rotate', 'kubio' ) }
-						onClick={ rotate }
-						disabled={ inProgress }
-					/>
-				</ToolbarGroup>
-				<ToolbarGroup>
-					<ToolbarButton onClick={ apply } disabled={ inProgress }>
-						{ __( 'Apply', 'kubio' ) }
-					</ToolbarButton>
-					<ToolbarButton onClick={ () => setIsEditingImage( false ) }>
-						{ __( 'Cancel', 'kubio' ) }
-					</ToolbarButton>
-				</ToolbarGroup>
-			</BlockControls>
+			<Fill name={ cropControlsSlot }>
+				<Dropdown
+					contentClassName="wp-block-image__zoom"
+					popoverProps={ POPOVER_PROPS }
+					renderToggle={ ( { isOpen, onToggle } ) => (
+						<ToolbarButton
+							icon={ search }
+							label={ __( 'Zoom', 'kubio' ) }
+							onClick={ onToggle }
+							aria-expanded={ isOpen }
+							disabled={ inProgress }
+						/>
+					) }
+					renderContent={ () => (
+						<RangeControl
+							min={ MIN_ZOOM }
+							max={ MAX_ZOOM }
+							label={ __( 'Zoom', 'kubio' ) }
+							value={ Math.round( zoom ) }
+							onChange={ setZoom }
+						/>
+					) }
+				/>
+				<ToolbarItem>
+					{ ( toggleProps ) => (
+						<AspectMenu
+							toggleProps={ toggleProps }
+							isDisabled={ inProgress }
+							onClick={ setAspect }
+							value={ aspect }
+							defaultValue={ naturalWidth / naturalHeight }
+						/>
+					) }
+				</ToolbarItem>
+				<ToolbarButton
+					icon={ rotateRightIcon }
+					label={ __( 'Rotate', 'kubio' ) }
+					onClick={ rotate }
+					disabled={ inProgress }
+				/>
+				<ToolbarButton onClick={ apply } disabled={ inProgress }>
+					{ __( 'Apply', 'kubio' ) }
+				</ToolbarButton>
+				<ToolbarButton onClick={ () => setIsEditingImage( false ) }>
+					{ __( 'Cancel', 'kubio' ) }
+				</ToolbarButton>
+			</Fill>
 		</>
 	);
 }

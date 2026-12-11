@@ -4,6 +4,10 @@ namespace Kubio\CLI;
 
 use WP_CLI;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class CLI {
 
 	public static function load() {

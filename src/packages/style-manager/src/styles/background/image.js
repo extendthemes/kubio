@@ -1,9 +1,10 @@
-import { defaultAssetURL } from '@kubio/utils';
 import _ from 'lodash';
 
 import { LodashBasic } from '../../core/lodash-basic';
 import { types } from '../../types';
 import { isNotEmptyButCanBeZero, toValueUnitString } from '../../utils';
+// the local copy, not `@kubio/utils`: style-manager runs in the styles worker too ( see utils/assets.js )
+import { defaultAssetURL } from '../../utils/assets';
 
 const defaultValue = _.merge( [], types.props.background.image.default, [
 	{
@@ -39,10 +40,7 @@ class BackgroundImage {
 			this.value.source
 		);
 		computedStyle.backgroundAttachment = this.value.attachment;
-
-		if ( this.value.source.type === 'gradient' ) {
-			return computedStyle;
-		}
+		// a gradient takes size, position and repeat like a picture (a tiled or placed pattern)
 
 		if ( isNotEmptyButCanBeZero( this.value.size ) ) {
 			if ( this.value.size === 'custom' ) {
@@ -56,8 +54,11 @@ class BackgroundImage {
 		}
 
 		let position = this.value.position;
-		if ( ! LodashBasic.isString( position ) ) {
-			position = `${ this.value.position.x }% ${ this.value.position.y }%`;
+		// a side's unit next to it ( xUnit / yUnit ), % when there is none; twin of BackgroundImagePosition ( PHP )
+		if ( position && ! LodashBasic.isString( position ) ) {
+			position = `${ position.x }${ position.xUnit || '%' } ${
+				position.y
+			}${ position.yUnit || '%' }`;
 		}
 		computedStyle.backgroundPosition = position;
 		computedStyle.backgroundRepeat = this.value.repeat;

@@ -1,4 +1,4 @@
-import { forwardRef, memo, useMemo } from '@wordpress/element';
+import { forwardRef, memo } from '@wordpress/element';
 import classnames from 'classnames';
 import { FavoriteComponent } from '../favorite-component';
 import { ImgWithLoading } from '../img-with-loading';
@@ -27,15 +27,13 @@ const ScreenshotPreview = memo(
 				relatedFavoriteId,
 				children,
 				addImageType,
+				tag,
 				...props
 			},
 			ref
 		) => {
 			const url = showFull ? screenshotFull : screenshot;
 			uniqueId = uniqueId ? uniqueId : url;
-			const refreshImgKey = useMemo( () => {
-				return Math.random();
-			}, [ uniqueId ] );
 
 			let isFreeBuild = true;
 
@@ -51,7 +49,7 @@ const ScreenshotPreview = memo(
 
 			return (
 				<div
-					key={ refreshImgKey }
+					key={ uniqueId }
 					className="kubio-predefined-layouts__screenshot-preview__outer"
 					{ ...outerProps }
 					{ ...props }
@@ -73,6 +71,18 @@ const ScreenshotPreview = memo(
 								'kubio-predefined-layouts__screenshot-preview kubio-pro-item--small'
 							}
 							onClick={ onClick }
+							onKeyDown={ ( event ) => {
+								if (
+									onClick &&
+									( event.key === 'Enter' ||
+										event.key === ' ' )
+								) {
+									event.preventDefault();
+									onClick( event );
+								}
+							} }
+							role={ onClick ? 'button' : undefined }
+							tabIndex={ onClick ? 0 : undefined }
 						>
 							<ImgWithLoading
 								src={ url }

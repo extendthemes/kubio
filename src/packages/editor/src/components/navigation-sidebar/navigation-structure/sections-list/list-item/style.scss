@@ -1,0 +1,225 @@
+.kubio-page-section-item {
+	position: relative;
+	// width: calc(100% - 24px);
+	width: 100%;
+	display: block;
+
+	&[data-is-prev] {
+		display: none;
+	}
+
+
+	* {
+		user-select: none;
+	}
+
+	img.kubio-block-preview {
+		max-width: 100%;
+	}
+
+	.kubio-page-section-item__controls-container {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		width: 100%;
+		height: 100%;
+		min-height: max-content;
+		justify-content: center;
+	}
+
+	.kubio-page-section-item__controls {
+		top: 50%;
+		background: #353537;
+		position: absolute;
+		width: 80%;
+		z-index: 10;
+		box-shadow: 0px 0px 0px 1px rgba(255, 255, 255, 0.3);
+		color: #fff;
+		border-radius: 80px;
+		padding: 0px 8px;
+		transition: opacity 0.3s linear;
+		opacity: 0;
+		left: 50%;
+		transform: translate(-100vw, -100vw);
+		min-height: 36px;
+		display: flex;
+		align-items: center;
+	}
+
+	&:hover,
+	&.is-focused,
+	&.is-hovered {
+
+		.kubio-handled-preview {
+			border-color: var(--wp-admin-theme-color);
+		}
+
+		.kubio-page-section-item__controls {
+			opacity: 1;
+			transform: translate(-50%, -50%);
+		}
+	}
+
+	.kubio-handled-preview {
+
+		transition: min-height .2s ease-in-out;
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		border-radius: 2px;
+		border: 1px solid #cccccc;
+
+		// a skeleton of a section while the preview renders: a dot and a line on top, a block below
+		.kubio-handled-preview-placeholder {
+			flex-grow: 1;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			min-height: 100%;
+			padding: 12px;
+			background: #fff;
+			border-radius: inherit;
+			animation-fill-mode: backwards;
+		}
+
+		.kubio-handled-preview-skeleton__head {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.kubio-handled-preview-skeleton__dot,
+		.kubio-handled-preview-skeleton__line,
+		.kubio-handled-preview-skeleton__body {
+			display: block;
+			background: linear-gradient(90deg, #ececf0 25%, #f6f6f8 50%, #ececf0 75%);
+			background-size: 200% 100%;
+			animation: kubio-handled-preview-placeholder-animation 1.5s infinite linear;
+			animation-delay: inherit;
+		}
+
+		.kubio-handled-preview-skeleton__dot {
+			flex: 0 0 auto;
+			width: 20px;
+			height: 20px;
+			border-radius: 50%;
+		}
+
+		.kubio-handled-preview-skeleton__line {
+			width: 40%;
+			height: 12px;
+			border-radius: 6px;
+		}
+
+		.kubio-handled-preview-skeleton__body {
+			flex-grow: 1;
+			min-height: 64px;
+			border-radius: 6px;
+		}
+
+		.block-editor-block-preview__container {
+			+.kubio-handled-preview-placeholder {
+				display: none;
+			}
+		}
+
+		.kubio-handled-preview-inner {
+			position: relative;
+		}
+
+		&.kubio-handled-preview--loading {
+			.kubio-handled-preview-inner {
+				position: absolute;
+				width: 100%;
+				opacity: 0;
+			}
+		}
+	}
+
+	svg {
+		width: 20px;
+		height: 20px;
+	}
+
+	.draggable-item {
+		cursor: grab;
+		fill: #fff;
+	}
+
+	.kubio-page-section-item__controls button {
+		color: rgba(255, 255, 255, 0.9) !important;
+		min-width: unset;
+		padding: 0;
+		min-height: unset;
+		background: transparent;
+
+		&:active,
+		&:hover,
+		&:focus,
+		&.is-pressed {
+			color: rgba(255, 255, 255, 1) !important;
+			background: transparent !important;
+			outline: none !important;
+			box-shadow: none !important;
+		}
+
+		&.components-button.is-destructive {
+			color: #e73232 !important;
+			background: transparent !important;
+
+			&:active,
+			&:focus,
+			&:hover,
+			&.is-pressed {
+				color: #ec5f5f !important;
+				background: transparent !important;
+			}
+		}
+
+		&.icon-menu {
+
+			&:active,
+			&:hover,
+			&:focus {
+				color: rgba(255, 255, 255, 1) !important;
+			}
+
+			&.is-pressed,
+			&.is-active {
+				color: #32e759 !important;
+			}
+		}
+	}
+
+
+
+
+
+	.draggable-item {
+		margin-right: 0;
+		--size: 16px;
+		padding-right: calc(var(--size) / 2);
+		height: var(--size);
+		width: calc(var(--size) * 1.5);
+	}
+
+	&__section-name {
+		max-width: 100%;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		font-size: 12px;
+		text-transform: none;
+	}
+
+
+	.kubio-page-section-item__section-switcher {
+		position: relative;
+	}
+
+	.kubio-page-section-item__section-name:not(.with-handle) {
+		padding-left: 10px;
+	}
+}

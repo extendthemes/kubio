@@ -11,7 +11,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { refreshBlockStyleRefs } from '@kubio/utils';
 import { get, set } from 'lodash';
 import './filters';
-import './right-click-menu-items';
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Section', 'kubio' ),
@@ -23,7 +22,7 @@ const settings = extendBlockMeta( metadata, {
 		NamesOfBlocks.FOOTER,
 	],
 	keywords: [ __( 'Section', 'kubio' ) ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

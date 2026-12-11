@@ -2,111 +2,90 @@ import { initializeGutentagPatterns } from '@kubio/block-patterns';
 /**
  * WordPress dependencies
  */
-import { STORE_KEY } from '@kubio/constants';
-import { markLastChangeAsPersistent, useActiveMedia } from '@kubio/core';
-import { useUIVersion } from '@kubio/core-hooks';
-import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { AIDataProvider } from '@kubio/ai';
+import { STORE_KEY } from '@kubio/constants';
+import { markLastChangeAsPersistent } from '@kubio/core';
+import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { KubioGlobalDataContextProvider } from '@kubio/global-data';
-import { GlobalStylesProvider } from '@kubio/wp-global-styles';
 import {
 	BlockBreadcrumb,
 	BlockContextProvider,
 	ToolsPanelContext,
 } from '@wordpress/block-editor';
 import { Popover, SlotFillProvider } from '@wordpress/components';
-import { compose, createHigherOrderComponent, pure } from '@wordpress/compose';
+import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { EntityProvider } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { WpmlTranslateModal } from '../multilanguage';
 import { FrontPageRevertNotice } from '../front-page-revert-popup';
+import { WpmlTranslateModal } from '../multilanguage';
 
 import {
 	EditorNotices,
 	store as editorStore,
 	UnsavedChangesWarning,
 } from '@wordpress/editor';
+import { InlineNotices as NoticesInlineNotices } from '@wordpress/notices';
 import {
 	createPortal,
-	useCallback,
+	memo,
 	useEffect,
 	useLayoutEffect,
 	useMemo,
-	useRef,
 	useState,
 } from '@wordpress/element';
-import { sprintf, __ } from '@wordpress/i18n';
-import {
-	ComplementaryArea,
-	FullscreenMode,
-	InterfaceSkeleton,
-} from '@wordpress/interface';
+import { __, sprintf } from '@wordpress/i18n';
+import { FullscreenMode, InterfaceSkeleton } from '../interface';
 import { ShortcutProvider } from '@wordpress/keyboard-shortcuts';
 import { PluginArea } from '@wordpress/plugins';
 import classNames from 'classnames';
 import _, { isString } from 'lodash';
-import { useBlockSelectionListener } from '../../hooks/editor-hooks';
-import { ClassicThemeBlockEditor, FSEThemeBlockEditor } from '../block-editor';
-import { KubioCustomSection } from '../custom-sections';
-import EntitiesSavedStates from '../entities-saved-states';
-import Header from '../header';
-import KeyboardShortcuts from '../keyboard-shortcuts';
-import { KubioBlogTemplate } from '../kubio-blog-template';
-import NavigationSidebar from '../navigation-sidebar';
-import { EditorSnackbars } from '../notices';
-import { HoveredSectionProvider } from '../providers';
-import { InserterSidebar } from '../secondary-sidebar/inserter-sidebar';
-import ListViewSidebar from '../secondary-sidebar/list-view-sidebar';
 import {
-	SidebarComplementaryAreaFills,
-	UpgradeToProWithArgs,
-} from '../sidebar';
-import URLQueryController from '../url-query-controller';
-import { KubioEditorStateProvider } from './editor-state-provider';
-import { GlobalStylesRenderer } from './global-styles-renderer';
-import { useSidebarTabAutochange } from './use-sidebar-tab-autochange';
-import {
-	AIPageGenerator,
-	ZeroCreditsModal,
-	EmptyPageChecker,
 	AIFromGetStarted,
-	CommercialFlowModal,
+	AIPageGenerator,
 	BlackWizardOnboarding,
 	BlackWizardSkeleton,
 	EditorAiPostGenerateInterface,
+	EmptyPageChecker,
 	StartWithAIFrontPage,
+	ZeroCreditsModal,
 } from '../ai';
-import { AI_IN_PRO } from '@kubio/utils';
-import InitialSectionAction from './initial-section-action';
+import { ClassicThemeBlockEditor, FSEThemeBlockEditor } from '../block-editor';
+import { useResponsiveEditingSync } from '../block-editor/use-responsive-editing-sync';
+import { KubioCustomSection } from '../custom-sections';
 import { GuestAiGeneratedSitesEditor } from '../guest-ai-generated-sites-editor';
+import KeyboardShortcuts from '../keyboard-shortcuts';
+import { KubioBlogTemplate } from '../kubio-blog-template';
+import NavigationSidebar, {
+	NavigationPanelFrame,
+	NavigationPanelSlot,
+} from '../navigation-sidebar';
+import { EditorSnackbars } from '../notices';
+import { HoveredSectionProvider } from '../providers';
+import URLQueryController from '../url-query-controller';
+import { KubioEditorStateProvider } from './editor-state-provider';
+import InitialSectionAction from './initial-section-action';
+
+// wp.notices.InlineNotices replaces wp.editor.EditorNotices ( deprecated since WP 7.0 )
+const InlineNotices = NoticesInlineNotices || EditorNotices;
 
 const interfaceLabels = {
 	secondarySidebar: __( 'Block Library', 'kubio' ),
 	drawer: __( 'Navigation Sidebar', 'kubio' ),
 };
 
-const labelLikeSelectors = [
-	'label',
-	'[class*="-label"]',
-	'.components-base-control__label',
-	'.component-box-control__label',
-].join( ',' );
-
+let updatedFullWidthTemplateByPostId = {};
 const WithEditorCurrentEntity = createHigherOrderComponent(
 	( WrappedComponent ) => {
 		return ( { initialSettings } ) => {
 			const {
 				isFullscreenActive,
-				sidebarIsOpened,
 				settings,
 				templateId,
 				templateType,
 				page,
-				isNavigationOpen,
-				isInserterOpen,
 				isListViewOpen,
 				isFSETemplate,
-				currentSidebar,
+				showBlockInspector,
 			} = useSelect( ( select ) => {
 				const {
 					isFeatureActive,
@@ -114,9 +93,8 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 					getEditedPostType,
 					getEditedPostId,
 					getPage,
-					isNavigationOpened,
 					isListViewOpened,
-					getEditorOpenedSidebar,
+					getKubioNavigationActiveButton,
 				} = select( STORE_KEY );
 
 				const postType = getEditedPostType();
@@ -125,29 +103,34 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 				// The currently selected entity to display. Typically template or template part.
 				return {
 					isFullscreenActive: isFeatureActive( 'fullscreenMode' ),
-					sidebarIsOpened:
-						select( STORE_KEY ).isEditorSidebarOpened(),
 					settings: getSettings(),
 					templateType: postType,
 					page: getPage(),
 					templateId: postId,
-					isNavigationOpen: isNavigationOpened(),
-					isInserterOpen: select( STORE_KEY ).getOpenedInserter(),
 					isFSETemplate: !! postId && !! postType,
 					isListViewOpen: isListViewOpened(),
-					currentSidebar: getEditorOpenedSidebar(),
+					showBlockInspector:
+						getKubioNavigationActiveButton() === 'block-inspector',
 				};
 			}, [] );
 
-			const { postId, post, currentTemplateId, isKubioTheme } = useSelect(
+			const {
+				postId,
+				post,
+				currentTemplateId,
+				isKubioTheme,
+				pageTemplates,
+			} = useSelect(
 				( select ) => {
 					const postId_ = _.get( page, [ 'context', 'postId' ] );
 					const postType = _.get( page, [ 'context', 'postType' ] );
 					const { getEntityRecords, getEntityRecord } =
 						select( 'core' );
 
-					const { getTemplateId = _.noop } =
-						select( 'kubio/edit-site' );
+					const {
+						getTemplateId = _.noop,
+						getAvailablePageTemplates,
+					} = select( 'kubio/edit-site' );
 
 					if ( ! postId_ || ! postType ) {
 						return {
@@ -155,6 +138,7 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 							currentTemplateId: null,
 							isKubioTheme: null,
 							post: {},
+							pageTemplates: [],
 						};
 					}
 
@@ -183,26 +167,22 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 					const { getEditorSettings } = select( editorStore );
 					const isKubioTheme_ =
 						getEditorSettings().supportsTemplateMode;
+
 					return {
 						postId: postId_,
 						currentTemplateId: currentTemplateId_,
 						isKubioTheme: isKubioTheme_,
-						post: postObject,
+						pageTemplates: getAvailablePageTemplates?.(),
+						post: postObject || null,
 					};
 				},
-				[ page?.context?.postId, page?.context?.postType ]
+				[ page ]
 			);
 
-			const { openSidebar } = useDispatch( STORE_KEY );
 			const { createInfoNotice } = useDispatch( 'core/notices' );
 
-			useEffect( () => {
-				openSidebar( 'document' );
-				// eslint-disable-next-line react-hooks/exhaustive-deps
-			}, [] );
-
 			const { editEntityRecord } = useDispatch( 'core' );
-			const { updateEditorSettings, setupEditorState } =
+			const { updateEditorSettings, setEditedPost } =
 				useDispatch( 'core/editor' );
 
 			// Keep the defaultTemplateTypes in the core/editor settings too,
@@ -226,14 +206,20 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 				const id = _.get( page, [ 'context', 'postId' ] );
 				const type = _.get( page, [ 'context', 'postType' ] );
 				if ( id && type ) {
-					setupEditorState( {
-						id,
-						type,
-					} );
+					setEditedPost( type, id );
 				}
 				// eslint-disable-next-line react-hooks/exhaustive-deps
 			}, [ page?.context?.postId, page?.context?.postType ] );
-
+			useLayoutEffect( () => {
+				if ( ! postId ) {
+					return;
+				}
+				//when changing page reset the check
+				updatedFullWidthTemplateByPostId = {};
+			}, [ postId ] );
+			const fullWidthTemplateSlug = pageTemplates?.find?.( ( item ) =>
+				item.value?.includes?.( 'full-width' )
+			)?.value;
 			//full width template is set from php. This logic is used to make an edit to the template so it updates
 			//on save
 			useLayoutEffect( () => {
@@ -245,12 +231,11 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 					isString( currentTemplateId )
 				) {
 					//for third party themes the full width template is called kubio-full-width
-					const fullWidthTemplateSlug = isKubioTheme
-						? 'full-width'
-						: 'kubio-full-width';
-					const templateIsFullWidth = currentTemplateId.includes(
-						fullWidthTemplateSlug
-					);
+					const currentTemplateSlug =
+						currentTemplateId?.split?.( '//' )?.[ 1 ];
+					const templateIsFullWidth =
+						currentTemplateSlug &&
+						currentTemplateSlug === fullWidthTemplateSlug;
 					const postContent = _.get( post, [ 'content', 'raw' ] );
 					const postSavedTemplate = _.get( post, 'template' );
 					const postId_ = _.get( post, 'id' );
@@ -258,8 +243,10 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 					if (
 						! postContent &&
 						templateIsFullWidth &&
-						postSavedTemplate === ''
+						postSavedTemplate === '' &&
+						! updatedFullWidthTemplateByPostId[ postId_ ]
 					) {
+						updatedFullWidthTemplateByPostId[ postId_ ] = true;
 						markLastChangeAsPersistent();
 						editEntityRecord( 'postType', postType, postId_, {
 							template: fullWidthTemplateSlug,
@@ -282,6 +269,7 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 				isKubioTheme,
 				post,
 				postId,
+				fullWidthTemplateSlug,
 			] );
 
 			const props = {
@@ -289,19 +277,16 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 					initialSettings.startGeneratingAIFrontPage,
 				isListViewOpen,
 				isFullscreenActive,
-				sidebarIsOpened,
 				templateId,
 				templateType,
 				page,
-				isNavigationOpen,
-				isInserterOpen,
 				isFSETemplate,
-				currentSidebar,
 				startWithAIFrontPage: settings.startWithAIFrontPage || false,
 				__experimentalGlobalStylesBaseStyles:
 					settings.__experimentalGlobalStylesBaseStyles,
 				__experimentalGlobalStylesUserEntityId:
 					settings.__experimentalGlobalStylesUserEntityId,
+				showBlockInspector,
 			};
 
 			return (
@@ -316,92 +301,34 @@ const WithEditorCurrentEntity = createHigherOrderComponent(
 );
 
 function Editor( props ) {
+	useResponsiveEditingSync();
 	const {
 		__experimentalGlobalStylesUserEntityId,
-		sidebarIsOpened,
 		templateId,
 		templateType,
 		page,
-		isNavigationOpen,
-		isInserterOpen,
-		isListViewOpen,
 		isFSETemplate,
 		startWithAIFrontPage,
-		currentSidebar,
 		startGeneratingAIFrontPage,
 	} = props;
 
-	const { setPage } = useDispatch( 'core/editor' );
-
-	const activeMedia = useActiveMedia();
-	const [ isEntitiesSavedStatesOpen, setIsEntitiesSavedStatesOpen ] =
-		useState( false );
-	const openEntitiesSavedStates = useCallback(
-		() => setIsEntitiesSavedStatesOpen( true ),
-		[]
-	);
-	const closeEntitiesSavedStates = useCallback( () => {
-		setIsEntitiesSavedStatesOpen( false );
-	}, [] );
-
-	useBlockSelectionListener();
-	useSidebarTabAutochange();
 	const isReady = useGetGlobalSessionProp( 'ready', false );
 
 	const blockContext = useMemo( () => {
 		return {
 			...page?.context,
-			queryContext: [
-				page?.context?.queryContext || { page: 1 },
-				( newQueryContext ) =>
-					setPage( {
-						...page,
-						context: {
-							...page?.context,
-							queryContext: {
-								...page?.context?.queryContext,
-								...newQueryContext,
-							},
-						},
-					} ),
-			],
 		};
-	}, [ page, setPage ] );
-
-	useEffect( () => {
-		if ( isNavigationOpen ) {
-			document.body.classList.add( 'is-navigation-sidebar-open' );
-		} else {
-			document.body.classList.remove( 'is-navigation-sidebar-open' );
-		}
-	}, [ isNavigationOpen ] );
+	}, [ page ] );
 
 	useEffect( () => initializeGutentagPatterns(), [] );
 
-	const { uiVersion: KUBIO_UI_VERSION } = useUIVersion();
-
-	const mainSidebarClassName = classNames( 'kubio-sidebar', {
-		'kubio-sidebar-hidden':
-			( ! sidebarIsOpened || isInserterOpen || isListViewOpen ) &&
-			KUBIO_UI_VERSION === 1,
-	} );
-
-	const secondarySidebarClosed = ! ( isInserterOpen || isListViewOpen );
-
-	const secondarySidebarClassName = classNames( 'kubio-secondary-sidebar', {
-		'kubio-secondary-sidebar--closed': secondarySidebarClosed,
-		'kubio-secondary-sidebar--opened': ! secondarySidebarClosed,
-		'kubio-secondary-sidebar-hidden':
-			! ( isInserterOpen || isListViewOpen ) && KUBIO_UI_VERSION === 1,
-	} );
-
 	const { createErrorNotice } = useDispatch( 'core/notices' );
-	const [ classicThemeIframeRefreshKey, setClassicThemeIframeRefreshKey ] =
-		useState( 1 );
+	const [ , setClassicThemeIframeRefreshKey ] = useState( 1 );
 
 	//use this hack to reload the iframe to have fewer side effects even if it's uglier
 	//is usefull for siteleads integration on non fse themes to refresh the iframe when changes to the widget is made
 	top.kubioOnReloadClassicThemeIframeContent = () => {
+		// eslint-disable-next-line no-restricted-syntax -- a new state value to force a re-render, not an id
 		setClassicThemeIframeRefreshKey( Math.random() );
 	};
 	function onPluginAreaError( name ) {
@@ -417,113 +344,6 @@ function Editor( props ) {
 		);
 	}
 
-	let sidebar = <></>;
-	let secondarySidebar = <></>;
-
-	const sidebarRef = useCallback( ( sidebarNode ) => {
-		const mutationObserver = new MutationObserver( ( mutations ) => {
-			mutations.forEach( ( mutation ) => {
-				mutation.addedNodes.forEach( ( node ) => {
-					if ( ! node.querySelectorAll ) {
-						return;
-					}
-
-					const nodes = [
-						...( node.querySelectorAll( labelLikeSelectors ) ||
-							[] ),
-					];
-					if ( node.matches( labelLikeSelectors ) ) {
-						nodes.push( node );
-					}
-
-					if ( ! nodes.length ) {
-						return;
-					}
-
-					nodes.forEach( ( label ) => {
-						if ( node.getAttribute( 'label' ) ) {
-							return;
-						}
-
-						const text = label.textContent.trim();
-
-						if ( ! text ) {
-							return;
-						}
-
-						label.setAttribute( 'title', text );
-					} );
-				} );
-			} );
-		} );
-		if ( sidebarNode ) {
-			mutationObserver.observe( sidebarNode, {
-				childList: true,
-				subtree: true,
-			} );
-		}
-
-		return () => {
-			mutationObserver.disconnect();
-		};
-	}, [] );
-
-	if ( isReady ) {
-		switch ( KUBIO_UI_VERSION ) {
-			case 2:
-				secondarySidebar = (
-					<div className={ 'kubio-sidebar-v2-wrapper' }>
-						{ isListViewOpen && (
-							<div className={ 'kubio-sidebar-list-view' }>
-								<ListViewSidebar />
-							</div>
-						) }
-						<div
-							// eslint-disable-next-line no-restricted-syntax
-							id="kubio-main-sidebar"
-							className={ mainSidebarClassName }
-							data-sidebar-name={ currentSidebar }
-							ref={ sidebarRef }
-						>
-							<ComplementaryArea.Slot
-								scope={ `${ STORE_KEY }/sidebars` }
-							/>
-							<UpgradeToProWithArgs />
-						</div>
-
-						<div className={ secondarySidebarClassName }>
-							{ isInserterOpen && <InserterSidebar /> }
-						</div>
-					</div>
-				);
-
-				break;
-			default:
-				sidebar = (
-					<div
-						// eslint-disable-next-line no-restricted-syntax
-						id="kubio-main-sidebar"
-						className={ mainSidebarClassName }
-						data-sidebar-name={ currentSidebar }
-						ref={ sidebarRef }
-					>
-						<ComplementaryArea.Slot
-							scope={ `${ STORE_KEY }/sidebars` }
-						/>
-						<UpgradeToProWithArgs />
-					</div>
-				);
-
-				secondarySidebar = (
-					<div className={ secondarySidebarClassName }>
-						{ isInserterOpen && <InserterSidebar /> }
-						{ isListViewOpen && <ListViewSidebar /> }
-					</div>
-				);
-				break;
-		}
-	}
-
 	const blockContextContent = (
 		<KubioEditorStateProvider
 			blockContext={ blockContext }
@@ -534,83 +354,57 @@ function Editor( props ) {
 			<AIDataProvider>
 				<KubioGlobalDataContextProvider>
 					<HoveredSectionProvider>
-						<GlobalStylesProvider>
-							<ToolsPanelContext>
-								<BlockContextProvider value={ blockContext }>
-									<GlobalStylesRenderer />
-									<KeyboardShortcuts.Register />
-									<SidebarComplementaryAreaFills />
-									<BlackWizardSkeleton>
-										<BlackWizardOnboarding />
-										<EditorAiPostGenerateInterface />
-										<InterfaceSkeleton
-											labels={ interfaceLabels }
-											drawer={ <NavigationSidebar /> }
-											sidebar={ sidebar }
-											secondarySidebar={
-												secondarySidebar
-											}
-											header={
-												<Header
-													openEntitiesSavedStates={
-														openEntitiesSavedStates
+						<ToolsPanelContext>
+							<BlockContextProvider value={ blockContext }>
+								<KeyboardShortcuts.Register />
+								<BlackWizardSkeleton>
+									<BlackWizardOnboarding />
+									<EditorAiPostGenerateInterface />
+									<InterfaceSkeleton
+										labels={ interfaceLabels }
+										drawer={ <NavigationSidebar /> }
+										secondarySidebar={
+											<NavigationPanelFrame>
+												<NavigationPanelSlot />
+											</NavigationPanelFrame>
+										}
+										notices={ <EditorSnackbars /> }
+										content={
+											<>
+												<InlineNotices />
+												{ isFSETemplate && (
+													<FSEThemeBlockEditor />
+												) }
+												{ ! isFSETemplate && (
+													<ClassicThemeBlockEditor />
+												) }
+												<KeyboardShortcuts />
+												<div
+													id={
+														'kubio-toolbar-boundary'
 													}
 												/>
-											}
-											notices={ <EditorSnackbars /> }
-											content={
-												<>
-													<EditorNotices />
-													{ isFSETemplate && (
-														<FSEThemeBlockEditor />
-													) }
-													{ ! isFSETemplate && (
-														<ClassicThemeBlockEditor
-															key={
-																classicThemeIframeRefreshKey
-															}
-														/>
-													) }
-													<KeyboardShortcuts
-														openEntitiesSavedStates={
-															openEntitiesSavedStates
-														}
-													/>
-													<div
-														id={
-															'kubio-toolbar-boundary'
-														}
-													/>
-												</>
-											}
-											actions={
-												<>
-													<EntitiesSavedStates
-														isOpen={
-															isEntitiesSavedStatesOpen
-														}
-														close={
-															closeEntitiesSavedStates
-														}
-													/>
-												</>
-											}
-											footer={ <BlockBreadcrumb /> }
-										/>
-									</BlackWizardSkeleton>
-									{ createPortal(
-										<div className="kubio-popover-slot-container">
-											<Popover.Slot />
-											<Popover.Slot name="kubio-popover-slot" />
-										</div>,
-										document.body
-									) }
-									<PluginArea onError={ onPluginAreaError } />
-									<AIPageGenerator />
-									<InitialSectionAction />
-								</BlockContextProvider>
-							</ToolsPanelContext>
-						</GlobalStylesProvider>
+											</>
+										}
+										footer={
+											<>
+												<BlockBreadcrumb />
+											</>
+										}
+									/>
+								</BlackWizardSkeleton>
+								{ createPortal(
+									<div className="kubio-popover-slot-container">
+										<Popover.Slot />
+										<Popover.Slot name="kubio-popover-slot" />
+									</div>,
+									document.body
+								) }
+								<PluginArea onError={ onPluginAreaError } />
+								<AIPageGenerator />
+								<InitialSectionAction />
+							</BlockContextProvider>
+						</ToolsPanelContext>
 					</HoveredSectionProvider>
 				</KubioGlobalDataContextProvider>
 				<EmptyPageChecker />
@@ -621,12 +415,7 @@ function Editor( props ) {
 	);
 
 	return (
-		<div
-			className={ classNames(
-				'kubio-editor-wrapper',
-				`kubio-editor-wrapper--media-${ activeMedia }`
-			) }
-		>
+		<div className={ classNames( 'kubio-editor-wrapper' ) }>
 			<SlotFillProvider>
 				<FullscreenMode isActive />
 				<UnsavedChangesWarning />
@@ -662,7 +451,6 @@ function Editor( props ) {
 							templateType={ templateType }
 							page={ page }
 						/>
-						{ AI_IN_PRO && <CommercialFlowModal /> }
 						<WpmlTranslateModal />
 						<FrontPageRevertNotice />
 					</>
@@ -674,4 +462,4 @@ function Editor( props ) {
 	);
 }
 
-export default compose( WithEditorCurrentEntity, pure )( Editor );
+export default compose( WithEditorCurrentEntity, memo )( Editor );

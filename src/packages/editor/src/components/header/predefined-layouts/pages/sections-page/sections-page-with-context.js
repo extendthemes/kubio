@@ -8,7 +8,7 @@ import _ from 'lodash';
 import { ALL_TAG } from '@kubio/utils';
 
 const SectionsPageWithContext = memo( ( props ) => {
-	const { initialParams, activePage } = useModalPages();
+	const { initialParams } = useModalPages();
 
 	const defaultActiveTag = _.get(
 		initialParams,

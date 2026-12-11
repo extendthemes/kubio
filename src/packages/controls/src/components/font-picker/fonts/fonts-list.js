@@ -1,12 +1,11 @@
 import { useGlobalDataFonts } from '@kubio/global-data';
 import { useMemo, useRef, useState } from '@wordpress/element';
-import { List } from 'react-virtualized';
+import List from 'react-virtualized/dist/es/List';
 import { loadGoogleFonts } from '@kubio/utils';
-import { BaseControl, Button } from '@wordpress/components';
+import { BaseControl } from '@wordpress/components';
 import filterFonts from './filter-fonts';
 import FontListItem from './font-list-item';
 import { FontSearch } from './font-search';
-import { __ } from '@wordpress/i18n';
 
 const FontsList = ( {
 	value,
@@ -16,20 +15,38 @@ const FontsList = ( {
 } ) => {
 	const [ search, setSearch ] = useState( '' );
 
-	const { getTypeKitUsedFonts, getAvailableGoogleFonts } =
+	const { customFonts, getExtraFonts, getAvailableGoogleFonts } =
 		useGlobalDataFonts();
 
-	const typeKitFonts = getTypeKitUsedFonts();
+	const extraFonts = getExtraFonts();
 
 	const { getGoogleFonts, addGoogleFont } = useGlobalDataFonts();
-	const usedFonts = getGoogleFonts();
+	const availableGoogleFonts = useMemo(
+		() => getAvailableGoogleFonts(),
+		[ getAvailableGoogleFonts ]
+	);
+
+	// the site's fonts get the preview image of the collection too
+	const savedFonts = getGoogleFonts();
+	const usedFonts = useMemo( () => {
+		const previews = {};
+		availableGoogleFonts.forEach( ( font ) => {
+			previews[ font.family ] = font.preview;
+		} );
+		return savedFonts.map( ( font ) =>
+			previews[ font.family ]
+				? { ...font, preview: previews[ font.family ] }
+				: font
+		);
+	}, [ savedFonts, availableGoogleFonts ] );
+
 	const notUsedFonts = useMemo( () => {
 		const usedFamilies = usedFonts.map( ( font ) => font.family );
 
-		return getAvailableGoogleFonts().filter(
+		return availableGoogleFonts.filter(
 			( font ) => usedFamilies.indexOf( font.family ) === -1
 		);
-	}, [ usedFonts ] );
+	}, [ usedFonts, availableGoogleFonts ] );
 
 	const filteredUsedFonts = useMemo(
 		() => filterFonts( usedFonts, search ),
@@ -41,22 +58,38 @@ const FontsList = ( {
 		[ search, notUsedFonts ]
 	);
 
-	const filteredTypeKitFonts = useMemo( () =>
-		filterFonts( typeKitFonts, search )
+	const filteredCustomFonts = useMemo(
+		() => filterFonts( customFonts, search ),
+		[ search, customFonts ]
+	);
+
+	const filteredExtraFonts = useMemo( () =>
+		filterFonts( extraFonts, search )
 	);
 
 	const finalList = useMemo( () => {
 		return [].concat(
 			filteredUsedFonts,
 			filteredUsedFonts.length ? [ { separator: true } ] : [], // add separator only if the are usedFonts
-			filteredTypeKitFonts,
-			filteredTypeKitFonts.length ? [ { separator: true } ] : [],
+
+			filteredCustomFonts,
+			filteredCustomFonts.length ? [ { separator: true } ] : [],
+
+			filteredExtraFonts,
+			filteredExtraFonts.length ? [ { separator: true } ] : [],
 			filteredNotUsedFonts
 		);
-	}, [ filteredUsedFonts, filteredNotUsedFonts ] );
+	}, [
+		filteredUsedFonts,
+		filteredCustomFonts,
+		filteredExtraFonts,
+		filteredNotUsedFonts,
+	] );
 
 	const onFontClicked = ( { family, variants, fontType } ) => {
-		loadGoogleFonts( [ { family, variants } ] );
+		if ( fontType !== 'custom' ) {
+			loadGoogleFonts( [ { family, variants } ] );
+		}
 		if ( fontType === 'google' ) {
 			addGoogleFont( { family, variants } );
 		}
@@ -83,12 +116,10 @@ const FontsList = ( {
 				isSelected={ isSelected }
 				onClick={ onFontClicked }
 				pastSeparator={ pastSeparator.current }
-				isVisible={ props.isVisible }
 			/>
 		);
 	};
 
-	const onReset = () => {};
 	return (
 		<BaseControl>
 			<FontSearch value={ search } onChange={ setSearch } />

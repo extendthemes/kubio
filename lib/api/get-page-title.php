@@ -2,7 +2,11 @@
 
 use Kubio\Blocks\PageTitleBlock;
 use Kubio\Core\Utils;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_action(
 	'template_redirect',

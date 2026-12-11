@@ -37,9 +37,17 @@ const NoticeText = memo(
 				</div>
 				<div>
 					{ ! fromPopup && (
+						// eslint-disable-next-line jsx-a11y/anchor-is-valid -- styled as a link by the notice `a` selectors
 						<a
 							className="kubio-predefined-layouts__disabled-notice__action"
 							onClick={ onClickAction }
+							onKeyDown={ ( e ) => {
+								if ( e.key === 'Enter' || e.key === ' ' ) {
+									onClickAction( e );
+								}
+							} }
+							role="button"
+							tabIndex={ 0 }
 						>
 							{ actionLabel }
 						</a>

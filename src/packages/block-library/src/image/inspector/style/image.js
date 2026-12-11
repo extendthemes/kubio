@@ -7,17 +7,10 @@ import {
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { __ } from '@wordpress/i18n';
-import _ from 'lodash';
 import { properties } from '../../edit/config';
 import { ElementsEnum } from '../../elements';
 
-function isRadiusChange( value ) {
-	return _.find( value, function ( i ) {
-		return undefined !== i.radius;
-	} );
-}
-
-const Panel_ = ( { computed } = props ) => {
+const Panel_ = () => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.IMAGE,

@@ -1,6 +1,6 @@
 {
-	"apiVersion": 2,
+	"apiVersion": 3,
 	"name": "kubio/query-pagination",
 	"category": "kubio-blog-components",
-	"usesContext": ["queryId", "query", "queryContext","useMainQuery"]
+	"usesContext": [ "queryId", "query", "queryContext", "useMainQuery" ]
 }

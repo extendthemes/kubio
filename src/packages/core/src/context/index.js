@@ -15,7 +15,6 @@ export * from './owner-document-context';
 export * from './kubio-block-context';
 export * from './block-style-render-context';
 export * from './block-edit-session-context';
-export * from './template-part-context';
 export * from './popup-nesting-context';
 export * from './editor-state-context';
 export * from './hovered-section-context';

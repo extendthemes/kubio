@@ -1,13 +1,12 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { WithDataPathTypes } from '@kubio/core';
 import {
 	TypographyControlPopupWithPath,
 	ColorWithPath,
-	ColorIndicatorPopover,
 	BordersAndRadiusWithPath,
 	ToggleGroup,
 	SeparatorHorizontalLine,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { useState } from '@wordpress/element';
 import { elementsEnum } from '../settings';
@@ -27,7 +26,7 @@ const Panel = () => {
 		{ value: pickerValues.HOVER, label: __( 'Hover', 'kubio' ) },
 	];
 	return (
-		<PanelBody title={ __( 'Input Style', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Input Style', 'kubio' ) }>
 			<ToggleGroup
 				options={ pickerOptions }
 				value={ state }
@@ -71,7 +70,7 @@ const Panel = () => {
 				withLineHeight={ false }
 				{ ...commonOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

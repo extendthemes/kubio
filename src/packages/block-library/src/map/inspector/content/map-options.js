@@ -19,9 +19,9 @@ const heightOptions = {
 	},
 };
 
-const Panel = () => {
+const MapOptionsControls = () => {
 	return (
-		<KubioPanelBody title={ __( 'Map Properties', 'kubio' ) }>
+		<>
 			<InputControlWithPath
 				label={ __( 'Address', 'kubio' ) }
 				type={ WithDataPathTypes.ATTRIBUTE }
@@ -65,8 +65,17 @@ const Panel = () => {
 				type={ WithDataPathTypes.ATTRIBUTE }
 				path="apiKey"
 			/>
+		</>
+	);
+};
+
+const Panel = () => {
+	return (
+		<KubioPanelBody title={ __( 'Map Properties', 'kubio' ) }>
+			<MapOptionsControls />
 		</KubioPanelBody>
 	);
 };
 
 export default Panel;
+export { MapOptionsControls };

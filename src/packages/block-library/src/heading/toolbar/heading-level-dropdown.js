@@ -3,6 +3,7 @@
  */
 import { ToolbarDropdownMenu } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
+import { useToolbarMenuPlacement } from '@kubio/controls';
 
 /**
  * Internal dependencies
@@ -18,31 +19,50 @@ const POPOVER_PROPS = {
 /** @typedef {import('@wordpress/element').WPComponent} WPComponent */
 
 /**
- * HeadingLevelDropdown props.
+ * Normalize heading level value to numeric format.
  *
- * @typedef WPHeadingLevelDropdownProps
+ * @param {number|string} level The heading level (1-6 or 'h1'-'h6').
  *
- * @property {number}                 selectedLevel The chosen heading level.
- * @property {(newValue:number)=>any} onChange      Callback to run when
- *                                                  toolbar value is changed.
+ * @return {number} The normalized heading level.
  */
+function normalizeHeadingLevel( level ) {
+	if ( typeof level === 'string' && level.toLowerCase().startsWith( 'h' ) ) {
+		return parseInt( level.substring( 1 ), 10 );
+	}
+	return parseInt( level, 10 );
+}
 
 /**
  * Dropdown for selecting a heading level (1 through 6).
  *
- * @param {WPHeadingLevelDropdownProps} props Component props.
+ * @param {Object}   props               Component props.
+ * @param {number}   props.selectedLevel The chosen heading level.
+ * @param {Function} props.onChange      Callback to run when the toolbar
+ *                                       value is changed.
  *
  * @return {WPComponent} The toolbar.
  */
 export default function HeadingLevelDropdown( { selectedLevel, onChange } ) {
+	const normalizedLevel = normalizeHeadingLevel( selectedLevel );
+	const isStringFormat =
+		typeof selectedLevel === 'string' &&
+		selectedLevel.toLowerCase().startsWith( 'h' );
+	// the toolbar popovers' auto placement ( above the toggle first )
+	const menuPlacement = useToolbarMenuPlacement( {
+		key: 'heading-level',
+		itemCount: HEADING_LEVELS.length,
+		popoverProps: POPOVER_PROPS,
+	} );
+
 	return (
 		<ToolbarDropdownMenu
-			popoverProps={ POPOVER_PROPS }
-			icon={ <HeadingLevelIcon level={ selectedLevel } /> }
+			popoverProps={ menuPlacement.popoverProps }
+			toggleProps={ menuPlacement.toggleProps }
+			icon={ <HeadingLevelIcon level={ normalizedLevel } /> }
 			label={ __( 'Change heading level', 'kubio' ) }
 			controls={ HEADING_LEVELS.map( ( targetLevel ) => {
 				{
-					const isActive = targetLevel === selectedLevel;
+					const isActive = targetLevel === normalizedLevel;
 
 					return {
 						icon: (
@@ -58,7 +78,11 @@ export default function HeadingLevelDropdown( { selectedLevel, onChange } ) {
 						),
 						isActive,
 						onClick() {
-							onChange( targetLevel );
+							onChange(
+								isStringFormat
+									? `h${ targetLevel }`
+									: targetLevel
+							);
 						},
 					};
 				}

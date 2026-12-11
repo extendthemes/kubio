@@ -1,0 +1,52 @@
+// The in-between inserter ( the line and the plus between blocks ): the new Kubio look, a round plus in the dark of the
+// block toolbar ( a white ring and a soft shadow, it reads on any section ), the theme color on hover; a thin rounded
+// line with a light edge ( visible on dark sections too )
+body.toplevel_page_kubio {
+	.block-editor-block-list__insertion-point-indicator {
+		border-radius: 2px;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6);
+	}
+
+	.block-editor-block-list__insertion-point.is-vertical > .block-editor-block-list__insertion-point-indicator {
+		top: calc(50% - 1px);
+		height: 2px;
+	}
+
+	.block-editor-block-list__insertion-point.is-horizontal > .block-editor-block-list__insertion-point-indicator {
+		left: calc(50% - 1px);
+		width: 2px;
+	}
+
+	.block-editor-block-list__insertion-point-inserter .block-editor-inserter__toggle.components-button.has-icon,
+	// the plus at the end of an empty text block ( the default block ): the same round plus
+	.block-editor-block-list__empty-block-inserter .block-editor-inserter__toggle.components-button.has-icon {
+		width: 24px;
+		min-width: 24px;
+		height: 24px;
+		padding: 0;
+		justify-content: center;
+		border-radius: 50%;
+		background: #1f1f25;
+		color: $white;
+		box-shadow: 0 0 0 2px $white, 0 2px 8px rgba(0, 0, 0, 0.2);
+		transition: background-color 0.15s ease;
+
+		svg {
+			width: 20px;
+			height: 20px;
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: var(--wp-admin-theme-color);
+			color: $white;
+		}
+	}
+}
+
+// the plus of an empty text block: at its right end, centered on the line ( core puts it in the top right corner )
+body.toplevel_page_kubio .block-editor-block-list__empty-block-inserter.block-editor-block-list__empty-block-inserter {
+	top: 50%;
+	right: 4px;
+	transform: translateY(-50%);
+}

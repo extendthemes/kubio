@@ -6,6 +6,10 @@ use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\StyleManager\ParserUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Width extends PropertyBase {
 	public function parse( $value, $options ) {
 		if ( is_string( $value ) ) {

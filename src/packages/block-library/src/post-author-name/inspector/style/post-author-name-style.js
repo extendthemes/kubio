@@ -49,7 +49,7 @@ const Panel_ = ( props ) => {
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+export const useComputed = ( dataHelper ) => {
 	const defaultTypographyColor = useInheritedTypographyValue( 'p', 'color' );
 	return {
 		addLink: dataHelper.getAttribute( 'addLink' ),

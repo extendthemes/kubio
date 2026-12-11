@@ -4,6 +4,10 @@
 use Kubio\Core\Utils;
 use Kubio\Core\GlobalElements\Icon;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_mailchimp_create_sample_form() {
 	if ( class_exists( '\MC4WP_Forms_Admin' ) ) {
 		//code from MC4WP_Forms_Admin->process_add_form function
@@ -51,8 +55,7 @@ function kubio_mc4wp_filter( $content ) {
 	<div class=" kubio-newsletter__agree-terms-group kubio-newsletter-group">
 			<input type="checkbox" name="AGREE_TO_TERMS" value="1" required/>
 			<?php
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			echo wpautop( wp_kses_post( stripslashes( $attrs['agree_terms_label'] ) ) );
+			echo wp_kses_post( wpautop( stripslashes( $attrs['agree_terms_label'] ) ) );
 			?>
 	</div>
 	<?php

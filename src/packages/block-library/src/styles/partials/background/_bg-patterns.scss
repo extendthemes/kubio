@@ -1,0 +1,423 @@
+// Written by bin/gen-bg-patterns.js from style-manager's bg-patterns/patterns.json: edit that file and run it again.
+
+.kubio-bgp {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 0;
+	pointer-events: none;
+	opacity: var(--kubio-bgp-opacity);
+}
+
+.kubio-bgp.kubio-bgp-fade-none {
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+.kubio-bgp.kubio-bgp-fade-edges {
+	-webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+	mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+.kubio-bgp.kubio-bgp-fade-center {
+	-webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 0%, #000 70%);
+	mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 0%, #000 70%);
+}
+.kubio-bgp.kubio-bgp-fade-top {
+	-webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+	mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+.kubio-bgp.kubio-bgp-fade-bottom {
+	-webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+	mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+}
+.kubio-bgp.kubio-bgp-fade-middle {
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%);
+	mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%);
+}
+.kubio-bgp.kubio-bgp-fade-sides {
+	-webkit-mask-image: linear-gradient(90deg, #000, transparent 45%, transparent 55%, #000);
+	mask-image: linear-gradient(90deg, #000, transparent 45%, transparent 55%, #000);
+}
+.kubio-bgp.kubio-bgp-motion-none {
+	animation: none;
+}
+@keyframes kubio-bgp-drift {
+	from { transform: translateX(0); } to { transform: translateX(-50%); }
+}
+@keyframes kubio-bgp-spin {
+	to { transform: rotate(1turn); }
+}
+@keyframes kubio-bgp-shift {
+	from { transform: translateX(0); } to { transform: translateX(-50%); }
+}
+@keyframes kubio-bgp-twinkle {
+	50% { opacity: calc(var(--kubio-bgp-opacity) * 0.5); }
+}
+
+.kubio-bgp-glow {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-x: 50%;
+	--kubio-bgp-y: 0%;
+	--kubio-bgp-w: 70%;
+	--kubio-bgp-h: 60%;
+	--kubio-bgp-strength: 45%;
+	--kubio-bgp-reach: 65%;
+	background-image: radial-gradient(ellipse var(--kubio-bgp-w) var(--kubio-bgp-h) at var(--kubio-bgp-x) var(--kubio-bgp-y), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-reach));
+}
+
+.kubio-bgp-mesh {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c0: transparent;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-c2: rgba(var(--kubio-color-2),1);
+	--kubio-bgp-c3: rgba(var(--kubio-color-3),1);
+	--kubio-bgp-c4: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-strength: 45%;
+	--kubio-bgp-spread: 55%;
+	--kubio-bgp-x1: 18%;
+	--kubio-bgp-y1: 20%;
+	--kubio-bgp-x2: 82%;
+	--kubio-bgp-y2: 22%;
+	--kubio-bgp-x3: 25%;
+	--kubio-bgp-y3: 90%;
+	--kubio-bgp-x4: 85%;
+	--kubio-bgp-y4: 85%;
+	background-image: radial-gradient(at var(--kubio-bgp-x1) var(--kubio-bgp-y1), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), radial-gradient(at var(--kubio-bgp-x2) var(--kubio-bgp-y2), color-mix(in oklab, var(--kubio-bgp-c2) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), radial-gradient(at var(--kubio-bgp-x3) var(--kubio-bgp-y3), color-mix(in oklab, var(--kubio-bgp-c3) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), radial-gradient(at var(--kubio-bgp-x4) var(--kubio-bgp-y4), color-mix(in oklab, var(--kubio-bgp-c4) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), linear-gradient(var(--kubio-bgp-c0), var(--kubio-bgp-c0));
+}
+.kubio-bgp-mesh.kubio-bgp-shape-circle {
+	background-image: radial-gradient(circle at var(--kubio-bgp-x1) var(--kubio-bgp-y1), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), radial-gradient(circle at var(--kubio-bgp-x2) var(--kubio-bgp-y2), color-mix(in oklab, var(--kubio-bgp-c2) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), radial-gradient(circle at var(--kubio-bgp-x3) var(--kubio-bgp-y3), color-mix(in oklab, var(--kubio-bgp-c3) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), radial-gradient(circle at var(--kubio-bgp-x4) var(--kubio-bgp-y4), color-mix(in oklab, var(--kubio-bgp-c4) var(--kubio-bgp-strength), transparent) 0%, transparent var(--kubio-bgp-spread)), linear-gradient(var(--kubio-bgp-c0), var(--kubio-bgp-c0));
+}
+
+.kubio-bgp-aurora {
+	--kubio-bgp-opacity: 55%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-c2: rgba(var(--kubio-color-2),1);
+	--kubio-bgp-angle: 115deg;
+	--kubio-bgp-blur: 70px;
+	top: -20%;
+	bottom: -20%;
+	left: -20%;
+	right: auto;
+	width: 280%;
+	background-image: linear-gradient(var(--kubio-bgp-angle), transparent 0%, var(--kubio-bgp-c1) 25%, var(--kubio-bgp-c2) 50%, var(--kubio-bgp-c1) 75%, transparent 100%);
+	background-size: 100% 100%;
+	filter: blur(var(--kubio-bgp-blur));
+}
+
+.kubio-bgp-conic {
+	--kubio-bgp-opacity: 70%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-c2: rgba(var(--kubio-color-2),1);
+	--kubio-bgp-c3: rgba(var(--kubio-color-3),1);
+	--kubio-bgp-from: 0deg;
+	--kubio-bgp-blur: 80px;
+	top: -20%;
+	right: -20%;
+	bottom: -20%;
+	left: -20%;
+	background-image: conic-gradient(from var(--kubio-bgp-from) at 50% 50%, var(--kubio-bgp-c1), var(--kubio-bgp-c2), var(--kubio-bgp-c3), var(--kubio-bgp-c1));
+	filter: blur(var(--kubio-bgp-blur));
+}
+
+.kubio-bgp-wash {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-5),1);
+	--kubio-bgp-c2: rgba(var(--kubio-color-1),0.18);
+	--kubio-bgp-angle: 180deg;
+	--kubio-bgp-mid: 60%;
+	--kubio-bgp-end: 100%;
+	background-image: linear-gradient(var(--kubio-bgp-angle), var(--kubio-bgp-c1) 0%, color-mix(in oklab, var(--kubio-bgp-c1), var(--kubio-bgp-c2)) var(--kubio-bgp-mid), var(--kubio-bgp-c2) var(--kubio-bgp-end));
+}
+
+.kubio-bgp-split {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-angle: 110deg;
+	--kubio-bgp-at: 55%;
+	background-image: linear-gradient(var(--kubio-bgp-angle), var(--kubio-bgp-c1) 0%, var(--kubio-bgp-c1) var(--kubio-bgp-at), transparent var(--kubio-bgp-at));
+}
+
+.kubio-bgp-vignette {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),0.65);
+	--kubio-bgp-x: 50%;
+	--kubio-bgp-y: 50%;
+	--kubio-bgp-inner: 20%;
+	--kubio-bgp-outer: 90%;
+	background-image: radial-gradient(ellipse at var(--kubio-bgp-x) var(--kubio-bgp-y), transparent var(--kubio-bgp-inner), var(--kubio-bgp-c1) var(--kubio-bgp-outer));
+}
+
+.kubio-bgp-scrim {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-top: 10%;
+	--kubio-bgp-bottom: 40%;
+	background-image: linear-gradient(to bottom, color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-top), transparent) 0%, transparent 50%, color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-bottom), transparent) 100%);
+}
+
+.kubio-bgp-dots {
+	--kubio-bgp-opacity: 20%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-size: 1.5px;
+	--kubio-bgp-gap: 24px;
+	background-image: radial-gradient(circle, var(--kubio-bgp-c1) var(--kubio-bgp-size), transparent calc(var(--kubio-bgp-size) + 0.5px));
+	background-size: var(--kubio-bgp-gap) var(--kubio-bgp-gap);
+	-webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 0%, #000 70%);
+	mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 0%, #000 70%);
+}
+
+.kubio-bgp-stars {
+	--kubio-bgp-opacity: 70%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-size: 1px;
+	--kubio-bgp-scale: 330px;
+	--kubio-bgp-glow: 30%;
+	background-image: radial-gradient(circle, var(--kubio-bgp-c1) 0, var(--kubio-bgp-c1) var(--kubio-bgp-size), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-glow), transparent) calc(var(--kubio-bgp-size) + 1px), transparent calc(var(--kubio-bgp-size) * 4)), radial-gradient(circle, var(--kubio-bgp-c1) 0, var(--kubio-bgp-c1) calc(var(--kubio-bgp-size) * 1.5), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-glow), transparent) calc(var(--kubio-bgp-size) * 1.5 + 1px), transparent calc(var(--kubio-bgp-size) * 6)), radial-gradient(circle, var(--kubio-bgp-c1) 0, var(--kubio-bgp-c1) var(--kubio-bgp-size), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-glow), transparent) calc(var(--kubio-bgp-size) + 1px), transparent calc(var(--kubio-bgp-size) * 4)), radial-gradient(circle, var(--kubio-bgp-c1) 0, var(--kubio-bgp-c1) calc(var(--kubio-bgp-size) * 2), color-mix(in oklab, var(--kubio-bgp-c1) var(--kubio-bgp-glow), transparent) calc(var(--kubio-bgp-size) * 2 + 1px), transparent calc(var(--kubio-bgp-size) * 8));
+	background-size: var(--kubio-bgp-scale) calc(var(--kubio-bgp-scale) * 0.855), calc(var(--kubio-bgp-scale) * 1.266) calc(var(--kubio-bgp-scale) * 1.109), calc(var(--kubio-bgp-scale) * 1.52) calc(var(--kubio-bgp-scale) * 1.302), calc(var(--kubio-bgp-scale) * 1.773) calc(var(--kubio-bgp-scale) * 1.447);
+	background-position: calc(var(--kubio-bgp-scale) * 0.033) calc(var(--kubio-bgp-scale) * 0.069), calc(var(--kubio-bgp-scale) * 0.293) calc(var(--kubio-bgp-scale) * 0.215), calc(var(--kubio-bgp-scale) * 0.13) calc(var(--kubio-bgp-scale) * 0.42), calc(var(--kubio-bgp-scale) * 0.547) calc(var(--kubio-bgp-scale) * 0.051);
+}
+
+.kubio-bgp-grid {
+	--kubio-bgp-opacity: 12%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-cell: 48px;
+	--kubio-bgp-line: 1px;
+	background-image: linear-gradient(to right, var(--kubio-bgp-c1) var(--kubio-bgp-line), transparent var(--kubio-bgp-line)), linear-gradient(to bottom, var(--kubio-bgp-c1) var(--kubio-bgp-line), transparent var(--kubio-bgp-line));
+	background-size: var(--kubio-bgp-cell) var(--kubio-bgp-cell);
+	-webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+	mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+
+.kubio-bgp-stripes {
+	--kubio-bgp-opacity: 35%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-angle: 45deg;
+	--kubio-bgp-width: 1px;
+	--kubio-bgp-gap: 22px;
+	background-image: repeating-linear-gradient(var(--kubio-bgp-angle), transparent 0px, transparent var(--kubio-bgp-gap), var(--kubio-bgp-c1) var(--kubio-bgp-gap), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap) + var(--kubio-bgp-width)));
+}
+
+.kubio-bgp-rays {
+	--kubio-bgp-opacity: 50%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-x: 50%;
+	--kubio-bgp-y: 50%;
+	--kubio-bgp-width: 0.4deg;
+	--kubio-bgp-period: 15deg;
+	background-image: repeating-conic-gradient(from 0deg at var(--kubio-bgp-x) var(--kubio-bgp-y), var(--kubio-bgp-c1) 0deg var(--kubio-bgp-width), transparent var(--kubio-bgp-width) var(--kubio-bgp-period));
+	-webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+	mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+
+.kubio-bgp-blobs {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),0.45);
+	--kubio-bgp-c2: rgba(var(--kubio-color-2),0.4);
+	--kubio-bgp-c3: rgba(var(--kubio-color-3),0.35);
+	--kubio-bgp-blur: 80px;
+	--kubio-bgp-x1: 21%;
+	--kubio-bgp-y1: 25%;
+	--kubio-bgp-r1: 240px;
+	--kubio-bgp-x2: 79%;
+	--kubio-bgp-y2: 36%;
+	--kubio-bgp-r2: 220px;
+	--kubio-bgp-x3: 54%;
+	--kubio-bgp-y3: 82%;
+	--kubio-bgp-r3: 260px;
+	top: -20%;
+	right: -20%;
+	bottom: -20%;
+	left: -20%;
+	background-image: radial-gradient(circle var(--kubio-bgp-r1) at var(--kubio-bgp-x1) var(--kubio-bgp-y1), var(--kubio-bgp-c1) 98%, transparent 100%), radial-gradient(circle var(--kubio-bgp-r2) at var(--kubio-bgp-x2) var(--kubio-bgp-y2), var(--kubio-bgp-c2) 98%, transparent 100%), radial-gradient(circle var(--kubio-bgp-r3) at var(--kubio-bgp-x3) var(--kubio-bgp-y3), var(--kubio-bgp-c3) 98%, transparent 100%);
+	filter: blur(var(--kubio-bgp-blur));
+}
+
+.kubio-bgp-rings {
+	--kubio-bgp-opacity: 20%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-line: 1px;
+	--kubio-bgp-gap1: 10px;
+	--kubio-bgp-x1: 15%;
+	--kubio-bgp-y1: 110%;
+	--kubio-bgp-gap2: 10px;
+	--kubio-bgp-x2: 90%;
+	--kubio-bgp-y2: -15%;
+	background-image: repeating-radial-gradient(ellipse at var(--kubio-bgp-x1) var(--kubio-bgp-y1), transparent 0, transparent calc(var(--kubio-bgp-gap1) - var(--kubio-bgp-line) - 1px), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap1) - var(--kubio-bgp-line)), transparent var(--kubio-bgp-gap1)), repeating-radial-gradient(ellipse at var(--kubio-bgp-x2) var(--kubio-bgp-y2), transparent 0, transparent calc(var(--kubio-bgp-gap2) - var(--kubio-bgp-line) - 1px), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap2) - var(--kubio-bgp-line)), transparent var(--kubio-bgp-gap2));
+	-webkit-mask-image: linear-gradient(90deg, #000, transparent 45%, transparent 55%, #000);
+	mask-image: linear-gradient(90deg, #000, transparent 45%, transparent 55%, #000);
+}
+.kubio-bgp-rings.kubio-bgp-shape-circle {
+	background-image: repeating-radial-gradient(circle at var(--kubio-bgp-x1) var(--kubio-bgp-y1), transparent 0, transparent calc(var(--kubio-bgp-gap1) - var(--kubio-bgp-line) - 1px), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap1) - var(--kubio-bgp-line)), transparent var(--kubio-bgp-gap1)), repeating-radial-gradient(circle at var(--kubio-bgp-x2) var(--kubio-bgp-y2), transparent 0, transparent calc(var(--kubio-bgp-gap2) - var(--kubio-bgp-line) - 1px), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap2) - var(--kubio-bgp-line)), transparent var(--kubio-bgp-gap2));
+}
+
+.kubio-bgp-circles {
+	--kubio-bgp-opacity: 40%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-line: 1px;
+	--kubio-bgp-gap: 64px;
+	--kubio-bgp-count: 8;
+	--kubio-bgp-x: 85%;
+	--kubio-bgp-y: 50%;
+	--kubio-bgp-tail: 10%;
+}
+.kubio-bgp-circles::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background-image: repeating-radial-gradient(circle at var(--kubio-bgp-x) var(--kubio-bgp-y), transparent 0, transparent calc(var(--kubio-bgp-gap) - var(--kubio-bgp-line) - 0.5px), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap) - var(--kubio-bgp-line)), var(--kubio-bgp-c1) calc(var(--kubio-bgp-gap) - 0.5px), transparent var(--kubio-bgp-gap));
+	-webkit-mask-image: radial-gradient(circle at var(--kubio-bgp-x) var(--kubio-bgp-y), #000 calc(var(--kubio-bgp-gap) - var(--kubio-bgp-line) - 1px), color-mix(in srgb, #000 var(--kubio-bgp-tail), transparent) calc(var(--kubio-bgp-gap) * var(--kubio-bgp-count)), transparent calc(var(--kubio-bgp-gap) * var(--kubio-bgp-count) + 0.5px));
+	mask-image: radial-gradient(circle at var(--kubio-bgp-x) var(--kubio-bgp-y), #000 calc(var(--kubio-bgp-gap) - var(--kubio-bgp-line) - 1px), color-mix(in srgb, #000 var(--kubio-bgp-tail), transparent) calc(var(--kubio-bgp-gap) * var(--kubio-bgp-count)), transparent calc(var(--kubio-bgp-gap) * var(--kubio-bgp-count) + 0.5px));
+}
+
+.kubio-bgp-hex {
+	--kubio-bgp-opacity: 20%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-6),1);
+	--kubio-bgp-size: 60px;
+}
+.kubio-bgp-hex::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	background-color: var(--kubio-bgp-c1);
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,46 30,61 2,46 2,16' fill='none' stroke='black'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,46 30,61 2,46 2,16' fill='none' stroke='black'/%3E%3C/svg%3E");
+	-webkit-mask-repeat: repeat;
+	mask-repeat: repeat;
+	-webkit-mask-size: var(--kubio-bgp-size) calc(var(--kubio-bgp-size) * 52 / 60);
+	mask-size: var(--kubio-bgp-size) calc(var(--kubio-bgp-size) * 52 / 60);
+}
+.kubio-bgp-hex.kubio-bgp-weight-bold::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,46 30,61 2,46 2,16' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,46 30,61 2,46 2,16' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E");
+}
+
+.kubio-bgp-grain {
+	--kubio-bgp-opacity: 40%;
+	--kubio-bgp-scale: 160px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	background-size: var(--kubio-bgp-scale) var(--kubio-bgp-scale);
+}
+
+.kubio-bgp-linear {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),1);
+	--kubio-bgp-at1: 0%;
+	--kubio-bgp-c2: rgba(var(--kubio-color-2),1);
+	--kubio-bgp-at2: 100%;
+	--kubio-bgp-c3: rgba(var(--kubio-color-2),1);
+	--kubio-bgp-at3: 100%;
+	--kubio-bgp-angle: 135deg;
+	--kubio-bgp-space: in oklch;
+	background-image: linear-gradient(var(--kubio-bgp-angle) var(--kubio-bgp-space), var(--kubio-bgp-c1) var(--kubio-bgp-at1), var(--kubio-bgp-c2) var(--kubio-bgp-at2), var(--kubio-bgp-c3) var(--kubio-bgp-at3));
+}
+.kubio-bgp-linear.kubio-bgp-ease-on {
+	background-image: linear-gradient(var(--kubio-bgp-angle) var(--kubio-bgp-space), var(--kubio-bgp-c1) var(--kubio-bgp-at1), color-mix(in oklab, var(--kubio-bgp-c1) 84.38%, var(--kubio-bgp-c2)) calc(var(--kubio-bgp-at1) + (var(--kubio-bgp-at2) - var(--kubio-bgp-at1)) * 0.25), color-mix(in oklab, var(--kubio-bgp-c1) 50%, var(--kubio-bgp-c2)) calc(var(--kubio-bgp-at1) + (var(--kubio-bgp-at2) - var(--kubio-bgp-at1)) * 0.5), color-mix(in oklab, var(--kubio-bgp-c1) 15.63%, var(--kubio-bgp-c2)) calc(var(--kubio-bgp-at1) + (var(--kubio-bgp-at2) - var(--kubio-bgp-at1)) * 0.75), var(--kubio-bgp-c2) var(--kubio-bgp-at2), color-mix(in oklab, var(--kubio-bgp-c2) 84.38%, var(--kubio-bgp-c3)) calc(var(--kubio-bgp-at2) + (var(--kubio-bgp-at3) - var(--kubio-bgp-at2)) * 0.25), color-mix(in oklab, var(--kubio-bgp-c2) 50%, var(--kubio-bgp-c3)) calc(var(--kubio-bgp-at2) + (var(--kubio-bgp-at3) - var(--kubio-bgp-at2)) * 0.5), color-mix(in oklab, var(--kubio-bgp-c2) 15.63%, var(--kubio-bgp-c3)) calc(var(--kubio-bgp-at2) + (var(--kubio-bgp-at3) - var(--kubio-bgp-at2)) * 0.75), var(--kubio-bgp-c3) var(--kubio-bgp-at3));
+}
+.kubio-bgp-linear.kubio-bgp-hue-longer {
+	--kubio-bgp-space: in oklch longer hue;
+}
+
+.kubio-bgp-shapes {
+	--kubio-bgp-opacity: 100%;
+	--kubio-bgp-c1: rgba(var(--kubio-color-1),0.5);
+	--kubio-bgp-x1: 8;
+	--kubio-bgp-y1: 13;
+	--kubio-bgp-s1: 70px;
+	--kubio-bgp-c2: color-mix(in oklab, rgba(var(--kubio-color-1),1) 30%, rgba(var(--kubio-color-5),1));
+	--kubio-bgp-x2: 48;
+	--kubio-bgp-y2: 85;
+	--kubio-bgp-s2: 36px;
+	--kubio-bgp-line: 2px;
+	--kubio-bgp-c3: rgba(var(--kubio-color-1),0.6);
+	--kubio-bgp-x3: 55;
+	--kubio-bgp-y3: 10;
+	--kubio-bgp-s3: 24px;
+	--kubio-bgp-c4: color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1));
+	--kubio-bgp-x4: 90;
+	--kubio-bgp-y4: 20;
+	--kubio-bgp-w4: 64px;
+	--kubio-bgp-h4: 52px;
+	--kubio-bgp-c5: color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1));
+	--kubio-bgp-x5: 15;
+	--kubio-bgp-y5: 72;
+	--kubio-bgp-s5: 44px;
+	--kubio-bgp-r5: 20deg;
+	--kubio-bgp-k5: 0px;
+	--kubio-bgp-c6: rgba(var(--kubio-color-1),0.25);
+	--kubio-bgp-x6: 88;
+	--kubio-bgp-y6: 78;
+	--kubio-bgp-s6: 56px;
+	--kubio-bgp-r6: -12deg;
+	--kubio-bgp-k6: 8px;
+	background-image: radial-gradient(closest-side, transparent calc(100% - var(--kubio-bgp-line) - 0.5px), var(--kubio-bgp-c1) calc(100% - var(--kubio-bgp-line)), var(--kubio-bgp-c1) calc(100% - 0.5px), transparent 100%), radial-gradient(closest-side, transparent calc(100% - var(--kubio-bgp-line) - 0.5px), var(--kubio-bgp-c2) calc(100% - var(--kubio-bgp-line)), var(--kubio-bgp-c2) calc(100% - 0.5px), transparent 100%), radial-gradient(closest-side, var(--kubio-bgp-c3) calc(100% - 0.5px), transparent 100%), linear-gradient(to top left, var(--kubio-bgp-c4) 50%, transparent 50%), linear-gradient(to top right, var(--kubio-bgp-c4) 50%, transparent 50%);
+	background-size: var(--kubio-bgp-s1) var(--kubio-bgp-s1), var(--kubio-bgp-s2) var(--kubio-bgp-s2), var(--kubio-bgp-s3) var(--kubio-bgp-s3), calc(var(--kubio-bgp-w4) / 2) var(--kubio-bgp-h4), calc(var(--kubio-bgp-w4) / 2) var(--kubio-bgp-h4);
+	background-position: calc(var(--kubio-bgp-x1) * 1%) calc(var(--kubio-bgp-y1) * 1%), calc(var(--kubio-bgp-x2) * 1%) calc(var(--kubio-bgp-y2) * 1%), calc(var(--kubio-bgp-x3) * 1%) calc(var(--kubio-bgp-y3) * 1%), calc(var(--kubio-bgp-x4) * 1%) calc(var(--kubio-bgp-y4) * 1%), calc(var(--kubio-bgp-x4) * 1% + var(--kubio-bgp-w4) / 2) calc(var(--kubio-bgp-y4) * 1%);
+	background-repeat: no-repeat;
+}
+.kubio-bgp-shapes::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	top: calc(var(--kubio-bgp-y5) * (100% - var(--kubio-bgp-s5)) / 100);
+	left: calc(var(--kubio-bgp-x5) * (100% - var(--kubio-bgp-s5)) / 100);
+	right: auto;
+	bottom: auto;
+	width: var(--kubio-bgp-s5);
+	height: var(--kubio-bgp-s5);
+	background-color: var(--kubio-bgp-c5);
+	border-radius: var(--kubio-bgp-k5);
+	transform: rotate(var(--kubio-bgp-r5));
+}
+.kubio-bgp-shapes::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	top: calc(var(--kubio-bgp-y6) * (100% - var(--kubio-bgp-s6)) / 100);
+	left: calc(var(--kubio-bgp-x6) * (100% - var(--kubio-bgp-s6)) / 100);
+	right: auto;
+	bottom: auto;
+	width: var(--kubio-bgp-s6);
+	height: var(--kubio-bgp-s6);
+	background-color: var(--kubio-bgp-c6);
+	border-radius: var(--kubio-bgp-k6);
+	transform: rotate(var(--kubio-bgp-r6));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.kubio-bgp-aurora {
+		animation: kubio-bgp-drift 18s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.kubio-bgp.kubio-bgp-motion-drift {
+		animation: kubio-bgp-drift 18s ease-in-out infinite alternate;
+		will-change: transform;
+	}
+	.kubio-bgp.kubio-bgp-motion-spin {
+		animation: kubio-bgp-spin 60s linear infinite;
+		will-change: transform;
+	}
+	.kubio-bgp.kubio-bgp-motion-shift {
+		animation: kubio-bgp-shift 3s ease infinite alternate;
+		will-change: transform;
+		width: 200%;
+		right: auto;
+	}
+	.kubio-bgp.kubio-bgp-motion-twinkle {
+		animation: kubio-bgp-twinkle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+		will-change: opacity;
+	}
+}

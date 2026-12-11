@@ -8,13 +8,17 @@ import {
 	getText,
 	setSelectedDemoFromSlug,
 } from './global';
+// eslint-disable-next-line import/no-unresolved -- webpack external ( window.jQuery )
 import * as $ from 'jquery';
 import { sprintf } from '@wordpress/i18n';
 import { importPlugins } from './import-plugins';
-import { castArray, once } from 'lodash';
+import { castArray } from 'lodash';
 import { importContent } from './import-content';
 
 let lastScrollPosition = 0;
+
+const canImportSelectedDemo = () =>
+	!! getPluginKubioProActiveState() || getSelectedDemoIsFree();
 
 const setImportAvailability = ( isAvailable ) => {
 	const $installerEl = $( '#kubio-template-installing' );
@@ -79,16 +83,7 @@ const toggleTemplateView = ( display = true ) => {
 			$pluginsContainerEl.hide();
 		}
 
-		//Allow import if Kubio PRO is intalled
-		const isFreeDemo = getSelectedDemoIsFree();
-		const pluginProActive = getPluginKubioProActiveState();
-
-		if ( pluginProActive || isFreeDemo ) {
-			// pluginActive || isFreeDemo
-			setImportAvailability( true );
-		} else {
-			setImportAvailability( false );
-		}
+		setImportAvailability( canImportSelectedDemo() );
 	} else {
 		$installerEl.css( 'display', 'flex' ).hide();
 		$( '#kubio-templates-list' ).show();
@@ -128,15 +123,20 @@ const startSiteImporting = async () => {
 
 function startAutoImportIfRequested() {
 	try {
-		const params = new URL( location ).searchParams;
+		const params = new URL( window.location ).searchParams;
 		const importSlug = params.get( 'import' );
 		if ( ! importSlug ) {
 			return;
 		}
 		setSelectedDemoFromSlug( importSlug );
 		toggleTemplateView();
-		startSiteImporting();
+
+		// the same check as the Import button: the installer view shows why it can't start
+		if ( canImportSelectedDemo() ) {
+			startSiteImporting();
+		}
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 }

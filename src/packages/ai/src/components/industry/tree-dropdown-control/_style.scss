@@ -1,13 +1,13 @@
 @mixin kubio-industry-css-vars {
 
-	--border-radius: 4px;
+	--border-radius: var(--kubio-control-radius, 4px);
 	--category-color: #4F575D;
-	--category-color-hover: #EB7442;
+	--category-color-hover: #{$kubio-special};
 	--industry-color: #1e1e1e;
 	--industry-color-hover: #1E1E1E;
 	--error-color: #d63638;
 	--transition: 0.3s easy-in-out;
-	--border-color: #ccc;
+	--border-color: var(--kubio-control-border-color, #ccc);
 	--background-color: white;
 	--background-color-hover: #F4F4F7;
 	--placeholder-color: #818183;

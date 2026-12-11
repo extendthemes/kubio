@@ -1,6 +1,5 @@
 export * from './const';
 export * from './contexts';
-export * from './default-allowed-formats';
 export * from './factory';
 export * from './get-block-tree';
 export * from './hocs';

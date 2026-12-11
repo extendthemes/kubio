@@ -1,7 +1,8 @@
 import { useDragging } from '@kubio/core';
+import { whenStylesLanded } from '@kubio/style-manager';
 import { Icon } from '@wordpress/components';
 import { useDebounce, useThrottle } from '@wordpress/compose';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch } from '@wordpress/data';
 import {
 	createPortal,
 	useCallback,
@@ -14,7 +15,7 @@ import {
 import { __ } from '@wordpress/i18n';
 import { dragHandle } from '@wordpress/icons';
 import classNames from 'classnames';
-import _, { noop } from 'lodash';
+import { noop } from 'lodash';
 
 const snapTresholdDefault = 5;
 const snapDragTresholdDefault = 30;
@@ -157,11 +158,13 @@ const getSnapPositionLabel = (
 	return label;
 };
 
+// in the canvas' own pixels ( the events come from its document ): the screen position moved faster or slower than the
+// column in a scaled canvas ( use-canvas-scale.js ), the handle drifted from the pointer
 const getMousePosition = ( event, direction ) => {
 	if ( direction === 'horizontal' ) {
-		return event.screenX;
+		return event.clientX;
 	}
-	return event.screenY;
+	return event.clientY;
 };
 
 const applyDimensionDiff = (
@@ -280,21 +283,16 @@ const applyDimensionDiff = (
 	};
 };
 
-const resetContainerProp = ( el, direction, instant = false ) => {
+const clearContainerProp = ( el, direction ) => {
 	const dimentions =
 		direction === 'horizontal'
 			? [ 'minWidth', 'width', 'maxWidth' ]
 			: [ 'minHeight', 'height', 'maxHeight' ];
-	return setTimeout(
-		() => {
-			dimentions.forEach( ( dimention ) => {
-				if ( el?.style ) {
-					el.style[ dimention ] = '';
-				}
-			} );
-		},
-		instant ? 0 : 1000
-	);
+	dimentions.forEach( ( dimention ) => {
+		if ( el?.style ) {
+			el.style[ dimention ] = '';
+		}
+	} );
 };
 
 /**
@@ -314,7 +312,7 @@ const resetContainerProp = ( el, direction, instant = false ) => {
  * @param {number}                  param0.snapTreshold
  * @param {number}                  param0.snapDragTreshold
  * @param {string}                  param0.tooltipUnit
- * @return {JSXElement}
+ * @return {Element} The resize handle.
  */
 const CanvasResizeControl = ( {
 	containerRef,
@@ -391,13 +389,39 @@ const CanvasResizeControl = ( {
 	);
 
 	const moved = useRef( false );
-	const resetTimeout = useRef( false );
+	// cancels the pending clear of the inline sizes
+	const resetTimeout = useRef( null );
+
+	// the inline sizes set while dragging stay until the new width's styles landed: cleared on a timer ( 1s ) they could
+	// go before, the column went back to its old width and then jumped to the new one
+	const clearInlineSizes = useCallback( ( instant = false ) => {
+		resetTimeout.current?.();
+		resetTimeout.current = null;
+		const nodes = [ containerRef.current, siblingRef.current ].filter(
+			Boolean
+		);
+		if ( ! nodes.length ) {
+			return;
+		}
+		const clear = () => {
+			resetTimeout.current = null;
+			nodes.forEach( ( node ) => clearContainerProp( node, direction ) );
+		};
+		if ( instant ) {
+			clear();
+			return;
+		}
+		resetTimeout.current = whenStylesLanded(
+			nodes[ 0 ].ownerDocument,
+			clear,
+			{
+				quietFor: 100,
+			}
+		);
+	}, [] );
 
 	const onDragStart = useCallback( ( event ) => {
-		if ( resetTimeout.current ) {
-			clearTimeout( resetTimeout.current );
-		}
-
+		resetTimeout.current?.();
 		resetTimeout.current = null;
 		moved.current = false;
 		top.document.addEventListener( 'keydown', onKeyDown );
@@ -503,6 +527,7 @@ const CanvasResizeControl = ( {
 				  }
 				: null,
 		} );
+		clearInlineSizes();
 		if ( clientId ) {
 			selectBlock( clientId );
 		}
@@ -515,20 +540,7 @@ const CanvasResizeControl = ( {
 	} );
 
 	const cancelDragging = useCallback( () => {
-		if ( containerRef.current ) {
-			resetTimeout.current = resetContainerProp(
-				containerRef.current,
-				direction,
-				true
-			);
-			if ( siblingRef.current ) {
-				resetTimeout.current = resetContainerProp(
-					siblingRef.current,
-					direction,
-					true
-				);
-			}
-		}
+		clearInlineSizes( true );
 		endDrag();
 	}, [ endDrag ] );
 
@@ -541,20 +553,19 @@ const CanvasResizeControl = ( {
 		[ cancelDragging ]
 	);
 
+	// the width changed ( the drag's own change, an undo ): the inline sizes go once its styles landed
 	useEffect( () => {
-		if ( containerRef.current ) {
-			resetTimeout.current = resetContainerProp(
-				containerRef.current,
-				direction
-			);
-			if ( siblingRef.current ) {
-				resetTimeout.current = resetContainerProp(
-					siblingRef.current,
-					direction
-				);
-			}
+		if (
+			! isDragging &&
+			( containerRef.current?.style.width ||
+				siblingRef.current?.style.width ||
+				containerRef.current?.style.height )
+		) {
+			clearInlineSizes();
 		}
 	}, [ referance ] );
+
+	useEffect( () => () => resetTimeout.current?.(), [] );
 
 	useLayoutEffect( () => {
 		const node = containerRef.current;
@@ -572,7 +583,7 @@ const CanvasResizeControl = ( {
 		node?.addEventListener( 'focusin', preventDefault );
 
 		return () => {
-			node?.addEventListener( 'focusin', preventDefault );
+			node?.removeEventListener( 'focusin', preventDefault );
 		};
 	}, [ resizerRef.current ] );
 

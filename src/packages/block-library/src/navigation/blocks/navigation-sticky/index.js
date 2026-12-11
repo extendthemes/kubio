@@ -9,7 +9,7 @@ import { __ } from '@wordpress/i18n';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Navigation Sticky Items', 'kubio' ),
 	icon: BlockIcons.Section,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

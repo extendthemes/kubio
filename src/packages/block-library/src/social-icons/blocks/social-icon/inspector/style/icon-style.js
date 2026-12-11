@@ -1,6 +1,7 @@
 import { __ } from '@wordpress/i18n';
-import { useState } from '@wordpress/element';
-import { useSelect, withSelect } from '@wordpress/data';
+import { createInterpolateElement, useState } from '@wordpress/element';
+import { dispatch, withSelect } from '@wordpress/data';
+import { Button } from '@wordpress/components';
 import _ from 'lodash';
 import {
 	withComputedData,
@@ -8,6 +9,7 @@ import {
 	withObserveOtherBlocks,
 } from '@kubio/core';
 import {
+	ControlNotice,
 	SeparatorHorizontalLine,
 	ColorWithPath,
 	ToggleGroup,
@@ -19,7 +21,7 @@ import {
 } from '@kubio/controls';
 import { useInheritedTypographyValue } from '@kubio/global-data';
 import { DataHelperContextFromClientId } from '@kubio/inspectors';
-import { UNSET_VALUE } from '@kubio/constants';
+
 import { ElementsEnum } from '../../elements';
 import { properties } from './config';
 import { compose } from '@wordpress/compose';
@@ -30,7 +32,9 @@ const commonOptions = {
 };
 
 const Component_ = ( props ) => {
-	const { computed, clientData } = props;
+	const { computed, clientData, withPanel = true } = props;
+	// the block toolbar of an icon leaves the style type to the sidebar and the social icons toolbar
+	const withStyleType = withPanel;
 	const { clientId } = clientData;
 
 	const {
@@ -47,109 +51,146 @@ const Component_ = ( props ) => {
 	const selectedClientId =
 		styleType.value !== 'individual' ? parentDataHelper.clientId : clientId;
 
-	return (
+	// the toolbar has no style type: the styles of all the icons ( shared or official ) say so, the style type is on
+	// the Social icons block ( the link selects it )
+	const sharedStylesNotice = ! withStyleType &&
+		styleType.value !== 'individual' && (
+			<ControlNotice
+				showLabel={ false }
+				content={ createInterpolateElement(
+					__(
+						'Shared by all icons. Change this in <link>Social icons</link>.',
+						'kubio'
+					),
+					{
+						link: (
+							<Button
+								variant="link"
+								onClick={ () =>
+									dispatch( 'core/block-editor' ).selectBlock(
+										parentDataHelper.clientId
+									)
+								}
+							/>
+						),
+					}
+				) }
+			/>
+		);
+
+	const controls = (
 		<>
-			<KubioPanelBody
-				title={ __( 'Icon style', 'kubio' ) }
-				initialOpen={ true }
-			>
+			{ sharedStylesNotice }
+			{ withStyleType && (
 				<GutentagSelectControl
 					label={ __( 'Style type', 'kubio' ) }
 					options={ properties.styleTypeOptions }
 					{ ...styleType }
 				/>
+			) }
 
-				<DataHelperContextFromClientId clientId={ selectedClientId }>
-					<SeparatorHorizontalLine fit={ false } />
+			<DataHelperContextFromClientId clientId={ selectedClientId }>
+				{ withStyleType && <SeparatorHorizontalLine fit={ false } /> }
 
-					<ToggleGroup
-						label={ __( 'State', 'kubio' ) }
-						options={ properties.stateToggle.options }
-						value={ currentState }
-						onChange={ setCurrentState }
-					/>
+				<ToggleGroup
+					label={ __( 'State', 'kubio' ) }
+					options={ properties.stateToggle.options }
+					value={ currentState }
+					onChange={ setCurrentState }
+				/>
 
-					{ styleType.value !== 'official' && (
-						<ColorWithPath
-							label={ __( 'Icon color', 'kubio' ) }
-							showReset={ true }
-							path={ 'fill' }
-							{ ...commonOptions }
-							state={ currentState }
-						/>
-					) }
-
-					<GradientColorPickerWithPath
-						label={ __( 'Icon background', 'kubio' ) }
-						showReset={ true }
-						path={ 'background' }
-						{ ...commonOptions }
-						state={ currentState }
-					/>
-
+				{ styleType.value !== 'official' && (
 					<ColorWithPath
-						label={ __( 'Border color', 'kubio' ) }
+						label={ __( 'Icon color', 'kubio' ) }
 						showReset={ true }
-						path={ [
-							'border.top.color',
-							'border.bottom.color',
-							'border.left.color',
-							'border.right.color',
-						] }
+						path={ 'fill' }
 						{ ...commonOptions }
 						state={ currentState }
-						defaultValue={ borderColor[ currentState ] }
 					/>
+				) }
 
-					<SeparatorHorizontalLine fit={ false } />
+				<GradientColorPickerWithPath
+					label={ __( 'Icon background', 'kubio' ) }
+					showReset={ true }
+					path={ 'background' }
+					{ ...commonOptions }
+					state={ currentState }
+				/>
 
-					<RangeWithUnitWithPath
-						label={ __( 'Icon size', 'kubio' ) }
-						capMin={ true }
-						path={ 'size' }
-						style={ ElementsEnum.ICON }
-						{ ...iconSize }
-					/>
+				<ColorWithPath
+					label={ __( 'Border color', 'kubio' ) }
+					showReset={ true }
+					path={ [
+						'border.top.color',
+						'border.bottom.color',
+						'border.left.color',
+						'border.right.color',
+					] }
+					{ ...commonOptions }
+					state={ currentState }
+					defaultValue={ borderColor[ currentState ] }
+				/>
 
-					<RangeWithUnitWithPath
-						label={ __( 'Icon spacing', 'kubio' ) }
-						max={ 50 }
-						path={ 'margin.right' }
-						style={ ElementsEnum.ICON }
-						{ ...iconSpacing }
-					/>
+				<SeparatorHorizontalLine fit={ false } />
 
-					<RangeWithUnitWithPath
-						label={ __( 'Icon padding', 'kubio' ) }
-						capMin={ true }
-						path={ [
-							'padding.top',
-							'padding.bottom',
-							'padding.left',
-							'padding.right',
-						] }
-						max={ 50 }
-						style={ ElementsEnum.ICON }
-						{ ...iconPadding }
-					/>
+				<RangeWithUnitWithPath
+					label={ __( 'Icon size', 'kubio' ) }
+					capMin={ true }
+					path={ 'size' }
+					style={ ElementsEnum.ICON }
+					{ ...iconSize }
+				/>
 
-					<SeparatorHorizontalLine fit={ false } />
+				<RangeWithUnitWithPath
+					label={ __( 'Icon spacing', 'kubio' ) }
+					max={ 50 }
+					path={ 'margin.right' }
+					style={ ElementsEnum.ICON }
+					{ ...iconSpacing }
+				/>
 
-					<BordersAndRadiusWithPath
-						type="style"
-						style={ ElementsEnum.ICON }
-						path={ 'border' }
-						withColor={ false }
-					/>
-				</DataHelperContextFromClientId>
-			</KubioPanelBody>
+				<RangeWithUnitWithPath
+					label={ __( 'Icon padding', 'kubio' ) }
+					capMin={ true }
+					path={ [
+						'padding.top',
+						'padding.bottom',
+						'padding.left',
+						'padding.right',
+					] }
+					max={ 50 }
+					style={ ElementsEnum.ICON }
+					{ ...iconPadding }
+				/>
+
+				<SeparatorHorizontalLine fit={ false } />
+
+				<BordersAndRadiusWithPath
+					type="style"
+					style={ ElementsEnum.ICON }
+					path={ 'border' }
+					withColor={ false }
+				/>
+			</DataHelperContextFromClientId>
 		</>
+	);
+
+	// the block toolbar shows the same controls, without the panel
+	if ( ! withPanel ) {
+		return controls;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Icon style', 'kubio' ) }
+			initialOpen={ true }
+		>
+			{ controls }
+		</KubioPanelBody>
 	);
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
-	const { getBlockAttributes } = useSelect( 'core/block-editor' );
-	// const { updateBlockAttributes } = useDispatch(blockEditorStore);
+const useComputed = ( dataHelper ) => {
 	const parentDataHelper = dataHelper.withParent();
 	const [ currentState, setCurrentState ] = useState(
 		properties.stateToggle.values.NORMAL
@@ -161,18 +202,6 @@ const useComputed = ( dataHelper, ownProps ) => {
 
 	const parentStyle = ( style ) => {
 		return parentDataHelper.getStyle( style, '', commonStoreOptions );
-	};
-
-	const setFillInBothStates = function ( color, store ) {
-		store.setStyle( 'fill', color, {
-			styledComponent: 'icon',
-			state: 'normal',
-		} );
-
-		store.setStyle( 'fill', color, {
-			styledComponent: 'icon',
-			state: 'hover',
-		} );
 	};
 
 	const styleTypeValue = parentDataHelper.getProp( 'styleType', 'shared' );

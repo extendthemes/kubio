@@ -1,4 +1,3 @@
-
 iframe[name="editor-canvas"] {
 	width: 100%;
 	height: 100%;
@@ -8,8 +7,4 @@ iframe[name="editor-canvas"] {
 
 iframe[name="editor-canvas"]:not(.has-editor-padding) {
 	background-color: $white;
-}
-
-iframe[name="editor-canvas"].has-editor-padding {
-	padding: $grid-unit-30 $grid-unit-30 0;
 }

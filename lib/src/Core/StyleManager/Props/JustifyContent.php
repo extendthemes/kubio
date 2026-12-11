@@ -4,6 +4,10 @@ namespace Kubio\Core\StyleManager\Props;
 
 use Kubio\Core\StyleManager\ParserUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class JustifyContent extends PropertyBase {
 	public function parse( $value, $options ) {
 		if ( $value === 'right' ) {

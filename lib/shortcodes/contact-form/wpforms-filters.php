@@ -1,7 +1,10 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-function shortcode_render_can_apply_wpforms_filters( $shortcode ) {
+function kubio_shortcode_render_can_apply_wpforms_filters( $shortcode ) {
 	if ( ! class_exists( 'WPForms' ) ) {
 		return false;
 	}
@@ -23,7 +26,7 @@ add_filter(
 		if ( kubio_shortcode_is_kubio_contact_form( $shortcode ) ) {
 			$shortcode = kubio_get_kubio_contact_form_shortcode( $shortcode );
 		}
-		if ( shortcode_render_can_apply_wpforms_filters( $shortcode ) ) {
+		if ( kubio_shortcode_render_can_apply_wpforms_filters( $shortcode ) ) {
 
 			remove_all_actions( 'wp_enqueue_scripts' );
 			remove_all_actions( 'wp_print_footer_scripts' );
@@ -49,7 +52,7 @@ add_filter(
 		if ( kubio_shortcode_is_kubio_contact_form( $shortcode ) ) {
 			$shortcode = kubio_get_kubio_contact_form_shortcode( $shortcode );
 		}
-		if ( shortcode_render_can_apply_wpforms_filters( $shortcode ) ) {
+		if ( kubio_shortcode_render_can_apply_wpforms_filters( $shortcode ) ) {
 			ob_start();
 			?>
 		<div class="wpforms-confirmation-container-full h-hidden">

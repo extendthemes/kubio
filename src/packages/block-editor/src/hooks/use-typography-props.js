@@ -1,22 +1,9 @@
-/**
- * External dependencies
- */
 import clsx from 'clsx';
-
-/**
- * WordPress dependencies
- */
-import { privateApis as componentsPrivateApis } from '@wordpress/components';
-
-/**
- * Internal dependencies
- */
+// kubio: the global styles engine is vendored in the fork
+import { getTypographyFontSizeValue } from '../global-styles-engine';
+import { kebabCase } from '@wordpress/kebab-case';
 import { getInlineStyles } from './style';
 import { getFontSizeClass } from '../components/font-sizes';
-import { getTypographyFontSizeValue } from '../components/global-styles/typography-utils';
-import { unlock } from '../lock-unlock';
-
-import { kebabCase } from '../utils';
 
 /*
  * This utility is intended to assist where the serialization of the typography

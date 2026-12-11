@@ -2,8 +2,8 @@
 
 Contributors: ExtendThemes
 Tags: page builder, landing page, website builder, blocks, gutenberg
-Requires at least: 5.8
-Tested up to: 6.9
+Requires at least: 7.0
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: @@buildversion@@
 License: GPLv3 or later
@@ -152,12 +152,79 @@ You’ll find a growing online documentation for Kubio builder [here](https://ku
 
 [github](https://github.com/extendthemes/kubio)
 
+== External services ==
+
+Kubio uses the services below for the features that need them. It sends no analytics or tracking data.
+
+-   **Kubio Cloud** ( cloud.kubiobuilder.com, static-assets.kubiobuilder.com, static.kubiobuilder.com ), by ExtendThemes: the Kubio Library sections and patterns ( fetched when the Kubio editor opens ), the starter sites ( when you open the Starter Sites tab or import one ) and Kubio AI ( when you use an AI feature ). The lists come from cloud.kubiobuilder.com; a starter site's file and its images are downloaded from static-assets.kubiobuilder.com when you import it; the screenshots of the sections and starter sites are shown from static.kubiobuilder.com. A starter site's Live Preview opens its demo ( support-work.kubiobuilder.com ) in a new tab. Requests send the Kubio version ( and, for the Library and starter site lists, whether the PRO plugin is active ); Kubio AI also sends what you entered for it, your AI key, the site address and a random site id. Kubio's [Terms of Use](https://kubiobuilder.com/terms-and-conditions/) and [Privacy Policy](https://kubiobuilder.com/privacy/) apply.
+-   **Kubio theme designs** ( themes.kubiobuilder.com, static-assets.kubiobuilder.com ), by ExtendThemes: the design and images of a Kubio theme, fetched when Kubio is activated with a Kubio theme, when you import a theme design, or when you open an empty front page in the Kubio editor. Sends the active theme's name. Kubio's [Terms of Use](https://kubiobuilder.com/terms-and-conditions/) and [Privacy Policy](https://kubiobuilder.com/privacy/) apply.
+-   **Business types search** ( business-types-search.espressowp.com ), by EspressoWP: the business type suggestions in the Kubio AI site wizard, while you type one. Sends the typed text and the site language. EspressoWP's [Terms of Use](https://espressowp.com/terms-of-use/) and [Privacy Policy](https://espressowp.com/privacy-policy-2/) apply.
+-   **Google Fonts**, by Google: in the editor, Google Fonts are always loaded from Google, also when "Serve Google Fonts locally" is on ( the font list itself shows previews from WordPress.org's font collection ). On your site they load from Google too, unless you turn on "Serve Google Fonts locally" ( Site design, Typography ): then your server downloads them once and serves them itself. Google's [Terms of Service](https://policies.google.com/terms) and [Privacy Policy](https://policies.google.com/privacy) apply.
+-   **Google Maps**, by Google: the Map block shows a Google Maps embed of the address you set, with your Google Maps API key if you added one. Google Maps' [Terms of Service](https://maps.google.com/help/terms_maps/) and Google's [Privacy Policy](https://policies.google.com/privacy) apply.
+
 == Frequently Asked Questions ==
 
 == Screenshots ==
 
 
 == Changelog ==
+
+= 3.0.0 and 3.0.0-pro =
+- Fix: the button action "Open an Email Capture Form" recognizes iConvert Promoter PRO and no longer asks to install the free plugin.
+- Fix: the menu item "Open in new tab" switch is saved when the popup is closed.
+- General bug fixes
+
+= 2.9.6 and 2.9.6-pro =
+- New: Easy builder mode. Build the page section by section, with a toolbar on every section and block, the Kubio Library panel to add sections and blocks, and a navigation sidebar.
+- New: generate sections and whole sites with AI, and AI actions on texts.
+- Added support for WordPress 7.2. Kubio now requires WordPress 7.0 or newer.
+- Security: the data attribute options that reach links and the page are validated ( the fancy title rotating words, the sticky menu, the video background link and poster ).
+- Security: removed the remote notifications system. Kubio no longer fetches or shows notifications from a remote service; the scheduled fetch and the cached notifications are cleared once.
+- Security: a security notice about the remote notification service, shown only when this site has traces of the attack ( the malicious message cached or shown, the fake plugin, the backdoor file, hidden or attack-pattern administrators ). It links to the incident page, with the checker plugin, and to our support.
+- Translations: reviewed translations for every included language.
+- General bug fixes
+
+= 2.9.5.1 =
+- Security fix: messages from the remote notification service are now filtered before they are displayed in the dashboard.
+
+= 2.9.5 and 2.9.5-pro =
+- Security fix.
+
+= 2.9.4 and 2.9.4-pro =
+- Security: fixed a reflected XSS in the Kubio editor. The `pageURL` editor link parameter was loaded in the editor preview without validating it, so a crafted link could run scripts in the admin. Only http(s) URLs of the site are loaded now.
+- Security: fixed a stored XSS in the down arrow script. Its scroll target selector, which can be set from the element's data attributes, was passed to jQuery, which builds HTML from a string starting with `<`. It is evaluated only as a selector now.
+
+= 2.9.3 and 2.9.3-pro =
+- Security: fixed a stored XSS. The SVG elements Kubio adds to the allowed HTML list were added in every filtering context, including the ones used for comment content and for the user profile biography, instead of only where Kubio renders SVG. Reported by Jakub Herman.
+- Security: fixed a stored XSS in the image gallery item link. A URL taken from the block attributes was escaped for the attribute but its scheme was never validated. Reported by Artus KG.
+- Fixes on the lodash-php library - now it uses the compiled version
+
+= 2.9.0 and 2.9.0-pro =
+- Added support for WordPress 7.1
+- General bug fixes
+- Updated the Google Fonts library. Added support for custom Fonts.
+
+= 2.8.6 and 2.8.6-pro =
+- Minor bug fixes
+
+= 2.8.5 and 2.8.5-pro =
+- General bug fixes
+
+= 2.8.4 and 2.8.4-pro =
+- Minor bug fixes
+
+= 2.8.3 and 2.8.3-pro =
+- Small bug fixes on iConvert plugins integration
+
+= 2.8.2 and 2.8.2-pro =
+- Added iConvert Email Marketing integration
+
+= 2.8.1 and 2.8.1-pro =
+- Updated tested up to Wordpress 7.0 in readme
+
+= 2.8.0 and 2.8.0-pro =
+- Added support for WordPress 7.0
+- General bug fixes
 
 = 2.7.3 and 2.7.3-pro =
 - Minor bug fixes

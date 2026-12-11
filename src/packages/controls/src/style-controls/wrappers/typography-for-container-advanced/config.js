@@ -12,6 +12,7 @@ const typographyTypesOptions = [
 	{ label: __( 'Headings', 'kubio' ), value: typographyTypesValues.heading },
 	{ label: __( 'Links', 'kubio' ), value: typographyTypesValues.link },
 	{
+		// translators: the typography style of the lead text: the intro paragraph of an article, set larger than the body text
 		label: __( 'Lead text', 'kubio' ),
 		value: typographyTypesValues.leadText,
 	},

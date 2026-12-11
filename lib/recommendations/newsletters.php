@@ -1,8 +1,11 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_is_recommendation_newsletter_plugin_active() {
 	if ( ! class_exists( '\Kubio\PluginsManager' ) ) {
@@ -10,7 +13,16 @@ function kubio_is_recommendation_newsletter_plugin_active() {
 	}
 	$manager = \Kubio\PluginsManager::getInstance();
 
-	return $manager->isPluginActive( 'iconvert-promoter' );
+	// the PRO build lives in its own folder
+	return $manager->isPluginActive( 'iconvert-promoter' ) || $manager->isPluginActive( 'iconvert-promoter-pro' );
+}
+
+function kubio_is_recommendation_newsletter_pro_plugin_installed() {
+	if ( ! class_exists( '\Kubio\PluginsManager' ) ) {
+		return false;
+	}
+
+	return \Kubio\PluginsManager::getInstance()->isPluginInstalled( 'iconvert-promoter-pro' );
 }
 
 function kubio_get_recommendation_newsletters() {
@@ -59,12 +71,22 @@ function kubio_get_recommendation_newsletters() {
 
 
 function kubio_recommendation_set_click_promo_popup_triggers( $promoId ) {
+	$promoId = absint( $promoId );
 	if ( empty( $promoId ) ) {
 		return;
 	}
+
+	// The ID can come from block attributes saved by any author: only touch a popup the current user may edit.
+	if ( 'cs-promo-popups' !== get_post_type( $promoId ) || ! current_user_can( 'edit_post', $promoId ) ) {
+		return;
+	}
+
 	$identifier = kubio_recommendation_popup_get_click_popup_selector( $promoId );
 
 	$metas = get_post_meta( $promoId, 'triggers', true );
+	if ( ! is_array( $metas ) ) {
+		$metas = array();
+	}
 
 	Arr::set( $metas, 'on-click.0', 'advanced' );
 	Arr::set( $metas, 'on-click.checkbox', true );

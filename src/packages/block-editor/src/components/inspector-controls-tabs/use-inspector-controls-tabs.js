@@ -1,17 +1,12 @@
-/**
- * WordPress dependencies
- */
 import { __experimentalUseSlotFills as useSlotFills } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-
-/**
- * Internal dependencies
- */
-import InspectorControlsGroups from '../inspector-controls/groups';
-import useIsListViewTabDisabled from './use-is-list-view-tab-disabled';
+import InspectorControlsGroups, {
+	PrivateInspectorControlsAllowedBlocks,
+} from '../inspector-controls/groups';
 import { InspectorAdvancedControls } from '../inspector-controls';
 import { TAB_LIST_VIEW, TAB_SETTINGS, TAB_STYLES, TAB_CONTENT } from './utils';
 import { store as blockEditorStore } from '../../store';
+// kubio: position controls go in the Settings tab on WP < 7.1 ( 0062204 )
 import { wpVersionCompare } from '@kubio/utils';
 
 const EMPTY_ARRAY = [];
@@ -41,7 +36,9 @@ export default function useInspectorControlsTabs(
 		bindings: bindingsGroup,
 		border: borderGroup,
 		color: colorGroup,
+		content: contentGroup,
 		default: defaultGroup,
+		layout: layoutGroup,
 		dimensions: dimensionsGroup,
 		list: listGroup,
 		position: positionGroup,
@@ -51,86 +48,85 @@ export default function useInspectorControlsTabs(
 	} = InspectorControlsGroups;
 
 	// List View Tab: If there are any fills for the list group add that tab.
-	const listViewDisabled = useIsListViewTabDisabled( blockName );
+	const listFills = useSlotFills( listGroup.name );
+	const hasListFills = !! listFills && listFills.length;
 
-	const listFills = useSlotFills(
-		listGroup?.name || listGroup.Slot.__unstableName
-	);
-	const hasListFills = ! listViewDisabled && !! listFills && listFills.length;
+	// Content Tab: If there are any fills for the content group add that tab.
+	const contentFills = useSlotFills( contentGroup.name );
+	const hasContentFills = !! contentFills && contentFills.length;
+
+	// kubio start: position controls go in the Settings tab on WP < 7.1 ( 0062204, see settings-tab )
+	const isWp71 = wpVersionCompare( '7.1', '>=' );
+	const positionFills = useSlotFills( positionGroup.name ) || [];
+	// kubio end
 
 	// Styles Tab: Add this tab if there are any fills for block supports
 	// e.g. border, color, spacing, typography, etc.
 	const styleFills = [
-		...( useSlotFills(
-			borderGroup?.name || borderGroup?.Slot?.__unstableName
-		) || [] ),
-		...( useSlotFills(
-			colorGroup?.name || colorGroup?.Slot?.__unstableName
-		) || [] ),
-		...( useSlotFills(
-			dimensionsGroup?.name || dimensionsGroup?.Slot?.__unstableName
-		) || [] ),
-		...( useSlotFills(
-			stylesGroup?.name || stylesGroup?.Slot?.__unstableName
-		) || [] ),
-		...( useSlotFills(
-			typographyGroup?.name || typographyGroup?.Slot?.__unstableName
-		) || [] ),
-		...( useSlotFills(
-			effectsGroup?.name || effectsGroup?.Slot?.__unstableName
-		) || [] ),
+		...( useSlotFills( borderGroup.name ) || [] ),
+		...( useSlotFills( colorGroup.name ) || [] ),
+		...( useSlotFills( layoutGroup.name ) || [] ),
+		// kubio: position controls go in the Settings tab on WP < 7.1
+		...( isWp71 ? positionFills : [] ),
+		...( useSlotFills( dimensionsGroup.name ) || [] ),
+		...( useSlotFills( stylesGroup.name ) || [] ),
+		...( useSlotFills( typographyGroup.name ) || [] ),
+		...( useSlotFills( effectsGroup.name ) || [] ),
 	];
-
 	const hasStyleFills = styleFills.length;
 
 	// Settings Tab: If we don't have multiple tabs to display
-	// (i.e. both list view and styles), check only the default and position
+	// (i.e. both list view and styles), check only the default
 	// InspectorControls slots. If we have multiple tabs, we'll need to check
 	// the advanced controls slot as well to ensure they are rendered.
+	//
+	// The allowed-blocks control renders inside the advanced panel via its own
+	// private slot, so its fills are counted here too — otherwise a block whose
+	// only advanced tool is Allowed blocks would lose its Settings tab.
 	const advancedFills = [
 		...( useSlotFills( InspectorAdvancedControls.slotName ) || [] ),
-		...( useSlotFills(
-			bindingsGroup?.Slot?.__unstableName || bindingsGroup?.name
-		) || [] ),
+		...( useSlotFills( bindingsGroup.name ) || [] ),
+		...( useSlotFills( PrivateInspectorControlsAllowedBlocks.name ) || [] ),
 	];
 
 	const settingsFills = [
-		...( useSlotFills(
-			defaultGroup.name || defaultGroup?.Slot?.__unstableName
-		) || [] ),
-		...( useSlotFills(
-			defaultGroup?.name || positionGroup?.Slot?.__unstableName
-		) || [] ),
+		...( useSlotFills( defaultGroup.name ) || [] ),
+		// kubio: position controls go in the Settings tab on WP < 7.1
+		...( isWp71 ? [] : positionFills ),
 		...( hasListFills && hasStyleFills > 1 ? advancedFills : [] ),
-
-		...( useSlotFills() || [] ),
 	];
 
-	const hasContentTab = !! (
-		contentClientIds && contentClientIds.length > 0
-	);
-
-	// Add the tabs in the order that they will default to if available.
-	// List View > Content > Settings > Styles.
-	if ( hasListFills && ! isSectionBlock ) {
-		tabs.push( TAB_LIST_VIEW );
-	}
+	const hasContentTab = hasContentFills || contentClientIds?.length;
 
 	if ( hasContentTab ) {
 		tabs.push( TAB_CONTENT );
 	}
 
-	if ( settingsFills.length && ! isSectionBlock ) {
+	// Add the tabs in the order that they will default to if available.
+	// List View > Content > Settings > Styles.
+	if ( hasListFills ) {
+		tabs.push( TAB_LIST_VIEW );
+	}
+
+	if (
+		settingsFills.length ||
+		// Advanced fills show up in settings tab if available or they blend into the default tab, if there's only one tab.
+		( advancedFills.length && ( hasContentTab || hasListFills ) )
+	) {
 		tabs.push( TAB_SETTINGS );
 	}
 
-	if ( isSectionBlock ? hasBlockStyles : hasStyleFills ) {
+	const { tabSettings, isPreviewMode } = useSelect( ( select ) => {
+		const settings = select( blockEditorStore ).getSettings();
+		return {
+			tabSettings: settings.blockInspectorTabs,
+			isPreviewMode: settings.isPreviewMode,
+		};
+	}, [] );
+
+	if ( ! isPreviewMode && ( hasBlockStyles || hasStyleFills ) ) {
 		tabs.push( TAB_STYLES );
 	}
-
-	const tabSettings = useSelect( ( select ) => {
-		return select( blockEditorStore ).getSettings().blockInspectorTabs;
-	}, [] );
 
 	const showTabs = getShowTabs( blockName, tabSettings );
 	return showTabs ? tabs : EMPTY_ARRAY;

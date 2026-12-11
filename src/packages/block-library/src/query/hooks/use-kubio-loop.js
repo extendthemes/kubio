@@ -1,14 +1,33 @@
 import { useDeepCallback, useDeepMemo } from '@kubio/core';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useState } from '@wordpress/element';
+import { useMemo, useState } from '@wordpress/element';
 import { useLoopContent } from './use-loop-content';
+import { usePostsPerPage } from './use-posts-per-page';
 import { useSyncInnerBlocks } from './use-sync-inner-blocks';
 import { useWrapWithQuery } from './use-wrap-with-query';
 
 const useKubioLoop = ( blockProps, loopProps ) => {
 	const { clientId, context } = blockProps;
 	const { defaultQuery } = loopProps;
-	const { query: currentQuery, useMainQuery } = context;
+	const { query, useMainQuery, postId } = context;
+	const postsPerPage = usePostsPerPage();
+
+	// the query block saves no defaults ( a write on mount opened the page as edited ): an empty exclude means the
+	// current post, an empty perPage the site's posts per page, like the PHP render ( QueryLoopBase )
+	const currentQuery = useMemo( () => {
+		if ( ! query ) {
+			return query;
+		}
+		let exclude = query.exclude?.length ? query.exclude : [];
+		if ( ! exclude.length && postId ) {
+			exclude = [ postId ];
+		}
+		return {
+			...query,
+			exclude,
+			perPage: query.perPage || postsPerPage,
+		};
+	}, [ query, postId, postsPerPage ] );
 	const [ isEditingTemplate, setIsEditingTemplate ] = useState( false );
 
 	// wrap with query block if necessary

@@ -1,10 +1,7 @@
 import {
 	createContext,
 	useContext,
-	useState,
 	useEffect,
-	useCallback,
-	useRef,
 	Fragment,
 } from '@wordpress/element';
 import _ from 'lodash';
@@ -76,12 +73,12 @@ const usePopupNestingContext = ( currentInstanceId ) => {
 			if ( isRootPopup && isUnMounting ) {
 				return;
 			}
-			const parentsAndSiblingsByInstanceIdClone = _.cloneDeep(
+			const nextParentsAndSiblingsByInstanceId = _.cloneDeep(
 				parentsAndSiblingsByInstanceIdRef.current
 			);
-			_.unset( parentsAndSiblingsByInstanceIdClone, currentInstanceId );
+			_.unset( nextParentsAndSiblingsByInstanceId, currentInstanceId );
 			setParentsAndSiblingsByInstanceId(
-				parentsAndSiblingsByInstanceIdClone
+				nextParentsAndSiblingsByInstanceId
 			);
 		};
 	}, [ currentInstanceId ] );
@@ -127,11 +124,12 @@ function useGetData() {
 		setParentsAndSiblingsByInstanceId,
 		forceRefreshData,
 	} = useContext( PopupNestingContext ) || {};
+	// called on every render to keep the hooks order, its data is used only by the top level popup
+	const rootPopupData = useGetRootPopupData();
 	let isRootPopup = false;
 	//store the children nesting in the top level popup. You know the current popup is at the top if it has no context
 	if ( ! parentsAndSiblingsByInstanceIdRef ) {
 		isRootPopup = true;
-		const rootPopupData = useGetRootPopupData();
 		parentsAndSiblingsByInstanceIdRef =
 			rootPopupData.parentsAndSiblingsByInstanceIdRef;
 		setParentsAndSiblingsByInstanceId =

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from '@wordpress/element';
-import _, { isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 
 import { Wizard } from '@kubio/controls';
 import { KubioAI } from '@kubio/icons';
@@ -241,7 +241,9 @@ const AIWizard = ( {
 			className={ 'kubio-ai-wizard-modal' }
 			overlayClassName={ 'kubio-ai-welcome-step__close-modal' }
 			shouldCloseOnClickOutside={ false }
-			onRequestClose={ _.noop }
+			// Esc closes it like the close button: the modal plays its exit animation before this, so without a close
+			// here it faded out and came back
+			onRequestClose={ onCancel }
 			title={
 				<Flex>
 					<FlexBlock className="kubio-ai-wizard-modal__title">

@@ -30,29 +30,44 @@ if ( translateLanguages.length === 0 ) {
 	process.exit( 1 );
 }
 
+// keyed by msgctxt + msgid: an _x() string is its own entry
 const translationMap = new Map();
+const itemKey = ( { msgctxt, msgid } ) =>
+	msgctxt ? `${ msgctxt }\u0004${ msgid }` : msgid;
 
 async function translatePOItem( item ) {
-	const { msgid, extractedComments, msgid_plural: pluralMessageId } = item;
-	const comment = extractedComments.find( ( c ) =>
-		c.startsWith( 'translators:' )
-	);
+	const {
+		msgid,
+		msgctxt,
+		extractedComments,
+		msgid_plural: pluralMessageId,
+	} = item;
+	// every site's translators: comment ( make-pot merges them per msgid ), not only the first
+	const comment =
+		extractedComments
+			.filter( ( c ) => c.startsWith( 'translators:' ) )
+			.map( ( c ) => c.replace( /^translators:\s*/, '' ) )
+			.join( ' / ' ) || null;
 
 	try {
-		const translations = await translateText( msgid, comment );
+		const translations = await translateText( msgid, comment, 3, msgctxt );
 
 		if ( pluralMessageId ) {
 			const pluralTranslations = await translateText(
 				pluralMessageId,
-				comment
+				comment,
+				3,
+				msgctxt
 			);
 
-			Object.entries( pluralTranslations ).map( ( [ lang, text ] ) => {
-				translations[ lang ] = [ translations[ lang ], text ];
-			} );
+			Object.entries( pluralTranslations ).forEach(
+				( [ lang, text ] ) => {
+					translations[ lang ] = [ translations[ lang ], text ];
+				}
+			);
 		}
 
-		translationMap.set( msgid, translations );
+		translationMap.set( itemKey( item ), translations );
 	} catch ( error ) {
 		console.error( 'Error translating:', error );
 	}
@@ -84,9 +99,10 @@ function afterTranslate() {
 			path.resolve( languagesFolder, `${ textDomain }-${ lang }.po` ),
 			function ( err, po ) {
 				for ( const item of po.items ) {
-					const { msgid } = item;
-					if ( translationMap.has( msgid ) ) {
-						const translations = translationMap.get( msgid );
+					if ( translationMap.has( itemKey( item ) ) ) {
+						const translations = translationMap.get(
+							itemKey( item )
+						);
 						item.msgstr = Array.isArray( translations[ lang ] )
 							? translations[ lang ]
 							: [ translations[ lang ] ];
@@ -96,9 +112,9 @@ function afterTranslate() {
 					languagesFolder,
 					`${ textDomain }-${ lang }.po`
 				);
-				po.save( outPath, function ( err ) {
-					if ( err ) {
-						console.error( err );
+				po.save( outPath, function ( saveError ) {
+					if ( saveError ) {
+						console.error( saveError );
 					} else {
 						copyPoToCache( outPath, lang );
 					}

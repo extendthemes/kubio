@@ -6,10 +6,7 @@
 		"jsx": "preserve",
 		"target": "esnext",
 		"module": "esnext",
-		"lib": [
-			"dom",
-			"esnext"
-		],
+		"lib": [ "dom", "esnext" ],
 		"declaration": true,
 		"declarationMap": true,
 		"composite": true,
@@ -30,19 +27,14 @@
 		/* This needs to be false so our types are possible to consume without setting this */
 		"esModuleInterop": false,
 		"resolveJsonModule": true,
-		"typeRoots": [
-			"./typings",
-			"./node_modules/@types",
-			"./src/types"
-		],
+		"typeRoots": [ "./typings", "./node_modules/@types", "./src/types" ],
+		"types": [],
 		"rootDir": "src",
 		"declarationDir": "build-types",
 		"noImplicitAny": false,
 		"strictNullChecks": false
 	},
-	"include": [
-		"src/types/globals.d.ts"
-	],
+	"include": [ "src/types/globals.d.ts" ],
 	"exclude": [
 		"**/*.android.js",
 		"**/*.ios.js",
@@ -54,6 +46,7 @@
 		"packages/**/react-native-*/**",
 		"/node_modules/",
 		"**/build/**",
-		"**/build-module/**"
+		"**/build-module/**",
+		"**/build-types/**"
 	]
 }

@@ -1,5 +1,4 @@
 import { compose } from '@wordpress/compose';
-import _ from 'lodash';
 import {
 	useBlockElementProps,
 	withColibriData,

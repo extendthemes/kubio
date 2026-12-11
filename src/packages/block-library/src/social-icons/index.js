@@ -6,6 +6,7 @@ import { __ } from '@wordpress/i18n';
 import { extendBlockMeta } from '@kubio/colibri';
 import { BlockIcons } from '@kubio/icons';
 import { variationsFilter } from './variations-filter';
+import './default-icons';
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Social Icons', 'kubio' ),
@@ -22,7 +23,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'snapchat', 'kubio' ),
 		__( 'tik tok', 'kubio' ),
 	],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

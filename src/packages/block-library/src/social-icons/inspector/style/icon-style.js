@@ -4,7 +4,7 @@ import { useState } from '@wordpress/element';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../blocks/social-icon/elements';
 import { ElementsEnum as parentElementsEnum } from '../../elements';
-import { UNSET_VALUE } from '@kubio/constants';
+
 import {
 	SeparatorHorizontalLine,
 	ColorIndicatorPopover,
@@ -25,7 +25,7 @@ const commonOptions = {
 	style: ElementsEnum.ICON,
 };
 
-const ComponentPanel = ( props ) => {
+const SocialIconsStyleControls_ = ( props ) => {
 	const { computed } = props;
 
 	const {
@@ -41,110 +41,105 @@ const ComponentPanel = ( props ) => {
 
 	return (
 		<>
-			<KubioPanelBody
-				title={ __( 'Icons', 'kubio' ) }
-				initialOpen={ true }
-			>
-				<GutentagSelectControl
-					label={ __( 'Style type', 'kubio' ) }
-					options={ properties.styleTypeOptions }
-					{ ...styleType }
-				/>
+			<GutentagSelectControl
+				label={ __( 'Style type', 'kubio' ) }
+				options={ properties.styleTypeOptions }
+				{ ...styleType }
+			/>
 
-				{ showOptions && (
-					<>
-						<SeparatorHorizontalLine fit={ false } />
+			{ showOptions && (
+				<>
+					<SeparatorHorizontalLine fit={ false } />
 
-						<ToggleGroup
-							label={ __( 'State', 'kubio' ) }
-							options={ properties.stateToggle.options }
-							value={ currentState }
-							onChange={ setCurrentState }
-						/>
-
-						{ styleType.value === 'shared' && (
-							<ColorIndicatorPopover
-								label={ __( 'Icon color', 'kubio' ) }
-								showReset={ true }
-								state={ currentState }
-								{ ...fillColor }
-							/>
-						) }
-
-						<GradientColorPickerWithPath
-							label={ __( 'Icon background', 'kubio' ) }
-							showReset={ true }
-							path={ 'background' }
-							state={ currentState }
-							{ ...commonOptions }
-						/>
-
-						<ColorWithPath
-							label={ __( 'Border color', 'kubio' ) }
-							showReset={ true }
-							path={ [
-								'border.top.color',
-								'border.bottom.color',
-								'border.left.color',
-								'border.right.color',
-							] }
-							{ ...commonOptions }
-							state={ currentState }
-						/>
-
-						<SeparatorHorizontalLine fit={ false } />
-
-						<RangeWithUnitWithPath
-							label={ __( 'Icon size', 'kubio' ) }
-							capMin={ true }
-							path={ 'size' }
-							style={ ElementsEnum.ICON }
-							{ ...iconSize }
-						/>
-
-						<RangeWithUnitWithPath
-							label={ __( 'Icon spacing', 'kubio' ) }
-							max={ 50 }
-							path={ 'margin.right' }
-							style={ ElementsEnum.ICON }
-							{ ...iconSpacing }
-						/>
-
-						<RangeWithUnitWithPath
-							label={ __( 'Icon padding', 'kubio' ) }
-							capMin={ true }
-							path={ [
-								'padding.top',
-								'padding.bottom',
-								'padding.left',
-								'padding.right',
-							] }
-							max={ 50 }
-							style={ ElementsEnum.ICON }
-							{ ...iconPadding }
-						/>
-
-						<SeparatorHorizontalLine fit={ false } />
-
-						<BordersAndRadiusWithPath
-							type="style"
-							style={ ElementsEnum.ICON }
-							path={ 'border' }
-							withColor={ false }
-						/>
-					</>
-				) }
-
-				{ ! showOptions && (
-					<ControlNotice
-						label={ __( 'Info', 'kubio' ) }
-						content={ __(
-							'Please select an icon to style it',
-							'kubio'
-						) }
+					<ToggleGroup
+						label={ __( 'State', 'kubio' ) }
+						options={ properties.stateToggle.options }
+						value={ currentState }
+						onChange={ setCurrentState }
 					/>
-				) }
-			</KubioPanelBody>
+
+					{ styleType.value === 'shared' && (
+						<ColorIndicatorPopover
+							label={ __( 'Icon color', 'kubio' ) }
+							showReset={ true }
+							state={ currentState }
+							{ ...fillColor }
+						/>
+					) }
+
+					<GradientColorPickerWithPath
+						label={ __( 'Icon background', 'kubio' ) }
+						showReset={ true }
+						path={ 'background' }
+						state={ currentState }
+						{ ...commonOptions }
+					/>
+
+					<ColorWithPath
+						label={ __( 'Border color', 'kubio' ) }
+						showReset={ true }
+						path={ [
+							'border.top.color',
+							'border.bottom.color',
+							'border.left.color',
+							'border.right.color',
+						] }
+						{ ...commonOptions }
+						state={ currentState }
+					/>
+
+					<SeparatorHorizontalLine fit={ false } />
+
+					<RangeWithUnitWithPath
+						label={ __( 'Icon size', 'kubio' ) }
+						capMin={ true }
+						path={ 'size' }
+						style={ ElementsEnum.ICON }
+						{ ...iconSize }
+					/>
+
+					<RangeWithUnitWithPath
+						label={ __( 'Icon spacing', 'kubio' ) }
+						max={ 50 }
+						path={ 'margin.right' }
+						style={ ElementsEnum.ICON }
+						{ ...iconSpacing }
+					/>
+
+					<RangeWithUnitWithPath
+						label={ __( 'Icon padding', 'kubio' ) }
+						capMin={ true }
+						path={ [
+							'padding.top',
+							'padding.bottom',
+							'padding.left',
+							'padding.right',
+						] }
+						max={ 50 }
+						style={ ElementsEnum.ICON }
+						{ ...iconPadding }
+					/>
+
+					<SeparatorHorizontalLine fit={ false } />
+
+					<BordersAndRadiusWithPath
+						type="style"
+						style={ ElementsEnum.ICON }
+						path={ 'border' }
+						withColor={ false }
+					/>
+				</>
+			) }
+
+			{ ! showOptions && (
+				<ControlNotice
+					label={ __( 'Info', 'kubio' ) }
+					content={ __(
+						'Please select an icon to style it',
+						'kubio'
+					) }
+				/>
+			) }
 		</>
 	);
 };
@@ -167,36 +162,6 @@ const useComputed = ( dataHelper ) => {
 		state: currentState,
 	};
 
-	const setFillInBothStates = function ( color, store ) {
-		store.setStyle( 'fill', color, {
-			styledComponent: parentElementsEnum.ICON,
-			state: 'normal',
-		} );
-		store.setStyle( 'fill', color, {
-			styledComponent: parentElementsEnum.ICON,
-			state: 'hover',
-		} );
-	};
-
-	const setOfficialColors = () => {
-		setFillInBothStates( UNSET_VALUE, dataHelper );
-
-		kids.forEach( ( child ) => {
-			const tmp = child.getAttribute( 'icon' );
-			const iconName = tmp.name.split( '/' ).pop();
-			const colorProp = properties.objectColorIcons.find(
-				( elem ) =>
-					elem.name === iconName || elem.name + '-square' === iconName
-			);
-
-			if ( typeof colorProp?.color === 'undefined' ) {
-				return;
-			}
-
-			child.setProp( 'styleType', 'official' );
-			setFillInBothStates( colorProp.color, child );
-		} );
-	};
 	const styleTypeValue = dataHelper.getProp( 'styleType' );
 	const styleType = {
 		value: dataHelper.getProp( 'styleType' ),
@@ -243,5 +208,17 @@ const useComputed = ( dataHelper ) => {
 	};
 }; //-useComputed()
 
-const Component = withComputedData( useComputed )( ComponentPanel );
+const SocialIconsStyleControls = withComputedData( useComputed )(
+	SocialIconsStyleControls_
+);
+
+const Component = () => {
+	return (
+		<KubioPanelBody title={ __( 'Icons', 'kubio' ) } initialOpen={ true }>
+			<SocialIconsStyleControls />
+		</KubioPanelBody>
+	);
+};
+
 export default Component;
+export { SocialIconsStyleControls };

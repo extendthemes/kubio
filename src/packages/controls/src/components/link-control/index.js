@@ -1,5 +1,4 @@
 import _ from 'lodash';
-import { addProTagToItems } from '@kubio/pro';
 import { __ } from '@wordpress/i18n';
 
 const urlPrefix = '';
@@ -10,16 +9,10 @@ const linkOpenValues = {
 	LIGHT_BOX: 'lightbox',
 };
 
-let linkOpenOptions = [
+const linkOpenOptions = [
 	{ label: __( 'Same window', 'kubio' ), value: linkOpenValues.SAME_WINDOW },
 	{ label: __( 'New window', 'kubio' ), value: linkOpenValues.NEW_WINDOW },
-	{ label: __( 'Lightbox', 'kubio' ), value: linkOpenValues.LIGHT_BOX },
 ];
-
-linkOpenOptions = addProTagToItems( linkOpenOptions, [
-	linkOpenValues.SAME_WINDOW,
-	linkOpenValues.NEW_WINDOW,
-] );
 
 const linkOpen = {
 	values: linkOpenValues,

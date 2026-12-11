@@ -206,15 +206,6 @@ export const others = [
 		patterns: [ /^https?:\/\/(www\.)?hulu\.com\/.+/i ],
 	},
 	{
-		name: 'core-embed/imgur',
-		settings: {
-			title: __( 'Imgur', 'kubio' ),
-			icon: embedPhotoIcon,
-			description: __( 'Embed Imgur content.', 'kubio' ),
-		},
-		patterns: [ /^https?:\/\/(.+\.)?imgur\.com\/.+/i ],
-	},
-	{
 		name: 'core-embed/issuu',
 		settings: {
 			title: __( 'Issuu', 'kubio' ),
@@ -326,6 +317,7 @@ export const others = [
 		// Deprecated in favour of the core-embed/speaker-deck block.
 		name: 'core-embed/speaker',
 		settings: {
+			// translators: title of the Speaker Deck embed block ( presentation slides hosting service ), "Speaker" is part of the service name
 			title: __( 'Speaker', 'kubio' ),
 			icon: embedAudioIcon,
 			supports: {

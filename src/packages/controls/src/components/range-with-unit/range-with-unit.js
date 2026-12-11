@@ -1,14 +1,7 @@
-import {
-	BaseControl,
-	Button,
-	Flex,
-	FlexBlock,
-	FlexItem,
-} from '@wordpress/components';
+import { BaseControl, Flex, FlexBlock, FlexItem } from '@wordpress/components';
 import classnames from 'classnames';
 import _, { get, isObject, isString, isUndefined, merge } from 'lodash';
 import { UNSET_VALUE } from '@kubio/constants';
-import { useState, useEffect } from '@wordpress/element';
 import GutentagRangeControl from '../range-control/range-control';
 
 const unitsOrder = [ 'px', 'em', 'rem', '%', 'vw', 'vh' ];
@@ -107,6 +100,9 @@ const RangeWithUnitControl = ( props ) => {
 		defaultSliderValue,
 		resetValue,
 		debounceValue,
+		// empty: this text in the field, no unit picked, the slider's dot in the middle ( a value that can stay unset,
+		// e.g. an image's width: auto )
+		emptyPlaceholder,
 		...rest
 	} = props;
 
@@ -124,6 +120,19 @@ const RangeWithUnitControl = ( props ) => {
 	const currentUnit =
 		value?.unit && value?.unit !== '' ? value?.unit : defaultUnit;
 
+	const isEmpty =
+		value === undefined ||
+		value === null ||
+		value === '' ||
+		value === UNSET_VALUE ||
+		( isObject( value ) &&
+			( value.value === undefined ||
+				value.value === null ||
+				value.value === '' ) );
+	// the unit highlighted: none while empty, unless one was picked
+	const shownUnit =
+		emptyPlaceholder && isEmpty ? value?.unit || null : currentUnit;
+
 	const onResetDefault = () => {
 		onChange( UNSET_VALUE );
 	};
@@ -140,7 +149,7 @@ const RangeWithUnitControl = ( props ) => {
 
 	const onUnitChange = ( nextUnit ) => {
 		onChange( {
-			value: '',
+			...value,
 			unit: nextUnit,
 		} );
 	};
@@ -161,7 +170,7 @@ const RangeWithUnitControl = ( props ) => {
 					<FlexItem>
 						<Units
 							units={ units }
-							value={ currentUnit }
+							value={ shownUnit }
 							onChange={ onUnitChange }
 						/>
 					</FlexItem>
@@ -178,6 +187,7 @@ const RangeWithUnitControl = ( props ) => {
 				resetValue={ resetValue }
 				defaultSliderValue={ defaultSliderValue }
 				debounceValue={ debounceValue }
+				emptyPlaceholder={ emptyPlaceholder }
 				{ ...normalizeMinMaxAndCaps( rest, currentUnit ) }
 			/>
 		</BaseControl>

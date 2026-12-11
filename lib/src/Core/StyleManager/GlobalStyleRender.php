@@ -2,10 +2,14 @@
 
 namespace Kubio\Core\StyleManager;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Config;
 use Kubio\Core\Blocks\DataHelper;
 use Kubio\Core\LodashBasic;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class GlobalStyleRender extends StyleRender {
 

@@ -10,7 +10,7 @@ const metaComponentsMapper = {
 	time: Time,
 	comments: Comments,
 };
-const Component = ( { StyledElements, attributes, context, computed } ) => {
+const Component = ( { StyledElements, context, computed } ) => {
 	const { activeMetaArray, showIcons, separator, dateFormat } = computed;
 	const { postType, postId } = context;
 
@@ -71,11 +71,11 @@ const Component = ( { StyledElements, attributes, context, computed } ) => {
 	);
 };
 
-const stylesMapper = ( { computed } = {} ) => {
+const stylesMapper = () => {
 	return {};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	const meta = dataHelper.getAttribute( 'metadata', [] );
 	const activeMetaArray = meta.filter( ( item ) => item.check );
 	return {

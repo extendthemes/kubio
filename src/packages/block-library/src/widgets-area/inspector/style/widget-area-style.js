@@ -1,21 +1,15 @@
-import { PanelBody } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
-import {
-	BackgroundSection,
-	BordersAndRadiusSection,
-	BoxUnitValueControlWithPath,
-} from '@kubio/controls';
+import { BackgroundSection, BordersAndRadiusSection } from '@kubio/controls';
 import { withColibriDataAutoSave } from '@kubio/core';
 import { ElementsEnum, elementsByName } from '../../elements';
 import _ from 'lodash';
-const Panel = ( { computed } ) => {
+const Panel = () => {
 	const styledElement = _.get( elementsByName, ElementsEnum.CONTAINER );
 	return (
 		<>
 			<BackgroundSection styledElement={ styledElement } />
 			<BordersAndRadiusSection initialOpen={ false } />
 
-			{ /*<PanelBody title={__('Spacing', 'kubio')} initialOpen={false}>*/ }
+			{ /*<KubioPanelBody title={__('Spacing', 'kubio')} initialOpen={false}>*/ }
 			{ /*	<BoxUnitValueControlWithPath*/ }
 			{ /*		label={__('Padding', 'kubio')}*/ }
 			{ /*		path={'padding'}*/ }
@@ -25,12 +19,12 @@ const Panel = ( { computed } ) => {
 			{ /*		label={__('Margin', 'kubio')}*/ }
 			{ /*		path={'margin'}*/ }
 			{ /*	/>*/ }
-			{ /*</PanelBody>*/ }
+			{ /*</KubioPanelBody>*/ }
 		</>
 	);
 };
 
-const useComputed = ( dataHelper ) => {};
+const useComputed = () => {};
 
 const PanelWithData = withColibriDataAutoSave( useComputed )( Panel );
 

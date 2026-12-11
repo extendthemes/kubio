@@ -24,7 +24,6 @@
 	border-top-left-radius: var(--border-radius);
 	border-top-right-radius: var(--border-radius);
 
-
 	&--with-placeholder {
 	  background: white;
 	}
@@ -48,15 +47,6 @@
 	&[data-type="portrait"] {
 	  //align-items: flex-start;
 	}
-  }
-
-  &.kubio-stop-transition {
-	transition: none !important;
-  }
-
-  &__placeholder {
-
-
   }
 
   &__placeholder {
@@ -112,6 +102,5 @@
 		opacity: 1;
 	  }
 	}
-
   }
 }

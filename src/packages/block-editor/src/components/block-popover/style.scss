@@ -1,7 +1,9 @@
 
 
 .components-popover.block-editor-block-popover {
-	z-index: 10000000;
+	// kubio: under the sidebar's popups ( .kubio-popover-slot-container, 9999998 ): the block toolbar and the in-between
+	// inserter stay over the canvas, never over a panel's popup
+	z-index: 9999997;
 	position: absolute;
 	// Shouldn't be needed but it looks
 	// like the popover is impacted by the block gap margin.

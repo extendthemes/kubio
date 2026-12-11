@@ -43,12 +43,14 @@ const AvailableInPro = ( {
 	}, [] );
 
 	return (
-		<BaseControl ref={ ref } className="kubio-feature-available-in-pro">
-			<div className={ 'h-control-notice' }>
+		<BaseControl className="kubio-feature-available-in-pro">
+			{ /* the ref on the notice: BaseControl does not forward refs, and the PRO modal anchors to it */ }
+			<div ref={ ref } className={ 'h-control-notice' }>
 				<span className="h-control-notice__label">
 					{ __( 'PRO', 'kubio' ) }
 				</span>
 				<div className={ 'h-control-notice__content' }>
+					{ /* eslint-disable-next-line jsx-a11y/label-has-associated-control -- notice text, styled as a label */ }
 					<label className="label-title">
 						{ noticeMessage( props ) }
 					</label>

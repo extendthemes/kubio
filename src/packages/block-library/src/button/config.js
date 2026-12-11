@@ -7,7 +7,9 @@ const iconPositionValues = {
 };
 
 const iconPositionOptions = [
+	// translators: icon position relative to the button text: the icon is placed after the text
 	{ label: __( 'After', 'kubio' ), value: iconPositionValues.AFTER },
+	// translators: icon position relative to the button text: the icon is placed before the text
 	{ label: __( 'Before', 'kubio' ), value: iconPositionValues.BEFORE },
 ];
 const horizontalPaddingOptions = {

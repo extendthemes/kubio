@@ -1,50 +1,39 @@
-import { getBackendData, sleep } from '@kubio/utils';
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { generateId, getBackendData, sleep } from '@kubio/utils';
+import { useDispatch } from '@wordpress/data';
+import { useMemo, useRef } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import classnames from 'classnames';
 import _ from 'lodash';
-import {
-	useGlobalSessionProp,
-	useSetGlobalSessionProp,
-} from '@kubio/editor-data';
-import { useDispatch } from '@wordpress/data';
-import { useSelect } from '@wordpress/data';
-import generateShortID from 'shortid';
 
-import { useActiveMedia } from '@kubio/core';
 import { STORE_KEY } from '@kubio/constants';
+import { CONTACTS_SIDEBAR_NAME, CONTACTS_SIDEBAR_NAMESPACE } from '.';
+import { useSiteLeadsPanelIsOpen } from './use-siteleads-panel-is-open';
 
 const pluginUrlString = 'siteleads';
-const pluginIdString = 'siteleads';
 
 const SiteLeadsPreviewerFse = ( {
 	siteLeadsData,
-	widgetCurrentPage,
 	widgetIdCurrentPage,
 	activeMedia,
 } ) => {
-	const [ isLoaded, setIsLoaded ] = useState( false );
-
 	const styleContainerRef = useRef();
-
-	const isSiteLeadsActive = siteLeadsData?.pluginIsActive;
+	const { openNestedSidebar, setKubioNavigationActiveButton } =
+		useDispatch( STORE_KEY );
+	// the widget is selected instead of the block
+	const { clearSelectedBlock } = useDispatch( 'core/block-editor' );
 	const contentRef = useRef();
 
 	const previewNonce = _.get( siteLeadsData, 'previewNonce' );
-	const { currentSidebar } = useSelect( ( select ) => {
-		return {
-			currentSidebar: select( STORE_KEY ).getEditorOpenedSidebar(),
-		};
-	}, [] );
 
-	const siteLeadsGeneralPanelIsActive =
-		currentSidebar?.endsWith( 'contact-settings' );
-	const home_url = getBackendData( 'base_url' );
+	const siteLeadsGeneralPanelIsActive = useSiteLeadsPanelIsOpen();
+
+	const homeURL = getBackendData( 'base_url' );
 	const refreshHash = useMemo( () => {
-		return generateShortID();
+		return generateId();
 	}, [] );
 	const iframeUrl = useMemo( () => {
 		try {
-			const previewUrl = new URL( home_url );
+			const previewUrl = new URL( homeURL );
 			const searchParams = previewUrl.searchParams;
 			searchParams.append( 'siteleads-preview', 'true' );
 			searchParams.append( 'chat-opened-by-default', 'false' );
@@ -60,13 +49,19 @@ const SiteLeadsPreviewerFse = ( {
 			searchParams.append( 'dont-open-links', 1 );
 			return previewUrl.toString();
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 		return null;
-	}, [] );
+	}, [
+		activeMedia,
+		homeURL,
+		previewNonce,
+		refreshHash,
+		widgetIdCurrentPage,
+	] );
+
 	const iframeRef = useRef();
-	const { clearSelectedBlock } = useDispatch( 'core/block-editor' );
-	const { openSidebar } = useDispatch( 'kubio/edit-site' );
 	async function onMoveContentWhenRdy() {
 		const iframeDocument = iframeRef.current?.contentDocument;
 		await sleep( 10 );
@@ -81,8 +76,11 @@ const SiteLeadsPreviewerFse = ( {
 		];
 		widgets.forEach( ( widget ) => {
 			const onClickWidget = () => {
-				clearSelectedBlock().then( () =>
-					openSidebar?.( 'document/contact-settings' )
+				clearSelectedBlock();
+				setKubioNavigationActiveButton( CONTACTS_SIDEBAR_NAMESPACE );
+				openNestedSidebar(
+					CONTACTS_SIDEBAR_NAMESPACE,
+					CONTACTS_SIDEBAR_NAME
 				);
 			};
 			widget.addEventListener( 'click', onClickWidget, true );
@@ -164,7 +162,6 @@ const SiteLeadsPreviewerFse = ( {
 	};
 	const onIframeLoad = () => {
 		onExtractSiteLeadsPreview();
-		setIsLoaded( true );
 	};
 
 	return (
@@ -185,9 +182,13 @@ const SiteLeadsPreviewerFse = ( {
 			<div
 				className={ classnames( 'kubio-site-leads-previewer__iframe' ) }
 			>
+				{ /* hidden: the widgets and their styles are moved out of it into the canvas */ }
 				<iframe
 					ref={ iframeRef }
 					src={ iframeUrl }
+					title={ __( 'SiteLeads widget preview', 'kubio' ) }
+					aria-hidden="true"
+					tabIndex={ -1 }
 					onLoad={ onIframeLoad }
 				></iframe>
 			</div>

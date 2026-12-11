@@ -1,7 +1,11 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_template_locate( $template, $type, $templates ) {
-	$template_fn = function_exists( 'gutenberg_override_query_template' ) ? 'gutenberg_override_query_template' : 'locate_block_template';
+	$template_fn = 'locate_block_template';
 
 	$filtered_template = null;
 	$filtered_template = apply_filters(
@@ -276,15 +280,15 @@ function kubio_create_entity_for_template_part_block( $block ) {
 								'meta_input'   => array(
 									'theme' => $block['attrs']['theme'],
 								),
-								'tax_input'    => array(
-									'wp_theme' => $block['attrs']['theme'],
-									'wp_template_part_area' => array(
-										$area,
-									),
-								),
 							),
 							true
 						);
+						// the terms set here, not as tax_input: wp_insert_post() applies tax_input only for a user who
+						// can assign terms ( none on WP-CLI )
+						if ( ! is_wp_error( $template_part_id ) && $template_part_id ) {
+							wp_set_post_terms( $template_part_id, $block['attrs']['theme'], 'wp_theme' );
+							wp_set_post_terms( $template_part_id, array( $area ), 'wp_template_part_area' );
+						}
 					}
 				}
 			}

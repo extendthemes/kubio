@@ -1,4 +1,3 @@
-import { PanelBody, FormToggle } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { compose } from '@wordpress/compose';
 import { widthTypesOptions } from '../../../section/config';
@@ -6,24 +5,29 @@ import {
 	CustomHeightControl,
 	SelectControlWithPath,
 	VerticalAlignControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { SectionElementsEnum } from '../../../section/elements';
 import { HeightTypesEnum } from '@kubio/style-manager';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { QueryLayoutControl } from './controls/query-layout-control';
 
-const LayoutSection_ = ( { computed } ) => {
+export const QueryLayoutContentControls = ( {
+	computed,
+	showWidthControl = true,
+} ) => {
 	const { heightProps, showContentPosition } = computed;
-
 	return (
-		<PanelBody title={ __( 'Layout structure', 'kubio' ) }>
+		<>
 			<QueryLayoutControl />
-			<SelectControlWithPath
-				options={ widthTypesOptions }
-				label={ __( 'Container width', 'kubio' ) }
-				type={ WithDataPathTypes.PROP }
-				path="width"
-			/>
+			{ showWidthControl && (
+				<SelectControlWithPath
+					options={ widthTypesOptions }
+					label={ __( 'Container width', 'kubio' ) }
+					type={ WithDataPathTypes.PROP }
+					path="width"
+				/>
+			) }
 			<CustomHeightControl
 				label={ __( 'Container height', 'kubio' ) }
 				{ ...heightProps }
@@ -35,23 +39,33 @@ const LayoutSection_ = ( { computed } ) => {
 					type={ WithDataPathTypes.PROP }
 				/>
 			) }
-		</PanelBody>
+		</>
 	);
 };
 
-const LayoutSection = compose( [
-	withComputedData( ( dataHelper ) => {
-		const heightProps = dataHelper.useStylePath( 'customHeight', {
-			styledComponent: SectionElementsEnum.OUTER,
-		} );
+const LayoutSection_ = ( { computed } ) => {
+	return (
+		<KubioPanelBody title={ __( 'Layout structure', 'kubio' ) }>
+			<QueryLayoutContentControls computed={ computed } />
+		</KubioPanelBody>
+	);
+};
 
-		return {
-			showContentPosition: heightProps.value
-				? heightProps?.value?.type !== HeightTypesEnum.FIT_TO_CONTENT
-				: false,
-			heightProps,
-		};
-	} ),
-] )( LayoutSection_ );
+export const useComputed = ( dataHelper ) => {
+	const heightProps = dataHelper.useStylePath( 'customHeight', {
+		styledComponent: SectionElementsEnum.OUTER,
+	} );
+
+	return {
+		showContentPosition: heightProps.value
+			? heightProps?.value?.type !== HeightTypesEnum.FIT_TO_CONTENT
+			: false,
+		heightProps,
+	};
+};
+
+const LayoutSection = compose( [ withComputedData( useComputed ) ] )(
+	LayoutSection_
+);
 
 export { LayoutSection };

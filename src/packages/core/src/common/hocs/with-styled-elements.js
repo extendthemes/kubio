@@ -156,10 +156,11 @@ const withStyledElementsProps = ( ...mapElementStyles ) => {
 			const styleRef = ( kubio || attributes?.kubio )?.styleRef;
 			const localId = useLocalId();
 
-			const styledElementsByName = useMemo( () => {
+			const newProps = useMemo( () => {
 				const styledElementsWithClass =
 					getBlockStyledElementsWithClass( blockName );
-				return reduce(
+
+				const styledElementsByName = reduce(
 					styledElementsWithClass,
 					function ( result, value ) {
 						const wrapperAttributes = {};
@@ -167,9 +168,10 @@ const withStyledElementsProps = ( ...mapElementStyles ) => {
 							set( wrapperAttributes, 'data-kubio', blockName );
 						}
 						result[ value.name ] = merge(
-							{},
-							{ tag: value.tag },
-							{ className: value.classes || [] },
+							{
+								tag: value.tag,
+								className: value.classes || [],
+							},
 							wrapperAttributes,
 							value.props
 						);
@@ -177,24 +179,27 @@ const withStyledElementsProps = ( ...mapElementStyles ) => {
 					},
 					{}
 				);
-			}, [ blockName ] );
 
-			const mappedProps = useMemo(
-				() =>
-					mergeWithConcatArrays(
-						window.structuredClone( styledElementsByName ),
-						mapComputedToElements( computed, dataHelper, blockName )
-					),
-				[ computed, dataHelper ]
-			);
+				const mappedProps = mergeWithConcatArrays(
+					styledElementsByName,
+					mapComputedToElements( computed, dataHelper, blockName )
+				);
 
-			const newProps = computeElementProps( {
-				currentElementProps: propsByElements,
-				mappedProps,
-				styleRef,
-				localId,
+				return computeElementProps( {
+					currentElementProps: propsByElements,
+					mappedProps,
+					styleRef,
+					localId,
+					blockName,
+				} );
+			}, [
 				blockName,
-			} );
+				computed,
+				dataHelper,
+				localId,
+				propsByElements,
+				styleRef,
+			] );
 
 			return (
 				<>
@@ -241,12 +246,12 @@ const withStyledElements = ( ...mapElementStyles ) => {
 		createHigherOrderComponent(
 			( WrappedComponent ) => ( ownProps ) => {
 				const { name: blockName, clientId } = ownProps;
-				const { propsByElements = [] } = ownProps;
+				const { propsByElements = [], ...rest } = ownProps;
 
 				const finalProps = useMemo(
 					() =>
 						mapPropsToStyledElements( propsByElements, blockName ),
-					[ propsByElements ]
+					[ blockName, propsByElements ]
 				);
 
 				const StyledElements = useMemo(
@@ -256,12 +261,7 @@ const withStyledElements = ( ...mapElementStyles ) => {
 							blockName,
 							clientId,
 						} ),
-					[ finalProps ]
-				);
-
-				const rest = useMemo(
-					() => omit( ownProps, [ 'propsByElements' ] ),
-					[ ownProps ]
+					[ blockName, clientId, finalProps ]
 				);
 
 				return (

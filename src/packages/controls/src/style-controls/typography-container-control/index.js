@@ -1,14 +1,12 @@
-import { BaseControl, Button, Flex } from '@wordpress/components';
-import { sprintf, __ } from '@wordpress/i18n';
-import { ColorIndicatorPopover, PopoverOptionsButton } from '../../components';
-import { useDispatch } from '@wordpress/data';
 import { STORE_KEY } from '@kubio/constants';
-import { WithInheritedTypography } from '../../hocs/with-inherited-typography';
+import { BaseControl, Button, Flex } from '@wordpress/components';
+import { useDispatch } from '@wordpress/data';
+import { __, sprintf } from '@wordpress/i18n';
 import _ from 'lodash';
+import { ColorIndicatorPopover, PopoverOptionsButton } from '../../components';
+import { WithInheritedTypography } from '../../hocs/with-inherited-typography';
 
 const TypographyContainerControl = ( props ) => {
-	const { clearSelectedBlock } = useDispatch( 'core/block-editor' );
-
 	let {
 		onChange = _.noop,
 		onReset = _.noop,
@@ -18,7 +16,7 @@ const TypographyContainerControl = ( props ) => {
 		afterColors = null,
 	} = props;
 
-	const { openSidebar } = useDispatch( STORE_KEY ) || {};
+	const { openNestedSidebar } = useDispatch( STORE_KEY ) || {};
 
 	readValue = readValue || currentValue;
 
@@ -70,7 +68,10 @@ const TypographyContainerControl = ( props ) => {
 				disableAlpha={ alpha }
 			/>
 
-			<Flex className={ 'color-indicator-with-cog' }>
+			<Flex
+				className={ 'color-indicator-with-cog' }
+				style={ { position: 'relative' } }
+			>
 				<ColorIndicatorPopover
 					label={ __( 'Heading color', 'kubio' ) }
 					color={ getValue( 'h1.color' ) }
@@ -81,12 +82,15 @@ const TypographyContainerControl = ( props ) => {
 				/>
 				<div
 					style={ {
-						marginBottom: '8px',
+						marginBottom: '0px',
 						position: 'absolute',
+						top: '2px',
 						right: 80,
 					} }
 				>
 					<PopoverOptionsButton
+						// the small popover width: the content sized popover wrapped the "Heading N color" labels
+						popoverWidth={ 260 }
 						popupContent={
 							<>
 								{ [ 1, 2, 3, 4, 5, 6 ].map( ( i ) => (
@@ -129,7 +133,7 @@ const TypographyContainerControl = ( props ) => {
 				disableAlpha={ alpha }
 			/>
 			{ afterColors }
-			{ openSidebar && (
+			{ openNestedSidebar && (
 				<div
 					className={
 						'kubio-typography-for-text-button-edit-theme-default'
@@ -138,11 +142,7 @@ const TypographyContainerControl = ( props ) => {
 					<Button
 						isPrimary
 						onClick={ () => {
-							clearSelectedBlock().then( () => {
-								openSidebar(
-									'document/general-settings/typography'
-								);
-							} );
+							openNestedSidebar( 'general-style', 'typography' );
 						} }
 						className={ 'kubio-button-100' }
 					>

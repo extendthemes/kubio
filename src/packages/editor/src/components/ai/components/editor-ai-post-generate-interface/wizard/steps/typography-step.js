@@ -1,13 +1,13 @@
+import { useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import _ from 'lodash';
 import {
+	PresetList,
 	TypographyPresetItem,
 	useTypographyData,
-	PresetList,
-} from '../../../../../sidebar/areas/style-presets/typography-presets';
-import { __ } from '@wordpress/i18n';
-import { useEffect, useMemo } from '@wordpress/element';
-import { StepWrapper } from './step-wrapper';
-import _ from 'lodash';
+} from '../../../../../navigation-sidebar/navigation-general-style/style-presets/typography-presets';
 import { useWizardData } from '../index';
+import { StepWrapper } from './step-wrapper';
 
 const TypographyStep = () => {
 	const {
@@ -65,15 +65,17 @@ const useTypographyStep = () => {
 	const { wizardContextData, onWizardDataChange } = useWizardData();
 	//It's intended that we don't have dependency. So the first element does not change when you select different presets
 	const { activePresetWithData, restOfPresets } = useMemo( () => {
-		let { activePresetWithData = null, restOfPresets = [] } =
-			wizardContextData;
+		let {
+			activePresetWithData: activePreset = null,
+			restOfPresets: otherPresets = [],
+		} = wizardContextData;
 
 		//if the data was already stored in the wizard context we reuse it. This is needed for cases where you go back and
 		//forth with steps after you change the preset to keep the initial value
-		if ( activePresetWithData ) {
+		if ( activePreset ) {
 			return {
-				activePresetWithData,
-				restOfPresets,
+				activePresetWithData: activePreset,
+				restOfPresets: otherPresets,
 			};
 		}
 
@@ -94,15 +96,15 @@ const useTypographyStep = () => {
 				currentHeadingFamily === headingFamily &&
 				currentParagraphFamily === paragraphFamily;
 			if ( isActive ) {
-				activePresetWithData = preset;
+				activePreset = preset;
 			} else {
-				restOfPresets.push( preset );
+				otherPresets.push( preset );
 			}
 		} );
 
 		const result = {
-			activePresetWithData,
-			restOfPresets,
+			activePresetWithData: activePreset,
+			restOfPresets: otherPresets,
 		};
 
 		onWizardDataChange( result );

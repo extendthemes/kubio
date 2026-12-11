@@ -10,6 +10,7 @@ const useOnMenuItemsWithoutHomeAndBlog = () => {
 			( location ) => location?.name === 'header-menu'
 		)?.menu;
 		const menu = getEditedEntityRecord( 'kubio', 'menu', primaryMenuId );
+		// eslint-disable-next-line @wordpress/no-unused-vars-before-return -- the call starts the site record resolver, moving it would change when that fetch starts
 		const siteData = getEditedEntityRecord( 'root', 'site' );
 		if ( _.isEmpty( menu ) ) {
 			return null;

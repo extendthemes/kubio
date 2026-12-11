@@ -1,5 +1,5 @@
 import { BlockIconWrapper } from '../utils/block-icon-wrapper';
-import { Path, Polygon } from '@wordpress/primitives';
+import { Path } from '@wordpress/primitives';
 
 export default (
 	<BlockIconWrapper x1={ 185.7 } y1={ 110.97 } x2={ 399.76 } y2={ 325.04 }>

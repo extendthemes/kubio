@@ -1,4 +1,5 @@
 {
+  "apiVersion": 3,
   "name": "kubio/column",
   "title": "Column",
   "category": "kubio-basic",
@@ -96,6 +97,7 @@
         },
         "container": {
           "wrapper": true,
+          "position": true,
           "props": {
             "className": [
               "d-flex"

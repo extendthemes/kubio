@@ -6,3 +6,12 @@ export const LINK_DESTINATION_CUSTOM = 'custom';
 export const NEW_TAB_REL = [ 'noreferrer', 'noopener' ];
 export const ALLOWED_MEDIA_TYPES = [ 'image' ];
 export const DEFAULT_SIZE_SLUG = 'full';
+export const ATTRIBUTES = [
+	'url',
+	'alt',
+	'id',
+	'caption',
+	'captionEnabled',
+	'sizeSlug',
+	'link',
+];

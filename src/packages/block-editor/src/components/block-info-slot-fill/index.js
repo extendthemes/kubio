@@ -15,8 +15,8 @@ import {
 	mayDisplayControlsKey,
 } from '../block-edit/context';
 
+// kubio start: the private BlockInformation slot fill when components has createPrivateSlotFill, else a public one
 const { createPrivateSlotFill } = unlock( componentsPrivateApis || {} );
-//Modified in kubio
 let SlotFill;
 
 if ( createPrivateSlotFill ) {
@@ -27,6 +27,7 @@ if ( createPrivateSlotFill ) {
 	SlotFill = createSlotFill( 'BlockInformation' );
 }
 const { Fill, Slot } = SlotFill;
+// kubio end
 
 const BlockInfo = ( props ) => {
 	const context = useBlockEditContext();

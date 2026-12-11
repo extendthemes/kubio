@@ -14,7 +14,9 @@ const getImageSize = async ( url ) => {
 };
 
 const getImageOrientation = async ( url ) => {
-	if ( ! url ) return 'landscape';
+	if ( ! url ) {
+		return 'landscape';
+	}
 
 	const img = await getImageSize( url );
 	const ratio = img.width / img.height;

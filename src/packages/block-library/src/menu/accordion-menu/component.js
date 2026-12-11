@@ -1,18 +1,17 @@
 import { InnerBlocks } from '@wordpress/block-editor';
 import { compose } from '@wordpress/compose';
-import { useEffect, useRef } from '@wordpress/element';
+import { useRef } from '@wordpress/element';
 import { MenuInspector } from '../inspector';
+import { Toolbar } from '../toolbar';
 
 import { withColibriDataAutoSave, withStyledElements } from '@kubio/core';
 import { useKubioInnerBlockProps } from '../../common/hooks/use-kubio-inner-block-props';
 import NamesOfBlocks from '../../blocks-list';
-import { useDispatch, useSelect } from '@wordpress/data';
-import { createBlock } from '@wordpress/blocks';
 
 const ALLOWED_BLOCKS = [ NamesOfBlocks.MENU_ITEMS ];
 
 const ComponentEdit = ( props ) => {
-	const { StyledElements, clientId } = props;
+	const { StyledElements } = props;
 
 	const ref = useRef();
 
@@ -27,6 +26,7 @@ const ComponentEdit = ( props ) => {
 	return (
 		<>
 			<MenuInspector { ...props } />
+			<Toolbar />
 			<StyledElements.Outer { ...innerBlocksProps } ref={ ref } />
 		</>
 	);

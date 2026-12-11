@@ -1,0 +1,23 @@
+// The control notices: a light tinted card, not a colored left border
+@mixin kubio-soft-notices {
+	.h-control-notice {
+		padding: 10px 12px;
+		border-left: none;
+		border-radius: var(--kubio-soft-inner-radius);
+		background: rgba(var(--h-control-notice-rgb, var(--wp-admin-theme-color--rgb, 0, 124, 186)), 0.06);
+
+		&--warning {
+			background: rgba(var(--h-control-notice-rgb), 0.14);
+		}
+
+		&--success,
+		&--error {
+			background: rgba(var(--h-control-notice-rgb), 0.08);
+		}
+
+		&__label {
+			font-size: 13px;
+			font-weight: 600;
+		}
+	}
+}

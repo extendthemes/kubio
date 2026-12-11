@@ -3,16 +3,20 @@
  */
 import {
 	__experimentalBorderRadiusControl as BorderRadiusControl,
-	__experimentalBorderStyleControl as BorderStyleControl,
 	__experimentalColorGradientControl as ColorGradientControl,
 } from '@wordpress/block-editor';
 import {
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalToggleGroupControl as ToggleGroupControl,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalToggleGroupControlOptionIcon as ToggleGroupControlOptionIcon,
 	__experimentalToolsPanel as ToolsPanel,
 	__experimentalToolsPanelItem as ToolsPanelItem,
 	__experimentalUnitControl as UnitControl,
 	__experimentalUseCustomUnits as useCustomUnits,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
+import { lineDashed, lineDotted, lineSolid } from '@wordpress/icons';
 
 /**
  * Internal dependencies
@@ -24,6 +28,35 @@ const MIN_BORDER_WIDTH = 0;
 // Defining empty array here instead of inline avoids unnecessary re-renders of
 // color control.
 const EMPTY_ARRAY = [];
+
+const BORDER_STYLES = [
+	{ label: __( 'Solid', 'kubio' ), icon: lineSolid, value: 'solid' },
+	{ label: __( 'Dashed', 'kubio' ), icon: lineDashed, value: 'dashed' },
+	{ label: __( 'Dotted', 'kubio' ), icon: lineDotted, value: 'dotted' },
+];
+
+// The block editor's __experimentalBorderStyleControl is gone ( no WP 7.x exports it ), so the same
+// solid / dashed / dotted picker is built here from the components that core's BorderControl uses.
+function BorderStyleControl( { value, onChange } ) {
+	return (
+		<ToggleGroupControl
+			label={ __( 'Style', 'kubio' ) }
+			value={ value }
+			onChange={ onChange }
+			isDeselectable
+			__nextHasNoMarginBottom
+		>
+			{ BORDER_STYLES.map( ( borderStyle ) => (
+				<ToggleGroupControlOptionIcon
+					key={ borderStyle.value }
+					value={ borderStyle.value }
+					icon={ borderStyle.icon }
+					label={ borderStyle.label }
+				/>
+			) ) }
+		</ToggleGroupControl>
+	);
+}
 
 export function useHasBorderPanel( name ) {
 	const controls = [

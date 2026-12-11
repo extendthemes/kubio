@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const glob = require('fast-glob');
 const _ = require('lodash');
@@ -67,11 +68,29 @@ const analizeCircularDeps = () => {
 
 stream
 	.on('data', (file) => {
-		const { name, dependencies, devDependencies } = require(file);
+		const { name } = require(file);
+		// the package.json files have no dependencies ( clean-package-json removes them ), so read the @kubio/* imports
+		// of the package's sources
+		const sources = glob.sync(['src/**/*.{js,jsx,ts,tsx}'], {
+			cwd: path.dirname(file),
+			absolute: true,
+			ignore: ['**/{test,__tests__,stories}/**'],
+		});
 		const deps = _.uniq(
-			Object.keys(dependencies).concat(Object.keys(devDependencies))
+			sources.flatMap((source) =>
+				[
+					...fs
+						.readFileSync(source, 'utf8')
+						// commented out imports don't count
+						.replace(/\/\*[\s\S]*?\*\//g, '')
+						.replace(/^\s*\/\/.*$/gm, '')
+						.matchAll(
+							/(?:from\s+|import\s*\(\s*|require\s*\(\s*)['"](@kubio\/[^/'"]+)/g
+						),
+				].map((match) => match[1])
+			)
 		);
-		const gutentagDeps = deps.filter((dep) => dep.indexOf('@kubio/') === 0);
+		const gutentagDeps = deps.filter((dep) => dep !== name);
 
 		packageDependencies = {
 			...packageDependencies,

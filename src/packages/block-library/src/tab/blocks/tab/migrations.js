@@ -2,7 +2,6 @@ import { cloneDeep, get, isObject, set, unset } from 'lodash';
 
 const kubioMigrations = [
 	// move style from content to wrapper to reduce selector specificity
-	// http://mantis.extendstudio.net/view.php?id=42554
 	{
 		id: 1,
 		handleAttributes: ( oldAttributes ) => {

@@ -1,0 +1,159 @@
+.kubio-popup.kubio-toolbar-popover {
+	// the popover resize limits the popover to the available space and scrolls it, while the content scrolls too
+	// ( max 50vh ). Let the content shrink to the popover height so only the content scrolls, otherwise the end of
+	// the content is hidden by the popover
+	> .components-popover__content {
+		display: flex;
+		flex-direction: column;
+
+		// the popup wrapper and the KubioPopover content, down to the toolbar popover content
+		> div,
+		> div > .kubio-popover__content {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+		}
+	}
+
+	.kubio-toolbar-popover-content {
+		min-height: 0;
+	}
+}
+
+.kubio-toolbar-popover-content {
+	// the padding is a variable so the content that goes edge to edge ( e.g. the linked notice ) can follow it
+	--kubio-toolbar-popover-padding: 10px;
+	// a KubioPopover: the size is the whole width of this content, the toolbar padding included
+	box-sizing: border-box;
+	width: var(--kubio-popover-width, auto);
+	padding: var(--kubio-toolbar-popover-padding);
+	max-height: 50vh;
+	overflow-x: hidden;
+	overflow-y: auto;
+	// a thin scrollbar in both editors. No stable gutter: with classic scrollbars ( windows ) it kept the space on the
+	// right when nothing scrolls, so the right side looked wider than the left and the tabs strip stopped before the
+	// edge ( 62314 ); the scrollbar takes its space only when the content scrolls
+	scrollbar-width: thin;
+
+
+	span.components-base-control__label {
+		margin: 0 !important;
+	}
+
+	.components-base-control+.components-base-control {
+		margin-top: 10px;
+	}
+}
+
+// the content scrolls itself ( ToolbarPopover scrollable={ false }, e.g. the icon picker ): no scroll here, the
+// content takes the height left ( max 50vh, less when the popover resize gives less ) and scrolls inside
+.kubio-toolbar-popover-content--fill {
+	display: flex;
+	flex-direction: column;
+	overflow-y: hidden;
+
+	> * {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+}
+
+// sections tabs at the top of a toolbar popover ( e.g. the style popover of the forms ): a grey header strip, edge to
+// edge, the active section is a white tab joined to the content. Only when the tabs are the first thing in the popover
+.kubio-toolbar-popover-content:has(> .kubio-streched-tabs:first-child) {
+	padding-top: 0;
+}
+
+// ( the gradients popup's too, Composed / Simple, and the background pattern's groups in the panel, Spots / Fill /
+// Pattern: the toolbar's tabs out of a toolbar popover )
+.kubio-toolbar-popover-content > .kubio-streched-tabs:first-child,
+.kubio-gradient-popover__tabs > .kubio-streched-tabs:first-child,
+.kubio-bg-pattern__groups > .kubio-streched-tabs:first-child,
+.kubio-menu-add-popover__tabs > .kubio-streched-tabs:first-child {
+	--kubio-popover-tabs-line: var(--kubio-soft-line, #e6e6ec);
+
+	> .components-tab-panel__tabs {
+		position: sticky;
+		top: 0;
+		// above the controls that scroll under it ( e.g. the range thumb )
+		z-index: 20;
+		display: flex;
+		gap: 2px;
+		margin: 0 calc(-1 * var(--kubio-toolbar-popover-padding, 10px));
+		padding: 10px 10px 0;
+		background: var(--kubio-soft-fill-hover, #f5f5f8);
+		border-bottom: 1px solid var(--kubio-popover-tabs-line);
+		border-radius: var(--kubio-soft-radius, 0) var(--kubio-soft-radius, 0) 0 0;
+
+		> .components-tab-panel__tabs-item {
+			flex: 1 1 auto;
+			justify-content: center;
+			height: auto !important;
+			margin-bottom: -1px;
+			padding: 9px 14px 11px;
+			border: 1px solid transparent;
+			border-bottom: 0;
+			border-radius: 8px 8px 0 0;
+			background: transparent;
+			color: $gray-700;
+			font-size: 13px;
+			font-weight: 500;
+			white-space: nowrap;
+
+			// no underline
+			&::after {
+				display: none;
+			}
+
+			// the keyboard focus ring follows the tab shape
+			&::before {
+				inset: 2px;
+				border-radius: 6px;
+			}
+
+			&:hover {
+				color: $gray-900;
+			}
+
+			&.is-active {
+				background: $white;
+				border-color: var(--kubio-popover-tabs-line);
+				color: $gray-900;
+				font-weight: 600;
+			}
+		}
+	}
+
+	// the space between the strip and the controls
+	> .components-tab-panel__tab-content {
+		padding-top: calc(var(--kubio-toolbar-popover-padding, 10px) + 4px);
+
+		// the panels of the tabs are rendered without their panel body, space their controls ( not all of them are
+		// base controls, e.g. the colors and the box controls )
+		> * + * {
+			margin-top: 12px;
+		}
+	}
+}
+
+// the toolbar popovers have their own padding ( --kubio-toolbar-popover-padding on the content above )
+.kubio-toolbar-popover.kubio-popover .kubio-popover__content {
+	width: auto;
+	padding: 0;
+}
+
+// auto: hidden until the popover is still ( its anchor decided, the positioning settled ), then faded in, so it does
+// not flicker between the anchors
+.kubio-popup.kubio-toolbar-popover {
+	transition: opacity 0.12s ease-out;
+
+	@media ( prefers-reduced-motion: reduce ) {
+		transition: none;
+	}
+}
+
+.kubio-popup.kubio-toolbar-popover.is-placing {
+	opacity: 0;
+	pointer-events: none;
+	transition: none;
+}

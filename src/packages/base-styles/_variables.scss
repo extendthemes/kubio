@@ -2,9 +2,10 @@ $library-prefix: 'h-';
 $prefix: 'h';
 
 //colors start
-$theme-controls-primary-color: #007cba;
-$theme-controls-primary-color-hover: #00a0d2;
-$theme-controls-primary-color-background: #d4e7fc;
+// follows the admin theme color ( the kubio editor sets it to the kubio purple, the default editor uses the admin color scheme )
+$theme-controls-primary-color: var(--wp-admin-theme-color, #007cba);
+$theme-controls-primary-color-hover: var(--wp-admin-theme-color-darker-10, #006ba1);
+$theme-controls-primary-color-background: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.1);
 
 $theme-controls-border-color: #dcdfe6;
 
@@ -48,8 +49,6 @@ $ui-menu-border-width: 2px;
 $ui-light-gray: #f5f6f7;
 $ui-menu-item: #1e1e1e;
 $ui-menu-item-light: #cccccc;
-$ui-menu-active: #007cba;
-$ui-menu-active-low-opacity: #e5f1f8;
 $ui-medium-gray: #454545;
 $border-width-focus-fallback: 2px; // This exists as a fallback, and is ideally overridden by var(--wp-admin-border-width-focus) unless in some SASS math cases.
 @mixin overlay-menu-border() {
@@ -91,7 +90,18 @@ $interface-menu-hover-color: #39b54a;
 
 $theme-descriptive-text: $ui-medium-gray;
 
-:root {
-  --kubio-system-fonts: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-}
 
+
+// the kubio purple: the brand color and the theme color of the Kubio editor ( admin-scheme ). For an accent use
+// var( --wp-admin-theme-color ): the kubio purple in the Kubio editor, the admin color elsewhere; $kubio-purple only
+// where it stays purple in every editor ( the Kubio editor theme, the block icons, the AI wizard )
+$kubio-purple: #5246f1;
+// a darker kubio purple: the block icons in the Kubio editor, calmer next to the core icons
+$kubio-purple-dark: #3d33c2;
+
+// the kubio "special" color: the orange of the ai actions and of the plugin install buttons ( e.g. image hub ). One
+// source: use $kubio-special / $kubio-special-darker, they can be changed with the --kubio-special-color* variables
+$kubio-special-color: #eb7442;
+$kubio-special-color-darker: darken($kubio-special-color, 6%);
+$kubio-special: var(--kubio-special-color, #{$kubio-special-color});
+$kubio-special-darker: var(--kubio-special-color-darker, #{$kubio-special-color-darker});

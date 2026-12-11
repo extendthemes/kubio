@@ -2,7 +2,7 @@ import { Log } from '@kubio/log';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
-import { difference, get, has, isArray, isEmpty, set } from 'lodash';
+import { difference, get, isArray, isEmpty, set } from 'lodash';
 import { useUndoTrapDispatch } from '../../utils/dispatch-marks';
 import { hasKubioSupport } from '@kubio/utils';
 

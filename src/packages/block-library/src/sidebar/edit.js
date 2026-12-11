@@ -1,4 +1,4 @@
-import { isKubioEditor, withPropsChecker } from '@kubio/core';
+import { isKubioEditor } from '@kubio/core';
 import { Sidebar } from './component';
 import { Content } from './inspector/content';
 
@@ -11,4 +11,4 @@ function SidebarEdit( props ) {
 	);
 }
 
-export default withPropsChecker( SidebarEdit );
+export default SidebarEdit;

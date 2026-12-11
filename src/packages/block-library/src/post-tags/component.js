@@ -86,7 +86,7 @@ const Component = ( props ) => {
 	);
 };
 
-const stylesMapper = ( { computed } = {} ) => {
+const stylesMapper = () => {
 	return {
 		[ ElementsEnum.CONTAINER ]: {},
 		[ ElementsEnum.LINK ]: {},
@@ -94,7 +94,7 @@ const stylesMapper = ( { computed } = {} ) => {
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	const placeholder = dataHelper.getAttribute( 'placeholder' );
 	return { placeholder };
 };

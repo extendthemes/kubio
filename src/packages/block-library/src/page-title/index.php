@@ -5,6 +5,10 @@ namespace Kubio\Blocks;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PageTitleBlock extends BlockBase {
 
 
@@ -47,11 +51,11 @@ class PageTitleBlock extends BlockBase {
 			$title      = get_search_query();
 			$title_type = 'normalResultsPage';
 		} elseif ( is_home() ) {
-			$title = __('Blog', 'kubio');
+			$title      = __( 'Blog', 'kubio' );
 			$title_type = 'normalPage';
 
-		} elseif(is_front_page()) {
-			$title = get_bloginfo( 'name' );
+		} elseif ( is_front_page() ) {
+			$title      = get_bloginfo( 'name' );
 			$title_type = 'normalPage';
 		} elseif ( is_archive() ) {
 			if ( is_post_type_archive() ) {
@@ -118,6 +122,7 @@ class PageTitleBlock extends BlockBase {
 			global $post;
 			if ( $post ) {
 				// apply core filter
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter
 				$title = apply_filters( 'single_post_title', $post->post_title, $post );
 			}
 			$title_type = 'singlePost';

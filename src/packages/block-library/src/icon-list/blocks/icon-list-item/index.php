@@ -6,6 +6,9 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class IconListItemBlock extends BlockBase {
 	const ITEM        = 'item';

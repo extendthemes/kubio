@@ -55,7 +55,7 @@ export const defaultDescriptionByPurpose = {
 		'kubio'
 	),
 	services: __(
-		"This page focus is on showcasing our business's offerings. Present details about the specific products, solutions, or expertise our company provides to attract potential clients.",
+		"This page focuses on showcasing our business's offerings. Present details about the specific products, solutions, or expertise our company provides to attract potential clients.",
 		'kubio'
 	),
 	portfolio: __(

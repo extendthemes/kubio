@@ -47,7 +47,7 @@ const generateYoutubeUrl = ( {
 		return url;
 	}
 	const youtubeVideoRegex =
-		/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/i;
+		/(?:youtube(?:-nocookie)?\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/i;
 	const urlMatch = url.match( youtubeVideoRegex );
 	if ( ! urlMatch ) {
 		return url;
@@ -73,7 +73,8 @@ const generateYoutubeUrl = ( {
 		queryString.push( `playlist=${ video }` );
 	}
 
-	if ( privacyMode ) {
+	// a pasted privacy-enhanced ( youtube-nocookie.com ) URL stays privacy-enhanced
+	if ( privacyMode || /youtube-nocookie\.com/i.test( youtubeUrl ) ) {
 		url = url.replace( 'youtube', 'youtube-nocookie' );
 	}
 

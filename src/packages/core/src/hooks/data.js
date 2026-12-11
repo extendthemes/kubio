@@ -1,22 +1,20 @@
-import { queueCall, kubioCloneDeep } from '@kubio/utils';
+import { generateId, kubioCloneDeep, queueCall } from '@kubio/utils';
 import { useBlockEditContext } from '@wordpress/block-editor';
 import { getBlockType } from '@wordpress/blocks';
 import {
 	dispatch,
-	dispatch as storeDispatch,
 	select,
+	dispatch as storeDispatch,
 	select as storeSelect,
 	useRegistry,
 } from '@wordpress/data';
+import { useMemo } from '@wordpress/element';
 import { addAction } from '@wordpress/hooks';
-import { cloneDeep, flatten, get, set } from 'lodash';
+import { flatten, get, set } from 'lodash';
 import isEqual from 'react-fast-compare';
-import shortid from 'shortid';
-import { useBlockContext } from '../common/hocs';
 import { useDataHelperDefaultOptionsContext } from '../context/data-helper-default-options-context';
 import { withColibri } from '../data-wrapper/access';
 import { findAllBlocksWithStyleRef } from '../utils/shared-style';
-import { useDeepMemo } from './use-deep-memo';
 
 const getClientId = ( clientId, hooks ) => {
 	if ( ! clientId && typeof hooks !== 'undefined' ) {
@@ -56,44 +54,53 @@ const prepareColibriData = ( options, hooks ) => {
 
 const useColibriDataHooks = () => {
 	const registry = useRegistry();
-	const {
-		getBlockAttributes,
-		getBlockRootClientId,
-		getBlockOrder,
-		getBlockName,
-		getBlockParents,
-	} = registry.select( 'core/block-editor' );
 
-	const {
-		updateBlockAttributes,
-		__unstableMarkLastChangeAsPersistent,
-		duplicateBlocks,
-		selectBlock,
-	} = registry.dispatch( 'core/block-editor' );
-
-	const blockEditorContext = useBlockEditContext();
+	// only the block's client id ( what the data helper reads from it, getClientId ): the whole block edit context
+	// changes with the selection ( isSelected, mayDisplayControls, mayDisplayParentControls ), so selecting a block gave
+	// it and its parents a new data helper, and every block inside them got a new one too ( the parent's is one of its
+	// inputs ): whole sections rendered again on each click
+	const { clientId: editContextClientId } = useBlockEditContext();
+	const blockEditorContext = useMemo(
+		() => ( { clientId: editContextClientId } ),
+		[ editContextClientId ]
+	);
 	const dataHelperDefaultOptionsContext =
 		useDataHelperDefaultOptionsContext();
-	const blockContext = useBlockContext();
-	return useDeepMemo(
-		() => ( {
+
+	return useMemo( () => {
+		const {
+			getBlockAttributes,
+			getBlockRootClientId,
+			getBlockOrder,
+			getBlockName,
+			getBlockParents,
+			getBlock,
+		} = registry.select( 'core/block-editor' );
+
+		const {
+			updateBlockAttributes,
+			__unstableMarkLastChangeAsPersistent,
+			duplicateBlocks,
+			selectBlock,
+		} = registry.dispatch( 'core/block-editor' );
+
+		return {
 			getBlockAttributes,
 			getBlockRootClientId,
 			getBlockOrder,
 			getBlockName,
 			getBlockParents,
 			getBlockType,
-
+			getBlock,
 			updateBlockAttributes,
 			duplicateBlocks,
 			__unstableMarkLastChangeAsPersistent,
 			blockEditorContext,
 			dataHelperDefaultOptionsContext,
 			selectBlock,
-			blockContext,
-		} ),
-		[ blockContext, blockEditorContext, dataHelperDefaultOptionsContext ]
-	);
+			registry,
+		};
+	}, [ blockEditorContext, dataHelperDefaultOptionsContext, registry ] );
 };
 
 const instancesMap = new Map();
@@ -163,7 +170,7 @@ const getColibriData = ( options, hooks ) => {
 	if ( autoSave || forceLoadStoreData ) {
 		colibriDataOptions = {
 			...colibriDataOptions,
-			_updateStoreFunction: getUpdateStoreFunction,
+			_updateStoreFunction: updateWPStore,
 			autoSave,
 			forceLoadStoreData,
 			clientId,
@@ -193,6 +200,16 @@ const getColibriData = ( options, hooks ) => {
 	}
 
 	return colibriData;
+};
+
+/**
+ * Returns the data helper already created for the client id ( the same cache getColibriData checks first ).
+ *
+ * @param {string} clientId
+ * @return {Object|undefined} The cached data helper.
+ */
+const getCachedColibriData = ( clientId ) => {
+	return clientId ? instancesMap.get( clientId ) : undefined;
 };
 
 const getClientColibriData = ( clientId, hooks ) => {
@@ -278,7 +295,7 @@ const updateSharedBlocks = ( blocksAttributes, skipUpdateSharedStyle ) => {
 			set( newBlockAttributes, 'kubio.style', newStyle );
 			set( newBlockAttributes, 'kubio.props', newProps );
 
-			const newHash = shortid.generate();
+			const newHash = generateId();
 			set( newBlockAttributes, 'kubio.hash', newHash );
 
 			blocksAttributes[ blockClientId ] = newBlockAttributes;
@@ -288,22 +305,32 @@ const updateSharedBlocks = ( blocksAttributes, skipUpdateSharedStyle ) => {
 	return [ clientIds, blocksAttributes ];
 };
 
-const processSettAttributesQueue = ( queue = [] ) => {
+const processSetAttributesQueue = ( queue = [] ) => {
 	const clientIds = [];
 	const skipUpdateSharedStyle = [];
 	const newAttributes = {};
 	let silent = true;
+	let skipSilentMarkExecution = false;
 
+	let registry = null;
 	queue.forEach(
 		( [
-			clientId,
-			attributes,
-			maybeSilent = false,
-			skipSharedStyle = false,
+			{
+				clientId,
+				attributes,
+				maybeSilent = false,
+				skipSharedStyle = false,
+				storeRegistry = null,
+				skipSilentMarks = false,
+			},
 		] ) => {
 			silent = silent && maybeSilent;
+			skipSilentMarkExecution = skipSilentMarks || skipSilentMarks;
+			registry = storeRegistry || registry;
+			const getBlockFromStore =
+				registry?.select( 'core/block-editor' )?.getBlock || getBlock;
 
-			if ( ! getBlock( clientId ) ) {
+			if ( ! getBlockFromStore( clientId ) ) {
 				return;
 			}
 
@@ -327,17 +354,30 @@ const processSettAttributesQueue = ( queue = [] ) => {
 		skipUpdateSharedStyle
 	);
 
-	if ( silent ) {
-		__unstableMarkNextChangeAsNotPersistent();
-	} else {
-		__unstableMarkLastChangeAsPersistent();
+	let storeUpdate = updateBlockAttributes;
+	const {
+		__unstableMarkNextChangeAsNotPersistent: registryMarkAsNotPersistent,
+		__unstableMarkLastChangeAsPersistent: registryMarkAsPersistent,
+		updateBlockAttributes: registryUpdateBlockAttributes,
+	} = registry.dispatch( 'core/block-editor' );
+	storeUpdate = registryUpdateBlockAttributes;
+
+	if ( ! skipSilentMarkExecution ) {
+		let markAsNotPersistent = __unstableMarkNextChangeAsNotPersistent;
+		let markAsPersistent = __unstableMarkLastChangeAsPersistent;
+		if ( registry ) {
+			markAsNotPersistent = registryMarkAsNotPersistent;
+			markAsPersistent = registryMarkAsPersistent;
+		}
+
+		if ( silent ) {
+			markAsNotPersistent();
+		} else {
+			markAsPersistent();
+		}
 	}
 
-	return updateBlockAttributes(
-		ids,
-		window.structuredClone( attributes ),
-		true
-	);
+	storeUpdate( ids, window.structuredClone( attributes ), true );
 };
 
 /**
@@ -345,7 +385,7 @@ const processSettAttributesQueue = ( queue = [] ) => {
  * @param {Object} attributes
  */
 const queueBlocksAttributesUpdate = queueCall( ( queue = [] ) => {
-	processSettAttributesQueue( queue );
+	processSetAttributesQueue( queue );
 }, 30 );
 
 /**
@@ -353,15 +393,19 @@ const queueBlocksAttributesUpdate = queueCall( ( queue = [] ) => {
  * @param {Object} attributes
  */
 const queueSilentlyBlocksAttributesUpdate = ( clientId, attributes ) => {
-	queueBlocksAttributesUpdate( clientId, attributes, true );
+	queueBlocksAttributesUpdate( {
+		clientId,
+		attributes,
+		maybeSilent: true,
+	} );
 };
 
-const getUpdateStoreFunction = (
+const updateWPStore = (
 	clientId,
 	hooks,
 	exportedAttributes,
 	dataHelper,
-	{ silentDispatch = false, skipSharedStyle = false }
+	{ silentDispatch = false, skipSharedStyle = false } = {}
 ) => {
 	clientId = getClientId( clientId, hooks );
 
@@ -375,22 +419,27 @@ const getUpdateStoreFunction = (
 		};
 	}
 
-	queueBlocksAttributesUpdate(
+	const queueItem = {
 		clientId,
-		newData,
-		silentDispatch,
-		skipSharedStyle
-	);
+		attributes: newData,
+		maybeSilent: silentDispatch,
+		skipSharedStyle,
+		storeRegistry: hooks?.registry,
+	};
+
+	queueBlocksAttributesUpdate( queueItem );
 };
 
 export {
-	useColibriDataHooks,
+	processSetAttributesQueue,
+	getCachedColibriData,
 	getClientColibriData,
-	getUpdateStoreFunction,
 	getClientId,
-	getDataFromAttributes,
 	getColibriData,
+	getDataFromAttributes,
+	updateWPStore as getUpdateStoreFunction,
 	prepareColibriData,
 	queueBlocksAttributesUpdate,
 	queueSilentlyBlocksAttributesUpdate,
+	useColibriDataHooks,
 };

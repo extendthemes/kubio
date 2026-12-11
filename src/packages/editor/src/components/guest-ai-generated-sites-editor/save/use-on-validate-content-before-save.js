@@ -6,7 +6,7 @@ import { getIsValidUrlForGeneratedSitesEditor } from '../utils';
 import { useKubioNotices } from '@kubio/core';
 
 const useOnValidateContentBeforeSave = () => {
-	const { createErrorNotice, createSuccessNotice } = useKubioNotices();
+	const { createErrorNotice } = useKubioNotices();
 
 	const getInvalidBlockAndMessage = ( sections ) => {
 		let invalidBlockAndMessage = null;
@@ -20,7 +20,7 @@ const useOnValidateContentBeforeSave = () => {
 
 				_.eachDeep(
 					block.attributes,
-					( value, key, parentValue ) => {
+					( value, key ) => {
 						if ( invalidUrl ) {
 							return;
 						}

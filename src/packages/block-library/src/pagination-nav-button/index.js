@@ -16,7 +16,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'pagination', 'kubio' ), __( 'navigation', 'kubio' ) ],
 	icon: BlockIcons.PaginationNavButton,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

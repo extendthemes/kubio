@@ -1,0 +1,231 @@
+// The panels column: pinned top bar, scrolling panel, pinned bottom bar ( customizer like ).
+// the navigation buttons read them too: the active button's arrow takes the panel color
+.edit-site-navigation-buttons,
+.kubio-panel-frame {
+	--kubio-panel-frame-bg: #f3f3f6;
+	--kubio-panel-frame-line: #e0e0e0;
+}
+
+.kubio-panel-frame {
+	display: flex;
+	flex-direction: column;
+	width: 300px;
+	height: 100%;
+	background: var(--kubio-panel-frame-bg);
+	border-right: 1px solid var(--kubio-panel-frame-line);
+
+	&__top,
+	&__bottom {
+		flex: none;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		background: $white;
+	}
+
+	&__top {
+		min-height: 56px;
+		padding: 0 8px;
+		border-bottom: 1px solid var(--kubio-panel-frame-line);
+	}
+
+	&__bottom {
+		height: 48px;
+		padding: 0 8px;
+		border-top: 1px solid var(--kubio-panel-frame-line);
+	}
+
+	&__spacer {
+		flex: 1;
+	}
+
+	.edit-site-navigation-undo-redo {
+		justify-content: flex-end;
+		width: auto;
+	}
+
+	// the page being edited ( a label, not a button )
+	// a button: the page name opens the pages panel
+	&__page.components-button {
+		flex: 1;
+		min-width: 0;
+		height: 36px;
+		padding: 0 8px;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		color: $gray-900;
+		border-radius: 8px;
+
+		svg {
+			flex: none;
+			// color: the @wordpress/icons 19 stroke icons draw in currentColor ( fill only reaches the filled ones )
+			color: $gray-700;
+			fill: $gray-700;
+		}
+
+		&:hover {
+			color: $gray-900;
+			background: #ebebf0;
+		}
+
+		&[aria-expanded="true"] {
+			background: #efeff3;
+		}
+	}
+
+	&__page-chevron {
+		margin-left: -4px;
+	}
+
+	&__page-name {
+		min-width: 0;
+		font-size: 13px;
+		font-weight: 500;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	&__body {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+
+		// the panels fill the space between the bars and scroll inside it
+		> * {
+			flex: 1;
+			min-height: 0;
+			width: 100% !important;
+			height: auto !important;
+			max-height: none !important;
+			border-right: none !important;
+		}
+	}
+
+	// the buttons moved from the floating pill keep their icons, but use the light panel colors
+	.components-button.kubio-navigation-button:not(#extra-1) {
+		--wp-components-color-foreground: #{$gray-900};
+		color: $gray-900;
+		width: 36px;
+		min-width: 36px;
+		height: 36px;
+		padding: 0;
+		justify-content: center;
+		background: transparent;
+
+		svg {
+			width: 24px;
+			height: 24px;
+			max-height: 24px;
+		}
+
+		// a disabled button that keeps its tooltip ( aria-disabled, e.g. Preview on a template ) has no hover either
+		&:hover:not([disabled]):not([aria-disabled="true"]) {
+			background: $gray-100;
+			color: $gray-900;
+		}
+
+		// a toggle that is on ( e.g. the advanced canvas ): a light theme color background, not a black square
+		&.is-pressed:not([disabled]):not([aria-disabled="true"]) {
+			background: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.12);
+			color: var(--wp-admin-theme-color, #007cba);
+			box-shadow: none;
+		}
+
+		&[disabled],
+		&[aria-disabled="true"] {
+			color: $gray-400;
+			background: transparent;
+			cursor: default;
+		}
+	}
+
+	.components-button.kubio-navigation-save-button:not(#extra-1) {
+		width: auto;
+		padding: 0 12px;
+		gap: 4px;
+		background: $gray-100;
+		color: $gray-600;
+
+		svg {
+			width: 20px;
+			height: 20px;
+		}
+
+		span {
+			font-size: 13px;
+		}
+
+		&.is-primary:not([disabled]) {
+			background: var(--wp-admin-theme-color, #007cba);
+			color: $white;
+
+			&:hover {
+				background: var(--wp-admin-theme-color-darker-10, #006ba1);
+				color: $white;
+			}
+		}
+
+		// saving: the button is disabled while saving, keep it in the theme color with the busy stripes and spin the
+		// icon ( the background shorthand above removes the stripes of the busy button )
+		&.is-busy,
+		&.is-busy[disabled] {
+			background-color: var(--wp-admin-theme-color, #007cba);
+			background-image: linear-gradient(-45deg, rgba(255, 255, 255, 0.2) 33%, transparent 33%, transparent 70%, rgba(255, 255, 255, 0.2) 70%);
+			background-size: 100px 100%;
+			color: $white;
+			opacity: 1;
+
+			@media not (prefers-reduced-motion) {
+				animation: components-button__busy-animation 2500ms infinite linear;
+
+				svg {
+					animation: kubio-save-button-spin 1s infinite linear;
+				}
+			}
+		}
+	}
+}
+
+@keyframes kubio-save-button-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.kubio-navigation-devices {
+	display: inline-flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 8px;
+	background: #f5f5f8;
+
+	.components-button.kubio-navigation-devices__button {
+		width: 32px;
+		min-width: 32px;
+		height: 28px;
+		padding: 0;
+		justify-content: center;
+		border-radius: 6px;
+		color: $gray-700;
+
+		svg {
+			width: 20px;
+			height: 20px;
+		}
+
+		&:hover {
+			color: $gray-900;
+		}
+
+		&.is-pressed,
+		&.is-pressed:hover {
+			background: $white;
+			color: $gray-900;
+			box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+		}
+	}
+}

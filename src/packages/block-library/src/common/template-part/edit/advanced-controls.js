@@ -1,12 +1,11 @@
 /**
  * WordPress dependencies
  */
-import { useEntityProp } from '@wordpress/core-data';
+import { store as coreStore, useEntityProp } from '@wordpress/core-data';
 import { SelectControl, TextControl } from '@wordpress/components';
 import { sprintf, __ } from '@wordpress/i18n';
 import { InspectorAdvancedControls } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
-import { store as editorStore } from '@wordpress/editor';
 
 export function TemplatePartAdvancedControls( {
 	tagName,
@@ -31,7 +30,8 @@ export function TemplatePartAdvancedControls( {
 
 	const { areaOptions } = useSelect( ( select ) => {
 		const definedAreas =
-			select( editorStore ).__experimentalGetDefaultTemplatePartAreas();
+			select( coreStore ).getCurrentTheme()
+				?.default_template_part_areas || [];
 		return {
 			areaOptions: definedAreas.map( ( { label, area: _area } ) => ( {
 				label,

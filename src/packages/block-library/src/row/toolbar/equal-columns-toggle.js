@@ -1,97 +1,36 @@
-import { useEffect, useState } from '@wordpress/element';
-import { UIUtils } from '@kubio/controls';
-import { BlockControls } from '@wordpress/block-editor';
-import {
-	Dropdown,
-	ToolbarGroup,
-	ToolbarButton,
-	MenuGroup,
-	MenuItemsChoice,
-} from '@wordpress/components';
-import { __, _n, sprintf } from '@wordpress/i18n';
-import { DOWN } from '@wordpress/keycodes';
+import { ToggleGroupWithPath, ToolbarPopover, UIUtils } from '@kubio/controls';
+import { __ } from '@wordpress/i18n';
 import { grid } from '@wordpress/icons';
-import { useActiveMedia } from '@kubio/core';
 
-const POPOVER_PROPS = {
-	isAlternate: true,
-};
-
-const ITEMS_PER_ROW = UIUtils.itemsPerRowOptions;
-
+/**
+ * The columns per row of a row with equal width columns, in a toolbar popover ( user, 2026-11-16: "columns per row,
+ * make it popover" ): the inspector's control ( row/inspector/content/layout.js ), on the current device. Also on the
+ * section, column and pricing table toolbars, with the row's data helper.
+ *
+ * @param {Object} props
+ * @param {Object} props.dataHelper The row's data helper.
+ * @return {Element|null} The toolbar popover.
+ */
 const EqualColumnsToggle = ( { dataHelper } ) => {
-	const isEqualWidth = dataHelper.getProp( 'layout.equalWidth' );
-	const activeMedia = useActiveMedia();
-	// otherwise it doesn't select the menu choice
-	const [ itemsPerRow, setItemsPerRow ] = useState(
-		dataHelper.getPropInMedia(
-			'layout.itemsPerRow',
-			dataHelper.getProp( 'layout.itemsPerRow' ),
-			{
-				media: activeMedia,
-			}
-		)
-	);
-
-	if ( ! isEqualWidth ) {
-		return <></>;
+	if ( ! dataHelper.getProp( 'layout.equalWidth' ) ) {
+		return null;
 	}
 
-	const choices = ITEMS_PER_ROW.map( ( { value } ) => ( {
-		value,
-		label: sprintf(
-			// translators: number of items per row
-			_n( '%d item', '%d items', value, 'kubio' ),
-			value
-		),
-	} ) );
-
-	const onChangeItemsPerRow = ( newItemsPerRow ) => {
-		dataHelper.setPropInMedia( 'layout.itemsPerRow', newItemsPerRow, {
-			media: activeMedia,
-		} );
-
-		setItemsPerRow( newItemsPerRow );
-	};
-
 	return (
-		<BlockControls>
-			<ToolbarGroup>
-				<Dropdown
-					popoverProps={ POPOVER_PROPS }
-					renderToggle={ ( { onToggle, isOpen } ) => {
-						const openOnArrowDown = ( event ) => {
-							if ( ! isOpen && event.keyCode === DOWN ) {
-								event.preventDefault();
-								event.stopPropagation();
-								onToggle();
-							}
-						};
-
-						return (
-							<ToolbarButton
-								icon={ grid }
-								label={ __( 'Columns per row', 'kubio' ) }
-								onClick={ onToggle }
-								aria-expanded={ isOpen }
-								onKeyDown={ openOnArrowDown }
-							/>
-						);
-					} }
-					renderContent={ () => (
-						<MenuGroup label={ __( 'Items per row', 'kubio' ) }>
-							<MenuItemsChoice
-								choices={ choices }
-								value={ itemsPerRow }
-								onSelect={ ( nextValue ) =>
-									onChangeItemsPerRow( nextValue )
-								}
-							/>
-						</MenuGroup>
-					) }
-				/>
-			</ToolbarGroup>
-		</BlockControls>
+		<ToolbarPopover
+			icon={ grid }
+			label={ __( 'Columns per row', 'kubio' ) }
+			size="small"
+		>
+			<ToggleGroupWithPath
+				dataHelper={ dataHelper }
+				options={ UIUtils.itemsPerRowOptions }
+				label={ __( 'Columns per row', 'kubio' ) }
+				type="prop"
+				path="layout.itemsPerRow"
+				media={ 'current' }
+			/>
+		</ToolbarPopover>
 	);
 };
 

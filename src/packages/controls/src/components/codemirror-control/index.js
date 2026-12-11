@@ -3,7 +3,14 @@ import { BaseControl } from '@wordpress/components';
 
 const { codeEditor } = window.wp;
 
-const CodeMirrorControl = ( { label, value = '', onChange, mode = 'css' } ) => {
+const CodeMirrorControl = ( {
+	label,
+	value = '',
+	onChange,
+	mode = 'css',
+	// gets the CodeMirror instance ( e.g. to insert a snippet at the cursor )
+	editorRef,
+} ) => {
 	const ref = useRef( null );
 	const editor = useRef( null );
 
@@ -28,12 +35,16 @@ const CodeMirrorControl = ( { label, value = '', onChange, mode = 'css' } ) => {
 				},
 			} );
 			editor.current = codemirror;
+			if ( editorRef ) {
+				editorRef.current = codemirror;
+			}
 			editor.current.setValue( value );
 			editor.current.on( 'change', onEditorChange );
 		}
 	}, [ ref.current ] );
 
 	return (
+		// eslint-disable-next-line @wordpress/no-base-control-with-label-without-id -- CodeMirror replaces the textarea, there is no input for the label to point to
 		<BaseControl label={ label }>
 			<div className={ 'kubio-codemirror' }>
 				<textarea ref={ ref } />

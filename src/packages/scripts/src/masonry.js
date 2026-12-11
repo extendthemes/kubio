@@ -1,7 +1,7 @@
 ( function ( $, Colibri ) {
 	const className = 'masonry';
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.defaults = {};
 		// Parent Constructor
@@ -60,6 +60,7 @@
 						try {
 							masonry.data().masonry.layout();
 						} catch ( e ) {
+							// eslint-disable-next-line no-console
 							console.error( e );
 						}
 					}
@@ -132,12 +133,13 @@
 		},
 		addResizeObserver() {
 			const self = this;
-			this.resizeObserver = new ResizeObserver( ( entries ) => {
+			this.resizeObserver = new ResizeObserver( () => {
 				if ( self.resizeCount === 0 ) {
 					self.resizeCount++;
 					return;
 				}
-				self.restart();
+				// once the resize ends, not on every frame of it ( the masonry is made again and laid out )
+				self.bindedRestart();
 			} );
 		},
 		loadImages() {},

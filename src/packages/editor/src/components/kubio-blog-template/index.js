@@ -1,5 +1,5 @@
 import { useGlobalSessionProp } from '@kubio/editor-data';
-import { Button, ButtonGroup, Modal } from '@wordpress/components';
+import { Button, Modal } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -69,13 +69,11 @@ const KubioBlogTemplate = ( { children, templateId, templateType, page } ) => {
 						) }
 						<br />
 						{ __(
-							'Would you like to use the Kubio blog templates? ',
+							'Would you like to use the Kubio blog templates?',
 							'kubio'
 						) }
 					</p>
-					<ButtonGroup
-						className={ 'h-template-part-modal__button-group' }
-					>
+					<div className={ 'h-template-part-modal__button-group' }>
 						{ ! isInstalling && (
 							<Button isLink onClick={ closeModal }>
 								{ __( 'Maybe later', 'kubio' ) }
@@ -91,7 +89,7 @@ const KubioBlogTemplate = ( { children, templateId, templateType, page } ) => {
 							{ isInstalling &&
 								__( 'Importing Kubio blog…', 'kubio' ) }
 						</Button>
-					</ButtonGroup>
+					</div>
 				</Modal>
 			) }
 			{ children }

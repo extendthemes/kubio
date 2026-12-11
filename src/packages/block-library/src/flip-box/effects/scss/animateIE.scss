@@ -1,0 +1,61 @@
+@mixin fadeInMixin() {
+  -webkit-animation-name: fadeIn;
+  animation-name: fadeIn
+}
+
+@mixin fadeOutMixin() {
+  -webkit-animation-name: fadeOut;
+  animation-name: fadeOut
+}
+
+@function str-replace($string, $search, $replace: '') {
+  $index: str-index($string, $search);
+
+  @if $index {
+    @return str-slice($string, 1, $index - 1)+$replace +str-replace(str-slice($string, $index + str-length($search)), $search, $replace);
+  }
+
+  @return $string;
+}
+
+@function getOutAnimationNames($inAnimations) {
+  $outAnimations: (
+  );
+
+@each $in-animation-name in $inAnimations {
+  $out-animation-name: str-replace($in-animation-name, 'In', 'Out');
+  $outAnimations: join($outAnimations, $out-animation-name);
+}
+
+@return $outAnimations;
+}
+
+$bounceInAnimations: bounceIn, bounceInDown, bounceInUp, bounceInLeft, bounceInRight;
+$flipInAnimations: hFlipInBackX, hFlipInBackY;
+$rotateInAnimations: rotateIn, rotateInDownLeft, rotateInDownRight, rotateInUpRight, rotateInUpLeft;
+$slideInAnimations: slideInDown, slideInLeft, slideInRight, slideInUp;
+$zoomInAnimations: zoomIn, zoomInDown, zoomInUp, zoomInLeft, zoomInRight;
+
+$inAnimations: join($bounceInAnimations, join($flipInAnimations, join($rotateInAnimations, join($slideInAnimations, $zoomInAnimations))));
+
+$outAnimations: getOutAnimationNames($inAnimations);
+
+// EDGE Fix
+@supports (-ms-ime-align:auto) {
+
+  @keyframes edge-force-rerender {
+    from {
+      transform: translatez(0);
+    }
+
+    to {
+      transform: translatez(1px);
+    }
+  }
+
+  .content-swap {
+    animation-name: edge-force-rerender;
+    animation-duration: .2s;
+    animation-delay: 1s;
+  }
+}

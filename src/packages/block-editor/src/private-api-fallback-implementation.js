@@ -6,8 +6,6 @@
  * exports more than the public API of the package to aid in testing.
  */
 
-import { wpVersionCompare } from '@kubio/utils';
-
 /**
  * The list of core modules allowed to opt-in to the private APIs.
  */
@@ -46,16 +44,9 @@ const registeredPrivateApis = [];
  * WITHOUT NOTICE. THIS CHANGE WILL BREAK EXISTING THIRD-PARTY CODE. SUCH A
  * CHANGE MAY OCCUR IN EITHER A MAJOR OR MINOR RELEASE.
  */
-const isWp64 = wpVersionCompare( '6.4', '>=' );
-const isWp66 = wpVersionCompare( '6.6', '>=' );
-export let requiredConsent = isWp64
-	? 'I know using unstable features means my theme or plugin will inevitably break in the next version of WordPress.'
-	: 'I know using unstable features means my plugin or theme will inevitably break on the next WordPress release.';
-
-if ( isWp66 ) {
-	requiredConsent =
-		'I acknowledge private features are not for use in themes or plugins and doing so will break in the next version of WordPress.';
-}
+// kubio: removed the WP < 6.6 consent strings
+export const requiredConsent =
+	'I acknowledge private features are not for use in themes or plugins and doing so will break in the next version of WordPress.';
 
 /** @type {boolean} */
 let allowReRegistration;

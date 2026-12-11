@@ -5,10 +5,14 @@ namespace Kubio\Core\StyleManager;
 
 
 use Kubio\Core\LodashBasic;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use function implode;
 use function is_array;
 use function is_string;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ParserUtils {
 	static function areAllNonEmpty( $values ) {
@@ -70,6 +74,10 @@ class ParserUtils {
 		$value        = Arr::get( (array) $value_unit, 'value', $defaultValue );
 		$unit         = Arr::get( (array) $value_unit, 'unit', $defaultUnit );
 		$importantStr = isset( $value_unit['important'] ) && $value_unit['important'] ? ' !important' : '';
+		// a CSS function (calc / clamp / min / max / var / env) is the whole value, whatever the unit says
+		if ( self::isCssFunction( $value ) ) {
+			return trim( $value ) . $importantStr;
+		}
 		if (
 			self::isNotEmptyButCanBeZero( $value ) &&
 			( $defaultUnit || self::isNotEmptyButCanBeZero( $unit ) || $isUnitLess )
@@ -84,6 +92,10 @@ class ParserUtils {
 		}
 
 		return $defaultValue;
+	}
+
+	public static function isCssFunction( $value ) {
+		return is_string( $value ) && preg_match( '/^\s*(calc|clamp|min|max|var|env)\(/i', $value );
 	}
 
 	public static function toJoinedValueUnitString( $values, $glue = ' ' ) {

@@ -1,11 +1,6 @@
 import { WizardControl } from '../wizard-control';
 import { __ } from '@wordpress/i18n';
-import {
-	GutentagSelectControl,
-	InputControl,
-	SuggestionsInput,
-	TextareaControl,
-} from '@kubio/controls';
+import { InputControl } from '@kubio/controls';
 import { useEntityProp } from '@wordpress/core-data';
 import { useState } from '@wordpress/element';
 import { WebsiteLogo } from '../website-logo';
@@ -26,7 +21,6 @@ const BusinessName = ( {
 		const changes = [ [ 'siteContext.business_name', newValue ] ];
 		updateLocalAIDataPath( changes );
 		setTitle( newValue );
-
 	};
 	const nameValidationError = validationErrors?.businessName;
 	return (

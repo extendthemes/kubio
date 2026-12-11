@@ -1,6 +1,5 @@
 import { __ } from '@wordpress/i18n';
 import {
-	HorizontalTextAlignControlWithPath,
 	HorizontalFlexAlignControlWithPath,
 	SortableAccordion,
 	IconPickerWithPath,
@@ -15,15 +14,14 @@ import { ElementsEnum } from '../../elements';
 import { properties } from '../../config';
 import { useInheritedTextAlign } from '@kubio/global-data';
 
-const Panel = ( { computed } ) => {
-	const { items, onToggleTarget, onMetaItemsSortEnd, spaceBetween } =
-		computed;
+export const commonOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.METADATACONTAINER,
+};
 
-	const commonOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.METADATACONTAINER,
-	};
-	const { defaultTextAlign } = computed;
+const Panel = ( { computed } ) => {
+	const { items, onToggleTarget, onMetaItemsSortEnd, defaultTextAlign } =
+		computed;
 
 	return (
 		<>
@@ -68,7 +66,7 @@ const Panel = ( { computed } ) => {
 	);
 };
 
-const MetaItem = ( props ) => {
+export const MetaItem = ( props ) => {
 	const { item, index, isActive } = props;
 
 	const attributePath = `metadata[${ index }]`;
@@ -115,8 +113,9 @@ const MetaItem = ( props ) => {
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+export const useComputed = ( dataHelper ) => {
 	const metadata = dataHelper.getAttribute( 'metadata', [] );
+	const showIcons = dataHelper.getAttribute( 'showIcons', false );
 
 	const enabledMeta = metadata.filter( ( item ) => item?.check );
 	const items = metadata.map( ( item ) => {
@@ -149,6 +148,7 @@ const useComputed = ( dataHelper ) => {
 		items,
 		onToggleTarget,
 		onMetaItemsSortEnd,
+		showIcons,
 	};
 };
 

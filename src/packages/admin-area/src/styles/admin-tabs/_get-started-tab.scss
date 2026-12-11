@@ -73,6 +73,55 @@
 					top: 0;
 					left: 0;
 				}
+
+				// a link to the video instead of an embedded player
+				.kubio-demo-video-link {
+					position: absolute;
+					inset: 0;
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					gap: 16px;
+					border-radius: 4px;
+					background: #171927;
+					color: #fff;
+					text-decoration: none;
+
+					&:hover,
+					&:focus {
+						color: #fff;
+
+						.kubio-demo-video-link__play {
+							transform: scale(1.06);
+						}
+					}
+				}
+
+				.kubio-demo-video-link__play {
+					position: relative;
+					width: 72px;
+					height: 72px;
+					border-radius: 50%;
+					background: #5246f1;
+					transition: transform 0.2s ease;
+
+					&::after {
+						content: "";
+						position: absolute;
+						top: 50%;
+						left: 54%;
+						transform: translate(-50%, -50%);
+						border-style: solid;
+						border-width: 12px 0 12px 20px;
+						border-color: transparent transparent transparent #fff;
+					}
+				}
+
+				.kubio-demo-video-link__label {
+					font-size: 15px;
+					font-weight: 600;
+				}
 			}
 		}
 	}
@@ -128,7 +177,7 @@
 						height: 16px;
 						font-size: 14px;
 						padding-left: 12px;
-						fill: #2271b1;
+						fill: var(--wp-admin-theme-color);
 					}
 				}
 			}
@@ -181,7 +230,7 @@
 
 						svg {
 							height: 24px;
-							fill: #2271b1;
+							fill: var(--wp-admin-theme-color);
 						}
 					}
 				}

@@ -30,7 +30,7 @@ const PresetNameControl = memo( () => {
 				label={ __( 'Block preset name', 'kubio' ) }
 				autoComplete="off"
 				inline={ true }
-				placeholder={ __( 'Ex: ', 'kubio' ) + blockNameLabel }
+				placeholder={ __( 'Ex:', 'kubio' ) + ' ' + blockNameLabel }
 				value={ state.name }
 				onChange={ onEditingName }
 			/>

@@ -50,7 +50,7 @@ const SavePresetModal = () => {
 				}
 			>
 				<span className={ 'kubio-save-snippet-popup__account' }>
-					{ __( 'Hello, ', 'kubio' ) }
+					{ __( 'Hello,', 'kubio' ) + ' ' }
 					<em>{ apiData.name }</em>
 				</span>
 				<Button onClick={ disconnectFromKubioCloud } variant="link">
@@ -80,7 +80,7 @@ const SavePresetModal = () => {
 				{ modalContentHeader }
 				<BaseControl>
 					<h2>
-						<span>{ __( 'Block: ', 'kubio' ) }</span>
+						<span>{ __( 'Block:', 'kubio' ) + ' ' }</span>
 						<b>{ blockNameLabel }</b>
 					</h2>
 				</BaseControl>

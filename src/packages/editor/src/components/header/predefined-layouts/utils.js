@@ -1,8 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import axios from 'axios';
 import _ from 'lodash';
-import shortid from 'shortid';
 import { demoStore, setDemoPartsStructure } from './store';
+import { generateId } from '@kubio/utils';
 
 async function getDemoParts() {
 	if ( demoStore.demoParts ) {
@@ -59,6 +59,7 @@ async function getDemoPartsRemote() {
 
 		return demoParts;
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 		return [];
 	}
@@ -146,26 +147,24 @@ function formatDemoPart( items, demoSlug ) {
 
 	return sortedItems.map(
 		( {
-			content_url_path,
+			content_url_path: contentUrlPath,
 			id,
-			preview_image_url,
-			preview_image_url_full,
-			page_preview_url,
+			preview_image_url: previewImageUrl,
+			preview_image_url_full: previewImageUrlFull,
+			page_preview_url: pagePreviewUrl,
 			title,
 			type,
 			slug,
 		} ) => {
 			return {
-				contentUrlPath: content_url_path,
+				contentUrlPath,
 				id,
 				slug,
 				//we combine data from two tables ( demo_pages and demo_templates) Because of that there could be id collisions
-				uniqueId: shortid.generate(),
-				screenshot: preview_image_url
-					? preview_image_url
-					: previewFallBack,
-				screenshotFull: preview_image_url_full
-					? preview_image_url_full
+				uniqueId: generateId(),
+				screenshot: previewImageUrl ? previewImageUrl : previewFallBack,
+				screenshotFull: previewImageUrlFull
+					? previewImageUrlFull
 					: previewFallBack,
 				label: formatPageLabel(
 					formatDemoPartLabel( { title, slug, type } )
@@ -174,7 +173,7 @@ function formatDemoPart( items, demoSlug ) {
 				type,
 				demoSiteSlug: demoSlug,
 				pagePreviewUrl: getPreviewUrl( {
-					page_preview_url,
+					pagePreviewUrl,
 					currentDemoSite,
 					type,
 					slug,
@@ -212,24 +211,24 @@ async function getDemoList() {
 
 	const demoSitesList = demoSites.map(
 		( {
-			is_pro,
+			is_pro: isPro,
 			name,
 			thumb,
 			categories,
 			slug,
 			preview,
-			pro_template_slug,
+			pro_template_slug: proTemplateSlug,
 			plugins,
 		} ) => {
 			// if (!is_pro) {
 			// 	categories.push('free');
 			// }
 			return {
-				isPro: !! is_pro,
+				isPro: !! isPro,
 				label: removeFreeProFromNames( name ),
 				preview,
 				screenshot: thumb,
-				proTemplateSlug: pro_template_slug,
+				proTemplateSlug,
 				categories,
 				slug,
 				plugins,
@@ -302,6 +301,7 @@ async function getDemoListRemote() {
 		_.set( window, [ 'kubioUtilsData', 'demo_sites' ], demoSitesBySlug );
 		return demoSitesBySlug;
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 	return null;
@@ -351,10 +351,10 @@ function startCase( text ) {
 function getDemoPluginsStates() {
 	return _.get( window, [ 'kubioUtilsData', 'plugins_states' ], {} );
 }
-function getPreviewUrl( { page_preview_url, currentDemoSite, type, slug } ) {
+function getPreviewUrl( { pagePreviewUrl, currentDemoSite, type, slug } ) {
 	const replaceForSlugs = [ '404', 'search' ];
 	if ( type === 'page' || ! replaceForSlugs.includes( slug ) ) {
-		return page_preview_url;
+		return pagePreviewUrl;
 	}
 	const homeUrl = currentDemoSite?.preview;
 	switch ( slug ) {

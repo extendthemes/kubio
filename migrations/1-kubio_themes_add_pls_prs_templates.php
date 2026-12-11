@@ -2,6 +2,10 @@
 
 use Kubio\Core\Importer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  *
  *  Kubio migration.

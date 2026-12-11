@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_add_3rd_party_theme_support() {
 	$stylesheet = get_stylesheet();
 	$template   = get_template();

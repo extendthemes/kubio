@@ -1,37 +1,40 @@
-import { memo, useMemo, useState } from '@wordpress/element';
+import { CanvasIcon } from '@kubio/controls';
+import { memo } from '@wordpress/element';
 import { modalPagesValues, useModalPages } from '../pages';
 import { __ } from '@wordpress/i18n';
 
-const noElementsUrl =
-	'https://s3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com/assets/predesigned-layouts/no+elements+found.png';
-const noElementsInFavoriteTabUrl =
-	'https://s3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com/assets/predesigned-layouts/no+elements+found+favorites.png';
+/**
+ * An empty soft card ( like the library cards ), with a heart in the favorites tab
+ */
+const EmptyIllustration = memo( () => {
+	const { activePage } = useModalPages();
 
-const awsUrls = [ noElementsUrl, noElementsInFavoriteTabUrl ];
-
-//preload the no elements url. It should not an impact to the editor loading as the images have under 1kb in size each
-awsUrls.forEach( ( url ) => {
-	const img = new Image();
-	img.src = url;
+	return (
+		<div
+			className="kubio-predefined-layouts__empty-illustration"
+			aria-hidden="true"
+		>
+			<span className="kubio-predefined-layouts__empty-illustration__image" />
+			<span className="kubio-predefined-layouts__empty-illustration__line" />
+			<span className="kubio-predefined-layouts__empty-illustration__line kubio-predefined-layouts__empty-illustration__line--short" />
+			{ activePage === modalPagesValues.favorites && (
+				<span className="kubio-predefined-layouts__empty-illustration__heart">
+					<CanvasIcon name="font-awesome/heart" />
+				</span>
+			) }
+		</div>
+	);
 } );
 
 const EmptyContent = memo( ( { children } ) => {
-	const { activePage } = useModalPages();
 	const content = children ? children : __( 'NO ELEMENTS FOUND', 'kubio' );
 
-	const imgUrl = useMemo( () => {
-		if ( activePage === modalPagesValues.favorites ) {
-			return noElementsInFavoriteTabUrl;
-		}
-
-		return noElementsUrl;
-	}, [ activePage ] );
 	return (
 		<div className="kubio-predefined-layouts__modal-layout__list--empty-content">
-			<img src={ imgUrl } />
+			<EmptyIllustration />
 			{ content }
 		</div>
 	);
 } );
 
-export { EmptyContent, noElementsUrl, noElementsInFavoriteTabUrl };
+export { EmptyContent, EmptyIllustration };

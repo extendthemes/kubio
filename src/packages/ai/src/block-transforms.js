@@ -1,5 +1,6 @@
 import { Log } from '@kubio/log';
 import { addQueryArgs } from '@wordpress/url';
+import { select as rootSelect } from '@wordpress/data';
 import _, { first, get, isEmpty, isString, noop, set } from 'lodash';
 import { searchImages, searchVideo } from './api';
 import extendedTransforms from './extended-transforms';
@@ -8,7 +9,6 @@ import {
 	setInGenerationSession,
 } from './generation-session';
 import { charactersCount, wordsCount } from './utils';
-import { getIsValidUrl, getIsBlackWizardOnboarding } from '@kubio/utils';
 import {
 	getAiOnboardingCachedImageUrl,
 	setAiOnboardingCachedImage,
@@ -422,20 +422,12 @@ let imageSetterPromiseLock = null;
 const setters = [
 	{
 		elements: [ 'image', 'backgroundImage', 'backgroundSlideshow' ],
-		setter: async (
-			sectionTemplate,
-			elementContent,
-			structureElement,
-			{ siteContext, pageContext, sectionCategory } = {}
-		) => {
+		setter: async ( sectionTemplate, elementContent, structureElement ) => {
 			const kubioAICategory = get(
 				sectionTemplate,
 				[ 1, 'kubioAI', 'meta', 'category' ],
 				null
 			);
-			const structureElementCategory =
-				structureElement?.columnContext?.sectionCategory;
-			const sectionAnchor = _.get( sectionTemplate, [ 1, 'anchor' ] );
 			// don't replace images for clients or images marked with skip
 			if ( kubioAICategory === 'clients' ) {
 				return;
@@ -463,7 +455,9 @@ const setters = [
 					.map( ( item ) => item.trim().toLowerCase() )
 			);
 
-			const initialImage = get( sectionTemplate, imagePath, '' );
+			const structureElementCategory =
+				structureElement?.columnContext?.sectionCategory;
+			const sectionAnchor = _.get( sectionTemplate, [ 1, 'anchor' ] );
 
 			const propsPathBase = [ ...structureElement.path, 1, 'kubioAI' ];
 
@@ -510,6 +504,9 @@ const setters = [
 				onUpdateImageUrl( aiOnboardingImageUrl );
 				return;
 			}
+
+			const initialImage = get( sectionTemplate, imagePath, '' );
+
 			//This is to not care about race conditions. You can have multiple images here at the same time.
 			//The lock is not by search query because the queries are pretty similar when generating a page and you'll have the same
 			//race condition. So this is a lock to only search one image at a time.

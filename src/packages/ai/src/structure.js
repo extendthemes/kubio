@@ -7,20 +7,13 @@ import {
 } from '@kubio/constants';
 import { applyFilters } from '@wordpress/hooks';
 import { Log } from '@kubio/log';
-import { kubioCloneDeep, refreshBlockStyleRefs } from '@kubio/utils';
+import {
+	generateId,
+	kubioCloneDeep,
+	refreshBlockStyleRefs,
+} from '@kubio/utils';
 import { __ } from '@wordpress/i18n';
-import _, {
-	cloneDeep,
-	find,
-	findLastIndex,
-	get,
-	isEmpty,
-	map,
-	merge,
-	set,
-} from 'lodash';
-
-import shortid from 'shortid';
+import _, { find, findLastIndex, get, isEmpty, map, set } from 'lodash';
 
 import {
 	generatePageStructureApi as generatePageStructureBase,
@@ -549,7 +542,7 @@ const fillSectionContent = async ( {
 	const { elements, elementsByIndexId } = pickStructureElements( structure );
 
 	let generatedElements = [];
-	const sectionHash = shortid.generate();
+	const sectionHash = generateId();
 
 	try {
 		for ( let index = 0; index < data.length; index++ ) {

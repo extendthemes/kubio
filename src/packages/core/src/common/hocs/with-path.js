@@ -1,5 +1,4 @@
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
-import { useRef } from '@wordpress/element';
 import _, { defaults, get } from 'lodash';
 import { useKubioBlockContext } from '../../context';
 import { useDataHelperDefaultOptionsContext } from '../../context/data-helper-default-options-context';

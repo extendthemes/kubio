@@ -6,6 +6,10 @@ use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 use Kubio\Core\StyleManager\DynamicStyles;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class LinkGroupBlock extends BlockBase {
 
 	const OUTER         = 'outer';

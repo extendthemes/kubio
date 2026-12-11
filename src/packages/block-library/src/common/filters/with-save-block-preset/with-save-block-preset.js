@@ -3,7 +3,7 @@ import { BlockSettingsMenuControls } from '@wordpress/block-editor';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import { memo, useState } from '@wordpress/element';
-import { ProItem, addProTagToItem } from '@kubio/pro';
+
 import { SavePresetModal } from './save-preset-modal';
 import { PresetModalContextWrapper } from './save-preset-modal/use-preset-modal-context';
 import { getShowInternalFeatures } from '@kubio/utils';

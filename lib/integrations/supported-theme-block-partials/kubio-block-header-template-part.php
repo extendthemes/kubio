@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 if ( class_exists( 'Kubio\Theme\Components\Header' ) ) {
 	class KubioBlockBasedHeaderTemplatePart extends \Kubio\Theme\Components\Header {
 
@@ -16,7 +20,7 @@ if ( class_exists( 'Kubio\Theme\Components\Header' ) ) {
 			if ( $part ) {
 				global $kubio_force_render_partials_style;
 				$kubio_force_render_partials_style = true;
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- rendered blocks, each block escapes its own output ( as core's template part block prints them )
 				echo do_blocks( $part->content );
 			} else {
 				parent::renderContent( $parameters );

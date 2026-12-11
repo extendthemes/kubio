@@ -12,7 +12,7 @@ import {
 import { ElementsEnum } from '../../elements';
 import { useState } from '@wordpress/element';
 
-const Panel_ = ( { computed: { buttonType } } ) => {
+const Panel_ = ( { computed: { buttonType }, withPanel = true } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.BUTTON,
@@ -31,8 +31,8 @@ const Panel_ = ( { computed: { buttonType } } ) => {
 		{ value: pickerValues.HOVER, label: __( 'Hover', 'kubio' ) },
 	];
 
-	return (
-		<KubioPanelBody title={ __( 'Button Style', 'kubio' ) }>
+	const content = (
+		<>
 			<ToggleGroup
 				options={ pickerOptions }
 				value={ state }
@@ -103,6 +103,17 @@ const Panel_ = ( { computed: { buttonType } } ) => {
 				withLineHeight={ false }
 				{ ...commonOptions }
 			/>
+		</>
+	);
+
+	// the toolbar Style popover shows it in a tab, without the panel
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Button Style', 'kubio' ) }>
+			{ content }
 		</KubioPanelBody>
 	);
 };

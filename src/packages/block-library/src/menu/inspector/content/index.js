@@ -15,6 +15,8 @@ const ContentComponent = ( {
 	menuLocation,
 	menuItemsClientId,
 	offscreenClientId,
+	isOffcanvasMenuItems,
+	inheritsDropdownMenu,
 } ) => {
 	return (
 		<>
@@ -27,6 +29,8 @@ const ContentComponent = ( {
 						menuItemsClientId={ menuItemsClientId }
 						menuName={ menuName }
 						clientId={ offscreenClientId }
+						isOffcanvasMenuItems={ isOffcanvasMenuItems }
+						inheritsDropdownMenu={ inheritsDropdownMenu }
 					/>
 				</DataHelperContextFromClientId>
 			</>

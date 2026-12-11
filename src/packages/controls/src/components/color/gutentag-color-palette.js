@@ -1,5 +1,8 @@
-import { isEmpty } from 'lodash';
-import { useGlobalDataColors } from '@kubio/global-data';
+import { isEmpty, isString } from 'lodash';
+import {
+	useGlobalDataColors,
+	useSurfaceColorsSupport,
+} from '@kubio/global-data';
 import { useMemo, useState, useEffect } from '@wordpress/element';
 import { BaseControl, ColorPalette } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
@@ -13,12 +16,35 @@ const GutentagColorPalette = ( { onChange, value, returnRawValue } ) => {
 		computedColorToVariable,
 		getColorVariableFromValue,
 		toRgbString,
+		getResolvedBackgrounds,
 	} = useGlobalDataColors();
 
+	const withBackgrounds = useSurfaceColorsSupport();
 	const colors = getPalette();
 	const colorVariants = getPaletteVariants();
 
 	const colorValue = parseVariableColor( value );
+
+	// the background tokens (`var(--kubio-surface)`, `var(--kubio-surface-subtle)`): a row of their own, the colours
+	// they draw now; picked, the token is written, so the colour follows the theme's surfaces
+	const resolvedBackgrounds = getResolvedBackgrounds();
+	const backgroundColors = [
+		{
+			name: __( 'Surface', 'kubio' ),
+			slug: 'kubio-surface',
+			color: `rgb(${ resolvedBackgrounds.surface.join( ',' ) })`,
+		},
+		{
+			name: __( 'Subtle surface', 'kubio' ),
+			slug: 'kubio-surface-subtle',
+			color: `rgb(${ resolvedBackgrounds.surfaceSubtle.join( ',' ) })`,
+		},
+	];
+	// (with or without the fallback an export writes for a Kubio without the tokens)
+	const backgroundSlug =
+		/^\s*var\(--(kubio-surface(?:-subtle)?)(?:\s*,\s*(?:[^()]|\([^()]*\))*)?\)\s*$/.exec(
+			isString( value ) ? value : ''
+		)?.[ 1 ];
 
 	const [ currentColor, setCurrentColor ] = useState( colorValue );
 
@@ -27,12 +53,25 @@ const GutentagColorPalette = ( { onChange, value, returnRawValue } ) => {
 	}, [ colorValue ] );
 
 	const currentColorVariable = useMemo( () => {
-		if ( ! currentColor ) {
+		// (a background token is none of the palette's slots, whatever colour it draws now)
+		if ( ! currentColor || backgroundSlug ) {
 			return '';
 		}
 
 		return getColorVariableFromValue( currentColor );
-	}, [ currentColor ] );
+	}, [ currentColor, getColorVariableFromValue, backgroundSlug ] );
+
+	const onChangeBackground = ( newColor, index ) => {
+		const entry =
+			( typeof index === 'number' && backgroundColors[ index ] ) ||
+			backgroundColors.find( ( item ) => item.color === newColor );
+		if ( ! entry ) {
+			return;
+		}
+		setShowVariants( false );
+		setCurrentColor( entry.color );
+		onChange( returnRawValue ? entry.color : `var(--${ entry.slug })` );
+	};
 
 	const [ showVariants, setShowVariants ] = useState(
 		!! currentColorVariable?.indexOf( 'kubio-' ) >= 0
@@ -65,7 +104,7 @@ const GutentagColorPalette = ( { onChange, value, returnRawValue } ) => {
 
 				return color.parent === currentColorVariable;
 			} );
-	}, [ colorVariants, currentColor ] );
+	}, [ colorVariants, currentColorVariable ] );
 
 	const onChangeMainColor = ( newColor ) => {
 		if ( newColor ) {
@@ -117,7 +156,7 @@ const GutentagColorPalette = ( { onChange, value, returnRawValue } ) => {
 		} else {
 			setShowVariants( false );
 		}
-	}, [ showVariants, setShowVariants ] );
+	}, [ showVariants, setShowVariants, currentColorVariable ] );
 
 	return (
 		// eslint-disable-next-line @wordpress/no-base-control-with-label-without-id
@@ -150,6 +189,28 @@ const GutentagColorPalette = ( { onChange, value, returnRawValue } ) => {
 					colors={ computedColorVariants }
 					clearable={ false }
 				/>
+			) }
+
+			{ /* only on a theme with add_theme_support( 'kubio_surface_colors' ) */ }
+			{ withBackgrounds && (
+				<div className={ 'kubio-color-palette-backgrounds' }>
+					{ /* labelled as the palette above it */ }
+					<BaseControl.VisualLabel>
+						{ __( 'Backgrounds', 'kubio' ) }
+					</BaseControl.VisualLabel>
+					<ColorPalette
+						className={ 'kubio-color-palette-backgrounds-picker' }
+						disableCustomColors={ true }
+						value={
+							backgroundColors.find(
+								( item ) => item.slug === backgroundSlug
+							)?.color
+						}
+						onChange={ onChangeBackground }
+						colors={ backgroundColors }
+						clearable={ false }
+					/>
+				</div>
 			) }
 		</BaseControl>
 	);

@@ -2,13 +2,15 @@
 
 namespace Kubio\Core;
 
-use _;
-use IlluminateAgnostic\Arr\Support\Arr;
-use IlluminateAgnostic\Str\Support\Str;
+use Kubio\Core\Arr;
 use function array_map;
 use function array_merge;
 use function count;
 use function is_array;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function array_get_value( &$array, $parents = '', $default = null, $glue = '.' ) {
 
@@ -30,6 +32,11 @@ function array_get_value( &$array, $parents = '', $default = null, $glue = '.' )
 	$ref = &$array;
 
 	foreach ( (array) $parents as $parent ) {
+		// A null key always meant '' ( a BlockElement without a name asks for array( null, $path ) ); PHP 8.5 deprecates it.
+		if ( null === $parent ) {
+			$parent = '';
+		}
+
 		if ( is_array( $ref ) && array_key_exists( $parent, $ref ) ) {
 			$ref = &$ref[ $parent ];
 			// walk inside object
@@ -55,7 +62,7 @@ function array_set_value( array &$array, $parents, $value, $glue = '.' ) {
 			$ref = array();
 		}
 
-		$ref = &$ref[ $parent ];
+		$ref = &$ref[ null === $parent ? '' : $parent ];
 	}
 
 	$ref = $value;
@@ -68,10 +75,11 @@ function array_unset_value( &$array, $parents, $glue = '.' ) {
 	}
 
 	if ( ! is_array( $parents ) ) {
-		$parents = explode( $glue, $parents );
+		$parents = explode( $glue, (string) $parents );
 	}
 
 	$key = array_shift( $parents );
+	$key = null === $key ? '' : $key;
 
 	if ( empty( $parents ) ) {
 		unset( $array[ $key ] );
@@ -112,16 +120,13 @@ class LodashBasic {
 		array_unset_value( $array, $parents );
 	}
 
+	/** Calls $iterateFn( $value, $key, $collection ) for each entry ( an object's public properties ), until it returns false. */
 	static function each( $collection, $iterateFn ) {
-		_\each( $collection, $iterateFn );
-	}
-
-	static function keyBy( $collection, $iteratee ) {
-		return _\keyBy( $collection, $iteratee );
-	}
-
-	static function map( $collection, $iteratee ) {
-		return _\map( $collection, $iteratee );
+		foreach ( is_object( $collection ) ? get_object_vars( $collection ) : $collection as $key => $value ) {
+			if ( false === $iterateFn( $value, $key, $collection ) ) {
+				break;
+			}
+		}
 	}
 
 	static function mapValues( $array, $mapper ) {
@@ -144,11 +149,12 @@ class LodashBasic {
 	}
 
 	static function find( $array, $closure ) {
-		return _\find( $array, $closure );
+		return Arr::first( $array, $closure );
 	}
 
+	/** The values $closure( $value, $key ) keeps, reindexed. */
 	static function filter( $array, $closure ) {
-		return _\filter( $array, $closure );
+		return array_values( Arr::where( $array, $closure ) );
 	}
 
 	static function compactWithExceptions( $array, $exceptions = array() ) {
@@ -185,8 +191,67 @@ class LodashBasic {
 		return array();
 	}
 
+	/**
+	 * A box shadow's `layers` is one value — a CSS box-shadow list — not entries to override one by one: wherever
+	 * styles are merged (a state over the normal style, a device over desktop, a block over its defaults), the
+	 * layers come whole from the last source that names them. `merge()` (array_replace_recursive) would mix a
+	 * phone's one layer with desktop's second and third.
+	 */
+	static function keepWholeShadows( $merged, $sources ) {
+		if ( ! is_array( $merged ) ) {
+			return $merged;
+		}
+		foreach ( $merged as $key => $value ) {
+			if ( ! is_array( $value ) ) {
+				continue;
+			}
+			$sub = array();
+			foreach ( $sources as $source ) {
+				$sub[] = ( is_array( $source ) && isset( $source[ $key ] ) && is_array( $source[ $key ] ) ) ? $source[ $key ] : null;
+			}
+			if ( $key === 'boxShadow' && isset( $value['layers'] ) ) {
+				foreach ( array_reverse( $sub ) as $s ) {
+					if ( $s && isset( $s['layers'] ) && is_array( $s['layers'] ) && count( $s['layers'] ) ) {
+						// a layer the release's control wrote holds only the field it changed (`blur` alone on Hover, on
+						// a phone): it keeps the index-wise merge under it, as the release drew it (the backwards
+						// compatibility list's M-01); a whole layer — every layer the list control writes — as it is
+						$merged_layers = is_array( $value['layers'] ) ? array_values( $value['layers'] ) : array();
+						$layers        = array_values( $s['layers'] );
+						foreach ( $layers as $i => $layer ) {
+							if ( ! self::isWholeShadowLayer( $layer ) && isset( $merged_layers[ $i ] ) ) {
+								$layers[ $i ] = $merged_layers[ $i ];
+							}
+						}
+						$value['layers'] = $layers;
+						break;
+					}
+				}
+			}
+			$merged[ $key ] = self::keepWholeShadows( $value, $sub );
+		}
+		return $merged;
+	}
+
+	/** A shadow's layer naming its whole shape: x, y, blur, spread and colour (style-manager's isWholeShadowLayer). */
+	static function isWholeShadowLayer( $layer ) {
+		if ( ! is_array( $layer ) ) {
+			return false;
+		}
+		foreach ( array( 'x', 'y', 'blur', 'spread', 'color' ) as $k ) {
+			if ( ! isset( $layer[ $k ] ) || $layer[ $k ] === '' ) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** `merge()` for styles: the same, but a box shadow's layers are taken whole (keepWholeShadows). */
+	static function mergeStyles( ...$values ) {
+		return self::keepWholeShadows( self::merge( ...$values ), $values );
+	}
+
 	static function compact( $array ) {
-		return _\compact( $array );
+		return array_values( array_filter( null === $array ? array() : $array ) );
 	}
 
 	static function mergeSkipSeqArray( ...$values ) {
@@ -195,6 +260,14 @@ class LodashBasic {
 			if ( count( $not_null_values ) === 1 ) {
 				return $not_null_values[0];
 			} else {
+				// more than two values: merge them left to right, each one over the result of the ones before it
+				if ( count( $not_null_values ) > 2 ) {
+					$merged = array_shift( $not_null_values );
+					foreach ( $not_null_values as $value ) {
+						$merged = LodashBasic::mergeSkipSeqArray( $merged, $value );
+					}
+					return $merged;
+				}
 
 				// get the first 2 arrays to merge from parameters
 				$next_arr   = array_shift( $not_null_values );
@@ -249,8 +322,26 @@ class LodashBasic {
 		);
 	}
 
+	/**
+	 * Laravel's Str::kebab ( snake() with "-" ), copied from pragmarx/ia-str 7.3.1: a "-" before each capital, then
+	 * lowercase; a string that is all lowercase letters is returned as it is. Not WordPress' _wp_to_kebab_case(): that
+	 * one drops the leading dashes of CSS names ( --kubio-color-1, -ms-flex ) and splits digits ( h1 → h-1 ).
+	 */
 	static function kebabCase( $string ) {
-		return Str::kebab( strval( $string ) );
+		static $cache = array();
+
+		$value = strval( $string );
+		if ( isset( $cache[ $value ] ) ) {
+			return $cache[ $value ];
+		}
+
+		$kebab = $value;
+		if ( ! ctype_lower( $kebab ) ) {
+			$kebab = preg_replace( '/\s+/u', '', ucwords( $kebab ) );
+			$kebab = mb_strtolower( preg_replace( '/(.)(?=[A-Z])/u', '$1-', $kebab ), 'UTF-8' );
+		}
+
+		return $cache[ $value ] = $kebab;
 	}
 
 	/**
@@ -270,7 +361,7 @@ class LodashBasic {
 	 * </code>
 	 */
 	static function identity( $value ) {
-		return _\identity( $value );
+		return $value;
 	}
 
 	static function uniq( $values ) {

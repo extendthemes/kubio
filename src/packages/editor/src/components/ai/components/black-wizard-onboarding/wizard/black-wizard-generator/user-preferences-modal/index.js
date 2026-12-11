@@ -1,15 +1,8 @@
-import {
-	Modal,
-	Button,
-	CheckboxControl,
-	BaseControl,
-} from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
-import { InlineLabeledControl, ToggleControl } from '@kubio/controls';
-import { useEffect } from '@wordpress/element';
+import { Modal, Button } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import { useEffect, useState } from '@wordpress/element';
 import _ from 'lodash';
 import { generateSiteStructure } from '@kubio/ai';
-import { useState } from '@wordpress/element';
 import {
 	PluginListControl,
 	getInitialPluginsList,
@@ -84,6 +77,7 @@ const UserPreferencesModal = ( {
 			} );
 			setPagesList( newPageList );
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		} finally {
 			setPagesLoaded( true );
@@ -101,6 +95,7 @@ const UserPreferencesModal = ( {
 		try {
 			onLoadPages();
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 	}, [] );

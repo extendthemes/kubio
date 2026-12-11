@@ -1,33 +1,22 @@
-/**
- * WordPress dependencies
- */
+// kubio: Kubio's in-between inserter ( a rewrite of upstream's ): the gaps between blocks, the container edges and the
+// block edges, the insertion edge ( kubioInsertionEdge ), no inserter between the page sections,
+// in the blocks that disable it or before the selected block; the mouse moves throttled, the store update debounced
 import { getBlockType } from '@wordpress/blocks';
-import { useRefEffect } from '@wordpress/compose';
+import { useDebounce, useRefEffect } from '@wordpress/compose';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useCallback, useContext, useRef } from '@wordpress/element';
-import { first, last, throttle } from 'lodash';
-/**
- * Internal dependencies
- */
+import { throttle } from 'lodash';
 import { store as blockEditorStore } from '../../store';
 import { InsertionPointOpenRef } from '../block-tools/insertion-point';
+import { unlock } from '../../lock-unlock';
 
 const MOUSE_THRESHOLD = 15;
 const MOUSE_THRESHOLD_MIN = 5;
+// the store update only ( the mouse moves coalesced ); the inserter appears with the delays of its animation
+const SHOW_DELAY = 50;
 
 const getClosestBlock = ( el ) => {
 	return el?.closest( '[data-block]' );
-};
-
-const getClosestInnerBlocksList = ( el ) => {
-	// Firefox - if el is text nodex set el to the parent element
-	if ( el.nodeType === 3 ) {
-		el = el.parentElement;
-	}
-
-	return el?.classList?.contains( 'block-editor-block-list__layout' )
-		? el.parentElement.closest( '.block-editor-block-list__layout' )
-		: el?.closest( '.block-editor-block-list__layout' );
 };
 
 const shouldGoUpper = ( closestBlock ) => {
@@ -48,12 +37,14 @@ const shouldGoUpper = ( closestBlock ) => {
 
 export function useInBetweenInserter() {
 	const openRef = useContext( InsertionPointOpenRef );
-	const isInBetweenInserterDisabled = useSelect(
-		( select ) =>
-			select( blockEditorStore ).getSettings().hasReducedUI ||
-			select( blockEditorStore ).__unstableGetEditorMode() === 'zoom-out',
-		[]
-	);
+	const isInBetweenInserterDisabled = useSelect( ( select ) => {
+		const settings = select( blockEditorStore ).getSettings();
+		return (
+			settings.isDistractionFree ||
+			settings.isPreviewMode ||
+			unlock( select( blockEditorStore ) ).isZoomOut()
+		);
+	}, [] );
 	const {
 		getBlockListSettings,
 		getBlockRootClientId,
@@ -62,6 +53,7 @@ export function useInBetweenInserter() {
 		isMultiSelecting,
 		getSelectedBlockClientIds,
 		getTemplateLock,
+		getBlockName,
 	} = useSelect( blockEditorStore );
 
 	const {
@@ -71,33 +63,46 @@ export function useInBetweenInserter() {
 
 	const ref = useRef( {} );
 
-	const showInsertionPoint = useCallback(
-		( rootClientId, index, options, isVisible ) => {
-			// skip store updating, it affects drag performance//
-			if (
-				isVisible &&
-				ref.current &&
-				ref.current.rootClientId === rootClientId &&
-				ref.current.index === index
-			) {
-				return;
-			}
-			ref.current = {
-				rootClientId,
-				index,
-			};
-			showInsertionPoint_( rootClientId, index, options );
-		},
-		[ showInsertionPoint_ ]
+	const showInsertionPoint = useDebounce(
+		useCallback(
+			( rootClientId, index, options, isVisible ) => {
+				// skip store updating, it affects drag performance//
+				if (
+					isVisible &&
+					ref.current &&
+					ref.current.rootClientId === rootClientId &&
+					ref.current.index === index
+				) {
+					return;
+				}
+				ref.current = {
+					rootClientId,
+					index,
+				};
+
+				showInsertionPoint_( rootClientId, index, options );
+			},
+			[ showInsertionPoint_ ]
+		),
+		// short: the animation delays the inserter ( like core ), no flash while the pointer passes over ( it was
+		// 500ms before the animation, the inserter felt late )
+		SHOW_DELAY
 	);
 
 	const hideInsertionPoint = useCallback( () => {
 		ref.current = null;
 		hideInsertionPoint_();
-	}, [ hideInsertionPoint_ ] );
+		showInsertionPoint.cancel();
+	}, [ hideInsertionPoint_, showInsertionPoint ] );
 
 	return useRefEffect(
 		( node ) => {
+			if ( isInBetweenInserterDisabled ) {
+				return;
+			}
+
+			// the inserter in the empty space between blocks, at a container edges and near the edges of the blocks of a
+			// container; not over the middle of a block, not before the selected block ( it covered its toolbar, 62357 )
 			function onMouseMove( event ) {
 				if ( openRef.current ) {
 					return;
@@ -107,168 +112,155 @@ export function useInBetweenInserter() {
 					return;
 				}
 
-				let blocksListElement = event.target;
+				let target = event.target;
+				if ( target.nodeType === target.TEXT_NODE ) {
+					target = target.parentElement;
+				}
+
+				const hide = () => {
+					if ( isBlockInsertionPointVisible() || ref.current ) {
+						hideInsertionPoint();
+					}
+				};
 
 				// don's show inserter for locked template parts
-				if (
-					blocksListElement.closest( '[data-kubio-template-overlay]' )
-				) {
-					hideInsertionPoint();
+				if ( target.closest( '[data-kubio-template-overlay]' ) ) {
+					hide();
 					return;
 				}
 
-				if (
-					! blocksListElement.classList?.contains(
-						'block-editor-block-list__layout'
-					)
-				) {
-					blocksListElement =
-						getClosestInnerBlocksList( blocksListElement );
+				// nor over a column's resize handle: it sits on the gap between two columns, where the inserter's popover
+				// ( outside the canvas ) covered it, the column lost the hover and the handle blinked
+				if ( target.closest( '.kubio-canvas-resize' ) ) {
+					hide();
+					return;
 				}
 
-				let closestBlock = getClosestBlock( blocksListElement );
-				while ( blocksListElement ) {
-					if ( ! shouldGoUpper( closestBlock ) ) {
-						break;
-					}
-
-					blocksListElement =
-						getClosestInnerBlocksList( closestBlock );
-
-					if ( blocksListElement ) {
-						closestBlock = getClosestBlock( blocksListElement );
+				// where the pointer is: over a list, between its blocks ( a gap ); over a container around its list
+				// ( its padding: the first / last block edges ); over a block of a container, near its top / bottom edge
+				// ( blocks without gaps between them, user ); over the middle of a block: no inserter
+				const isList = ( el ) =>
+					el?.classList?.contains(
+						'block-editor-block-list__layout'
+					);
+				let blocksListElement = null;
+				let mode = null;
+				let hoveredBlock = null;
+				if ( isList( target ) ) {
+					blocksListElement = target;
+					mode = 'gap';
+				} else {
+					hoveredBlock = getClosestBlock( target );
+					const innerList = hoveredBlock?.querySelector(
+						'.block-editor-block-list__layout'
+					);
+					if (
+						innerList &&
+						getClosestBlock( innerList ) === hoveredBlock &&
+						! innerList.contains( target )
+					) {
+						blocksListElement = innerList;
+						mode = 'around';
+					} else if ( isList( hoveredBlock?.parentElement ) ) {
+						blocksListElement = hoveredBlock.parentElement;
+						mode = 'edge';
 					}
 				}
 
 				if ( ! blocksListElement ) {
-					if ( isBlockInsertionPointVisible() ) {
-						hideInsertionPoint();
-					}
+					hide();
 					return;
 				}
 
-				let rootClientId;
-				if (
-					! blocksListElement.classList.contains(
-						'is-root-container'
-					)
-				) {
-					const blockElement = !! blocksListElement.getAttribute(
-						'data-block'
-					)
-						? blocksListElement
-						: blocksListElement.closest( '[data-block]' );
-					rootClientId = blockElement?.getAttribute( 'data-block' );
+				// the lists of the blocks that disable the in between inserter ( e.g. the button group, the tabs )
+				if ( shouldGoUpper( getClosestBlock( blocksListElement ) ) ) {
+					hide();
+					return;
 				}
 
+				// only in the containers ( not between the sections of the page )
+				if (
+					blocksListElement.classList.contains( 'is-root-container' )
+				) {
+					hide();
+					return;
+				}
+				const rootClientId =
+					getClosestBlock( blocksListElement )?.getAttribute(
+						'data-block'
+					);
+
 				// Don't set the insertion point if the template is locked.
-				if ( getTemplateLock( rootClientId ) ) {
+				if (
+					! rootClientId ||
+					getTemplateLock( rootClientId ) ||
+					getBlockName( rootClientId ) === 'core/post-content'
+				) {
+					hide();
 					return;
 				}
 
 				const orientation =
 					getBlockListSettings( rootClientId )?.orientation ||
 					'vertical';
-				const rect = blocksListElement.getBoundingClientRect();
-				const mouseOffsetTop = event.clientY - rect.top;
-				const mouseOffsetLeft = event.clientX - rect.left;
+				const isVertical = orientation !== 'horizontal';
+				const pointer = isVertical ? event.clientY : event.clientX;
 
 				const children = Array.from(
 					blocksListElement.children
-				); /* .filter(
-					(item) => !!item.getAttribute('data-block')
-				); */
+				).filter( ( child ) =>
+					child.matches( '[data-block], .wp-block' )
+				);
+
+				if ( ! children.length ) {
+					hide();
+					return;
+				}
 
 				let element = null;
 				let edge = null;
-
-				const firstChildTop = children.length
-					? first( children ).getBoundingClientRect().top - rect.top
-					: null;
-				const lastChildBottom = children.length
-					? last( children ).getBoundingClientRect().bottom - rect.top
-					: null;
-
-				const firstChildThreshold = ! children.length
-					? 0
-					: Math.min(
-							Math.max(
-								MOUSE_THRESHOLD_MIN,
-								children[ 0 ].offsetHeight / 3
-							),
-							MOUSE_THRESHOLD
-					  );
-
-				const lastChildThreshold = ! children.length
-					? 0
-					: Math.min(
-							Math.max(
-								MOUSE_THRESHOLD_MIN,
-								last( children ).offsetHeight / 3
-							),
-							MOUSE_THRESHOLD
-					  );
-
-				if (
-					orientation === 'vertical' &&
-					mouseOffsetTop <= firstChildTop + firstChildThreshold
-				) {
-					element = children[ 0 ];
-					edge = 'top';
-				} else if (
-					orientation === 'vertical' &&
-					mouseOffsetTop >= lastChildBottom - lastChildThreshold
-				) {
-					element = last( children );
-					edge = 'bottom';
+				if ( mode === 'edge' ) {
+					// near the start / end of the block ( a third of it, 5 to 15px )
+					const rect = hoveredBlock.getBoundingClientRect();
+					const start = isVertical ? rect.top : rect.left;
+					const end = isVertical ? rect.bottom : rect.right;
+					const threshold = Math.min(
+						Math.max( MOUSE_THRESHOLD_MIN, ( end - start ) / 3 ),
+						MOUSE_THRESHOLD
+					);
+					const index = children.indexOf( hoveredBlock );
+					if ( pointer - start <= threshold ) {
+						element = hoveredBlock;
+						edge = index === 0 ? 'top' : null;
+					} else if ( end - pointer <= threshold ) {
+						element = children[ index + 1 ] ?? hoveredBlock;
+						edge = children[ index + 1 ] ? null : 'bottom';
+					} else {
+						hide();
+						return;
+					}
 				} else {
-					element = children.find( ( blockEl, index ) => {
-						const previousBlockEl = index
-							? children[ index - 1 ]
-							: null;
-
-						if ( orientation === 'vertical' && previousBlockEl ) {
-							// is first element
-
-							// set threshold between 5 and MOUSE_TRESHOLD depending on the height
-							const threshold = Math.min(
-								Math.max(
-									5,
-									Math.min(
-										blockEl.offsetHeight,
-										previousBlockEl.offsetHeight
-									) / 3
-								),
-								MOUSE_THRESHOLD
-							);
-
-							// threshold to previous block bottom
-							const mouseMinValue =
-								previousBlockEl.offsetTop +
-								previousBlockEl.offsetHeight -
-								threshold;
-
-							// MOUSE_THRESHOLD to current block top
-							const mouseMaxValue = blockEl.offsetTop + threshold;
-
-							return (
-								mouseMinValue <= mouseOffsetTop &&
-								mouseOffsetTop <= mouseMaxValue
-							);
-						}
-
-						if ( orientation === 'horizontal' ) {
-							return blockEl.offsetLeft > mouseOffsetLeft;
-						}
-
-						return false;
+					// the first block after the pointer: the inserter between it and the one before it
+					element = children.find( ( child ) => {
+						const rect = child.getBoundingClientRect();
+						return ( isVertical ? rect.top : rect.left ) > pointer;
 					} );
+					if ( ! element ) {
+						element = children[ children.length - 1 ];
+						edge = 'bottom';
+					} else if ( element === children[ 0 ] ) {
+						edge = 'top';
+					}
+					// around the list ( the container padding ): only its edges
+					if ( mode === 'around' && ! edge ) {
+						hide();
+						return;
+					}
 				}
 
-				if ( ! element ) {
-					if ( isBlockInsertionPointVisible() ) {
-						hideInsertionPoint();
-					}
+				// a row ( buttons, icons ): only between its items
+				if ( ! isVertical && edge ) {
+					hide();
 					return;
 				}
 
@@ -276,53 +268,38 @@ export function useInBetweenInserter() {
 				// child if the element has no ID.
 				if ( ! element.id ) {
 					element = element.firstElementChild;
-
-					if ( ! element ) {
-						if ( isBlockInsertionPointVisible() ) {
-							hideInsertionPoint();
-						}
-						return;
-					}
-				}
-
-				// do not show before de selected element - this will cover the block toolbar
-				if ( element.classList.contains( 'is-selected' ) ) {
-					if ( ! edge || edge === 'top' ) {
-						if ( isBlockInsertionPointVisible() ) {
-							hideInsertionPoint();
-						}
+					if ( ! element?.id ) {
+						hide();
 						return;
 					}
 				}
 
 				const clientId = element.id.slice( 'block-'.length );
-
 				if ( ! clientId ) {
+					hide();
 					return;
 				}
 
+				// the pointer next to the blocks, not in line with them ( e.g. beside a narrow column )
 				const elementRect = element.getBoundingClientRect();
-
 				if (
-					( orientation === 'horizontal' &&
+					( ! isVertical &&
 						( event.clientY > elementRect.bottom ||
 							event.clientY < elementRect.top ) ) ||
-					( orientation === 'vertical' &&
+					( isVertical &&
 						( event.clientX > elementRect.right ||
 							event.clientX < elementRect.left ) )
 				) {
-					if ( isBlockInsertionPointVisible() ) {
-						hideInsertionPoint();
-					}
+					hide();
 					return;
 				}
 
-				// Don't show the in-between inserter before the first block in
-				// the list (preserves the original behaviour).
-				if ( ! rootClientId ) {
-					if ( isBlockInsertionPointVisible() ) {
-						hideInsertionPoint();
-					}
+				// not before the selected block: the inserter covers its toolbar ( after it is fine )
+				if (
+					edge !== 'bottom' &&
+					getSelectedBlockClientIds().includes( clientId )
+				) {
+					hide();
 					return;
 				}
 
@@ -339,10 +316,21 @@ export function useInBetweenInserter() {
 				);
 			}
 
-			const onMouseMoveThrottled = throttle( onMouseMove, 1000 );
+			const onMouseMoveThrottled = throttle( onMouseMove, 100 );
+
+			// the pointer left the blocks: no pending inserter ( it showed after the pointer was gone ); a shown one
+			// stays, the pointer leaves the blocks to reach it ( it is a popover over the canvas )
+			function onMouseLeave() {
+				onMouseMoveThrottled.cancel();
+				showInsertionPoint.cancel();
+			}
+
 			node.addEventListener( 'mousemove', onMouseMoveThrottled );
+			node.addEventListener( 'mouseleave', onMouseLeave );
 			return () => {
+				onMouseMoveThrottled.cancel();
 				node.removeEventListener( 'mousemove', onMouseMoveThrottled );
+				node.removeEventListener( 'mouseleave', onMouseLeave );
 			};
 		},
 		[

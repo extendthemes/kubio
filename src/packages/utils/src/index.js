@@ -1,4 +1,4 @@
-// eslint-disable-next-line eslint-comments/disable-enable-pair
+// eslint-disable-next-line @eslint-community/eslint-comments/disable-enable-pair
 /* eslint-disable no-console */
 import {
 	createBlock,
@@ -12,12 +12,15 @@ import deepmerge from 'deepmerge';
 import lodash, {
 	cloneDeepWith,
 	debounce,
+	find,
 	flatten,
 	isArray,
 	isNull,
 	isObject,
+	isString,
 	isUndefined,
 	mergeWith,
+	noop,
 	omit,
 	padEnd,
 	set,
@@ -29,17 +32,17 @@ import getSlug from 'speakingurl';
 import tinycolor from 'tinycolor2';
 import { useTransformLinkControlValue } from './menu-item-content';
 import {
-	refreshBlockStyleRefs,
+	ensureBlockStyleRefs,
 	normalizeVariation,
+	refreshBlockStyleRefs,
 } from './refresh-style-refs';
 
+import { STORE_KEY } from '@kubio/constants';
 import {
-	dispatch as rootDispatch,
 	resolveSelect,
 	select as rootSelect,
-	select,
+	useDispatch,
 } from '@wordpress/data';
-import { STORE_KEY } from '@kubio/constants';
 
 const combineMerge = ( target, source, options ) => {
 	const destination = target.slice();
@@ -293,6 +296,8 @@ const getShowInternalFeatures = ( feature = null ) => {
 	return featuredEnabled || showInternalFeatures;
 };
 
+// copied in style-manager/src/utils/assets.js ( style-manager can not import `@kubio/utils`, it loads in the styles
+// worker ): a change here goes there too
 const defaultAssetURL = ( rel ) => {
 	return getBackendData( 'defaultAssetsURL' ) + '/' + _.trim( rel, '/' );
 };
@@ -358,8 +363,8 @@ const slugify = ( text ) => {
 const getUniqueSlug = ( slug, ownerDocument = document, options = {} ) => {
 	const defaultOptions = {
 		//by default use the data-slug attribute;
-		getSlugNode: ( slug, ownerDocument ) => {
-			return ownerDocument.querySelector( `[data-slug='${ slug }']` );
+		getSlugNode: ( nodeSlug, doc ) => {
+			return doc.querySelector( `[data-slug='${ nodeSlug }']` );
 		},
 	};
 	slug = slug.trim();
@@ -496,7 +501,6 @@ const monitorValueChange = ( key, value ) => {
 	} else {
 		const oldValue = kubioMonitoredValues[ key ];
 		if ( isEqual( value, oldValue ) ) {
-			// eslint-disable-next-line no-console
 			console.warn(
 				'@Kubio - Value change monitor diffs:',
 				differenceObj( { value }, { value: oldValue } )
@@ -547,10 +551,10 @@ const measureFnPerformance =
 /**
  * Queue function calls executions
  *
- * @param          queueResolver  - queue resolver callback
- * @param {number} resolveTimeout - queue resolver execution debounce
- * @param {string} name           - optional queue string name
- * @return {(function(...[*]=): void)|*}
+ * @param {Function} queueResolver  - queue resolver callback
+ * @param {number}   resolveTimeout - queue resolver execution debounce
+ * @param {string}   name           - optional queue string name
+ * @return {(function(...[*]=): void)|*} - function that queues calls
  */
 const queueCall = ( queueResolver, resolveTimeout, name = '' ) => {
 	let queue = [];
@@ -700,10 +704,10 @@ function convertColibriColorPalette( colibriColorPalette ) {
 	return kubioColorPalette;
 }
 function getObjectDifference( object, base ) {
-	function changes( object, base ) {
-		return _.transform( object, function ( result, value, key ) {
-			if ( ! _.isEqual( value, base[ key ] ) ) {
-				if ( _.isObject( value ) && _.isObject( base[ key ] ) ) {
+	function changes( obj, baseObj ) {
+		return _.transform( obj, function ( result, value, key ) {
+			if ( ! _.isEqual( value, baseObj[ key ] ) ) {
+				if ( _.isObject( value ) && _.isObject( baseObj[ key ] ) ) {
 					/**
 					 *  We treat object with unit and value as a primitive. If there are not equal we set the whole object as different
 					 *	Because you may have the same unit but different value and you can get cases with no unit.
@@ -718,7 +722,7 @@ function getObjectDifference( object, base ) {
 						return;
 					}
 
-					result[ key ] = changes( value, base[ key ] );
+					result[ key ] = changes( value, baseObj[ key ] );
 					return;
 				}
 
@@ -920,7 +924,7 @@ const getUniqueBlockAnchor = ( anchor ) => {
 /**
  * Experimental function to remove empty objects
  *
- * @param obj
+ * @param {Object} obj
  */
 const removeEmptyObjectV2 = ( obj ) => {
 	if ( ! _.isObject( obj ) && ! Array.isArray( obj ) ) {
@@ -956,7 +960,7 @@ const removeEmptyObjectV2 = ( obj ) => {
 					: v;
 			return [ key, value ];
 		} )
-		.filter( ( [ key, value ] ) => {
+		.filter( ( [ , value ] ) => {
 			return shouldNotBeRemovedFilter( value );
 		} );
 	//transform the key-value pairs back to an object.
@@ -1020,17 +1024,7 @@ const removeUnregisteredBlocksFromTemplate = (
 		.filter( Boolean );
 	return [ template[ 0 ], template[ 1 ], filteredChildren ];
 };
-const isAdvancedMode = () => {
-	const { getKubioEditorMode } = rootSelect( 'kubio/edit-site' ) || {};
-	const isAdvanced = getKubioEditorMode?.() === 'full';
-	return isAdvanced;
-};
 
-const toggleAdvancedMode = () => {
-	const { setKubioEditorMode } = rootDispatch( 'kubio/edit-site' );
-
-	setKubioEditorMode?.( isAdvancedMode() ? 'simple' : 'full' );
-};
 const getColorPalettesAreEqual = ( palette1, palette2 ) => {
 	if ( ! isArray( palette1 ) || ! isArray( palette2 ) ) {
 		return false;
@@ -1102,7 +1096,7 @@ const getIsBlackWizardOnboarding = () => {
 		const searchParams = new URLSearchParams( window.location.search );
 		isBlackWizardOnboarding = searchParams.has( 'black-wizard-onboarding' );
 	} catch ( error ) {
-		console.error( e );
+		console.error( error );
 	}
 
 	return isBlackWizardOnboarding;
@@ -1113,93 +1107,95 @@ export const showSupplementaryUpgradeToPRO = () => {
 function sleep( ms ) {
 	return new Promise( ( resolve ) => setTimeout( resolve, ms ) );
 }
-const AI_IN_PRO = KUBIO_ENV.IS_FREE && window?.kubioUtilsData?.aiStage2;
 
 export * from './compare-versions';
+export * from './components';
 export * from './dom';
+export * from './generate-id';
+export * from './has-kubio-support';
 export * from './hooks';
 export * from './is-gutentag-prefixed';
-export * from './has-kubio-support';
-export * from './components';
-export * from './third-party-plugins';
+export * from './patterns';
 export * from './serializer';
 export * from './third-party-blocks-install';
+export * from './third-party-plugins';
 export * from './web-fonts-loader';
-export * from './patterns';
+export * from './safe-url';
+export * from './navigation-patterns';
+export * from './theme-supports';
+export * from './rhythm';
 export {
-	fromHtmlEntities,
-	mergeNoArrays,
-	toFixedNoRounding,
-	toFixed,
-	toFixedHighPrecision,
-	deviceToMedia,
+	_,
+	__experimentalDeepMemize,
+	capitalizeFirstLetter,
+	cleanDeep,
+	cleanFontFamilyFromBlocks,
+	convertColibriColorPalette,
+	convertHtmlEntitiesToString,
+	deepmergeAll,
 	defaultAssetURL,
-	useDelayedFunction,
-	ucwords,
-	unsetArraySafe,
+	delayPromise,
+	deviceToMedia,
 	differenceObj,
 	diffUnitValueObjTree,
-	removeThemeColorsFromObject,
-	removeThemeColorsFromBlocks,
-	pascalCase,
-	cleanDeep,
-	_,
-	sleep,
-	setSidesData,
-	unsetSidesData,
-	getUniqueSlug,
-	slugify,
-	generateSlug,
-	capitalizeFirstLetter,
-	transformBlockToTemplate,
-	delayPromise,
-	transformTemplateToBlock,
-	refreshBlockStyleRefs,
-	stripTags,
-	toFixedDecimals,
-	useTransformLinkControlValue,
-	AI_IN_PRO,
-	monitorValueChange,
-	measureFnPerformance,
+	ensureBlockStyleRefs,
+	findAllBlocksByName,
 	findBlockByName,
 	findParentWithChildBlockName,
-	convertColibriColorPalette,
-	getSectionIsHeroAccent,
-	getObjectDifference,
-	queueCall,
-	removeEmptyObjects,
-	removeEmptyObjectV2,
-	isAdvancedMode,
-	toggleAdvancedMode,
-	__experimentalDeepMemize,
+	fromHtmlEntities,
+	generateSlug,
+	getBackendData,
+	getBlocksUsedInTemplate,
+	getColorPalettesAreEqual,
+	getIsBlackWizardOnboarding,
+	getIsValidUrl,
+	getNewPageTemplate,
 	getNextSectionNameAndId,
 	getNextSectionNameAndIdForPattern,
-	getBlocksUsedInTemplate,
-	deepmergeAll,
-	semver,
-	wpVersionCompare,
-	walkBlocks,
-	normalizeVariation,
-	cleanFontFamilyFromBlocks,
-	removeUnregisteredBlocksFromTemplate,
-	getUniqueBlockAnchor,
-	getColorPalettesAreEqual,
+	getObjectDifference,
+	getSectionIsHeroAccent,
 	getShowInternalFeatures,
-	findAllBlocksByName,
-	staticAssetURL,
-	onOpenTemplateGalleryWithParams,
-	getNewPageTemplate,
-	getBackendData,
-	convertHtmlEntitiesToString,
-	getIsValidUrl,
-	getIsBlackWizardOnboarding,
+	getUniqueBlockAnchor,
+	getUniqueSlug,
 	kubioCloneDeep,
+	measureFnPerformance,
+	mergeNoArrays,
+	monitorValueChange,
+	normalizeVariation,
+	onOpenTemplateGalleryWithParams,
+	pascalCase,
+	queueCall,
+	refreshBlockStyleRefs,
+	removeEmptyObjects,
+	removeEmptyObjectV2,
+	removeThemeColorsFromBlocks,
+	removeThemeColorsFromObject,
+	removeUnregisteredBlocksFromTemplate,
+	semver,
+	setSidesData,
+	sleep,
+	slugify,
+	staticAssetURL,
+	stripTags,
+	toFixed,
+	toFixedDecimals,
+	toFixedHighPrecision,
+	toFixedNoRounding,
+	transformBlockToTemplate,
+	transformTemplateToBlock,
+	ucwords,
+	unsetArraySafe,
+	unsetSidesData,
+	useDelayedFunction,
+	useTransformLinkControlValue,
+	walkBlocks,
+	wpVersionCompare,
 };
 
 export const isPatternAvailableInCurrentTheme = ( pattern ) => {
-	const currentThemeName = select( 'core' )?.getCurrentTheme()?.template;
+	const currentThemeName = rootSelect( 'core' )?.getCurrentTheme()?.template;
 	const currentStylesheetName =
-		select( 'core' )?.getCurrentTheme()?.stylesheet;
+		rootSelect( 'core' )?.getCurrentTheme()?.stylesheet;
 
 	const isThemeSpecific = pattern?.internalTags.some( ( tag ) =>
 		tag.startsWith( 'theme-' )
@@ -1218,4 +1214,204 @@ export const isPatternAvailableInCurrentTheme = ( pattern ) => {
 	}
 
 	return true;
+};
+
+export const useOpenSectionTemplateGallery = () => {
+	const { replaceInnerBlocks, insertBlocks, replaceBlocks, selectBlock } =
+		useDispatch( 'core/block-editor' );
+
+	// a header's navigation: only the picked header design's navigation is taken, in its place, with its name and ID
+	const processNavigation = useCallback(
+		( header, pattern, action ) => {
+			const navigation = find( header.innerBlocks, {
+				name: 'kubio/navigation',
+			} );
+			const current = rootSelect(
+				'core/block-editor'
+			).getBlockAttributes( action.navigationClientId );
+			if ( ! navigation || ! current ) {
+				return [];
+			}
+
+			const nextNavigation = {
+				...navigation,
+				attributes: {
+					...navigation.attributes,
+					anchor: current.anchor,
+					attrs: {
+						...navigation.attributes?.attrs,
+						name: current.attrs?.name,
+						// where the canvas arrows go on from
+						lastSectionId: pattern.cloudPresetId,
+					},
+				},
+			};
+			replaceBlocks( action.navigationClientId, nextNavigation );
+			selectBlock( nextNavigation.clientId );
+
+			return [ nextNavigation ];
+		},
+		[ replaceBlocks, selectBlock ]
+	);
+
+	const processHeader = useCallback(
+		( nextBlocks, action ) => {
+			if ( action.type === 'insert' ) {
+				insertBlocks(
+					nextBlocks,
+					undefined,
+					action.areaClientId,
+					false
+				);
+				return;
+			}
+
+			replaceInnerBlocks( action.replaceClientId, nextBlocks, false );
+		},
+		[ insertBlocks, replaceInnerBlocks ]
+	);
+
+	const processFooter = useCallback(
+		( nextBlocks, action ) => {
+			if ( action.type === 'insert' ) {
+				insertBlocks(
+					nextBlocks,
+					action.indexToInsert,
+					action.areaClientId,
+					false
+				);
+				return;
+			}
+
+			replaceInnerBlocks( action.replaceClientId, nextBlocks, false );
+		},
+		[ insertBlocks, replaceInnerBlocks ]
+	);
+
+	const processSection = useCallback(
+		( nextBlocks, action ) => {
+			if ( action.type === 'insert' ) {
+				insertBlocks(
+					nextBlocks,
+					action.indexToInsert,
+					action.areaClientId,
+					false
+				);
+				return;
+			}
+
+			replaceBlocks( action.replaceClientId, nextBlocks );
+		},
+		[ insertBlocks, replaceBlocks ]
+	);
+
+	return useCallback(
+		( {
+			area = 'content', // header, footer, content
+			category = null, //about, team, portfolio, blog
+			action = {
+				type: 'insert',
+				replaceClientId: null,
+				indexToInsert: undefined,
+				areaClientId: null,
+			},
+			after = noop,
+			// shown in the library's sidebar: what a pick does
+			notice = null,
+		} ) => {
+			// a navigation swapped: the navigations the header designs hold, each once ( uniqueNavigationPatterns )
+			const navigationsOnly = action.type === 'replace-navigation';
+			const onSelect = ( pattern ) => {
+				const template = kubioCloneDeep( pattern.content );
+				const block = refreshBlockStyleRefs(
+					transformTemplateToBlock( template )
+				);
+
+				let nextBlocks = [];
+
+				if ( action.type === 'replace-navigation' ) {
+					after( processNavigation( block, pattern, action ) );
+					return;
+				}
+
+				// action 'none': nothing is inserted, the blocks only go to `after` ( a classic theme page creates a
+				// Kubio template with them first )
+				if ( action.type === 'none' ) {
+					nextBlocks = [ 'header', 'footer' ].includes( area )
+						? block.innerBlocks
+						: [ block ];
+					after( nextBlocks );
+					return;
+				}
+
+				switch ( area ) {
+					case 'header':
+						nextBlocks = block.innerBlocks;
+						processHeader( nextBlocks, action );
+						break;
+					case 'footer':
+						nextBlocks = block.innerBlocks;
+						processFooter( nextBlocks, action );
+						break;
+					default:
+						nextBlocks = [ block ];
+						processSection( nextBlocks, action );
+						break;
+				}
+
+				after( nextBlocks );
+			};
+
+			onOpenTemplateGalleryWithParams( {
+				page: 'sections',
+				disabledPages: [ 'starterSite', 'pages' ],
+				sections: {
+					categoryType: `kubio-${ area }`,
+					category: category ? `kubio-${ area }/${ category }` : null,
+					onActionFunc: onSelect,
+					notice,
+					navigationsOnly,
+				},
+				favorites: {
+					categoryType: `kubio-${ area }`,
+					category: category ? `kubio-${ area }/${ category }` : null,
+					onActionFunc: onSelect,
+					notice,
+					navigationsOnly,
+				},
+			} );
+		},
+		[ processFooter, processHeader, processNavigation, processSection ]
+	);
+};
+
+export const phpTrim = ( str, toTrim = '' ) => {
+	if ( ! isString( str ) ) {
+		return str;
+	}
+
+	str = str.trim();
+
+	while ( true ) {
+		str = str.trim();
+		const startChar = str.charAt( 0 );
+		const endChar = str.charAt( str.length - 1 );
+
+		let matched = false;
+		if ( toTrim.includes( startChar ) ) {
+			str = str.substring( 1 ).trim();
+			matched = true;
+		}
+
+		if ( toTrim.includes( endChar ) ) {
+			str = str.substring( 0, str.length - 1 ).trim();
+			matched = true;
+		}
+
+		if ( ! matched || ! str.length ) {
+			break;
+		}
+	}
+
+	return str;
 };

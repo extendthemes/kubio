@@ -74,7 +74,8 @@ const useCurrentMenuIdentifiers = ( id, location, onChangeMenuId = null ) => {
 
 	const onSelect = ( nextId ) => {
 		setMenuId( nextId );
-		if ( ! location && onChangeMenuId ) {
+		// the menu items get their own menu ( the location gets it too only if it has no menu )
+		if ( onChangeMenuId ) {
 			onChangeMenuId( nextId );
 		}
 	};

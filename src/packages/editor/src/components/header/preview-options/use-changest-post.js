@@ -68,14 +68,12 @@ const useChangesetPost = () => {
 	}, [ entity.id ] );
 
 	useEffect( () => {
-		// eslint-disable-next-line @wordpress/no-global-event-listener
 		window.addEventListener(
 			'beforeunload',
 			deleteChangesetOnWindowUnload
 		);
 
 		return () =>
-			// eslint-disable-next-line @wordpress/no-global-event-listener
 			window.removeEventListener(
 				'beforeunload',
 				deleteChangesetOnWindowUnload

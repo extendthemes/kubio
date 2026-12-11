@@ -1,0 +1,35 @@
+// the custom CSS of an element ( custom-css-control ): the code editor fits the panel, a shorter editor than the site's
+// Additional CSS screen
+.kubio-custom-css {
+	min-width: 0;
+
+	.kubio-codemirror {
+		max-width: 100%;
+		overflow: hidden;
+
+		.CodeMirror {
+			min-height: 0;
+			height: 180px;
+		}
+	}
+
+	&__snippets {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 8px;
+		// the space above the notice too: the sidebar's last control rule zeroes the notice's own margin
+		margin-bottom: 12px;
+
+		.components-button {
+			font-family: $editor-html-font;
+			font-size: 11px;
+		}
+	}
+
+	&__help {
+		margin: 8px 0 0;
+		color: $gray-700;
+		font-size: 12px;
+	}
+}

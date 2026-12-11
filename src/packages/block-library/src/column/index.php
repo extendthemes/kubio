@@ -8,6 +8,9 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 use Kubio\Core\StyleManager\DynamicStyles;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ColumnBlock extends BlockContainerBase {
 
@@ -43,7 +46,7 @@ class ColumnBlock extends BlockContainerBase {
 		);
 
 		$layoutByMedia    = $this->getPropByMedia( 'layout' );
-		$rowLayoutByMedia = $row_block->getPropByMedia( 'layout' );
+		$rowLayoutByMedia = $row_block ? $row_block->getPropByMedia( 'layout' ) : array();
 
 		$columnWidth  = $columnWidthByMedia['desktop'];
 		$layoutHelper = new LayoutHelper( $layoutByMedia, $rowLayoutByMedia );

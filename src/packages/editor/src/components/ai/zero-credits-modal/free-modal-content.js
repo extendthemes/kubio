@@ -17,7 +17,7 @@ import {
 } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { memo, useCallback, useRef, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, sprintf, _x } from '@wordpress/i18n';
 import { close, info } from '@wordpress/icons';
 import { isFunction } from 'lodash';
 
@@ -126,6 +126,7 @@ const comparisonTableContent = [
 		pro: <AvailableIcon />,
 	},
 	{
+		// translators: a feature in the free vs PRO table: creating images with artificial intelligence
 		label: __( 'Generate images with AI', 'kubio' ),
 		free: <UnavailableIcon />,
 		pro: <AvailableIcon />,
@@ -143,7 +144,12 @@ const comparisonTableContent = [
 	{
 		label: __( 'Design variety on AI generated pages', 'kubio' ),
 		free: __( 'Limited', 'kubio' ),
-		pro: __( 'Full', 'kubio' ),
+		// translators: table cell in the Free vs PRO comparison: the PRO plan gives the complete, unlimited feature; opposite of Limited
+		pro: _x(
+			'Full',
+			'Free vs PRO table: the full feature, opposite of Limited',
+			'kubio'
+		),
 	},
 	{
 		label: __( 'Customize footer text', 'kubio' ),
@@ -276,10 +282,13 @@ export const FreeModalContent = ( { onCancel } ) => {
 								className="kubio-ai-logo-colored kubio-ai-logo-animated"
 							/>
 							<h1>
-								{ __(
-									'Looks like you have used all your free Kubio AI credits.',
-									'kubio'
-								) }
+								{
+									// translators: Kubio AI is the product name; credits are the account's balance of AI generations ( German: Guthaben )
+									__(
+										'Looks like you have used all your free Kubio AI credits.',
+										'kubio'
+									)
+								}
 							</h1>
 							<p>
 								{ __(
@@ -379,10 +388,13 @@ export const FreeModalContent = ( { onCancel } ) => {
 												className="kubio-ai-button-tertiary has-text"
 												onClick={ discardAndActivate }
 											>
-												{ __(
-													'Discard & activate',
-													'kubio'
-												) }
+												{
+													// translators: a button: drops the unsaved changes, then opens the page where Kubio PRO is bought and activated
+													__(
+														'Discard & activate',
+														'kubio'
+													)
+												}
 											</Button>
 
 											<Button

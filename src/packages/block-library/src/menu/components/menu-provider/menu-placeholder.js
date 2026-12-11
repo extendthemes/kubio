@@ -16,7 +16,6 @@ import { useDispatch, useSelect } from '@wordpress/data';
 import { forwardRef, useMemo, useState } from '@wordpress/element';
 import { sprintf, __ } from '@wordpress/i18n';
 import classnames from 'classnames';
-import { useMenusLocations } from './menu-hooks';
 
 const CREATE_NEW_MENU = '__CREATE_NEW__';
 
@@ -76,7 +75,6 @@ function MenuPlaceholderComponent( { location, onSelect, onChange }, ref ) {
 
 	const hasMenus = !! ( hasResolvedMenus && menus?.length );
 	const isLoading = isResolvingMenus || isPreparingMenu;
-	const { updateLocationMenu } = useMenusLocations();
 
 	const menusOptions = useMemo(
 		() =>
@@ -106,11 +104,7 @@ function MenuPlaceholderComponent( { location, onSelect, onChange }, ref ) {
 			}
 		}
 
-		if ( location && id ) {
-			updateLocationMenu( location, id );
-		} else {
-			onSelect( id );
-		}
+		onSelect( id );
 
 		onChange( id );
 	};

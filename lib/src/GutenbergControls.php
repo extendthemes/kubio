@@ -3,6 +3,10 @@
 
 namespace Kubio;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class GutenbergControls {
 	private static $instance = null;
 	protected function __construct() {

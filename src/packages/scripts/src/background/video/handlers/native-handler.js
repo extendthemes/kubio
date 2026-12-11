@@ -1,4 +1,5 @@
 import BaseHandler from './base-handler';
+import { safeMediaUrl } from './safe-url';
 
 export default class NativeHandler extends BaseHandler {
 	constructor( element, settings ) {
@@ -16,11 +17,11 @@ export default class NativeHandler extends BaseHandler {
 	}
 
 	ready() {
-		if ( this.settings.poster ) {
-			this.element.style.backgroundImage = `url("${ this.settings.poster }")`;
-		}
+		this.setPoster();
 
-		if ( ! this.settings.videoUrl ) {
+		const videoUrl = safeMediaUrl( this.settings.videoUrl );
+
+		if ( ! videoUrl ) {
 			return;
 		}
 
@@ -56,7 +57,7 @@ export default class NativeHandler extends BaseHandler {
 
 		this.video = video;
 		this.setVideo( video );
-		video.src = this.settings.videoUrl;
+		video.src = videoUrl;
 	}
 
 	pause() {

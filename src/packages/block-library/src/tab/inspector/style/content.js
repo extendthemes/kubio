@@ -12,7 +12,7 @@ import { ElementsEnum } from '../../blocks/tab/elements';
 import { useGlobalDataStyle, useInheritedTextAlign } from '@kubio/global-data';
 
 const Panel_ = ( { computed } ) => {
-	const { vSpacingDefault, defaultTextAlign } = computed;
+	const { vSpacingDefault } = computed;
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.CONTENT,
@@ -27,12 +27,7 @@ const Panel_ = ( { computed } ) => {
 				type={ WithDataPathTypes.STYLE }
 				style={ ElementsEnum.OUTER }
 			/>
-			<HorizontalTextAlignControlWithPath
-				label={ __( 'Horizontal align', 'kubio' ) }
-				path="textAlign"
-				defaultValue={ defaultTextAlign }
-				{ ...commonOptions }
-			/>
+			<TabContentAlignControl />
 			<BoxUnitValueControlWithPath
 				label={ __( 'Padding', 'kubio' ) }
 				path={ 'padding' }
@@ -50,14 +45,28 @@ const Panel_ = ( { computed } ) => {
 		</KubioPanelBody>
 	);
 };
-const useComputed = ( dataHelper ) => {
-	const { globalStyle } = useGlobalDataStyle();
+const TabContentAlignControl = ( {
+	label = __( 'Horizontal align', 'kubio' ),
+} ) => {
 	const defaultTextAlign = useInheritedTextAlign();
+	return (
+		<HorizontalTextAlignControlWithPath
+			label={ label }
+			path="textAlign"
+			defaultValue={ defaultTextAlign }
+			type={ WithDataPathTypes.STYLE }
+			style={ ElementsEnum.CONTENT }
+		/>
+	);
+};
+
+const useComputed = () => {
+	const { globalStyle } = useGlobalDataStyle();
 	return {
-		defaultTextAlign,
 		vSpacingDefault: globalStyle.getPropInMedia( 'vSpace' ),
 	};
 };
 
 const Panel = withComputedData( useComputed )( Panel_ );
 export default Panel;
+export { TabContentAlignControl };

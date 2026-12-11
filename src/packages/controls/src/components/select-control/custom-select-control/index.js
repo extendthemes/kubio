@@ -6,12 +6,6 @@ import {
 	useOwnerDocumentContext,
 	usePopupNestingContext,
 } from '@kubio/core';
-import {
-	ProBadge,
-	proItemOnFree,
-	proItemOnFreeClass,
-	useProModal,
-} from '@kubio/pro';
 import { createPopper } from '@popperjs/core';
 /**
  * Internal dependencies
@@ -33,7 +27,7 @@ import { __ } from '@wordpress/i18n';
 import { chevronDown, Icon } from '@wordpress/icons';
 import classnames from 'classnames';
 import { useSelect as useDownshiftSelect } from 'downshift';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 
 function CustomSelectControl( {
 	className,
@@ -49,6 +43,8 @@ function CustomSelectControl( {
 	selectedOptionPrefix,
 	forceOpened = false,
 	skipUnavailableSelectedValue = false,
+	// shown at the bottom of the open list, under the options ( e.g. a link )
+	footer = null,
 } ) {
 	if (
 		skipUnavailableSelectedValue &&
@@ -61,9 +57,7 @@ function CustomSelectControl( {
 	const [ isManuallyOpened, setIsManuallyOpened ] = useState( false );
 	const [ inputValue, setInputValue ] = useState( '' );
 	const popperInstance = useRef();
-	const [ ProModal, showProModal ] = useProModal();
 	const { ownerDocument } = useOwnerDocumentContext();
-	const anchorRef = useRef();
 	const instanceIdClass = useInstanceId(
 		CustomSelectControl,
 		'CustomSelectControl'
@@ -82,25 +76,22 @@ function CustomSelectControl( {
 	usePopupNestingContext( instanceIdClass );
 
 	const onItemChange = ( data ) => {
-		if ( ! proItemOnFree( data.selectedItem ) ) {
-			const newValue = _.get( data, 'selectedItem.value' );
-			onChange( newValue );
-			setIsOpen( false );
-		} else {
-			anchorRef.current = data;
-			showProModal( true );
-		}
+		const newValue = _.get( data, 'selectedItem.value' );
+		onChange( newValue );
+		setIsOpen( false );
 	};
 
 	const filterItemsByInputValue = useCallback(
-		( items ) => {
-			return _.cloneDeep( items ).filter( ( item ) => {
+		( itemsToFilter ) => {
+			return _.cloneDeep( itemsToFilter ).filter( ( item ) => {
 				if ( item.items && Array.isArray( item.items ) ) {
 					item.items = filterItemsByInputValue( item.items );
 					return item.items.length > 0;
 				}
-				const label = item?.label || '';
-				return label.toLowerCase().includes( inputValue.toLowerCase() );
+				const itemLabel = item?.label || '';
+				return itemLabel
+					.toLowerCase()
+					.includes( inputValue.toLowerCase() );
 			} );
 		},
 		[ inputValue ]
@@ -257,7 +248,6 @@ function CustomSelectControl( {
 								const iframeRect =
 									frameElement.getBoundingClientRect();
 
-								const skidding = 0;
 								let distance = 10;
 
 								if ( placement.startsWith( 'top' ) ) {
@@ -317,6 +307,14 @@ function CustomSelectControl( {
 					setIsOpen={ setIsOpen }
 					initialOpen={ forceOpened }
 				/>
+				{ !! footer && (
+					<li
+						className="h-select-control__footer"
+						role="presentation"
+					>
+						{ footer }
+					</li>
+				) }
 			</ul>
 		</div>
 	);
@@ -327,7 +325,7 @@ function CustomSelectControl( {
 				<div className="kubio-select-control__control--wrapper">
 					<Tooltip
 						text={ itemToString( selectedItem ) || placeholder }
-						position={ 'top center' }
+						placement="top"
 					>
 						<span
 							className={ 'h-select-control__button__container' }
@@ -335,6 +333,7 @@ function CustomSelectControl( {
 						>
 							{ withInput && isOpen && (
 								<input
+									// eslint-disable-next-line jsx-a11y/no-autofocus -- the search field of the opened list, focused so the user can type right away
 									autoFocus
 									value={ inputValue }
 									onInput={ ( e ) =>
@@ -378,7 +377,6 @@ function CustomSelectControl( {
 									className="h-select-control__button-icon"
 								/>
 							</Button>
-							<ProModal />
 						</span>
 					</Tooltip>
 				</div>
@@ -448,13 +446,11 @@ function SelectOptions( props ) {
 							'is-highlighted': currentIndex === highlightedIndex,
 							'is-active': item?.value === selectedItem?.value,
 							'is-clickable': forceOpened,
-						},
-						proItemOnFreeClass( item )
+						}
 					),
 				} ) }
 			>
 				{ getItemContent( item ) }
-				<ProBadge item={ item } />
 			</li>
 		);
 		currentIndex++;
@@ -473,10 +469,7 @@ function itemToString( item ) {
 // the menu does not necessarily open on
 // key up/down, you can still switch between
 // options with the menu closed.
-function stateReducer(
-	{ selectedItem, ...rest },
-	{ type, changes, props: { items } }
-) {
+function stateReducer( { selectedItem }, { type, changes, props: { items } } ) {
 	switch ( type ) {
 		case useDownshiftSelect.stateChangeTypes.ToggleButtonKeyDownArrowDown:
 			// If we already have a selected item, try to select the next one,
@@ -510,7 +503,7 @@ function stateReducer(
 function getSelectIsInsideIframe( buttonEl ) {
 	return buttonEl.ownerDocument.defaultView !== top;
 }
-function getPopoverSlotNode( buttonEl ) {
+function getPopoverSlotNode() {
 	const rootBaseSlotSelector = 'body';
 	let slot = top.document.querySelector(
 		`${ rootBaseSlotSelector } > .kubio-popper`

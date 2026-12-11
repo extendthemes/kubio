@@ -3,13 +3,10 @@ import { SectionElementsEnum } from '../../elements';
 import { RangeWithUnitWithPath, KubioPanelBody } from '@kubio/controls';
 import { useGlobalDataStyle } from '@kubio/global-data';
 import { withComputedData } from '@kubio/core';
-const SpacingSection_ = ( { computed } = {} ) => {
+const SpacingSection_ = ( { computed, withPanel = true } = {} ) => {
 	const { globalTopSpacing, globalBottomSpacing } = computed;
-	return (
-		<KubioPanelBody
-			title={ __( 'Spacing', 'kubio' ) }
-			initialOpen={ false }
-		>
+	const content = (
+		<>
 			<RangeWithUnitWithPath
 				label={ __( 'Top spacing', 'kubio' ) }
 				path="padding.top"
@@ -26,11 +23,24 @@ const SpacingSection_ = ( { computed } = {} ) => {
 				style={ SectionElementsEnum.OUTER }
 				type="style"
 			/>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Spacing', 'kubio' ) }
+			initialOpen={ false }
+		>
+			{ content }
 		</KubioPanelBody>
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+const useComputed = () => {
 	const { globalStyle } = useGlobalDataStyle();
 	const sectionSpacingOptions = {
 		styledComponent: 'sectionSpacing',

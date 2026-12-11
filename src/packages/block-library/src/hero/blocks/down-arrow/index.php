@@ -6,6 +6,9 @@ use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * DownArrowBlock Main component

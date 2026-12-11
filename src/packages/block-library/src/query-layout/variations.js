@@ -1030,7 +1030,7 @@ const defaultVariation = {
 														},
 														text: 'Previous',
 														icon: {
-															name: 'ionicons/ios-arrow-left',
+															name: 'font-awesome/angle-left',
 														},
 														action: 'prev',
 													},
@@ -1451,7 +1451,7 @@ const defaultVariation = {
 														},
 														text: 'Next',
 														icon: {
-															name: 'ionicons/ios-arrow-right',
+															name: 'font-awesome/angle-right',
 														},
 														action: 'next',
 													},

@@ -9,8 +9,18 @@
 
 	> .components-base-control__field input.block-editor-url-input__input {
 		width: 100%;
-		border: 1px solid $ui-menu-item-light;
+		border: 1px solid var(--kubio-control-border-color, #{$gray-600});
+		border-radius: var(--kubio-control-radius, #{$radius-small});
 		height: 30px;
+		min-height: 30px;
+		// the wp 6.9 input sizes of the kubio controls ( styles/_wp69-compat ), also when the popover is outside the
+		// kubio scopes ( the link popovers render in their own slot )
+		padding: 0 8px;
+		line-height: 2;
+
+		&:focus {
+			border-color: var(--wp-admin-theme-color);
+		}
 	}
 
 	> .components-base-control__field {
@@ -29,64 +39,106 @@
 	}
 }
 
-.components-base-control.kubio-url-input-wrapper-container.settings-on {
-	> .components-base-control__field {
-		display: flex;
-		align-items: center;
-	}
-}
-
+// the url suggestions: a padded list of rows ( title, a small type pill, the url ), a light hover / selected row, the
+// enter icon only on the hovered or selected row. The kubio editor rounds the rows ( editor-style controls/_url-input )
 .kubio-url-control__suggestions {
-	.kubio-url-control__suggestion {
-		height: auto;
-		max-width: 300px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 4px;
+
+	.kubio-url-control__suggestion.components-button {
 		display: flex;
 		flex-direction: column;
 		width: 100%;
+		max-width: 320px;
+		height: auto;
+		padding: 8px 10px;
+		border: none;
+		border-radius: $radius-small;
+		color: $gray-900;
+		text-align: left;
 
-		border-bottom: 1px solid rgb(226, 228, 231);
+		&:hover,
+		&.is-selected {
+			background: $gray-100;
+			color: $gray-900;
+		}
 
-		&:last-of-type {
-			border-bottom: none;
+		> .components-flex {
+			width: 100%;
+			gap: 8px;
+		}
+
+		svg {
+			opacity: 0;
+			fill: $gray-600;
+		}
+
+		&:hover svg,
+		&.is-selected svg {
+			opacity: 1;
 		}
 	}
 
 	.kubio-url-control__suggestion_title-wrapper {
-		font-size: 12px;
-		max-width: calc(100% - 20px);
-	}
-
-	.kubio-url-control__suggestion_type {
-		font-size: 80%;
-		text-align: left;
-		color: #949494;
+		gap: 6px;
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.kubio-url-control__suggestion_title {
-		font-weight: 600;
-		text-align: left;
+		min-width: 0;
+		overflow: hidden;
+		font-size: 13px;
+		font-weight: 500;
 		white-space: nowrap;
 		text-overflow: ellipsis;
-		overflow: hidden;
+	}
+
+	.kubio-url-control__suggestion_type {
+		flex: none;
+		padding: 1px 6px;
+		border-radius: 10px;
+		background: $gray-100;
+		color: $gray-700;
+		font-size: 11px;
+		line-height: 16px;
+	}
+
+	.kubio-url-control__suggestion.is-selected .kubio-url-control__suggestion_type,
+	.kubio-url-control__suggestion:hover .kubio-url-control__suggestion_type {
+		background: $white;
 	}
 
 	.kubio-url-control__suggestion_url {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-		font-size: 80%;
 		width: 100%;
+		max-width: 100%;
+		margin-top: 2px;
+		overflow: hidden;
+		color: $gray-600;
+		font-size: 12px;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 		text-align: left;
-		opacity: 0.8;
 	}
 }
 
 .kubio-url-control-input-container {
 	display: flex;
+	// the url field and the settings cog on one line: centered, the field without the base control bottom margin ( in
+	// a toolbar popover it pushed the cog up )
+	align-items: center;
+	gap: 8px;
 	margin-top: 10px;
+
+	.components-base-control,
+	.components-base-control__field {
+		margin-bottom: 0;
+	}
+
 	input {
-		border-radius: 2px !important;
+		border-radius: var(--kubio-control-radius, #{$radius-small});
 	}
 }
 

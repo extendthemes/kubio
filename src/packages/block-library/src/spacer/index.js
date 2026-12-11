@@ -14,7 +14,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'space', 'kubio' ) ],
 	icon: BlockIcons.Spacer,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

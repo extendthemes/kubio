@@ -1,7 +1,6 @@
 import { posterInsertBlockDefault } from './generators/insert-block-default';
 import NamesOfBlocks from '../blocks-list';
 import { __ } from '@wordpress/i18n';
-import { addProTagToItems } from '@kubio/pro';
 
 const videoDisplayValues = {
 	VIDEO: 'video',
@@ -11,19 +10,7 @@ const videoDisplayValues = {
 
 let videoDisplayOptions = [
 	{ label: __( 'Video', 'kubio' ), value: videoDisplayValues.VIDEO },
-	{
-		label: __( 'Poster with Icon', 'kubio' ),
-		value: videoDisplayValues.POSTER_IMAGE,
-	},
-	{
-		label: __( 'Icon with lightbox', 'kubio' ),
-		value: videoDisplayValues.ICON_WITH_LIGHTBOX,
-	},
 ];
-
-videoDisplayOptions = addProTagToItems( videoDisplayOptions, [
-	videoDisplayValues.VIDEO,
-] );
 
 const videoDisplayAs = {
 	values: videoDisplayValues,
@@ -41,7 +28,7 @@ const videoCategorysOptions = [
 		label: __( 'Self hosted', 'kubio' ),
 		value: videoCategorysValues.INTERNAL,
 	},
-	{ label: __( 'Youtube', 'kubio' ), value: videoCategorysValues.YOUTUBE },
+	{ label: __( 'YouTube', 'kubio' ), value: videoCategorysValues.YOUTUBE },
 	{ label: __( 'Vimeo', 'kubio' ), value: videoCategorysValues.VIMEO },
 ];
 

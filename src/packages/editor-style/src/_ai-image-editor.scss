@@ -1,0 +1,80 @@
+// The AI image editor ( an image's toolbar → AI Image Generator ) in the Kubio look: the tabs as the toolbar popovers'
+// tab strip, the labels as the panels', the soft lines and corners. Its own styles: editor's
+// ai/filters/image-controls-ai-options/image-editor/style.scss
+body.toplevel_page_kubio .kubio-ai-image-editor {
+	--kubio-ai-image-line: var(--kubio-soft-line, #e6e6ec);
+
+	// Search / Generate: a grey strip, the active tab white and joined to the sidebar under it ( not the black block )
+	.kubio-ai-image-editor-menu {
+		gap: 2px;
+		padding: 10px 10px 0;
+		background: var(--kubio-soft-fill-hover, #f5f5f8);
+		border-bottom: 1px solid var(--kubio-ai-image-line);
+
+		.components-button {
+			height: auto;
+			margin-bottom: -1px;
+			padding: 9px 14px 11px;
+			border: 1px solid transparent;
+			border-bottom: 0;
+			border-radius: 8px 8px 0 0;
+			background: transparent;
+			color: $gray-700;
+			font-size: 13px;
+			font-weight: 500;
+
+			&:hover {
+				color: $gray-900;
+			}
+
+			&.kubio-ai-button-tab {
+				background: $white;
+				border-color: var(--kubio-ai-image-line);
+				color: $gray-900;
+				font-weight: 600;
+			}
+		}
+	}
+
+	// the sidebar's lines and the back button's strip in the soft colors
+	.components-modal__header,
+	.kubio-ai-image-editor-sidebar {
+		border-color: var(--kubio-ai-image-line);
+	}
+
+	.kubio-ai-image-editor-sidebar button.kubio-ai-button-action-back {
+		background-color: var(--kubio-soft-fill-hover, #f5f5f8);
+		border-bottom-color: var(--kubio-ai-image-line);
+	}
+
+	// the labels as the panels' ( sentence case, the text color ), not the small capitals
+	.kubio-ai-image-editor-sidebar .components-base-control label {
+		color: $gray-900;
+		font-size: 13px;
+		font-weight: 500;
+		letter-spacing: normal;
+		text-transform: none;
+	}
+
+	// an image's buttons ( Use this image, Edit ) rounded like the other text buttons
+	.kubio-ai-image-overlay .components-button,
+	.kubio-ai-image-editor-action-top-bar .components-button.is-primary {
+		border-radius: var(--kubio-soft-inner-radius);
+	}
+
+	// the mask's toolbar: a soft card, its dividers the soft line
+	.kubio-image-editor-mask-editor-toolbar .kubio-image-editor-toolbar-buttons {
+		border-color: var(--kubio-ai-image-line);
+		border-radius: var(--kubio-soft-radius, 12px);
+		background: $white;
+
+		.kubio-ai-h-divider {
+			border-left-color: var(--kubio-ai-image-line);
+		}
+
+		.components-button.kubio-ai-stroke-size,
+		.components-button.kubio-ai-img-button {
+			border-radius: var(--kubio-soft-inner-radius);
+		}
+	}
+}

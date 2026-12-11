@@ -24,20 +24,20 @@
 }
 
 .kubio-sortable-accordion-container.is-selected {
-	background-color: $ui-menu-active-low-opacity;
-	border: 1px solid $ui-menu-active;
+	background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+	border: 1px solid var(--wp-admin-theme-color);
 
 	.kubio-draggable-item {
-		fill: $ui-menu-active;
+		fill: var(--wp-admin-theme-color);
 	}
 
 	.kubio-sortable-accordion-text {
-		color: $ui-menu-active;
+		color: var(--wp-admin-theme-color);
 	}
 
 	.kubio-sortable-acordion-icon {
 		svg {
-			fill: $ui-menu-active;
+			fill: var(--wp-admin-theme-color);
 		}
 	}
 }

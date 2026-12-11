@@ -1,20 +1,19 @@
 import { __ } from '@wordpress/i18n';
-import { renderToString } from '@wordpress/element';
-import { KubioLoader } from '@kubio/icons';
+import { escapeHTML } from '@wordpress/escape-html';
 import loaderTemplate from './loader.html';
 
 let previewWindow = null;
 
 //we need a random id in case a user uses the kubio editor for a page that was previewed. So when the user uses preview
 //for this new page it won't preview in the editor window.
+// eslint-disable-next-line no-restricted-syntax -- a window name unique per editor tab, withInstanceId does not apply outside components
 let windowId = Math.random();
 function writeInterstitialMessage( targetDocument ) {
-	let markup = loaderTemplate.replace(
+	// the Kubio mark in a turning ring; the page animates the dots after the message
+	const markup = loaderTemplate.replace(
 		'{message}',
-		__( 'Generating preview…', 'kubio' )
+		escapeHTML( __( 'Generating preview', 'kubio' ) )
 	);
-
-	markup = markup.replace( '{svg_image}', renderToString( KubioLoader ) );
 
 	targetDocument.write( markup );
 	targetDocument.title = __( 'Generating preview…', 'kubio' );

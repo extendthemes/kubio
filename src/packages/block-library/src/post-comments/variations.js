@@ -4,6 +4,7 @@ const variations = [
 	{
 		name: 'default',
 		isDefault: true,
+		// translators: block variation title: the comments of a post, "Post" as a noun modifier, not the verb "to post"
 		title: __( 'Post comments', 'kubio' ),
 		description: __( 'Post comments', 'kubio' ),
 		attributes: {

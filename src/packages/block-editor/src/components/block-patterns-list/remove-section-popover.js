@@ -1,11 +1,10 @@
 import {
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	Button,
-	ButtonGroup,
 	Popover,
 	Placeholder,
 } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { useRef } from '@wordpress/element';
 import { useOnClickOutside } from '@kubio/utils';
 import { closeSmall } from '@wordpress/icons';
@@ -45,9 +44,11 @@ const RemoveSectionPopover = ( { containerRef, pattern, onClose } ) => {
 					{ pattern?.title && (
 						<div className="kubio-remove-section-popover__header">
 							<h1 className="kubio-remove-section-popover__header-heading">
-								{ __( 'Remove ', 'kubio' ) +
-									pattern?.title +
-									__( ' section?', 'kubio' ) }
+								{ sprintf(
+									// translators: %s - the title of the section being removed from the page ( e.g. About us )
+									__( 'Remove the %s section?', 'kubio' ),
+									pattern?.title
+								) }
 							</h1>
 							<Button onClick={ onClose } icon={ closeSmall } />
 						</div>
@@ -58,7 +59,7 @@ const RemoveSectionPopover = ( { containerRef, pattern, onClose } ) => {
 							'kubio'
 						) }
 					</p>
-					<ButtonGroup
+					<div
 						className={
 							'kubio-remove-section-popover__button-group'
 						}
@@ -69,7 +70,7 @@ const RemoveSectionPopover = ( { containerRef, pattern, onClose } ) => {
 						<Button isPrimary onClick={ onClickDelete }>
 							{ __( 'Delete', 'kubio' ) }
 						</Button>
-					</ButtonGroup>
+					</div>
 				</Placeholder>
 			</div>
 		</Popover>

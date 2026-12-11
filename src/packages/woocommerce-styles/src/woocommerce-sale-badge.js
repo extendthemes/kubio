@@ -1,5 +1,4 @@
 import {
-	BordersAndRadiusWithPath,
 	BoxShadowWithPath,
 	BoxUnitValueControlWithPath,
 	ColorWithPath,
@@ -7,7 +6,7 @@ import {
 	SeparatorHorizontalLine,
 	TypographyControlPopupWithPath,
 } from '@kubio/controls';
-import { KubioBlockContext, WithDataPathTypes } from '@kubio/core';
+import { WithDataPathTypes } from '@kubio/core';
 import { useGlobalDataStyle } from '@kubio/global-data';
 import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';

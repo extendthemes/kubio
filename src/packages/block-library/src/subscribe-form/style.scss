@@ -1,0 +1,110 @@
+@include c(subscribe-form) {
+	@import 'scss/grid-layout';
+
+	.h-block-placeholder {
+		font-weight: normal;
+		text-transform: none;
+		font-style: normal;
+		letter-spacing: normal;
+		text-decoration: none;
+	}
+
+	@include e(container) {
+		overflow: visible;
+
+		form {
+			display: inline-block;
+			max-width: 100%;
+			margin: 0;
+
+			input {
+				line-height: normal;
+				max-width: 100%;
+				outline: none;
+			}
+			input[type='radio'],
+			input[type='checkbox'] {
+				bottom: 0;
+			}
+			[type='submit'] {
+				border-color: transparent;
+			}
+			input:focus {
+				box-shadow: none;
+			}
+			.mc4wp-form-fields {
+				//display: flex;
+				//flex-wrap: wrap;
+				//flex-direction: column;
+				> * {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+				}
+
+				//when plugin layout is used
+				> p {
+					margin: 0;
+					&:last-child {
+					}
+				}
+			}
+
+			.kubio-newsletter__agree-terms-group {
+				justify-content: flex-start;
+
+				input[type='checkbox'] {
+					width: 16px;
+					height: 16px;
+					margin: 0 5px 0 0;
+				}
+			}
+
+			.kubio-newsletter__email-group {
+				flex: 1;
+				display: flex;
+
+				label {
+					white-space: nowrap;
+				}
+			}
+
+			.kubio-newsletter__submit-group {
+				button {
+					display: inline-flex;
+					align-items: center;
+
+					.kubio-newsletter__submit-text {
+						order: 2;
+					}
+
+					svg {
+						width: 100%;
+						height: 100%;
+					}
+				}
+			}
+
+			.mc4wp-alert {
+				p {
+					margin-bottom: 0;
+				}
+			}
+		}
+
+		&.submit_icon_position-after {
+			.kubio-newsletter__submit-group button[type='submit'] {
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+			}
+		}
+	}
+
+   .kubio-newsletter__agree-terms-group {
+	 p {
+	   @include inherit-typography
+	 }
+
+   }
+}

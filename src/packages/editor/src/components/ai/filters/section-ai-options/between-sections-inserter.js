@@ -1,14 +1,14 @@
 import { initGenerationSession, useAIData } from '@kubio/ai';
 import { AI_READY_TAG, STORE_KEY } from '@kubio/constants';
 
-import { AI_IN_PRO, kubioCloneDeep } from '@kubio/utils';
-import { useOwnerDocumentContext } from '@kubio/core';
-import { KubioAI, PredesignedLayoutsIcon } from '@kubio/icons';
 import {
+	kubioCloneDeep,
 	getNextSectionNameAndIdForPattern,
 	onOpenTemplateGalleryWithParams,
 	transformTemplateToBlock,
 } from '@kubio/utils';
+import { composeBlockWithStyle, useOwnerDocumentContext } from '@kubio/core';
+import { BlockIcons, KubioAI, libraryLayoutsIcon } from '@kubio/icons';
 import { Button } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
@@ -21,13 +21,12 @@ import {
 import { addFilter } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { plus } from '@wordpress/icons';
-import _, { cloneDeep } from 'lodash';
+import _ from 'lodash';
 import { useIsAISetupComplete } from '../../hooks/use-is-ai-setup-complete';
 import { toggleGeneratingClass } from '../../hooks/use-is-block-generating';
 import { contentSectionReplaceDesign } from './content-section-generators';
 import { DropdownWithHoverWithDescription } from './dropdown-with-hover-with-description';
 import GenerateSectionModal from './generate-section-modal';
-
 
 const useHandleInsert = ( {
 	sectionClientId,
@@ -187,7 +186,147 @@ const useHandleInsert = ( {
 
 		onOpenTemplateGalleryWithParams( templateGalleryParams );
 	}, [ insertBlock, newSectionIndex, parentClientId ] );
-	return { onGenerateAiSection, onInsertNormalSection };
+
+	// an empty section ( the Kubio Library's blank section ): it shows its layout picker, the columns or a predesigned
+	// section
+	const onInsertBlankSection = useCallback( async () => {
+		let newBlock = transformTemplateToBlock(
+			composeBlockWithStyle( 'kubio/section', {}, [] )
+		);
+
+		const { anchor, name } = getNextSectionNameAndIdForPattern( {
+			categories: [ 'kubio-content/blank' ],
+		} );
+
+		newBlock = _.merge( {}, newBlock, {
+			attributes: {
+				anchor,
+				attrs: {
+					name,
+				},
+			},
+		} );
+		await insertBlock( newBlock, newSectionIndex, parentClientId, true );
+	}, [ insertBlock, newSectionIndex, parentClientId ] );
+
+	return { onGenerateAiSection, onInsertNormalSection, onInsertBlankSection };
+};
+
+/**
+ * The "Add section" menu ( AI section / templates gallery / blank section ) for a place next to a section, with the
+ * AI summary modal it can open. Used by the between-sections inserter and the section cog's Add section before / after.
+ *
+ * @param {Object}   props
+ * @param {string}   props.sectionClientId The section the new one goes next to.
+ * @param {boolean}  props.insertBefore    Before the section ( else after ).
+ * @param {Function} props.onActionStarted Called when an AI generation starts.
+ * @param {Function} props.onActionEnded   Called when it ends.
+ * @return {{menuItems: Array, modals: Object}} The menu items and the modals to render.
+ */
+const useAddSectionMenu = ( {
+	sectionClientId,
+	insertBefore = true,
+	onActionStarted,
+	onActionEnded,
+} ) => {
+	const aiInsertRef = useRef();
+	const [ isSummaryModalVisible, setShowSummaryModal ] = useState( false );
+	const aiIntermediateCallback = useCallback( ( pattern, insert ) => {
+		aiInsertRef.current = {
+			type: 'hand-pick',
+			pattern,
+			insert,
+		};
+
+		setShowSummaryModal( true );
+	}, [] );
+
+	const { onGenerateAiSection, onInsertNormalSection, onInsertBlankSection } =
+		useHandleInsert( {
+			sectionClientId,
+			insertBefore,
+			aiIntermediateCallback,
+		} );
+
+	const [ aiSetupModal, aiCheckSetup ] = useIsAISetupComplete();
+	const isAIEnabled = useSelect( ( select ) => {
+		return select( STORE_KEY ).isAICapabilityEnabled();
+	}, [] );
+
+	const onGenerateAiSectionWithCheck = useCallback( () => {
+		onActionStarted?.();
+		aiCheckSetup( () =>
+			onGenerateAiSection( {
+				onCallback: () => {
+					onActionEnded?.();
+				},
+			} )
+		);
+	}, [ aiCheckSetup, onGenerateAiSection, onActionStarted, onActionEnded ] );
+
+	const onChangeSection = useCallback( () => {
+		setShowSummaryModal( false );
+		onGenerateAiSectionWithCheck();
+	}, [ onGenerateAiSectionWithCheck ] );
+
+	const menuItems = useMemo( () => {
+		return [
+			! isAIEnabled
+				? null
+				: {
+						label: __( 'Generate a new AI section', 'kubio' ),
+						description: __(
+							'Choose a section and let Kubio AI generate your content.',
+							'kubio'
+						),
+						icon: KubioAI,
+						onClick: onGenerateAiSectionWithCheck,
+				  },
+			{
+				label: __( 'Select from templates gallery', 'kubio' ),
+				description: __(
+					'Choose a section and write your content.',
+					'kubio'
+				),
+				// the left bar's Library icon ( user, 2026-11-20 )
+				icon: libraryLayoutsIcon,
+				onClick: onInsertNormalSection,
+				className: 'kubio-select-from-template-gallery-button',
+			},
+			{
+				label: __( 'Blank section', 'kubio' ),
+				description: __(
+					'Add an empty section and choose its columns.',
+					'kubio'
+				),
+				icon: BlockIcons.Section,
+				onClick: onInsertBlankSection,
+				className: 'kubio-add-blank-section-button',
+			},
+		].filter( Boolean );
+	}, [
+		isAIEnabled,
+		onGenerateAiSectionWithCheck,
+		onInsertNormalSection,
+		onInsertBlankSection,
+	] );
+
+	const modals = (
+		<>
+			{ aiSetupModal }
+			{ isSummaryModalVisible && (
+				<GenerateSectionModal
+					setVisible={ setShowSummaryModal }
+					sectionRef={ aiInsertRef }
+					onChangeSection={ onChangeSection }
+					askForSummary={ true }
+					isNewSection={ true }
+				/>
+			) }
+		</>
+	);
+
+	return { menuItems, modals };
 };
 
 const BetweenSectionsInserter = forwardRef( ( props, ref ) => {
@@ -213,79 +352,12 @@ const BetweenSectionsInserter = forwardRef( ( props, ref ) => {
 		  )
 		: __( 'Add block', 'kubio' );
 
-	const aiInsertRef = useRef();
-	const [ isSummaryModalVisible, setShowSummaryModal ] = useState( false );
-	const aiIntermediateCallback = useCallback( ( pattern, insert ) => {
-		aiInsertRef.current = {
-			type: 'hand-pick',
-			pattern,
-			insert,
-		};
-
-		setShowSummaryModal( true );
-	}, [] );
-
-	const { onGenerateAiSection, onInsertNormalSection } = useHandleInsert( {
+	const { menuItems, modals } = useAddSectionMenu( {
 		sectionClientId,
 		insertBefore,
-		aiIntermediateCallback,
+		onActionStarted,
+		onActionEnded,
 	} );
-
-	const [ aiSetupModal, aiCheckSetup ] = useIsAISetupComplete();
-	const isAIEnabled = useSelect( ( select ) => {
-		return select( STORE_KEY ).isAICapabilityEnabled();
-	}, [] );
-
-	const onGenerateAiSectionWithCheck = useCallback(
-		( ...args ) => {
-			onActionStarted?.();
-			aiCheckSetup( () =>
-				onGenerateAiSection( {
-					onCallback: () => {
-						onActionEnded?.();
-					},
-				} )
-			);
-		},
-		[ aiCheckSetup, onGenerateAiSection, onActionStarted, onActionEnded ]
-	);
-
-	const onChangeSection = useCallback( () => {
-		setShowSummaryModal( false );
-		onGenerateAiSectionWithCheck();
-	}, [ onGenerateAiSectionWithCheck ] );
-
-	const menuItems = useMemo( () => {
-		return [
-			! isAIEnabled
-				? null
-				: {
-						label: __( 'Generate a new AI section', 'kubio' ),
-						description: __(
-							'Choose a section and let Kubio AI generate your content.',
-							'kubio'
-						),
-						icon: KubioAI,
-						isPro: true,
-						urlArgs: {
-							source: 'AI',
-							content: 'generate-new-ai-section',
-						},
-						isProItem: AI_IN_PRO,
-						onClick: onGenerateAiSectionWithCheck,
-				  },
-			{
-				label: __( 'Select from templates gallery', 'kubio' ),
-				description: __(
-					'Choose a section and write your content.',
-					'kubio'
-				),
-				icon: PredesignedLayoutsIcon,
-				onClick: onInsertNormalSection,
-				className: 'kubio-select-from-template-gallery-button',
-			},
-		].filter( Boolean );
-	}, [ isAIEnabled, onGenerateAiSectionWithCheck, onInsertNormalSection ] );
 
 	const toggleButton = (
 		<div className="kubio-between-sections-inserter__container">
@@ -307,16 +379,7 @@ const BetweenSectionsInserter = forwardRef( ( props, ref ) => {
 	);
 	return (
 		<>
-			{ aiSetupModal }
-			{ isSummaryModalVisible && (
-				<GenerateSectionModal
-					setVisible={ setShowSummaryModal }
-					sectionRef={ aiInsertRef }
-					onChangeSection={ onChangeSection }
-					askForSummary={ true }
-					isNewSection={ true }
-				/>
-			) }
+			{ modals }
 
 			<DropdownWithHoverWithDescription
 				menuItems={ menuItems }
@@ -338,4 +401,4 @@ addFilter(
 	() => BetweenSectionsInserter
 );
 
-export { BetweenSectionsInserter, useHandleInsert };
+export { BetweenSectionsInserter, useAddSectionMenu, useHandleInsert };

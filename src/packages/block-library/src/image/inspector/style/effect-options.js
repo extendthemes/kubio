@@ -1,4 +1,4 @@
-import { PanelBody } from '@wordpress/components';
+import { KubioPanelBody } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
 import FrameOptions from './effect-options/frame-options';
 import Overlay from './effect-options/overlay';
@@ -11,7 +11,7 @@ const urlArgs = {
 
 const Panel = () => {
 	return (
-		<PanelBody
+		<KubioPanelBody
 			title={ __( 'Effect options', 'kubio' ) }
 			initialOpen={ false }
 		>
@@ -19,7 +19,7 @@ const Panel = () => {
 			{
 			}
 			<AvailableInPro displayModal={ false } urlArgs={ urlArgs } />
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

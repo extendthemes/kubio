@@ -1,12 +1,13 @@
 import { Divider } from './component';
 
-import { withPropsChecker } from '@kubio/core';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
+import { Toolbar } from './toolbar';
 
 function DividerEdit( props ) {
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style />
 			<Divider { ...props } />
@@ -14,4 +15,4 @@ function DividerEdit( props ) {
 	);
 }
 
-export default withPropsChecker( DividerEdit );
+export default DividerEdit;

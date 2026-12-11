@@ -18,6 +18,7 @@ import { cog, Icon } from '@wordpress/icons';
 import classnames from 'classnames';
 import { find, noop } from 'lodash';
 import LinkSelector from './url-input-wordpress';
+import { useKubioPopupSlotName } from '../kubio-popup';
 
 const getSuggestionType = ( { type, taxonomy, block } ) => {
 	if ( type ) {
@@ -35,6 +36,7 @@ const getSuggestionType = ( { type, taxonomy, block } ) => {
 	if ( taxonomy ) {
 		switch ( taxonomy ) {
 			case 'post_tag':
+				// translators: the type of the linked item: a post tag ( taxonomy term ), not an HTML tag or a price tag
 				return __( 'Tag', 'kubio' );
 
 			case 'category':
@@ -67,6 +69,7 @@ const URLInput = ( {
 	const ref = useRef();
 	const clickOutsideCallback = useRef( noop );
 	const { uiVersion } = useUIVersion();
+	const popupSlotName = useKubioPopupSlotName();
 
 	const clickOutsideFunction = useCallback( () => {
 		clickOutsideCallback.current();
@@ -144,7 +147,7 @@ const URLInput = ( {
 											'kubio-url-control__suggestion_type'
 										}
 									>
-										({ getSuggestionType( suggestion ) })
+										{ getSuggestionType( suggestion ) }
 									</FlexItem>
 								</Flex>
 								<div
@@ -179,6 +182,9 @@ const URLInput = ( {
 
 		return (
 			<Popover
+				// inside a popup with its own slot ( e.g. the link popover of a rich text field ), render the suggestions
+				// in that slot: in place, the popup content clips them
+				__unstableSlotName={ popupSlotName }
 				className={ 'kubio-url-control__popover' }
 				position={ uiVersion === 2 ? 'bottom right' : 'bottom' }
 				placement={ 'bottom-end' }

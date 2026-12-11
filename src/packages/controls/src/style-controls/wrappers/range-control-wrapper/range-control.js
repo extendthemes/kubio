@@ -1,4 +1,3 @@
-import { RangeControl } from '@wordpress/components';
 import { withColibriPath } from '@kubio/core';
 import GutentagRangeControl from '../../../components/range-control/range-control';
 

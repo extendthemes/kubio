@@ -13,19 +13,19 @@ import {
 } from '@wordpress/block-editor';
 import { useEntityBlockEditor } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useState, useRef } from '@wordpress/element';
+import { useCallback, useEffect, useState } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 import isEqual from 'react-fast-compare';
 import { STORE_KEY } from '../../store/constants';
 import NavigateToLink from '../navigate-to-link';
-import { SidebarInspectorFill } from '../sidebar';
-import AdvancedBlockInspector from '../sidebar/advanced-block-inspector';
+import AdvancedBlockInspector from '../advanced-block-inspector';
 import { Iframe } from './iframe';
 import { IframeContent } from './iframe-content';
 import { IframeWrapper } from './iframe-wrapper';
 import { iframeStyle } from './utils';
 import { useAIInit } from '../ai/hooks/use-ai-init';
 import { useSiteEditorSettings } from './use-site-editor-settings';
+import { SidebarInspectorFill } from '../inspector-slot-fill';
 
 function ClassicThemeBlockEditor() {
 	useAIInit();
@@ -57,7 +57,7 @@ function ClassicThemeBlockEditor() {
 		if ( ! isEqual( page, currentPage ) ) {
 			setCurrentPage( page );
 		}
-	}, [ page ] );
+	}, [ currentPage, page ] );
 
 	const [ blocks, onInput, onChange ] = useEntityBlockEditor(
 		'postType',
@@ -72,12 +72,23 @@ function ClassicThemeBlockEditor() {
 	const ref = useMouseMoveTypingReset();
 
 	const setReady = useSetGlobalSessionProp( 'ready' );
-	const onIframeLoad = ( iframeWindow, iframeDocument ) => {
-		iframeDocument.body.id = 'kubio';
-		setReady( true );
-	};
+	const onIframeLoad = useCallback(
+		( iframeWindow, iframeDocument ) => {
+			iframeDocument.body.id = 'kubio';
+			setReady( true );
+		},
+		[ setReady ]
+	);
 
-	const headHTML = window.__kubioEditorStyles.html + iframeStyle;
+	// the iframe loads the real page, which already prints the block assets and its scripts,
+	// so only the editor styles it does not print are added ( see kubio_get_iframe_preview_editor_styles )
+	const styles = useSelect(
+		( select ) =>
+			select( STORE_KEY ).getSettings()?.kubioIframePreviewStyles || '',
+		[]
+	);
+
+	const headHTML = styles + iframeStyle;
 	const blockEditorRootClasses = useGetGlobalSessionProp(
 		'blockEditorRootClasses',
 		''
@@ -88,7 +99,6 @@ function ClassicThemeBlockEditor() {
 				<Iframe
 					headHTML={ headHTML }
 					ref={ ref }
-					// head={<EditorStyles styles={settings.styles} />}
 					contentRef={ mergedRefs }
 					src={ addQueryArgs( currentPage?.path, {
 						'__kubio-site-edit-iframe-preview': true,
@@ -107,10 +117,10 @@ function ClassicThemeBlockEditor() {
 			),
 		[
 			currentPage?.path,
+			headHTML,
 			ref,
-			headHTML,
-			headHTML,
-			settings.styles,
+			classicTemplateId,
+			onIframeLoad,
 			blockEditorRootClasses,
 		]
 	);

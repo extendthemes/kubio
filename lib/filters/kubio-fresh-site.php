@@ -1,7 +1,10 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-function _kubio_set_fresh_site() {
+function _kubio_set_fresh_site() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	update_option( 'kubio_is_fresh_site', 1 );
 }
 
@@ -10,7 +13,7 @@ function kubio_is_fresh_site() {
 }
 
 
-function _kubio_remove_fresh_install_flag() {
+function _kubio_remove_fresh_install_flag() { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	update_option( 'kubio_is_fresh_site', 0 );
 }
 

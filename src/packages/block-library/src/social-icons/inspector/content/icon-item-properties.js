@@ -18,7 +18,7 @@ const Panel = ( props ) => {
 	);
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper ) => {
 	const parentDataHelper = dataHelper.withParent();
 	const type = parentDataHelper.getProp( 'styleType', 'shared' );
 
@@ -31,7 +31,8 @@ const useComputed = ( dataHelper, ownProps ) => {
 					elem.name === iconName || elem.name + '-square' === iconName
 			);
 
-			if ( typeof colorProp.color === 'undefined' ) {
+			// an icon with no official color ( not a network in the list ): kept as it is
+			if ( typeof colorProp?.color === 'undefined' ) {
 				return;
 			}
 
@@ -48,4 +49,4 @@ const useComputed = ( dataHelper, ownProps ) => {
 };
 const IconItemProperties = withComputedData( useComputed )( Panel );
 
-export { IconItemProperties };
+export { IconItemProperties, useComputed as useIconItemComputed };

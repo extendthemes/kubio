@@ -7,33 +7,44 @@ import {
 } from '@kubio/controls';
 import { WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
-const Component = () => {
-	const commonOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.CONTAINER,
-	};
+
+const commonOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.CONTAINER,
+};
+
+export const TagsContentControls = ( { showAlignControl = true } ) => {
 	return (
 		<>
-			<KubioPanelBody title={ __( 'Post tags properties', 'kubio' ) }>
-				<RangeWithUnitWithPath
-					label={ __( 'Space between links', 'kubio' ) }
-					type={ WithDataPathTypes.STYLE }
-					style={ ElementsEnum.LINK }
-					min={ 0 }
-					max={ 50 }
-					path={ 'margin.right' }
-				/>
+			<RangeWithUnitWithPath
+				label={ __( 'Space between links', 'kubio' ) }
+				type={ WithDataPathTypes.STYLE }
+				style={ ElementsEnum.LINK }
+				min={ 0 }
+				max={ 50 }
+				path={ 'margin.right' }
+			/>
+			{ showAlignControl && (
 				<HorizontalTextAlignControlWithPath
 					label={ __( 'Horizontal align', 'kubio' ) }
 					path="textAlign"
 					{ ...commonOptions }
 				/>
+			) }
+			<InputControlWithPath
+				label={ __( 'No tag placeholder', 'kubio' ) }
+				type={ WithDataPathTypes.ATTRIBUTE }
+				path="placeholder"
+			/>
+		</>
+	);
+};
 
-				<InputControlWithPath
-					label={ __( 'No tag placeholder', 'kubio' ) }
-					type={ WithDataPathTypes.ATTRIBUTE }
-					path="placeholder"
-				/>
+const Component = () => {
+	return (
+		<>
+			<KubioPanelBody title={ __( 'Post tags properties', 'kubio' ) }>
+				<TagsContentControls />
 			</KubioPanelBody>
 		</>
 	);

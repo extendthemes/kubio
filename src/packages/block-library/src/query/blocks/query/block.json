@@ -1,5 +1,5 @@
 {
-	"apiVersion": 2,
+	"apiVersion": 3,
 	"name": "kubio/query",
 	"category": "kubio-layout",
 	"attributes": {
@@ -33,7 +33,7 @@
 		"query": "query",
 		"useMainQuery": "useMainQuery"
 	},
-	"usesContext": ["postId"],
+	"usesContext": [ "postId" ],
 	"supports": {
 		"inserter": false,
 		"html": false,

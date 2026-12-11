@@ -8,8 +8,8 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { Button, Popover } from '@wordpress/components';
-import { arrowLeft, Icon, close } from '@wordpress/icons';
+import { Button } from '@wordpress/components';
+import { arrowLeft, Icon } from '@wordpress/icons';
 import _ from 'lodash';
 import { __, sprintf } from '@wordpress/i18n';
 import { useGetGlobalSessionProp } from '@kubio/editor-data';
@@ -18,7 +18,7 @@ const WizardContext = createContext( {} );
 import { KubioAI } from '@kubio/icons';
 import { useImageStep, IMAGE_TYPES } from './steps/image-step';
 import { useDispatch } from '@wordpress/data';
-import { mergeNoArrays, staticAssetURL } from '@kubio/utils';
+import { mergeNoArrays } from '@kubio/utils';
 import { BlackWizardSidebarSlotFill } from '../../black-wizard-skeleton';
 import { OverlayClicked } from '../../black-wizard-skeleton/overlay-clicked';
 
@@ -26,7 +26,7 @@ const Wizard = ( { onFinish, overlayClicked } ) => {
 	const [ currentStepIndex, setCurrentStepIndex ] = useState( 0 );
 	const [ wizardContextData, setWizardContextData ] = useState( {} );
 
-	const [ currentSavedImages, setCurrentSavedImages ] = useState( new Map() );
+	const [ currentSavedImages ] = useState( new Map() );
 
 	const aiFrontPageHeroImageVariantsData = useGetGlobalSessionProp(
 		'aiFrontPageHeroImageVariantsData',
@@ -94,7 +94,7 @@ const Wizard = ( { onFinish, overlayClicked } ) => {
 						slideshowIndex: index,
 					};
 				}
-				const image = saveImageOnNext(
+				saveImageOnNext(
 					currentSavedImages,
 					contextImage,
 					changeImageOptions

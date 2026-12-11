@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { cloneDeep, each, isEmpty, isNumber, unset } from 'lodash';
+import { cloneDeep, each, get, isEmpty, isNumber, unset } from 'lodash';
 import isEqual from 'react-fast-compare';
 import { parseUnit } from '../utils/unit-control-utils';
 
@@ -76,12 +76,12 @@ export function getAllValue( values = {} ) {
 
 export function isValuesMixed( value = {} ) {
 	const sides = [];
-	each( value, ( sideData, sidePath ) => {
+	each( value, ( sideData ) => {
 		const cloneData = cloneDeep( sideData );
 		unset( cloneData, 'radius' );
 		sides.push( cloneData );
 	} );
-	const firstElement = _.get( sides, 0 );
+	const firstElement = get( sides, 0 );
 	return sides.some( ( sideData ) => ! isEqual( sideData, firstElement ) );
 }
 
@@ -100,13 +100,16 @@ export function isValuesDefined( values ) {
 
 export const borderStylesOptions = [
 	{ label: __( 'None', 'kubio' ), value: 'none' },
+	// translators: CSS border style "solid": a continuous line, as opposed to dashed or dotted
 	{ label: __( 'Solid', 'kubio' ), value: 'solid' },
 	{ label: __( 'Dashed', 'kubio' ), value: 'dashed' },
 	{ label: __( 'Dotted', 'kubio' ), value: 'dotted' },
 	{ label: __( 'Double', 'kubio' ), value: 'double' },
+	// translators: CSS border style "groove": a 3D engraved border, not a rhythm
 	{ label: __( 'Groove', 'kubio' ), value: 'groove' },
 	{ label: __( 'Ridge', 'kubio' ), value: 'ridge' },
 	{ label: __( 'Inset', 'kubio' ), value: 'inset' },
+	// translators: CSS border style "outset": a 3D border that looks raised, not "start"
 	{ label: __( 'Outset', 'kubio' ), value: 'outset' },
 	{ label: __( 'Hidden', 'kubio' ), value: 'hidden' },
 ];

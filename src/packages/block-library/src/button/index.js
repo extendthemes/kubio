@@ -20,7 +20,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'call to action', 'kubio' ),
 	],
 	parent: [ BUTTON_GROUP, VIDEO, DOWN_ARROW ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
@@ -32,6 +32,14 @@ const settings = extendBlockMeta( metadata, {
 	edit: BlockEditWithRecommendations,
 
 	save: ( { attributes } ) => <RichText.Content value={ attributes.text } />,
+
+	// the text styles of the formats ( toolbar, the Button text field ) fall back to the link styles, like the toolbar
+	// Style popover: the paragraph ones showed another color
+	kubioTypographyPath: () => {
+		return {
+			nodeType: 'a',
+		};
+	},
 } );
 
 export { metadata, settings };

@@ -18,10 +18,10 @@ const demoStore = {
 	},
 };
 
-function setDemoSitesStructure( demoSites ) {}
+function setDemoSitesStructure() {}
 
 function setDemoPartsStructure( demoPartsByDemoSite ) {
-	_.each( demoPartsByDemoSite, ( demoParts, demoSlug ) => {
+	_.each( demoPartsByDemoSite, ( demoParts ) => {
 		demoParts.forEach( ( demoPart ) => {
 			const type = demoPart?.type;
 			if ( type === 'page' ) {
@@ -165,7 +165,7 @@ async function retrieveTemplateAndTemplateParts(
  * This is used for demo parts. ItemId is the id property. The id is counted separatelly for pages and templates because
  * there are two tables in the database.
  *
- * @param itemId
+ * @param {number|string} itemId
  */
 async function getPageContent( itemId ) {
 	return getContent( itemId, 'pages' );
@@ -203,6 +203,7 @@ async function getContent( itemId, type ) {
 			content = response?.data;
 			data.content = content;
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 	} else {

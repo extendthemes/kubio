@@ -1,11 +1,8 @@
 import { SelectWithIconControl } from '@kubio/controls';
-import {
-	convertTemplateFormatToBlock,
-	useGroupDispatch,
-	withComputedData,
-} from '@kubio/core';
+import { convertTemplateFormatToBlock, withComputedData } from '@kubio/core';
 import { properties } from './config';
 
+import { kubioCloneDeep } from '@kubio/utils';
 import { createBlock } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useState } from '@wordpress/element';
@@ -13,7 +10,6 @@ import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
 import { COLUMN_TYPE_VALUES, columnTypePath } from '../../../../config';
 import { sidebarColumnFactory } from '../../../../data/default-content/sidebar-column';
-import { kubioCloneDeep } from '@kubio/utils';
 
 const QueryLayoutControl_ = ( { computed } ) => {
 	const { layout, rowDataHelper } = computed;
@@ -100,7 +96,7 @@ const useQueryLayout = ( dataHelper ) => {
 		}
 	}
 
-	async function insertSidebar( newLayout ) {
+	function insertSidebar( newLayout ) {
 		const rowClientId = rowDataHelper.clientId;
 		const sidebarColumnTemplate = sidebarColumnFactory( currentTheme );
 		const [ name, attributes, innerBlocks ] = sidebarColumnTemplate;
@@ -112,17 +108,17 @@ const useQueryLayout = ( dataHelper ) => {
 		const columnBlocks = kubioCloneDeep( getBlocks( rowClientId ) );
 		const index = newLayout === LAYOUT_VALUES.SIDEBAR_LEFT ? 0 : 1;
 		columnBlocks.splice( index, 0, sidebarColumnBlock );
-		await replaceInnerBlocks( rowClientId, columnBlocks );
+		replaceInnerBlocks( rowClientId, columnBlocks );
 		updateQueryColumnWidth();
 	}
 
-	async function removeSidebar() {
+	function removeSidebar() {
 		const rowClientId = rowDataHelper.clientId;
 		const columnBlocks = getBlocks( rowClientId );
 		const newColumnBlocks = columnBlocks.filter(
 			( block ) => block?.clientId !== sidebarColumnHelper.clientId
 		);
-		await replaceInnerBlocks( rowClientId, newColumnBlocks );
+		replaceInnerBlocks( rowClientId, newColumnBlocks );
 		updateQueryColumnWidth();
 	}
 
@@ -138,7 +134,7 @@ const useQueryLayout = ( dataHelper ) => {
 		} );
 	}
 
-	async function handleChangeLayoutType( newLayout ) {
+	function handleChangeLayoutType( newLayout ) {
 		switch ( layoutType ) {
 			case LAYOUT_VALUES.SIDEBAR_LEFT:
 			case LAYOUT_VALUES.SIDEBAR_RIGHT:
@@ -149,17 +145,16 @@ const useQueryLayout = ( dataHelper ) => {
 				}
 				break;
 			case LAYOUT_VALUES.NO_SIDEBAR:
-				await insertSidebar( newLayout );
+				insertSidebar( newLayout );
 				break;
 		}
 	}
 
-	const applyGroupDispatch = useGroupDispatch();
 	const layout = {
 		value: layoutType,
 		options: properties.queryLayout.options,
 		onChange: ( newLayout ) => {
-			applyGroupDispatch( () => {
+			dataHelper.group( () => {
 				setLayoutType( newLayout );
 				return handleChangeLayoutType( newLayout );
 			} );

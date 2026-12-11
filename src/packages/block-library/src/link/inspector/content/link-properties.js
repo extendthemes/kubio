@@ -1,36 +1,32 @@
 import {
 	HorizontalTextAlignControlWithPath,
 	IconPickerWithPath,
+	InlineRichTextWithPath,
 	LinkControlWithData,
 	SeparatorHorizontalLine,
 	ToggleControlWithPath,
-	TinymceControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { AddItemIcon } from '@kubio/icons';
 import { DataHelperContextFromClientId } from '@kubio/inspectors';
-import { Button, PanelBody } from '@wordpress/components';
+import { Button } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../../link-group/elements';
 
 import LinkGroupProperties from '../../../link-group/inspector/content/group-propeties';
 
-const editorSettings = {
-	toolbar1: 'bold,italic',
-};
-
 const Component_ = ( { computed } ) => {
 	const { showIcon, groupClientId, onAddLink, showLinkGroup } = computed;
 
 	return (
 		<>
-			<PanelBody title={ __( 'Link Properties', 'kubio' ) }>
-				<TinymceControlWithPath
+			<KubioPanelBody title={ __( 'Link Properties', 'kubio' ) }>
+				<InlineRichTextWithPath
 					label={ __( 'Link text', 'kubio' ) }
 					path={ 'text' }
 					type={ WithDataPathTypes.ATTRIBUTE }
-					editorSettings={ editorSettings }
 				/>
 
 				<SeparatorHorizontalLine />
@@ -77,7 +73,7 @@ const Component_ = ( { computed } ) => {
 						</div>
 					</>
 				) }
-			</PanelBody>
+			</KubioPanelBody>
 			{ showLinkGroup && (
 				<DataHelperContextFromClientId clientId={ groupClientId }>
 					<LinkGroupProperties

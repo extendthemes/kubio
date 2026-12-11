@@ -18,7 +18,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'location', 'kubio' ),
 		__( 'address', 'kubio' ),
 	],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

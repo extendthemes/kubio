@@ -1,3 +1,7 @@
+// style-manager also runs in the styles web worker: PHP loads the kubio-style-manager script with all its dependencies
+// there ( kubio_print_style_manager_web_worker ). Every `@kubio/*` or `@wordpress/*` import added to this package
+// becomes a script the worker loads ( `@kubio/utils` pulled in React, the components and the 2.7MB icons list: ~15s
+// of the worker's load in Firefox ). Keep such imports out, or read the global at call time ( window.wp )
 import {
 	styleManagerInstance,
 	clearManagers,
@@ -13,7 +17,7 @@ import * as Utils from './utils';
 import * as Media from './medias';
 import { BlockStyleRender } from './block-style-render';
 import { FlexAlign } from './core/properties/align';
-import { GlobalStyleRender } from './global-style-render';
+import { GlobalStyleRender, renderGlobalStyle } from './global-style-render';
 import CustomHeight, {
 	HeightTypesEnum,
 	computeStyle,
@@ -45,10 +49,21 @@ import { types, getFilteredTypes } from './types';
 import { Utils as ParserUtils } from './core/utils';
 import { LodashBasic } from './core/lodash-basic';
 import { createWorkerPromise } from './worker';
+import { isStylingDocument, whenStylesLanded } from './when-styles-landed';
 import * as overlayConfig from './styles/background/overlay';
 
+import {
+	bgPatterns,
+	bgPatternById,
+	bgPatternLayer,
+	bgPatternCss,
+	bgPatternGradient,
+	bgPresetGradient,
+	bgGradientPresets,
+} from './bg-patterns';
 export * from './types/index';
 export * from './dynamic-styles';
+export * from './utils/custom-css';
 export { getMonochromaticColors } from './utils/color';
 import * as BackgroundParserUtils from './styles/background';
 export { typographyConfig } from './styles';
@@ -71,14 +86,24 @@ export {
 	ParserUtils,
 	separatorConfig,
 	overlayConfig,
+	bgPatterns,
+	bgPatternById,
+	bgPatternLayer,
+	bgPatternCss,
+	bgPatternGradient,
+	bgPresetGradient,
+	bgGradientPresets,
 	FlexAlign,
 	BackgroundImage,
 	LodashBasic,
 	BlockStyleRender,
 	GlobalStyleRender,
+	renderGlobalStyle,
 	clearManagers as clearStyleManagers,
 	removeManager as removeStyleManager,
 	createWorkerPromise,
+	isStylingDocument,
+	whenStylesLanded,
 	cssobj,
 	updateAllStyleManagers,
 };

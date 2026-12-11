@@ -1,26 +1,8 @@
-import Select, { components } from 'react-select';
-import { __experimentalInputControl as InputControl } from '@wordpress/components';
-import {
-	useEffect,
-	useState,
-	useMemo,
-	useRef,
-	createPortal,
-	useCallback,
-	createContext,
-	useContext,
-} from '@wordpress/element';
-import {
-	List,
-	AutoSizer,
-	CellMeasurer,
-	CellMeasurerCache,
-} from 'react-virtualized';
-import Fuse from 'fuse.js';
-import _ from 'lodash';
+import { components } from 'react-select';
 import classnames from 'classnames';
 
 import { useTreeDropdownContext } from './context';
+import { EMPTY_OBJECT } from '@kubio/constants';
 
 const preventDefault = ( e ) => {
 	e.preventDefault();
@@ -29,14 +11,14 @@ const preventDefault = ( e ) => {
 const CustomOption = ( props ) => {
 	const { data } = props;
 
-	const { isCategoryLabel } = data || {};
+	const { isCategoryLabel } = data || EMPTY_OBJECT;
 
 	const Component = isCategoryLabel ? CategoryOption : IndustryOption;
 
 	return <Component { ...props } />;
 };
 const IndustryOption = ( props ) => {
-	const { children, innerRef, isFocused, isSelected } = props;
+	const { children, isFocused, isSelected } = props;
 	return (
 		<components.Option { ...props }>
 			<div
@@ -51,9 +33,9 @@ const IndustryOption = ( props ) => {
 	);
 };
 const CategoryOption = ( props ) => {
-	const { data, children, innerRef, isFocused } = props;
+	const { data, isFocused } = props;
 
-	const { label, value } = data || {};
+	const { label, value } = data || EMPTY_OBJECT;
 
 	const {
 		onClickCategory,
@@ -74,6 +56,7 @@ const CategoryOption = ( props ) => {
 	const accordionSign = isOpen ? '-' : '+';
 	return (
 		<components.Option { ...props } data-is-category="true">
+			{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the options keyboard navigation is handled by react-select */ }
 			<div
 				className={ classnames(
 					'industry-virtualized-select__category',

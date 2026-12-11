@@ -7,6 +7,7 @@ const unitGroups = [
 	'height',
 	'maxHeight',
 	'minHeight',
+	'minWidth',
 
 	'opacity',
 
@@ -35,6 +36,8 @@ const defaultValueByGroup = {
 	height: pxDefault,
 	maxWidth: pxDefault,
 	maxHeight: pxDefault,
+	minWidth: pxDefault,
+	minHeight: pxDefault,
 	opacity: { unit: '' },
 };
 

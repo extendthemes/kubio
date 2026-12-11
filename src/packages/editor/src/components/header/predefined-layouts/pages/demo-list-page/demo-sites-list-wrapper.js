@@ -1,12 +1,4 @@
-import {
-	createContext,
-	useState,
-	useMemo,
-	useContext,
-	memo,
-	useEffect,
-	useCallback,
-} from '@wordpress/element';
+import { useMemo, memo } from '@wordpress/element';
 import _ from 'lodash';
 
 import {
@@ -49,13 +41,13 @@ const DemoSitesListWrapper = memo( ( { children } ) => {
 		const filteredDemoListByFavoritesClone = _.cloneDeep(
 			filteredDemoListByFavorites
 		);
-		const demoSitesWithPairs = [];
+		const result = [];
 
 		filteredDemoListByFavoritesClone.forEach( ( demoSite ) => {
 			const { isPro, relatedDemoSite } = demoSite;
 			const isFree = ! isPro;
 			if ( ! relatedDemoSite ) {
-				demoSitesWithPairs.push( demoSite );
+				result.push( demoSite );
 				return;
 			}
 
@@ -63,16 +55,16 @@ const DemoSitesListWrapper = memo( ( { children } ) => {
 			if ( isFree ) {
 				//if the user is on free add the free demo site
 				if ( isFreeBuild ) {
-					demoSitesWithPairs.push( demoSite );
+					result.push( demoSite );
 
 					//if the user is on pro add the pro demo site
 				} else {
-					demoSitesWithPairs.push( relatedDemoSite );
+					result.push( relatedDemoSite );
 				}
 			}
 		} );
 
-		return demoSitesWithPairs;
+		return result;
 	}, [ filteredDemoListByFavorites ] );
 
 	const filteredListContextValue = useMemo( () => {

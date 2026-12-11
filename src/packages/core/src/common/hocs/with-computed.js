@@ -1,13 +1,13 @@
+import { EMPTY_OBJECT } from '@kubio/constants';
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
 import { useMemo } from '@wordpress/element';
-import { isObject, noop } from 'lodash';
 import { useKubioBlockContext } from '../../context';
 
 /**
  *
- * @param  mapSelectToProps
- * @return {WPComponent}
+ * @param {Function} mapSelectToProps
+ * @return {Function} The higher order component.
  */
 const withComputedData = ( mapSelectToProps = null ) => {
 	return compose(
@@ -23,28 +23,19 @@ const withComputedData = ( mapSelectToProps = null ) => {
 					[ dataHelper?.clientId ]
 				);
 
-				const { computed } = ownProps;
+				const { computed = EMPTY_OBJECT } = ownProps;
 				const mapped = mapSelectToProps
 					? mapSelectToProps( dataHelper, ownProps )
-					: null;
+					: EMPTY_OBJECT;
 
 				const newComputed = useMemo( () => {
-					if ( ! isObject( mapped ) ) {
-						return computed;
-					}
+					const { dataHelper: _, ...nextComputed } = {
+						...computed,
+						...mapped,
+					};
 
-					return { ...computed, ...mapped };
+					return nextComputed;
 				}, [ computed, mapped ] );
-
-				if ( newComputed?.dataHelper ) {
-					// developers error. leave it here as a warning message
-					// eslint-disable-next-line no-console
-					console.warn(
-						'[Devs Note]: dataHelper should not be returned in while using withComputedData',
-						WrappedComponent.name,
-						WrappedComponent
-					);
-				}
 
 				return (
 					<WrappedComponent

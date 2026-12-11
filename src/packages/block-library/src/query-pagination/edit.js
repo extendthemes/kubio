@@ -1,16 +1,15 @@
-import { useDispatch, useSelect } from '@wordpress/data';
-import RowEdit from '../row/edit';
+import { BlockPlaceholder } from '@kubio/controls';
 import {
-	useBlockProps,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalBlockVariationPicker as BlockVariationPicker,
+	useBlockProps,
 } from '@wordpress/block-editor';
 import { createBlocksFromInnerBlocksTemplate } from '@wordpress/blocks';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { BlockPlaceholder } from '@kubio/controls';
+import { createInterpolateElement } from '@wordpress/element';
 import NamesOfBlocks from '../blocks-list';
-import { useCurrentInspectorTab } from '@kubio/inspectors';
-import { useUIOverlayFocus } from '../common/hooks/use-ui-overlay-focus';
-import { useCallback } from '@wordpress/element';
+import RowEdit from '../row/edit';
 
 const Placeholder = ( { clientId, name, setAttributes } ) => {
 	const { blockType, defaultVariation, variations } = useSelect(
@@ -58,27 +57,40 @@ const Placeholder = ( { clientId, name, setAttributes } ) => {
 
 function PaginationInsideBlogPost( { parentClientId } ) {
 	const { selectBlock } = useDispatch( 'core/block-editor' );
-	const [ , setDisplayedTab ] = useCurrentInspectorTab();
-	const { debouncedShowOverlay } = useUIOverlayFocus();
-	const onSelectPanel = () => {
-		setDisplayedTab( 'content' );
-		debouncedShowOverlay( '.kubio-section-post-list-panel' );
-	};
+
 	const blockProps = useBlockProps();
 	const selectParent = async ( e ) => {
 		e.preventDefault();
 		e.stopPropagation();
 		await selectBlock( parentClientId );
-		onSelectPanel();
 	};
 	const title = (
 		<span>
-			{ __(
-				'Pagination is not visible when post filtering is enabled. Click ',
-				'kubio'
+			{ createInterpolateElement(
+				// translators: <a>here</a> is a link that selects the parent block ( the posts block ), where post filtering is set
+				__(
+					'Pagination is not visible when post filtering is enabled. Click <a>here</a> to change the post filtering settings.',
+					'kubio'
+				),
+				{
+					a: (
+						// eslint-disable-next-line jsx-a11y/anchor-is-valid, jsx-a11y/anchor-has-content -- an inline link in the placeholder text; createInterpolateElement fills in its text
+						<a
+							role="button"
+							tabIndex={ 0 }
+							onClick={ selectParent }
+							onKeyDown={ ( event ) => {
+								if (
+									event.key === 'Enter' ||
+									event.key === ' '
+								) {
+									selectParent( event );
+								}
+							} }
+						/>
+					),
+				}
 			) }
-			<a onClick={ selectParent }>{ __( 'here', 'kubio' ) }</a>
-			{ __( ' to change the post filtering settings', 'kubio' ) }
 		</span>
 	);
 	return (
@@ -96,9 +108,8 @@ const QueryPaginationEdit = ( props ) => {
 			const { getBlocks, getBlockRootClientId, getBlock } =
 				select( 'core/block-editor' );
 			const parentId = getBlockRootClientId( clientId );
-			const parentBlock = getBlock( parentId );
 			return {
-				parentBlock,
+				parentBlock: getBlock( parentId ),
 				hasInnerBlocks: !! getBlocks( clientId ).length,
 			};
 		},

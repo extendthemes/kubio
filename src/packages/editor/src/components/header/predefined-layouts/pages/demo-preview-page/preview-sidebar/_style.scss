@@ -6,8 +6,8 @@
 	display: flex;
 	flex-direction: column;
 	padding: 0;
-	--horizontal-spacing: 40px;
-	--sidebar-horizontal-padding: 40px;
+	--horizontal-spacing: var(--kubio-soft-gap, 12px);
+	--sidebar-horizontal-padding: var(--kubio-soft-gap, 12px);
 	overflow: hidden;
 
 	@media only screen and (max-width: 1366px) {
@@ -23,36 +23,19 @@
 
 	.kubio-predefined-layouts__screenshot-preview {
 	  padding-top: 0;
-	  height: calc(100% - 60px);
+	  // the label row under the preview ( 36px and 4px apart )
+	  height: calc(100% - 40px);
 
 	  border: none;
 	  overflow: auto;
 
-	  &__parent {
-		&:hover {
-		  box-shadow: 0 0 4px 0 rgba(25, 30, 35, 0.2);
-
-		  .kubio-predefined-layouts__screenshot-preview__label {
-			bottom: 0;
-		  	background: white;
-			color: var(--text-color);
-			border-top-color: var(--border-color);
-
-		  }
-		}
+	  // the preview is not a choice: no hover ring
+	  &__parent:hover {
+		box-shadow: var(--kubio-soft-shadow, 0 1px 2px rgba(0, 0, 0, 0.05));
 	  }
 
 	  img {
 		border-radius: 0 !important;
-	  }
-
-
-	  &__label {
-		padding-bottom: 20px;
-		padding-top: 20px;
-		border-radius: 0;
-	//	bottom: -60px;
-		transition: bottom var(--transition-duration) ease-in-out;
 	  }
 
 
@@ -63,51 +46,27 @@
 	  }
 	}
 
+	// the import notice ( only when the page can not be imported here ): a soft rounded card under the preview, the
+	// footer has no height without it
 	.kubio-predefined-layouts__modal-layout__sidebar__footer {
-
-	  padding-top: 20px;
-	  padding-bottom: 20px;
-	  display: flex;
-	  justify-content: flex-end;
-	  align-items: center;
-	  gap: 15px;
+	  padding-top: 0;
+	  padding-bottom: 0;
 	  flex: 0 0 auto;
-	  flex-wrap: wrap;
-	  min-height: 76px;
-
-	  > * {
-		white-space: nowrap;
-	  }
-
-	  @media only screen and (max-width: 1400px) {
-		align-items: flex-end;
-		flex-direction: column;
-	  }
 
 	  .kubio-predefined-layouts__disabled-notice {
-		background: rgba(214, 54, 56, 0.1);
-		color: #D63638;
-		padding: 15px var(--sidebar-horizontal-padding);
-
-		//compensate for scrollbar that will be present in most of the demo sites
-		gap: 8px;
-		padding-right: 48px;
+		margin-bottom: var(--sidebar-vertical-padding);
+		padding: 12px 14px;
 		display: flex;
-		justify-content: center;
 		flex-direction: column;
-		min-height: var(--min-height);
-		a{
+		justify-content: center;
+		gap: 6px;
+		border-radius: var(--kubio-soft-radius, 12px);
+		background: rgba(214, 54, 56, 0.08);
+		color: #b32d2e;
+		font-size: 13px;
+
+		a {
 		  color: var(--wp-admin-theme-color);
-		}
-		&__outer {
-		  --min-height: 76px;
-		  margin-left: calc(-1 * var(--sidebar-horizontal-padding));
-		  margin-right: calc(-1 * var(--sidebar-horizontal-padding));
-		  margin-top: calc(-1 * var(--sidebar-vertical-padding));
-		  margin-bottom: calc(-1 * var(--sidebar-vertical-padding));
-		  width: calc(100% + (2 * var(--sidebar-horizontal-padding)));
-		  min-height: var(--min-height);
-		  flex: 0 0 auto;
 		}
 	  }
 	}
@@ -125,20 +84,26 @@
 	  }
 
 
+	  // a small soft square button, like the panels options buttons
 	  &__preview-button {
 		position: absolute;
 		z-index: 200;
-		background: white;
+		background: $white;
 		padding: 7px;
-		width: 28px;
-		height: 28px;
+		width: 32px;
+		height: 32px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		top: 50%;
-		right: 20px;
+		right: 4px;
 		transform: translateY(-50%);
-		border: 1px solid var(--text-color);
+		border: 1px solid var(--kubio-soft-line, #e6e6ec);
+		border-radius: var(--kubio-soft-inner-radius, 8px);
+
+		&:hover {
+		  background: var(--kubio-soft-fill-hover, #f5f5f8);
+		}
 
 		svg {
 		  width: 16px;

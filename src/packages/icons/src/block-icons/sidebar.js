@@ -14,6 +14,7 @@ export default (
 			<>
 				<Defs>
 					<LinearGradient
+						// eslint-disable-next-line no-restricted-syntax -- static icon markup
 						id="linear-gradient"
 						x1="36.06"
 						y1="45.75"

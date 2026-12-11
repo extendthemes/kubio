@@ -40,8 +40,8 @@ const getImportDesignIndexWithConversion = () => {
 };
 
 const getLoadedImgTagForUrl = async ( url ) => {
-	const imgPromise = new Promise( ( resolve, reject ) => {
-		const img = new Image();
+	const imgPromise = new Promise( ( resolve ) => {
+		const img = new window.Image();
 
 		img.onload = () => {
 			resolve( img );

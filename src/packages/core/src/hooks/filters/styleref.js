@@ -2,8 +2,8 @@ import { createHigherOrderComponent } from '@wordpress/compose';
 import { useDispatch } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
 import { get } from 'lodash';
-import shortid from 'shortid';
 import { useUndoTrapDispatch } from '../../utils';
+import { generateId } from '@kubio/utils';
 
 const KubioEnsureStyleRef = ( { BlockListBlock, ...props } ) => {
 	const applyUndoTrap = useUndoTrapDispatch();
@@ -18,8 +18,8 @@ const KubioEnsureStyleRef = ( { BlockListBlock, ...props } ) => {
 				updateBlockAttributes( clientId, {
 					kubio: {
 						...( props.attributes?.kubio || {} ),
-						styleRef: shortid.generate(),
-						hash: shortid.generate(),
+						styleRef: generateId(),
+						hash: generateId(),
 					},
 				} )
 			);

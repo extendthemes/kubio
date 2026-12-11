@@ -7,6 +7,10 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils as GeneralUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PostAuthorAvatarBlock extends BlockBase {
 
 	const OUTER = 'outer';

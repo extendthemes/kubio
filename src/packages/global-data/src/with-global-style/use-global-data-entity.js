@@ -1,8 +1,8 @@
-import { STORE_KEY } from '@kubio/constants';
 import { isKubioEditor } from '@kubio/core';
+import { useGlobalSessionProp } from '@kubio/editor-data';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useMemo } from '@wordpress/element';
-import _, { each, get, set } from 'lodash';
+import { useCallback, useEffect, useMemo } from '@wordpress/element';
+import _, { each, isEmpty, set } from 'lodash';
 import isEqual from 'react-fast-compare';
 
 const useGlobalDataEntityRecord = () => {
@@ -17,18 +17,12 @@ const useGlobalDataEntityRecord = () => {
 		isEntityLoaded,
 	} = useSelect( ( select ) => {
 		const { getSettings } = select( 'core/block-editor' );
-		const {
-			getCurrentTheme,
-			getEditedEntityRecord: getEditedRecord,
-			getEntityRecord,
-			canUserEditEntityRecord,
-		} = select( 'core' );
+		const { getEditedEntityRecord: getEditedRecord, canUser } =
+			select( 'core' );
 		const editorSettings = select( 'core/editor' )?.getEditorSettings();
 
-		const { getEditedPostType, getEditedPostId } =
-			select( STORE_KEY ) || {};
-
 		const settings = {
+			...( window.kubioEditSiteSettings || {} ),
 			...( editorSettings || {} ),
 			...getSettings(),
 		};
@@ -38,10 +32,16 @@ const useGlobalDataEntityRecord = () => {
 			kubioGlobalStyleEntityType: _entityType,
 			kubioGlobalStyleDefaults: _defaultSettings,
 			kubioInitialGlobalStyleDefaults: _initialDefaultSettings,
-		} = settings || window.kubioEditSiteSettings || {};
+		} = settings;
 
 		const canEditGlobalData =
-			canUserEditEntityRecord( 'postType', _entityType, _entityId ) ||
+			( _entityType &&
+				_entityId &&
+				canUser( 'update', {
+					kind: 'postType',
+					name: _entityType,
+					id: _entityId,
+				} ) ) ||
 			false;
 
 		const entity =
@@ -57,43 +57,54 @@ const useGlobalDataEntityRecord = () => {
 			initialDefaultSettings: _initialDefaultSettings,
 			entityId: _entityId,
 			entityType: _entityType,
-			currentUserCanEditGlobalData: canEditGlobalData,
+			currentUserCanEditGlobalData: canEditGlobalData && isKubioEditor(),
 			getEditedEntityRecord: getEditedRecord,
 			isEntityLoaded: !! entity,
 		};
 	}, [] );
 
-	const globalData = useMemo( () => {
-		if ( ! currentUserCanEditGlobalData ) {
-			return defaultSettings;
+	const [ globalData, setGlobalData ] = useGlobalSessionProp(
+		'kubioGlobalDataInstance',
+		{}
+	);
+
+	useEffect( () => {
+		if ( isEmpty( globalData ) ) {
+			setGlobalData( defaultSettings );
+			return;
 		}
+
+		if ( ! currentUserCanEditGlobalData || ! content ) {
+			return;
+		}
+
+		let data = {};
 		try {
-			return JSON.parse( content || '{}' );
+			data = JSON.parse( content );
 		} catch ( e ) {
-			return {};
+			data = {};
 		}
-	}, [ content, currentUserCanEditGlobalData ] );
+		if ( isEqual( data, globalData ) ) {
+			return;
+		}
+
+		if ( currentUserCanEditGlobalData ) {
+			setGlobalData( data );
+		}
+	}, [
+		content,
+		currentUserCanEditGlobalData,
+		defaultSettings,
+		globalData,
+		setGlobalData,
+	] );
 
 	const { editEntityRecord } = useDispatch( 'core' );
 
 	const updateValues = useCallback(
 		( valueMap ) => {
-			const allowedOptionsOutsideKubioEditor = [ 'menuLocations' ];
 			if ( ! isEntityLoaded ) {
 				return;
-			}
-			if ( ! isKubioEditor() ) {
-				//if any changes to the global data outside the allowed properties are detected stop the save.
-				//For some time all the changes were disabled in the default because of this https://mantis.iconvert.pro/view.php?id=43302.
-				//But to be safe instead of a blacklist aproach i went with a white list aproach to only allow what we need to change
-				if (
-					Object.keys( valueMap ).some(
-						( path ) =>
-							! allowedOptionsOutsideKubioEditor.includes( path )
-					)
-				) {
-					return;
-				}
 			}
 
 			let nextGlobalData = defaultSettings;
@@ -106,9 +117,9 @@ const useGlobalDataEntityRecord = () => {
 			} catch ( e ) {
 				nextGlobalData = defaultSettings;
 			}
+
 			let hasChanges = false;
 			each( valueMap, ( value, path ) => {
-				//https://mantis.iconvert.pro/view.php?id=56977
 				//To not break the general flow check for the individual issue
 				if (
 					path === 'fonts.google' &&
@@ -122,17 +133,34 @@ const useGlobalDataEntityRecord = () => {
 
 			try {
 				if ( hasChanges ) {
-					return editEntityRecord( 'postType', entityType, entityId, {
-						content: JSON.stringify( nextGlobalData ),
-						title: 'Kubio Globals',
-					} );
+					if ( currentUserCanEditGlobalData ) {
+						return editEntityRecord(
+							'postType',
+							entityType,
+							entityId,
+							{
+								content: JSON.stringify( nextGlobalData ),
+								title: 'Kubio Globals',
+							}
+						);
+					}
+					setGlobalData( nextGlobalData );
 				}
 			} catch ( e ) {
 				// eslint-disable-next-line no-console
 				console.error( e );
 			}
 		},
-		[ isEntityLoaded ]
+		[
+			currentUserCanEditGlobalData,
+			defaultSettings,
+			editEntityRecord,
+			entityId,
+			entityType,
+			getEditedEntityRecord,
+			isEntityLoaded,
+			setGlobalData,
+		]
 	);
 
 	return useMemo( () => {
@@ -140,10 +168,10 @@ const useGlobalDataEntityRecord = () => {
 			return null;
 		}
 
-		if ( ! content && currentUserCanEditGlobalData ) {
-			return null;
-		}
-
+		// the globals post still loading ( or the edit permission just resolved ): the defaults stay, they are the saved
+		// globals as PHP printed them. A null here emptied every global for a moment on the editor load ( colors, fonts,
+		// the global style rendered empty then full again, and the top level blocks lost their global style wrapper );
+		// updateValues waits for the post
 		return {
 			entityId,
 			entityType,

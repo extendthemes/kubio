@@ -1,8 +1,12 @@
 <?php
 namespace Kubio\AI;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class PostImage {
 

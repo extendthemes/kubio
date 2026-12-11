@@ -19,22 +19,9 @@
 	.kubio-ai-logo-start-top,
 	.kubio-ai-logo-start-left,
 	.kubio-ai-logo-start-right {
-		fill: #eb7442;
+		fill: $kubio-special;
 	}
 }
-
-.block-editor-block-types-list__list-item{
-	button[class*="editor-block-list-item-kubio"]{
-		.block-editor-block-types-list__item-icon{
-			color: #007cba;
-		}
-	}
-}
-
-.block-editor-block-icon .kubio-block-icon{
-	color: #007cba;
-}
-
 
 @keyframes kubio-ai-logo-animated-pulse {
 	0% {

@@ -10,6 +10,7 @@ export * from './templates-store';
 export * from './utils';
 export * from './utils/convert';
 import * as Merger from './utils/merge';
+export { ColibriHelper } from './data-wrapper/access';
 export * from './utils/prefixes';
 export * from './utils/shared-style';
 export { isKubioEditor, Merger };

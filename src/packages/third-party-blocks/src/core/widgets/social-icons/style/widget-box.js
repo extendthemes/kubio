@@ -1,5 +1,4 @@
-import { SeparatorHorizontalLine } from '@kubio/controls';
-import { PanelBody } from '@wordpress/components';
+import { SeparatorHorizontalLine, KubioPanelBody } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
 import {
 	WidgetBoxBackground,
@@ -10,7 +9,7 @@ import { elementsEnum } from '../settings';
 
 const WidgetBoxPanel = () => {
 	return (
-		<PanelBody title={ __( 'Widget Box', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Widget Box', 'kubio' ) }>
 			<WidgetBoxBackground />
 
 			<SeparatorHorizontalLine />
@@ -20,7 +19,7 @@ const WidgetBoxPanel = () => {
 			<WidgetBoxHorizontalAlign
 				styledElement={ elementsEnum.WIDGET_ALIGN_HOLDER }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

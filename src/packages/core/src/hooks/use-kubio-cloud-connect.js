@@ -46,6 +46,7 @@ const useKubioCloudConnect = () => {
 			.finally( () => {
 				isPending = false;
 				retrievedInitialKey = true;
+				// eslint-disable-next-line no-restricted-syntax -- a refresh key, not an id
 				setDummyState( Math.random() );
 			} );
 	}, [ apiData, setApiData ] );
@@ -87,6 +88,7 @@ const useKubioCloudConnect = () => {
 			win.close();
 
 			if ( error ) {
+				// eslint-disable-next-line no-console
 				console.error( error );
 				return;
 			}

@@ -37,11 +37,16 @@ const MenuItemOptions = ( {
 	afterUpdateClick = noop,
 	displayLabelOption = true,
 	isAdd = false,
+	// false: the link is a plain text field, no suggestions ( the add popover's Custom link tab, the user, 2026-12-03:
+	// the pages are in its From site tab )
+	withSearch = true,
 } ) => {
 	const convertLinkValue = useTransformLinkControlValue();
 
 	const [ state, setState ] = useState( item );
-	const [ isLinkEditing, setIsLinkEditing ] = useState( isAdd );
+	const [ isLinkEditing, setIsLinkEditing ] = useState(
+		isAdd || ! withSearch
+	);
 	const [ searchValue, setSearchValue ] = useState( state.url );
 	const suggestionsRef = useRef();
 
@@ -138,7 +143,10 @@ const MenuItemOptions = ( {
 				<BaseControl>
 					{ displayLabelOption && (
 						<BaseControl.VisualLabel>
-							{ __( 'Item link', 'kubio' ) }
+							{
+								// translators: label of the link field of one menu item ( an entry of the menu ), not a blog post
+								__( 'Item link', 'kubio' )
+							}
 						</BaseControl.VisualLabel>
 					) }
 					<Flex className={ 'kubio-item-link-flex' }>
@@ -174,7 +182,18 @@ const MenuItemOptions = ( {
 									</FlexBlock>
 								</Flex>
 							) }
-							{ isLinkEditing && (
+							{ isLinkEditing && ! withSearch && (
+								<InputControl
+									value={ state.url }
+									placeholder={ 'https://' }
+									onChange={ ( url ) =>
+										setState( { ...state, url } )
+									}
+									// eslint-disable-next-line jsx-a11y/no-autofocus
+									autoFocus={ true }
+								/>
+							) }
+							{ isLinkEditing && withSearch && (
 								<LinkSearchInputControl
 									value={ searchValue }
 									onChange={ onLinkSearchChange }
@@ -187,18 +206,21 @@ const MenuItemOptions = ( {
 								/>
 							) }
 						</FlexBlock>
-						<FlexItem>
-							<Button
-								icon={ editIcon }
-								label={ __( 'Edit link', 'kubio' ) }
-								isSmall
-								isPressed={ isLinkEditing }
-								className={
-									'kubio-menu-item-options--edit-toggle'
-								}
-								onClick={ toggleLinkEditing }
-							/>
-						</FlexItem>
+						{ /* adding an item, the search shows: nothing to switch back to, the toggle shows once a link is picked */ }
+						{ withSearch && ! ( isAdd && isLinkEditing ) && (
+							<FlexItem>
+								<Button
+									icon={ editIcon }
+									label={ __( 'Edit link', 'kubio' ) }
+									isSmall
+									isPressed={ isLinkEditing }
+									className={
+										'kubio-menu-item-options--edit-toggle'
+									}
+									onClick={ toggleLinkEditing }
+								/>
+							</FlexItem>
+						) }
 					</Flex>
 				</BaseControl>
 				<BaseControl>
@@ -225,10 +247,16 @@ const MenuItemOptions = ( {
 					label={ __( 'Open in new tab', 'kubio' ) }
 					value={ state.target === '_blank' }
 					onChange={ ( nextValue ) => {
-						setState( {
+						const nextState = {
 							...state,
 							target: nextValue ? '_blank' : '_self',
-						} );
+						};
+						setState( nextState );
+						// an existing item takes the switch at once: closing the popover without "Update item" kept
+						// the old value
+						if ( ! isAdd ) {
+							onChange( nextState );
+						}
 					} }
 				/>
 				<BaseControl>

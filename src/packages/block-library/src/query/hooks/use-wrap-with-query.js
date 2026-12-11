@@ -37,6 +37,12 @@ const useWrapWithQuery = ( {
 			return;
 		}
 
+		// the block can be already removed from the store ( e.g. the section preview blocks were replaced )
+		const loopBlock = getBlock( loopClientId );
+		if ( ! loopBlock ) {
+			return;
+		}
+
 		const closestParent = getBlock( getBlockRootClientId( loopClientId ) );
 		// if directly on the document root the closestParent is null
 		const shoulWrap = closestParent
@@ -58,7 +64,7 @@ const useWrapWithQuery = ( {
 				{
 					query: merge( defaultQueryAttributes, queryAttributes ),
 				},
-				[ cloneBlock( getBlock( loopClientId ) ) ]
+				[ cloneBlock( loopBlock ) ]
 			);
 
 			applyUndoTrap( () =>

@@ -10,12 +10,10 @@ const useDisableSystemTemplates = ( selectedDemoPart ) => {
 	const { fseTemplateSlug, page } = useSelect( ( select ) => {
 		const { getPage = _.noop, getTemplateId = _.noop } =
 			select( 'kubio/edit-site' ) || {};
-		const page = getPage();
 		const templateId = getTemplateId() || '';
-		const fseTemplateSlug = _.get( templateId.split( '//' ), '[1]' );
 		return {
-			page,
-			fseTemplateSlug,
+			page: getPage(),
+			fseTemplateSlug: _.get( templateId.split( '//' ), '[1]' ),
 		};
 	}, [] );
 

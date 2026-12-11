@@ -1,45 +1,41 @@
-import { __ } from '@wordpress/i18n';
-import ButtonEdit from '../button/edit';
 import { GutentagSelectControl } from '@kubio/controls';
 import { composeWithKubioDataAndStyle } from '@kubio/core';
-import _ from 'lodash';
+import { __ } from '@wordpress/i18n';
+
+import { Button } from '../button/component';
+import { Content } from '../button/inspector/content';
+import { Style } from '../button/inspector/style';
+import { actionOptions, getActionAttributes } from './actions';
+import { Toolbar } from './toolbar';
+
+const ButtonPropsBefore = ( { attributes, setAttributes, getAttribute } ) => {
+	return (
+		<GutentagSelectControl
+			label={ __( 'Button Action', 'kubio' ) }
+			path={ 'iconPosition' }
+			options={ actionOptions }
+			value={ attributes?.action }
+			onChange={ ( nextAction ) =>
+				setAttributes(
+					getActionAttributes( nextAction, getAttribute( 'text' ) )
+				)
+			}
+		/>
+	);
+};
 
 const PaginationNavButtonEdit = ( props ) => {
-	const { attributes, setAttributes, getAttribute, StyledElements } = props;
-
-	const actionOptions = [
-		{ label: __( 'Previous', 'kubio' ), value: 'prev' },
-		{ label: __( 'Next', 'kubio' ), value: 'next' },
-	];
+	const { StyledElements } = props;
 
 	return (
 		<StyledElements.Spacing>
-			<ButtonEdit
-				{ ...props }
-				withToolbar={ false }
-				buttonPropsBefore={
-					<GutentagSelectControl
-						label={ __( 'Button Action', 'kubio' ) }
-						path={ 'iconPosition' }
-						options={ actionOptions }
-						value={ attributes?.action }
-						onChange={ ( nextAction ) => {
-							// TODO: Refactor setAttributes in one call
-							setAttributes( {
-								action: nextAction,
-							} );
-							const newText = _.find( actionOptions, {
-								value: nextAction,
-							} )?.label;
-							setAttributes( {
-								text: newText
-									? newText
-									: getAttribute( 'text' ),
-							} );
-						} }
-					/>
-				}
+			<Toolbar />
+			<Content
+				withRecommendationsControl={ false }
+				buttonPropsBefore={ <ButtonPropsBefore { ...props } /> }
 			/>
+			<Style />
+			<Button { ...props } />
 		</StyledElements.Spacing>
 	);
 };

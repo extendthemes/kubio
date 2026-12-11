@@ -4,6 +4,7 @@ import { transformBlockToTemplate } from '@kubio/utils';
 import { generateSectionBlocks } from '../../utils/generate-ai-blocks';
 import { transformTemplateToBlocks } from '../../utils/transform-template-to-block';
 import { Log } from '@kubio/log';
+import { noop } from 'lodash';
 
 const footerReplaceDesign = async (
 	{
@@ -68,6 +69,8 @@ const footerReplaceContent = async ( {
 			replaceBlocks,
 			block,
 			includeContent: false,
+			// the user's own footer: keep its styling, fonts included
+			keepStyles: true,
 		} );
 	}
 };
@@ -81,6 +84,7 @@ const footerInnerBlocksReplaceContent = async ( {
 	block,
 	includeContent = true,
 	shouldReplaceBlock = true,
+	keepStyles = false,
 } ) => {
 	try {
 		const template = transformBlockToTemplate( block );
@@ -93,6 +97,7 @@ const footerInnerBlocksReplaceContent = async ( {
 			siteContext,
 			pageTitle,
 			includeContent,
+			keepStyles,
 		} );
 		if ( shouldReplaceBlock ) {
 			replaceBlocks( block.clientId, nextBlock, 0 );

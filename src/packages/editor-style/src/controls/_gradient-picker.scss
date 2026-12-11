@@ -1,0 +1,204 @@
+// the gradient presets: no zoom on hover ( the core option picker scales the swatch up )
+body.toplevel_page_kubio .kubio-gradient-select-container .components-circular-option-picker__option-wrapper:hover {
+	transform: none;
+}
+
+// the more gradients popup: a white search input like the other soft inputs, the gradients as soft tiles ( rounded,
+// no borders, the name under them ), filled on hover and when selected like the font picker rows
+body.toplevel_page_kubio .kubio-gradient-popover {
+	.kubio-gradient-search-input {
+		height: 32px;
+		padding: 0 36px 0 12px;
+		background-color: var(--kubio-soft-fill);
+		border: 1px solid var(--kubio-soft-line);
+		border-radius: var(--kubio-soft-inner-radius);
+		font-size: 13px;
+
+		&::placeholder {
+			color: $gray-700;
+		}
+
+		&:focus {
+			border-color: var(--wp-admin-theme-color);
+			box-shadow: 0 0 0 1px var(--wp-admin-theme-color);
+		}
+	}
+
+	.block-editor-kubio-inserter__search-icon {
+		top: 50%;
+		transform: translateY(-50%);
+		display: flex;
+		color: $gray-700;
+	}
+
+	.kubio-gradient-popover__gradient-wrapper .kubio-gradient-data-container {
+		padding: 4px;
+		gap: 4px;
+		border-radius: var(--kubio-soft-inner-radius);
+		box-sizing: border-box;
+
+		&:hover {
+			background-color: var(--kubio-soft-fill-hover);
+		}
+
+		&.is-selected {
+			background-color: var(--kubio-soft-active);
+		}
+
+		&:hover,
+		&.is-selected {
+			.kubio-gradient-popover__gradient {
+				border: none;
+			}
+
+			.kubio-gradient-popover__label {
+				border: none;
+				background: none;
+				color: $gray-900;
+			}
+		}
+
+		&.is-selected .kubio-gradient-popover__gradient {
+			box-shadow: inset 0 0 0 2px var(--wp-admin-theme-color);
+		}
+	}
+
+	.kubio-gradient-popover__gradient {
+		border: none;
+		border-radius: calc(var(--kubio-soft-inner-radius) - 2px);
+		box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+	}
+
+	.kubio-gradient-popover__label {
+		padding: 0 0 2px;
+		border: none;
+		background: none;
+		color: $gray-900;
+		font-size: 12px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+
+// the custom gradient bar ( the gradient slider ): a soft field ( 8px corners, the soft line ) instead of the gray pill;
+// the stops as color dots with a white edge and a soft shadow, the purple ring on the stop being edited
+body.toplevel_page_kubio .kubio-control .components-custom-gradient-picker__gradient-bar {
+	// a taller bar ( it is the gradient's only preview ) with small stops ( 16px, centered in its 34px inside ). The
+	// paddings follow the drag math ( custom-gradient-picker/utils.js: 5px + 23px off the width, the stop's center at
+	// 14px ): the stop stays under the cursor while dragged, and it sits 6px from either end
+	height: 36px;
+	margin-top: 8px;
+	margin-bottom: 8px;
+	padding-left: 5px;
+	padding-right: 21px;
+	border-color: var(--kubio-soft-line);
+	border-radius: var(--kubio-soft-inner-radius);
+
+	.components-custom-gradient-picker__insert-point {
+		top: 9px;
+		width: 16px;
+		min-width: 16px;
+		height: 16px;
+	}
+
+	.components-custom-gradient-picker__control-point-button {
+		top: 9px;
+		width: 16px;
+		height: 16px;
+		border: 2px solid $white;
+		box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.2);
+
+		&:focus,
+		&.is-active {
+			box-shadow: 0 0 0 1px $white, 0 0 0 3px var(--wp-admin-theme-color);
+		}
+	}
+}
+
+// the gradient presets: the size of the color scheme circles ( 28px ), on the left; the more presets button on the
+// right, the same size. The selected one: the purple ring with a white gap ( the selected options ), no check mark
+body.toplevel_page_kubio .kubio-gradient-select-container {
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+
+	.components-circular-option-picker {
+		flex: none;
+		width: max-content;
+		margin-right: 0;
+	}
+
+	.components-circular-option-picker__swatches {
+		width: max-content;
+		grid-auto-columns: 28px;
+		grid-auto-flow: column;
+		grid-template-columns: none;
+		gap: 10px;
+	}
+
+	.components-circular-option-picker__option-wrapper {
+		width: 28px;
+		height: 28px;
+
+		> svg {
+			display: none;
+		}
+	}
+
+	// core draws the edge and the focus ring with ::after ( a dark 1px edge, a gray ring on any focus, the mouse too );
+	// here: only the button's faint edge, the purple ring with a white gap when selected or focused from the keyboard, nothing more on a
+	// click. The ring lives in ::after since core forces the button's own shadow on hover
+	.components-circular-option-picker__option {
+		&::after,
+		&:focus::after {
+			top: 0;
+			right: 0;
+			bottom: 0;
+			left: 0;
+			width: auto;
+			height: auto;
+			border: 0;
+			// the button keeps core's faint edge, no second one here
+			box-shadow: none;
+		}
+
+		&.is-pressed::after,
+		&:focus-visible::after {
+			top: -4px;
+			right: -4px;
+			bottom: -4px;
+			left: -4px;
+			border: 2px solid var(--wp-admin-theme-color);
+			box-shadow: none;
+		}
+	}
+}
+
+// the more presets button: the size of the swatches, the soft line, the dots centered ( the base nudges the icon for
+// the 28px swatches )
+body.toplevel_page_kubio .kubio-gradient-select-container .kubio-more-gradients-circle {
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border-color: var(--kubio-soft-line);
+	background: $white;
+
+	&:hover {
+		background: var(--kubio-soft-fill-hover);
+	}
+
+	svg {
+		width: 22px;
+		min-width: 0;
+		height: 22px;
+		transform: none;
+	}
+}
+
+// some room between the presets and the custom gradient under them
+body.toplevel_page_kubio .kubio-gradient-select-container {
+	margin-bottom: 12px;
+}

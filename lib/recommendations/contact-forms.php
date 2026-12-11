@@ -2,6 +2,9 @@
 
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_is_recommendation_contact_form_plugin_active() {
 	return class_exists( '\WPCF7_ContactForm' );
@@ -37,9 +40,9 @@ function kubio_get_recommendation_contact_forms( $top_forms_ids = array() ) {
 			'value' => intval( $form->id() ),
 		);
 
-		$label = LodashBasic::get($next_form, 'label');
+		$label                      = LodashBasic::get( $next_form, 'label' );
 		$default_contact_form_title = kubio_recommendation_get_default_contact_form_title();
-		if ( $label === $default_contact_form_title) {
+		if ( $label === $default_contact_form_title ) {
 			// If this form is in the top forms, we add it at the beginning of the array
 			array_unshift( $forms, $next_form );
 		} else {
@@ -59,7 +62,7 @@ function kubio_get_recommendation_contact_forms( $top_forms_ids = array() ) {
 	return $forms;
 }
 function kubio_recommendation_get_default_contact_form_title() {
-	return  __( 'Contact / Quotation Form 1', 'kubio' );
+	return __( 'Contact / Quotation Form 1', 'kubio' );
 }
 
 function kubio_recommendations_create_contact_form() {

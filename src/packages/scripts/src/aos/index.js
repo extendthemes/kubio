@@ -72,15 +72,21 @@ const observe = ( element ) => {
 
 const ready = ( callback ) => {
 	// in case the document is already rendered
-	if ( document.readyState !== 'loading' ) callback();
+	if ( document.readyState !== 'loading' ) {
+		callback();
+	}
 	// modern browsers
-	else if ( document.addEventListener )
+	else if ( document.addEventListener ) {
 		document.addEventListener( 'DOMContentLoaded', callback );
+	}
 	// IE <= 8
-	else
+	else {
 		document.attachEvent( 'onreadystatechange', function () {
-			if ( document.readyState === 'complete' ) callback();
+			if ( document.readyState === 'complete' ) {
+				callback();
+			}
 		} );
+	}
 };
 
 ready( () =>

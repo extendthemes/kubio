@@ -2,10 +2,10 @@ import {
 	ColorWithPath,
 	TextShadowControlPopupWithPath,
 	TypographyControlPopupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { StyleInspectorControls } from '@kubio/inspectors';
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../elements';
 import { useInheritedTypographyValue } from '@kubio/global-data';
@@ -18,7 +18,7 @@ const Panel = ( { computed } ) => {
 	};
 
 	return (
-		<PanelBody title={ __( 'Text', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Text', 'kubio' ) }>
 			<ColorWithPath
 				label={ __( 'Text color', 'kubio' ) }
 				path={ 'typography.color' }
@@ -36,7 +36,7 @@ const Panel = ( { computed } ) => {
 				path={ 'textShadow' }
 				{ ...commonOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 const computed = ( dataHelper ) => {

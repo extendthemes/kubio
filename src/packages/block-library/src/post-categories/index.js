@@ -13,7 +13,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'category', 'kubio' ) ],
 	icon: BlockIcons.PostCategories,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

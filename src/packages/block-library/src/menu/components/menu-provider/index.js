@@ -44,6 +44,8 @@ const MenuItem = ( {
 	};
 
 	return (
+		// The editor preview of a menu item: the canvas handles the clicks, it is not keyboard navigation.
+		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
 		<li
 			ref={ ref }
 			style={ {
@@ -54,6 +56,7 @@ const MenuItem = ( {
 				'current-menu-item': isFirst,
 				open: isOpened,
 			} ) }
+			// eslint-disable-next-line jsx-a11y/mouse-events-have-key-events -- see above
 			onMouseOver={ onHover }
 			onClick={ ( e ) => {
 				e.stopPropagation();
@@ -64,7 +67,9 @@ const MenuItem = ( {
 			} }
 		>
 			<div className="kubio-menu-item-link">
-				{ isFirst && displayPseudoSelectorsDiv && (
+				{ /* the hover effect ( the line, the background ) of the dropdown menu items in the editor: every top level item,
+				not only the first one ( the current item ), or the others had no hover effect in the editor */ }
+				{ nestedLevel === 0 && displayPseudoSelectorsDiv && (
 					<div
 						className={ 'kubio-menu-item-link-editor-before-after' }
 					/>

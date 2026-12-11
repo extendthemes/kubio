@@ -56,5 +56,23 @@
 		.invisible {
 			visibility: hidden;
 		}
+
+		// the text buttons are rounded like the soft controls ( the buttons of a group keep the group shape ), the
+		// secondary ones are tinted like the panels secondary buttons
+		.components-button:is(.is-primary, .is-secondary, .is-tertiary):not(.components-button-group .components-button) {
+			border-radius: var(--kubio-soft-inner-radius, 8px);
+		}
+
+		.components-button.is-secondary:not(.components-button-group .components-button) {
+			background: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+			border-color: transparent;
+			color: var(--wp-admin-theme-color);
+			box-shadow: none;
+
+			&:hover:not(:disabled) {
+				background: rgba(var(--wp-admin-theme-color--rgb), 0.16);
+				color: var(--wp-admin-theme-color);
+			}
+		}
 	}
 }

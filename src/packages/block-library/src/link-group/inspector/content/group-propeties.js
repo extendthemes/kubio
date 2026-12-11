@@ -72,7 +72,7 @@ const LinkGroupProperties_ = ( props ) => {
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+const useComputed = () => {
 	const { globalStyle } = useGlobalDataStyle();
 	const defaultTextAlign = useInheritedTextAlign();
 	const iconGetter = ( itemDataHelper ) => {

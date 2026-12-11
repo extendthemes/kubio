@@ -2,22 +2,28 @@
 
 namespace Kubio\CLI;
 
+use Kubio\Core\ProtectedUploads;
 use Kubio\DemoSites\DemoSites;
 use WP_CLI;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ExportDemoSiteCommand {
 	/**
-	 * Export website as a Kubio design.
+	 * Export the website as a Kubio design ( .kds ). The file goes to a protected folder in uploads
+	 * ( uploads/kubio/exports-<random>, no web access ), under a name with a random part; the command prints its path.
 	 *
 	 * ## OPTIONS
 	 *
-	 * <file>
-	 * : The design output file. It should have the .kds extension.
+	 * [<name>]
+	 * : A name for the file, e.g. my-site. Only the name is used, not a folder. Default: kubio-design.
 	 *
 	 *
 	 * ## EXAMPLES
 	 *
-	 *     wp kubio:export-design /home/user/my-site.kds
+	 *     wp kubio:export-design my-site
 	 *
 	 * @when after_wp_load
 	 * @param $args
@@ -25,33 +31,23 @@ class ExportDemoSiteCommand {
 	 * @throws \WP_CLI\ExitException
 	 */
 	public function __invoke( $args, $assoc_args ) {
+		$name = empty( $args[0] ) ? 'kubio-design' : basename( $args[0] );
+		$name = sanitize_file_name( preg_replace( '/\.kds$/i', '', $name ) );
+		$name = $name ? $name : 'kubio-design';
 
-		$file = empty( $args[0] ) ? null : $args[0];
-
-		if ( is_null( $file ) ) {
-			WP_CLI::error( 'Output file name cannot be empty' );
+		$folder = ProtectedUploads::getFolder( 'exports' );
+		if ( is_wp_error( $folder ) ) {
+			WP_CLI::error( $folder->get_error_message() );
 			return;
 		}
 
-		if ( substr( $file, -4 ) !== '.kds' ) {
-			WP_CLI::line( "File: '{$file}' does not have the kds extension! It will be automatically added" );
-			$file = "{$file}.kds";
-		}
+		$file = $folder . '/' . ProtectedUploads::randomFileName( $name, 'kds' );
 
-		if ( file_exists( $file ) ) {
-			WP_CLI::error( "File: '{$file}' already exists. Please use another name!" );
+		// The .kds format of the starter sites, read back by wp kubio:import-design
+		if ( ! ProtectedUploads::putContents( $file, maybe_serialize( DemoSites::exportDemoSiteContent() ) ) ) {
+			WP_CLI::error( "Unable to write '{$file}'." );
 			return;
 		}
-
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
-		if ( ! is_writable( dirname( $file ) ) ) {
-			WP_CLI::error( "File: '{$file}' is not writable. Please use another location!" );
-			return;
-		}
-
-		$content = serialize( DemoSites::exportDemoSiteContent() );
-
-		file_put_contents( $file, $content );
 
 		WP_CLI::success( "Demo site successfully exported to '{$file}'." );
 	}

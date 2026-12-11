@@ -4,6 +4,10 @@ namespace Kubio\Core\StyleManager\Props;
 
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ValueProxy {
 	/**
 	 * @var array

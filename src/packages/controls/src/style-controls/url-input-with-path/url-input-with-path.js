@@ -17,6 +17,7 @@ const URLInputWithPath_ = ( {
 				onChange={ onChange }
 				allowSettings={ allowSettings }
 				onClick={ onClick }
+				// eslint-disable-next-line jsx-a11y/no-autofocus -- passed through, the caller decides
 				autoFocus={ autoFocus }
 			/>
 		</>

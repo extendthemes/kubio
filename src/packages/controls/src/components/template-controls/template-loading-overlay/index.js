@@ -1,7 +1,7 @@
 import { useEffect, useRef } from '@wordpress/element';
 import { KubioLoader } from '@kubio/icons';
 import { Icon } from '@wordpress/components';
-const TemplateLoadingOverlay = ( props = {} ) => {
+const TemplateLoadingOverlay = () => {
 	const ref = useRef();
 	useEffect( () => {
 		const node = ref.current;
@@ -12,6 +12,7 @@ const TemplateLoadingOverlay = ( props = {} ) => {
 				const currentNode = ref?.current || node;
 				document.body.removeChild( currentNode );
 			} catch ( e ) {
+				// eslint-disable-next-line no-console
 				console.error( e );
 			}
 		};

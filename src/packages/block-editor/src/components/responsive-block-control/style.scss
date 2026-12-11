@@ -1,4 +1,3 @@
-
 @mixin screen-reader-text() {
 	border: 0;
 	clip-path: inset(50%);
@@ -9,6 +8,7 @@
 	position: absolute;
 	width: 1px;
 	word-wrap: normal !important;
+	word-break: normal !important;
 }
 
 .block-editor-responsive-block-control {
@@ -26,12 +26,6 @@
 	margin: 0;
 	margin-bottom: 0.6em;
 	margin-left: -3px;
-}
-
-.block-editor-responsive-block-control__label {
-	font-weight: 600;
-	margin-bottom: 0.6em;
-	margin-left: -3px; // visual compensation
 }
 
 .block-editor-responsive-block-control__inner {

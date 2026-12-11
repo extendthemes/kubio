@@ -6,6 +6,10 @@ use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils as GeneralUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BackgroundDefaults {
 
 
@@ -29,11 +33,12 @@ class BackgroundDefaults {
 			Config::value( "{$background_url}.video.default" ),
 			array(
 				'internal' => array(
-					'url'  => 'https://static-assets.kubiobuilder.com/defaults/demo-video.mp4',
+					// bundled with the plugin ( static/default-assets )
+					'url'  => GeneralUtils::getDefaultAssetsURL( 'demo-video.mp4' ),
 					'mime' => 'video/mp4',
 				),
 				'poster'   => array(
-					'url' => 'https://static-assets.kubiobuilder.com/defaults/demo-video-cover.jpg',
+					'url' => GeneralUtils::getDefaultAssetsURL( 'demo-video-cover.webp' ),
 				),
 			)
 		);

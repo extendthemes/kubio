@@ -17,6 +17,7 @@ import tinycolor from 'tinycolor2';
 import { InputNumber } from '../range-control/styled-components/input-number';
 import { ColorIndicator } from './color-indicator-popover';
 import isEqual from 'react-fast-compare';
+import { useEvent } from '@wordpress/compose';
 
 const CustomAlphaPicker = ( { color, onChange, onChangeComplete } ) => {
 	return (
@@ -82,6 +83,10 @@ const GutentagColorPicker = ( {
 	onButtonClick = noop,
 	buttonIcon = DeleteItemIcon,
 	buttonText = null,
+	// what it shows: 'all', 'picker' ( the color field and the reset, no opacity ) or 'opacity' ( the opacity only ).
+	// The palette popover keeps the picker in its Custom color fold and the opacity out of it, for any color ( a scheme
+	// color too: rgba(var(--kubio-color-N),alpha) )
+	parts = 'all',
 } ) => {
 	const { parseVariableColor, computedColorToVariable } =
 		useGlobalDataColors();
@@ -99,28 +104,39 @@ const GutentagColorPicker = ( {
 	);
 
 	useEffect( () => {
-		const nextValue = normalizeNextColor(
-			parseVariableColor( value ),
-			alpha
-		);
-		if ( nextValue && ! isEqual( nextValue, currentColor ) ) {
-			setCurrentColor( nextValue );
-		}
-	}, [ value, alpha ] );
+		setCurrentColor( ( prevColor ) => {
+			const nextValue = normalizeNextColor(
+				parseVariableColor( value ),
+				alpha
+			);
+
+			if ( nextValue && ! isEqual( nextValue, prevColor ) ) {
+				return nextValue;
+			}
+
+			return prevColor;
+		} );
+	}, [ alpha, parseVariableColor, value ] );
 
 	const onColorChange = ( nextColor, keepOldAlpha = false ) => {
-		nextColor = normalizeNextColor(
-			nextColor,
-			alpha,
-			keepOldAlpha ? currentColorTinyColor.getAlpha() : false
-		);
+		setCurrentColor( ( prevColor ) => {
+			const nextNormalizedColor = normalizeNextColor(
+				nextColor,
+				alpha,
+				keepOldAlpha ? currentColorTinyColor.getAlpha() : false
+			);
 
-		if ( nextColor === null ) {
-			return;
-		}
+			if ( nextNormalizedColor === null ) {
+				return prevColor;
+			}
 
-		setCurrentColor( nextColor );
-		onLiveChange( nextColor );
+			if ( ! isEqual( nextNormalizedColor, prevColor ) ) {
+				onLiveChange( nextNormalizedColor );
+				return nextNormalizedColor;
+			}
+
+			return prevColor;
+		} );
 	};
 
 	const onColorComplete = ( nextColor, keepOldAlpha = false ) => {
@@ -142,11 +158,30 @@ const GutentagColorPicker = ( {
 		onChange( finalColor );
 	};
 
+	const showPicker = parts !== 'opacity';
+	const showAlpha = alpha && parts !== 'picker';
+	const showReset = hasButton && parts !== 'opacity';
+	const showOpacityRow = showAlpha || showReset;
+
+	// the color field has no opacity of its own: a color picked in it keeps the current one ( the slider sets it )
+	const onChangeEvent = useEvent( ( nextValue ) =>
+		onColorChange( nextValue, alpha )
+	);
+
+	const onChangeCompleteEvent = useEvent( ( nextValue ) =>
+		onColorComplete( nextValue, alpha )
+	);
+
+	if ( ! showPicker && ! showOpacityRow ) {
+		return null;
+	}
+
 	const containerClassName = classnames(
 		'kubio-color-picker-control',
 		'kubio-control',
 		{
 			'kubio-color-picker-control__has_button': hasButton,
+			[ `kubio-color-picker-control--${ parts }` ]: parts !== 'all',
 		}
 	);
 
@@ -162,65 +197,67 @@ const GutentagColorPicker = ( {
 		<>
 			{ /* eslint-disable-next-line @wordpress/no-base-control-with-label-without-id */ }
 			<BaseControl label={ label } className={ containerClassName }>
-				<ChromePicker
-					color={ currentColorTinyColor.toHexString() }
-					disableAlpha={ true }
-					onChange={ ( nextValue ) =>
-						onColorChange( nextValue, true )
-					}
-					onChangeComplete={ ( nextValue ) =>
-						onColorComplete( nextValue, true )
-					}
-					styles={ {
-						default: {
-							picker: {
-								boxShadow: 'none',
-								border: 'none',
-								width: 228,
-								fontFamily: 'inherit',
+				{ showPicker && (
+					<ChromePicker
+						color={ currentColorTinyColor.toHexString() }
+						disableAlpha={ true }
+						onChange={ onChangeEvent }
+						onChangeComplete={ onChangeCompleteEvent }
+						styles={ {
+							default: {
+								picker: {
+									boxShadow: 'none',
+									border: 'none',
+									width: '100%',
+									fontFamily: 'inherit',
+								},
 							},
-						},
-					} }
-				/>
+						} }
+					/>
+				) }
 
-				<Flex align={ 'center' } justify={ 'center' }>
-					{ alpha && (
-						<>
-							<FlexItem className={ 'kubio-preview-indicator' }>
-								<ColorIndicator
-									value={ currentColorTinyColor.toRgbString() }
-								/>
-							</FlexItem>
+				{ showOpacityRow && (
+					<Flex align={ 'center' } justify={ 'center' }>
+						{ showAlpha && (
+							<>
+								<FlexItem
+									className={ 'kubio-preview-indicator' }
+								>
+									<ColorIndicator
+										value={ currentColorTinyColor.toRgbString() }
+									/>
+								</FlexItem>
 
-							<FlexBlock>
-								<CustomAlphaPicker
-									color={ currentColor }
-									onChange={ ( nextValue ) =>
-										onColorChange( nextValue, false )
-									}
-									onChangeComplete={ ( nextValue ) =>
-										onColorComplete( nextValue, false )
-									}
-								/>
-							</FlexBlock>
-						</>
-					) }
-					{ hasButton && (
-						<Tooltip
-							text={ __( 'Reset', 'kubio' ) }
-							position={ __( 'top left', 'kubio' ) }
-						>
-							<FlexItem>
-								<Button
-									className={ classNames }
-									icon={ buttonIcon }
-									text={ buttonText }
-									onClick={ onButtonClick }
-								/>
-							</FlexItem>
-						</Tooltip>
-					) }
-				</Flex>
+								<FlexBlock>
+									<CustomAlphaPicker
+										color={ currentColor }
+										onChange={ ( nextValue ) =>
+											onColorChange( nextValue, false )
+										}
+										onChangeComplete={ ( nextValue ) =>
+											onColorComplete( nextValue, false )
+										}
+									/>
+								</FlexBlock>
+							</>
+						) }
+						{ showReset && (
+							<Tooltip
+								text={ __( 'Reset', 'kubio' ) }
+								placement="top-end"
+							>
+								<FlexItem>
+									<Button
+										className={ classNames }
+										icon={ buttonIcon }
+										text={ buttonText }
+										onClick={ onButtonClick }
+									/>
+								</FlexItem>
+							</Tooltip>
+						) }
+					</Flex>
+				) }
 			</BaseControl>
 		</>
 	);

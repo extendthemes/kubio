@@ -1,67 +1,55 @@
 <!doctype html>
 <html lang="en-US">
 	<head>
+		<meta charset="utf-8" />
 		<title>Kubio Loader</title>
 		<style>
 			:root {
-				--logo-size: 120px;
-				--logo-color: #a4afb7;
-				--bg-color: #f1f3f5;
-			}
-			html,
-			body {
-				background: var( --bg-color );
+				--logo-size: 96px;
+				--logo-color: #5246f1;
+				--bg-color: transparent;
 			}
 
 			html,
-			body,
-			body * {
+			body {
+				height: 100%;
 				margin: 0;
 				padding: 0;
+				overflow: hidden;
+				background: var( --bg-color );
+				font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+					Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue',
+					sans-serif;
+			}
+
+			*,
+			*::before,
+			*::after {
 				box-sizing: border-box;
 			}
 
 			.content {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-items: center;
-				justify-content: center;
 				position: fixed;
-				left: 0;
-				top: 0;
-				width: 100vw;
-				height: 100vh;
-			}
-
-			.container {
-				text-align: center;
+				inset: 0;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
-				color: inherit;
-			}
-			.message {
-				font-size: 1.2rem;
+				justify-content: center;
+				gap: 28px;
 				color: var( --logo-color );
-				font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
-					Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue',
-					sans-serif;
-				margin: 1em;
 			}
 
-			.hide {
-				display: none;
-			}
-
+			/* the Kubio mark, its four pieces turning one after the other ( the original animation ) */
 			#eKIDzSscbEO1 {
+				position: relative;
 				overflow: visible;
-				width: var( --logo-size ) !important;
-				height: var( --logo-size ) !important;
-				max-width: var( --logo-size ) !important;
-				fill: var( --logo-color ) !important;
+				width: var( --logo-size );
+				height: var( --logo-size );
+				max-width: var( --logo-size );
+				fill: var( --logo-color );
 				display: block;
 			}
+
 			#eKIDzSscbEO3_tr {
 				animation: eKIDzSscbEO3_tr__tr 2000ms linear infinite normal
 					forwards;
@@ -292,14 +280,97 @@
 						rotate( 360deg );
 				}
 			}
+
+			.message {
+				position: relative;
+				margin: 0;
+				font-size: 13px;
+				color: #757575;
+			}
+
+			.is-dark .message {
+				color: rgba( 255, 255, 255, 0.75 );
+			}
+
+			.dots span {
+				opacity: 0;
+				animation: kubio-dot 1.4s infinite;
+			}
+
+			.dots span:nth-child( 2 ) {
+				animation-delay: 0.2s;
+			}
+
+			.dots span:nth-child( 3 ) {
+				animation-delay: 0.4s;
+			}
+
+			.hide {
+				display: none;
+			}
+
+			/* the full screen loader ( the editor ): a faint dot grid on the panels gray, a clear area around the mark */
+			.is-fullscreen body {
+				background: radial-gradient( circle, #dcdce4 1px, transparent 1.2px ) 0 0 / 22px 22px;
+			}
+
+			.glow {
+				display: none;
+			}
+
+			.is-fullscreen .glow {
+				display: block;
+				position: absolute;
+				top: 50%;
+				left: 50%;
+				width: 300px;
+				height: 300px;
+				margin: -170px 0 0 -150px;
+				border-radius: 50%;
+				background: radial-gradient( closest-side, var( --bg-color ) 55%, transparent );
+			}
+
+			/* the text on a white pill, apart from the dots */
+			.is-fullscreen .message {
+				padding: 8px 22px;
+				border: 1px solid #e6e6ec;
+				border-radius: 999px;
+				background: #fff;
+				font-size: 14px;
+				color: #4b4b55;
+			}
+
+			@keyframes kubio-dot {
+				0%,
+				20% {
+					opacity: 0;
+				}
+				40%,
+				80% {
+					opacity: 1;
+				}
+				100% {
+					opacity: 0;
+				}
+			}
+
+			@media ( prefers-reduced-motion: reduce ) {
+				.dots span {
+					animation: none;
+					opacity: 1;
+				}
+
+			}
 		</style>
 	</head>
 
 	<body>
 		<div class="content">
-			<div class="container">
-				<svg
+			<div class="glow"></div>
+			<svg
 					id="eKIDzSscbEO1"
+					class="mark"
+					aria-hidden="true"
 					viewBox="0 0 250 252.37"
 					shapeRendering="geometricPrecision"
 					textRendering="geometricPrecision"
@@ -361,32 +432,39 @@
 						</G>
 					</G>
 				</svg>
-				<p class="message hide"></p>
-			</div>
+			<p class="message hide"><span class="text"></span><span class="dots"><span>.</span><span>.</span><span>.</span></span></p>
 		</div>
 		<script>
 			var search = new URLSearchParams( window.location.search );
-			var colorSearchMap = {
+			var root = document.documentElement;
+			var varsBySearchField = {
 				color: '--logo-color',
 				size: '--logo-size',
 				'bg-color': '--bg-color',
 			};
 
-			Object.keys( colorSearchMap ).forEach( ( searchField ) => {
+			Object.keys( varsBySearchField ).forEach( function ( searchField ) {
 				var searchVal = search.get( searchField );
 				if ( searchVal ) {
-					document.documentElement.style.setProperty(
-						colorSearchMap[ searchField ],
-						searchVal
-					);
+					root.style.setProperty( varsBySearchField[ searchField ], searchVal );
 				}
 			} );
 
-			var message = search.get( 'message' );
 
+			// a light logo color: the loader sits on a dark background
+			var color = ( search.get( 'color' ) || '' ).toLowerCase();
+			if ( color === '#fff' || color === '#ffffff' || color === 'white' ) {
+				root.classList.add( 'is-dark' );
+			}
+
+			if ( search.get( 'fullscreen' ) ) {
+				root.classList.add( 'is-fullscreen' );
+			}
+
+			var message = search.get( 'message' );
 			if ( message ) {
 				var messageEl = document.querySelector( '.message' );
-				messageEl.textContent = decodeURIComponent( message );
+				messageEl.querySelector( '.text' ).textContent = message;
 				messageEl.classList.remove( 'hide' );
 			}
 		</script>

@@ -7,6 +7,7 @@ import styled from '@emotion/styled';
  * Internal dependencies
  */
 import { color, rtl } from '../../utils/style-mixins';
+// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 import { __experimentalNumberControl as NumberControl } from '@wordpress/components';
 
 export const Root = styled.div`
@@ -23,7 +24,9 @@ const paddingStyles = ( { disableUnits } ) => {
 };
 
 const arrowStyles = ( { disableUnits } ) => {
-	if ( disableUnits ) return '';
+	if ( disableUnits ) {
+		return '';
+	}
 
 	return css`
 		&::-webkit-outer-spin-button,

@@ -9,7 +9,7 @@ import {
 
 import { compose } from '@wordpress/compose';
 import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
+
 import { useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../elements';
@@ -20,12 +20,14 @@ const buttonStates = [
 	{ label: __( 'Active', 'kubio' ), value: 'active' },
 ];
 
-const Panel = () => {
-	const buttonsGeneralOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.GENERAL,
-	};
+const buttonsGeneralOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.GENERAL,
+};
 
+export const PaginationNumbersStyleControls = ( {
+	showTypographyControl = true,
+} ) => {
 	const [ currentButtonState, setCurrentButtonState ] = useState( 'normal' );
 
 	const buttonOptions = useMemo( () => {
@@ -46,38 +48,50 @@ const Panel = () => {
 
 	return (
 		<>
+			{ showTypographyControl && (
+				<>
+					<TypographyControlPopupWithPath
+						path={ 'typography' }
+						{ ...buttonsGeneralOptions }
+					/>
+					<SeparatorHorizontalLine />
+				</>
+			) }
+
+			<ToggleGroup
+				options={ buttonStates }
+				value={ currentButtonState }
+				onChange={ setCurrentButtonState }
+			/>
+
+			<ColorWithPath
+				label={ __( 'Text color', 'kubio' ) }
+				path={ 'typography.color' }
+				{ ...buttonOptions }
+			/>
+			<ColorWithPath
+				label={ __( 'Background color', 'kubio' ) }
+				path={ 'background.color' }
+				{ ...buttonOptions }
+			/>
+
+			<SeparatorHorizontalLine />
+
+			<RangeWithUnitWithPath
+				label={ __( 'Space between items', 'kubio' ) }
+				path={ [ 'padding.left', 'padding.right' ] }
+				units={ [ 'px' ] }
+				{ ...buttonsGeneralOptions }
+			/>
+		</>
+	);
+};
+
+const Panel = () => {
+	return (
+		<>
 			<KubioPanelBody title={ __( 'Pagination', 'kubio' ) }>
-				<TypographyControlPopupWithPath
-					path={ 'typography' }
-					{ ...buttonsGeneralOptions }
-				/>
-				<SeparatorHorizontalLine />
-
-				<ToggleGroup
-					options={ buttonStates }
-					value={ currentButtonState }
-					onChange={ setCurrentButtonState }
-				/>
-
-				<ColorWithPath
-					label={ __( 'Text color', 'kubio' ) }
-					path={ 'typography.color' }
-					{ ...buttonOptions }
-				/>
-				<ColorWithPath
-					label={ __( 'Background color', 'kubio' ) }
-					path={ 'background.color' }
-					{ ...buttonOptions }
-				/>
-
-				<SeparatorHorizontalLine />
-
-				<RangeWithUnitWithPath
-					label={ __( 'Space between items', 'kubio' ) }
-					path={ [ 'padding.left', 'padding.right' ] }
-					units={ [ 'px' ] }
-					{ ...buttonsGeneralOptions }
-				/>
+				<PaginationNumbersStyleControls />
 			</KubioPanelBody>
 		</>
 	);

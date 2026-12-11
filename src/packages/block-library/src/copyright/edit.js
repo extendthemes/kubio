@@ -1,17 +1,16 @@
 import { Copyright } from './component';
 
-import { withPropsChecker } from '@kubio/core';
-import { Content } from './inspector/content';
-import { Style } from './inspector/style';
+
+let Controls = () => null;
+
 
 function CopyrightEdit( props ) {
 	return (
 		<>
-			<Content />
-			<Style />
+			<Controls />
 			<Copyright { ...props } />
 		</>
 	);
 }
 
-export default withPropsChecker( CopyrightEdit );
+export default CopyrightEdit;

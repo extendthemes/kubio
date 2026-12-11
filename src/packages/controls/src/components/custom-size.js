@@ -8,7 +8,7 @@ import { useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { RangeWithUnitWithPath } from '../style-controls/wrappers/range-with-unit-wrapper';
 
-const useCustomSize = ( { computed, dataHelper, ...rest } ) => {
+const useCustomSize = ( { computed } ) => {
 	const { useCustomDimensions, onChangeUseCustomSize, styledComponent } =
 		computed;
 	const [ isVisible, toggleVisibility ] = useState( false );

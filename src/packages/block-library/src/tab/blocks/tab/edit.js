@@ -5,6 +5,7 @@ import { useTabBlocksInfo } from '../../hooks';
 import { Content } from '../../inspector/content';
 import { Style } from '../../inspector/style';
 import { Tab } from './component';
+import { Toolbar } from '../../toolbar';
 
 function TabEdit( props ) {
 	const { firstTabItemClientId } = useTabBlocksInfo( props );
@@ -27,6 +28,7 @@ function TabEdit( props ) {
 		<TabContext.Provider value={ context }>
 			<Content { ...props } />
 			<Style { ...props } />
+			<Toolbar />
 			<Tab { ...props } />
 		</TabContext.Provider>
 	);

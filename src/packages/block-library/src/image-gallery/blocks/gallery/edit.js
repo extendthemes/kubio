@@ -1,7 +1,7 @@
-import { ImageGallery } from './component';
 import { Content } from '../../inspector/content';
 import { Style } from '../../inspector/style';
-import { withPropsChecker } from '@kubio/core';
+import { Toolbar } from '../../toolbar';
+import { ImageGallery } from './component';
 
 const ImageEdit = ( props ) => {
 	return (
@@ -9,7 +9,8 @@ const ImageEdit = ( props ) => {
 			<Content />
 			<Style />
 			<ImageGallery { ...props } />
+			<Toolbar { ...props } />
 		</>
 	);
 };
-export default withPropsChecker( ImageEdit );
+export default ImageEdit;

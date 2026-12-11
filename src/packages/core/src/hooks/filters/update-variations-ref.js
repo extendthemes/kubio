@@ -1,12 +1,10 @@
-import { useGlobalSessionProp } from '@kubio/editor-data';
-import { queueCall } from '@kubio/utils';
+import { GLOBAL_SESSION_ID, SESSION_STORE_KEY } from '@kubio/constants';
+import { generateId, hasKubioSupport, queueCall } from '@kubio/utils';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { useRegistry, useSelect } from '@wordpress/data';
 import { useLayoutEffect } from '@wordpress/element';
 import _, { find, get, isArray, set } from 'lodash';
-import generateShortID from 'shortid';
-import { isKubioEditor } from '../..';
-import { hasKubioSupport } from '@kubio/utils';
+import { isKubioEditor, useIsBlockPreview } from '../..';
 
 const walkTemplateInnerBlocks = ( blocks, callback ) => {
 	blocks = ! isArray( blocks ) ? [ blocks ] : blocks;
@@ -29,7 +27,7 @@ const updateBlocksDefaultVariations = ( blockName, registry ) =>
 		}
 
 		if ( blockName.startsWith( 'kubio/' ) ) {
-			//Clone deep is used for this bug: https://mantis.iconvert.pro/view.php?id=51057
+			//Clone deep is used on purpose
 			const variations = _.cloneDeep(
 				state.blockVariations[ blockName ] || []
 			);
@@ -39,13 +37,9 @@ const updateBlocksDefaultVariations = ( blockName, registry ) =>
 				set(
 					defaultVariation,
 					`attributes.kubio.styleRef`,
-					generateShortID()
+					generateId()
 				);
-				set(
-					defaultVariation,
-					`attributes.kubio.hash`,
-					generateShortID()
-				);
+				set( defaultVariation, `attributes.kubio.hash`, generateId() );
 
 				const refsMap = {};
 				walkTemplateInnerBlocks(
@@ -54,21 +48,21 @@ const updateBlocksDefaultVariations = ( blockName, registry ) =>
 						const currentRef = get(
 							block,
 							`1.kubio.styleRef`,
-							generateShortID()
+							generateId()
 						);
 
 						if ( currentRef ) {
 							refsMap[ currentRef ] =
-								refsMap[ currentRef ] || generateShortID();
+								refsMap[ currentRef ] || generateId();
 							set(
 								block,
 								`1.kubio.styleRef`,
 								refsMap[ currentRef ]
 							);
 						} else {
-							set( block, `1.kubio.styleRef`, generateShortID() );
+							set( block, `1.kubio.styleRef`, generateId() );
 						}
-						set( block, `1.kubio.hash`, generateShortID() );
+						set( block, `1.kubio.hash`, generateId() );
 					}
 				);
 			}
@@ -97,12 +91,20 @@ const KubioUpdateVariationsRef = ( { BlockListBlock, ...props } ) => {
 
 	const registry = useRegistry();
 	const justInserted = wasBlockJustInserted?.( props.clientId );
-	const [ variationsLoaded ] = useGlobalSessionProp( 'variations-loaded' );
 	useLayoutEffect( () => {
-		if ( justInserted && variationsLoaded && isKubioEditor() ) {
+		if ( ! justInserted || ! isKubioEditor() ) {
+			return;
+		}
+
+		// read when needed, not subscribed: every block rendered again when the variations finished loading
+		const variationsLoaded = registry
+			.select( SESSION_STORE_KEY )
+			.getProp( GLOBAL_SESSION_ID, 'variations-loaded' );
+
+		if ( variationsLoaded ) {
 			updateBlocksVariationsQueue( props.name, registry );
 		}
-	}, [ justInserted, props.name, registry, variationsLoaded ] );
+	}, [ justInserted, props.name, registry ] );
 
 	return <BlockListBlock { ...props } />;
 };
@@ -110,7 +112,9 @@ const KubioUpdateVariationsRef = ( { BlockListBlock, ...props } ) => {
 const withUpdateVariationsRef = createHigherOrderComponent(
 	( BlockListBlock ) => {
 		return ( props ) => {
-			if ( ! hasKubioSupport( props.name ) ) {
+			const isBlockPreview = useIsBlockPreview();
+
+			if ( isBlockPreview || ! hasKubioSupport( props.name ) ) {
 				return <BlockListBlock { ...props } />;
 			}
 

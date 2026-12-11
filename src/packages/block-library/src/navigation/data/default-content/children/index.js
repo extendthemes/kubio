@@ -8,11 +8,8 @@ import { menuDefault } from './menu';
 import { ctaDefault } from './cta';
 import { spacingDefault } from './spacing';
 
-const NavigationColumnFactory = ( type ) => {
-	const column = createBlockWithDataHelper(
-		'kubio/column',
-		( dataHelper ) => {}
-	);
+const NavigationColumnFactory = () => {
+	const column = createBlockWithDataHelper( 'kubio/column', () => {} );
 	column.innerBlocks = convertTemplateFormatToBlock( [
 		logoDefault,
 		menuDefault(),

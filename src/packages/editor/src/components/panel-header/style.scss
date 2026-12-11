@@ -1,0 +1,95 @@
+.kubio-panel-header {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 16px 8px 4px 16px;
+	background: var(--kubio-panel-frame-bg);
+
+	&:has(.kubio-panel-header__back) {
+		padding-left: 4px;
+	}
+
+	// one height for every header ( a plain title, a back button or actions ): the panels start at the same place
+	&__title {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		min-width: 0;
+		min-height: 36px;
+		margin: 0;
+		font-size: 15px;
+		font-weight: 400;
+		line-height: 1.3;
+		color: $gray-900;
+	}
+
+	&__block {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+
+		.block-editor-block-icon {
+			width: 24px;
+			height: 24px;
+		}
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+
+	// the arrow and the title, one button as wide as its text
+	.components-button.kubio-panel-header__back {
+		max-width: 100%;
+		height: 36px;
+		padding: 0 10px 0 6px;
+		gap: 4px;
+		justify-content: flex-start;
+		font-size: inherit;
+		font-weight: inherit;
+		line-height: inherit;
+		color: $gray-900;
+
+		svg {
+			flex-shrink: 0;
+			width: 24px;
+			height: 24px;
+		}
+
+		&:hover {
+			background: $gray-100;
+			color: $gray-900;
+		}
+	}
+
+	&__back-title {
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.components-button.kubio-panel-header__action {
+		width: 36px;
+		min-width: 36px;
+		height: 36px;
+		padding: 0;
+		justify-content: center;
+		color: $gray-900;
+
+		svg {
+			width: 24px;
+			height: 24px;
+		}
+
+		&:hover {
+			background: $gray-100;
+			color: $gray-900;
+		}
+	}
+}

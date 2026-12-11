@@ -4,14 +4,10 @@
 		"importHelpers": true,
 		"strict": true,
 		"paths": {
-			"@kubio/*": [
-				"./src/packages/*/src"
-			]
+			"@kubio/*": [ "./src/packages/*/src" ]
 		},
-		"typeRoots": [
-			"./node_modules/@types",
-			"./src/types"
-		],
+		"typeRoots": [ "./node_modules/@types", "./src/types" ],
+		"jsx": "preserve"
 	},
 	"references": [
 		{
@@ -66,16 +62,12 @@
 			"path": "src/packages/pro"
 		},
 		{
-			"path": "src/packages/interface-store"
+			"path": "src/packages/format-library"
 		},
 		{
 			"path": "bin"
 		}
 	],
 	"files": [],
-	"exclude": [
-		"**/node_modules/**",
-		"**/build/**",
-		"**/build-module/**",
-	]
+	"exclude": [ "**/node_modules/**", "**/build/**", "**/build-module/**" ]
 }

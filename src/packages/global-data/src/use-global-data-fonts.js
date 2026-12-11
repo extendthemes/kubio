@@ -1,21 +1,32 @@
-import { useOwnerDocumentContext } from '@kubio/core';
-import { loadTypeKitFonts, queueCall } from '@kubio/utils';
-import { useCallback } from '@wordpress/element';
-import { addAction, removeAction } from '@wordpress/hooks';
-import { castArray, find, flatten, indexOf, once, uniq } from 'lodash';
+import { queueCall } from '@kubio/utils';
+import { useCallback, useMemo } from '@wordpress/element';
+import { castArray, find, flatten, indexOf, uniq } from 'lodash';
 import isEqual from 'react-fast-compare';
-import {
-	renderGoogleUsedFonts,
-	renderTypekitFonts,
-} from './global-style-render';
-import googleFonts from './google-fonts';
 import useGlobalDataEntity from './use-global-data-entity';
-import { useTypeKitFontsApi } from './use-typekit-fonts-api';
+import { useCustomFonts } from './use-custom-fonts';
+import { useGoogleFonts } from './use-google-fonts';
+import { applyFilters } from '@wordpress/hooks';
 
-const useGlobalDataFonts = ( defaultDoc = null ) => {
+const NO_EXTRA_FONTS = [];
+
+// a font's variants ( "regular", "700italic"… ) as weights
+const parseFontVariants = ( variants ) => {
+	const weights = variants.map( ( item ) => {
+		item = item.replace( 'regular', 400 );
+		item = item.replace( /([0-9]+)italic/, '$1' );
+		item = item.replace( 'italic', 400 );
+
+		return parseInt( item );
+	} );
+
+	return uniq( weights );
+};
+
+// the site's fonts: Google Fonts and the custom fonts
+const useGlobalDataFontsBase = () => {
 	const { getPathValue, setPathValue } = useGlobalDataEntity();
-	const { ownerDocument: contextDoc } = useOwnerDocumentContext();
-	const ownerDocument = defaultDoc || contextDoc;
+	const { googleFonts, requestGoogleFonts } = useGoogleFonts();
+	const { customFonts } = useCustomFonts();
 
 	const getSiteFonts = () => {
 		getPathValue( 'fonts' );
@@ -27,21 +38,11 @@ const useGlobalDataFonts = ( defaultDoc = null ) => {
 		[ setPathValue ]
 	);
 
-	const getGoogleFonts = useCallback(
-		() => getPathValue( 'fonts.google', [] ),
-		[ getPathValue ]
-	);
-
-	const renderTypekit = useCallback(
-		( project ) => {
-			renderTypekitFonts( project, ownerDocument );
-		},
-		[ ownerDocument ]
-	);
+	const getGoogleFonts = () => getPathValue( 'fonts.google', [] );
 
 	const addGoogleFont = useCallback(
 		( fonts ) => {
-			const currentFonts = getGoogleFonts();
+			const currentFonts = getPathValue( 'fonts.google', [] );
 
 			const newFonts = castArray( fonts );
 			const nextFonts = [ ...currentFonts ];
@@ -71,48 +72,11 @@ const useGlobalDataFonts = ( defaultDoc = null ) => {
 				}
 			} );
 
-			renderGoogleUsedFonts( nextFonts, ownerDocument );
 			if ( ! isEqual( currentFonts, nextFonts ) ) {
 				setPathValue( 'fonts.google', nextFonts );
 			}
 		},
-		[ setPathValue, getGoogleFonts, ownerDocument ]
-	);
-
-	// typekit
-
-	const {
-		setKey,
-		getTypeKitProjects,
-		isLoading: isTypeKitApiLoading,
-		refresh: _refreshTypeKitFonts,
-		getErrors: getTypeKitApiErrors,
-	} = useTypeKitFontsApi();
-
-	const setTypeKitAPIKey = useCallback(
-		( key ) => {
-			setPathValue( 'fonts.typekit.key', key?.trim() );
-			setKey( key );
-		},
-		[ setKey, setPathValue ]
-	);
-
-	const getTypeKitAPIKey = useCallback(
-		() => getPathValue( 'fonts.typekit.key', '' ),
-		[ getPathValue ]
-	);
-
-	const getTypeKitUsedProject = useCallback(
-		() => getPathValue( 'fonts.typekit.project', {} ),
-		[ getPathValue ]
-	);
-
-	const setTypekitUsedProject = useCallback(
-		( project ) => {
-			renderTypekit( project );
-			setPathValue( 'fonts.typekit.project', project );
-		},
-		[ setPathValue ]
+		[ setPathValue, getGoogleFonts ]
 	);
 
 	const onFontsLoadedQueueResolver = useCallback(
@@ -139,63 +103,24 @@ const useGlobalDataFonts = ( defaultDoc = null ) => {
 		},
 		[ addGoogleFont ]
 	);
-	const onFontsLoaded = useCallback(
-		queueCall( onFontsLoadedQueueResolver, 300 ),
+
+	// we use memo instead of useCallback to have stable reference
+	const onFontsLoaded = useMemo(
+		() => queueCall( onFontsLoadedQueueResolver, 300 ),
 		[ onFontsLoadedQueueResolver ]
 	);
 
-	const renderFonts = useCallback( () => {
-		renderGoogleUsedFonts( getGoogleFonts(), ownerDocument );
-		renderTypekit( getTypeKitUsedProject() );
-		removeAction( 'kubio.google-fonts.load', 'kubio.google-fonts.load' );
-		addAction(
-			'kubio.google-fonts.load',
-			'kubio.google-fonts.load',
-			onFontsLoaded
-		);
-	}, [ ownerDocument, onFontsLoaded ] );
+	// the fonts of other font providers: none here
+	const getExtraFonts = useCallback( () => NO_EXTRA_FONTS, [] );
 
-	const initFonts = useCallback(
-		once( () => {
-			setKey( getTypeKitAPIKey() );
-			renderFonts();
-		} ),
-		[]
-	);
-
-	const getTypeKitUsedFonts = useCallback( () => {
-		const project = find( getTypeKitProjects(), {
-			id: getTypeKitUsedProject(),
-		} );
-		if ( project ) {
-			return project.families;
-		}
-
-		return [];
-	}, [ getTypeKitProjects(), getTypeKitUsedProject() ] );
-
-	const refreshTypeKitFonts = () => {
-		_refreshTypeKitFonts();
-		loadTypeKitFonts( getTypeKitUsedProject() );
-	};
-
-	const getAvailableGoogleFonts = useCallback(
-		() =>
-			googleFonts.map( ( item ) => ( { ...item, fontType: 'google' } ) ),
-		[]
-	);
-
-	const parseVariants = ( variants ) => {
-		const weights = variants.map( ( item ) => {
-			item = item.replace( 'regular', 400 );
-			item = item.replace( /([0-9]+)italic/, '$1' );
-			item = item.replace( 'italic', 400 );
-
-			return parseInt( item );
-		} );
-
-		return uniq( weights );
-	};
+	// the font lists and the weights need the full Google Fonts collection: asking for them fetches it ( once )
+	const getAvailableGoogleFonts = useCallback( () => {
+		requestGoogleFonts();
+		return googleFonts.map( ( item ) => ( {
+			...item,
+			fontType: 'google',
+		} ) );
+	}, [ googleFonts, requestGoogleFonts ] );
 
 	const getFontWeights = ( family ) => {
 		const allVariants = [ 100, 200, 300, 400, 500, 600, 700, 800, 900 ];
@@ -204,16 +129,17 @@ const useGlobalDataFonts = ( defaultDoc = null ) => {
 			return allVariants;
 		}
 
-		const typeKitFont = find( getTypeKitUsedFonts(), { family } );
+		const customFont = find( customFonts, { family } );
 
-		if ( typeKitFont ) {
-			return parseVariants( typeKitFont.variants );
+		if ( customFont ) {
+			return parseFontVariants( customFont.variants );
 		}
 
+		requestGoogleFonts();
 		const googleFont = find( googleFonts, { family } );
 
 		if ( googleFont ) {
-			return parseVariants( googleFont.variants );
+			return parseFontVariants( googleFont.variants );
 		}
 
 		return allVariants;
@@ -228,21 +154,26 @@ const useGlobalDataFonts = ( defaultDoc = null ) => {
 		getGoogleFonts,
 		addGoogleFont,
 		getAvailableGoogleFonts,
-		initFonts,
-		renderFonts,
-		// typekit
-		// -- options
-		setTypeKitAPIKey,
-		getTypeKitAPIKey,
-		setTypekitUsedProject,
-		getTypeKitUsedProject,
-		// -- api data
-		getTypeKitProjects,
-		getTypeKitUsedFonts,
-		isTypeKitApiLoading,
-		refreshTypeKitFonts,
-		getTypeKitApiErrors,
+		//custom fonts
+		customFonts,
+
+		// other font providers
+		getExtraFonts,
+		//
+		onFontsLoaded,
 	};
 };
 
+/**
+ * The site's fonts. The kubio.globalData.useGlobalDataFonts filter can give another hook built on the base one ( it
+ * gets useGlobalDataFontsBase ), e.g. one adding a font provider. Read on each call: the filter is added when the
+ * scripts load, before any render, so it is the same hook every time.
+ */
+const useGlobalDataFonts = () =>
+	applyFilters(
+		'kubio.globalData.useGlobalDataFonts',
+		useGlobalDataFontsBase
+	)();
+
+export { parseFontVariants };
 export default useGlobalDataFonts;

@@ -2,14 +2,17 @@
 
 namespace Kubio\DemoSites;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class DemoSitesImporter {
 	private $logger = null;
 	private $slug   = 0;
-	private $log_file_path;
 
 	private $importer;
 	private $wxr_file;
@@ -19,17 +22,8 @@ class DemoSitesImporter {
 
 	public function __construct( $type = 'ajax', $config = array() ) {
 		if ( $type === 'ajax' ) {
-			// pick up only a few keys from the request.
-			$this->config = wp_parse_args(
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				$_REQUEST,
-				array(
-					'is_stepped'           => true,
-					'first_call'           => false,
-					'before_import_action' => '',
-					'fetch_attachments'    => false,
-				)
-			);
+			// the request is read in ajaxImportDemoData(), after the nonce and capability check
+			$this->config = array();
 		} else {
 			$this->config = wp_parse_args(
 				$config,
@@ -43,11 +37,6 @@ class DemoSitesImporter {
 			$this->setLogger();
 			$this->setImporter( $this->config );
 			$this->maybeCleanupData();
-
-			DemoSitesHelpers::setImportStartTime();
-
-			$this->log_file_path       = DemoSitesHelpers::getLogFile();
-			$this->logger->logger_file = $this->log_file_path;
 		}
 
 		$this->slug = Arr::get( $this->config, 'slug', 0 );
@@ -64,22 +53,17 @@ class DemoSitesImporter {
 	 *
 	 */
 	public function ajaxImportDemoData() {
+		DemoSitesHelpers::verifyAjaxCall();
+
+		$this->config = $this->getAjaxConfig();
+		$this->slug   = $this->config['slug'];
+
 		$this->setLogger();
 		$this->setImporter( $this->config );
 		$this->maybeCleanupData();
 
-		DemoSitesHelpers::verifyAjaxCall();
-
 		// Is this a new AJAX call to continue the previous import?
 		$use_existing_importer_data = $this->useExistingImporterData();
-
-		if ( ! $use_existing_importer_data ) {
-			DemoSitesHelpers::setImportStartTime();
-
-			$this->log_file_path = DemoSitesHelpers::getLogFile();
-		}
-
-		$this->logger->logger_file = $this->log_file_path;
 
 		$this->setIniMemoryLimit();
 
@@ -153,12 +137,26 @@ class DemoSitesImporter {
 	}
 
 	/**
+	 * The import request's settings, only the keys the importer uses. Called after DemoSitesHelpers::verifyAjaxCall().
+	 */
+	private function getAjaxConfig() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- checked first in ajaxImportDemoData() ( DemoSitesHelpers::verifyAjaxCall )
+		return array(
+			'slug'                 => isset( $_REQUEST['slug'] ) ? sanitize_key( wp_unslash( $_REQUEST['slug'] ) ) : 0,
+			'is_stepped'           => isset( $_REQUEST['is_stepped'] ) ? rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_REQUEST['is_stepped'] ) ) ) : true,
+			'first_call'           => isset( $_REQUEST['first_call'] ) && rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_REQUEST['first_call'] ) ) ),
+			'before_import_action' => isset( $_REQUEST['before_import_action'] ) ? sanitize_key( wp_unslash( $_REQUEST['before_import_action'] ) ) : '',
+			'fetch_attachments'    => isset( $_REQUEST['fetch_attachments'] ) && rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_REQUEST['fetch_attachments'] ) ) ),
+		);
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	}
+
+	/**
 	 * A methods which sets `$this->logger` as an instance of `DemoSitesLogger`
 	 */
 	private function setLogger() {
-		$this->logger              = new DemoSitesLogger();
-		$this->logger->min_level   = 'info';
-		$this->logger->logger_file = '';
+		$this->logger            = new DemoSitesLogger();
+		$this->logger->min_level = 'info';
 	}
 
 	/**
@@ -166,7 +164,7 @@ class DemoSitesImporter {
 	 */
 	private function setImporter( $config ) {
 		if ( ! class_exists( '\WP_Importer' ) ) {
-			require ABSPATH . '/wp-admin/includes/class-wp-importer.php';
+			require_once ABSPATH . 'wp-admin/includes/class-wp-importer.php';
 		}
 
 		$this->importer = new WXRImporter(
@@ -185,26 +183,42 @@ class DemoSitesImporter {
 		if ( Arr::get( $this->config, 'first_call', null ) ) {
 			delete_transient( DemoSitesHelpers::IMPORT_TRANSIENT );
 			$this->importer->delete_import_data_transient();
+			DemoSitesHelpers::deleteImportFiles();
 		}
 	}
 
 	/**
-	 * Try to set a ini value of 512M for `memory_limit`.
-	 * If it is not allowed warn in the logs about it.
+	 * Raise the memory limit to 512M for this import request only ( big starter sites need it ), through
+	 * wp_raise_memory_limit(): it never lowers a higher or unlimited limit, WP_MAX_MEMORY_LIMIT wins when higher, and
+	 * the `kubio_demo_import_memory_limit` filter can change it. If it is not allowed, a warning ( WP-CLI shows it ).
 	 */
 	private function setIniMemoryLimit() {
-		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-		if ( ! @ini_set( 'memory_limit', '512M' ) ) {
-			DemoSitesHelpers::appendToFile(
-				esc_html__( 'Warn: Unable set memory_limit', 'kubio' ),
-				$this->log_file_path
-			);
+		// wp_raise_memory_limit( $context ) reads the size from the "{$context}_memory_limit" filter.
+		add_filter( 'kubio_demo_import_memory_limit', array( __CLASS__, 'demoImportMemoryLimit' ), 5 );
+		$raised = wp_raise_memory_limit( 'kubio_demo_import' );
+		remove_filter( 'kubio_demo_import_memory_limit', array( __CLASS__, 'demoImportMemoryLimit' ), 5 );
+
+		if ( false === $raised ) {
+			$this->logger->warning( 'Unable to set memory_limit' );
 		}
+	}
+
+	/**
+	 * @param int|string $limit WP_MAX_MEMORY_LIMIT.
+	 * @return int|string The larger of WP_MAX_MEMORY_LIMIT and 512M.
+	 */
+	public static function demoImportMemoryLimit( $limit ) {
+		$import_limit = '512M';
+
+		if ( '-1' === (string) $limit || wp_convert_hr_to_bytes( $limit ) >= wp_convert_hr_to_bytes( $import_limit ) ) {
+			return $limit;
+		}
+
+		return $import_limit;
 	}
 
 	private function useExistingImporterData() {
 		if ( $data = get_transient( DemoSitesHelpers::IMPORT_TRANSIENT ) ) {
-			$this->log_file_path          = empty( $data['log_file_path'] ) ? '' : $data['log_file_path'];
 			$this->slug                   = empty( $data['slug'] ) ? null : $data['slug'];
 			$this->wxr_file               = empty( $data['wxr_file'] ) ? array() : $data['wxr_file'];
 			$this->options                = empty( $data['options'] ) ? array() : $data['options'];
@@ -221,6 +235,10 @@ class DemoSitesImporter {
 
 		$demo = $this->getDemo();
 		if ( $demo !== null ) {
+			if ( Arr::get( $demo, 'is_pro', false ) && ! apply_filters( 'kubio/demo-sites/can-import-pro', false ) ) {
+				DemoSitesHelpers::sendAjaxError( esc_html__( 'This starter site contains blocks and features available only in Kubio PRO.', 'kubio' ) );
+			}
+
 			$kds = Arr::get( $demo, 'kds_url', null );
 			$this->loadKDSFile( $kds );
 		} else {
@@ -241,31 +259,16 @@ class DemoSitesImporter {
 			list( $wxr_file, $extra_options ) = $result;
 
 			if ( is_wp_error( $wxr_file ) ) {
-				DemoSitesHelpers::logErrorAndSendAjaxResponse(
-					$wxr_file->get_error_message(),
-					$this->log_file_path,
-					esc_html__( 'Downloaded files', 'kubio' )
-				);
+				DemoSitesHelpers::sendAjaxError( $wxr_file->get_error_message() );
 			} else {
 				$this->wxr_file = $wxr_file;
 				$this->options  = $extra_options;
 			}
 		} else {
-			DemoSitesHelpers::logErrorAndSendAjaxResponse(
-				esc_html__( 'Import file undefined', 'kubio' ),
-				$this->log_file_path,
-				esc_html__( 'Downloaded files', 'kubio' )
-			);
+			DemoSitesHelpers::sendAjaxError( esc_html__( 'Import file undefined', 'kubio' ) );
 		}
 
-		DemoSitesHelpers::appendToFile(
-			sprintf( /* translators: %s - the name of the selected import. */
-				__( 'The import files for: %s were successfully downloaded!', 'kubio' ),
-				$kds
-			),
-			$this->log_file_path,
-			esc_html__( 'Downloaded files', 'kubio' )
-		);
+		$this->logger->info( "The import files for {$kds} were downloaded" );
 	}
 
 	private function getDemo() {
@@ -277,13 +280,19 @@ class DemoSitesImporter {
 
 	private function prepareManualImport( $kds_file ) {
 
-		DemoSitesHelpers::appendToFile(
-			__( 'Manual kds import!', 'kubio' ),
-			$this->log_file_path,
-			esc_html__( 'Manual import', 'kubio' )
-		);
+		$this->logger->info( 'Manual kds import' );
 
-		list( $wxr_file, $extra_options ) = DemoSitesHelpers::useUploadedKDSFile( Arr::get( $kds_file, 'tmp_name', null ) );
+		$tmp_name = Arr::get( $kds_file, 'tmp_name', '' );
+		if ( ! is_string( $tmp_name ) || '' === $tmp_name || ! is_uploaded_file( $tmp_name ) ) {
+			DemoSitesHelpers::sendAjaxError( esc_html__( 'The uploaded file could not be read.', 'kubio' ) );
+		}
+
+		$result = DemoSitesHelpers::useUploadedKDSFile( $tmp_name );
+		if ( is_wp_error( $result ) ) {
+			DemoSitesHelpers::sendAjaxError( $result->get_error_message() );
+		}
+
+		list( $wxr_file, $extra_options ) = $result;
 		$this->wxr_file                   = $wxr_file;
 		$this->options                    = $extra_options;
 	}
@@ -295,7 +304,6 @@ class DemoSitesImporter {
 	 */
 	public function getCurrentImportData() {
 		return array(
-			'log_file_path'          => $this->log_file_path,
 			'slug'                   => $this->slug,
 			'wxr_file'               => $this->wxr_file,
 			'options'                => $this->options,
@@ -470,8 +478,9 @@ class DemoSitesImporter {
 			Flags::set( 'last_imported_starter', $this->slug );
 		}
 
-		// Delete importer data transient for current import.
+		// Delete importer data transient and the WXR file of the current import.
 		delete_transient( DemoSitesHelpers::IMPORT_TRANSIENT );
+		DemoSitesHelpers::deleteImportFiles();
 
 		$response = array(
 			'status' => 'finished',

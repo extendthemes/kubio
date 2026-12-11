@@ -7,6 +7,10 @@ use Kubio\Core\GlobalElements\Icon;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PostMetaBlock extends BlockBase {
 
 
@@ -158,7 +162,8 @@ class PostMetaBlock extends BlockBase {
 			$atts
 		);
 		$format  = apply_filters( 'kubio_post_meta_date_format', $atts['dateformat'] );
-		$date    = get_the_date( $format, $this->postId );
+		// The date format comes from the saved block: escape the result, like core's Comment Date ( WP 7.1.5 security fix ).
+		$date    = esc_html( get_the_date( $format, $this->postId ) );
 		$content = apply_filters( 'kubio_post_meta_date_content', $date, $format );
 
 		return $content;

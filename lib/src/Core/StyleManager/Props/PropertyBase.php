@@ -5,6 +5,10 @@ namespace Kubio\Core\StyleManager\Props;
 use Kubio\Config;
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PropertyBase {
 
 	public $value;

@@ -3,18 +3,24 @@ import {
 	useMemo,
 	useRef,
 	useState,
-	useCallback,
 	useLayoutEffect,
 } from '@wordpress/element';
 import { contentSectionReplaceContent } from '../../../../filters/section-ai-options/content-section-generators';
 import { headerReplaceContent } from '../../../../filters/section-ai-options/header-generator';
-import { useSelect, useDispatch, select as rootSelect } from '@wordpress/data';
-import { STORE_KEY } from '@kubio/constants';
+import {
+	useSelect,
+	useDispatch,
+	select as rootSelect,
+	resolveSelect,
+} from '@wordpress/data';
+import {
+	STORE_KEY,
+	DEFAULT_PLUGIN_FOR_PURPOSE,
+	WEBSITE_TYPES,
+} from '@kubio/constants';
 import { KubioLoader } from '@kubio/icons';
-import { resolveSelect } from '@wordpress/data';
 import _ from 'lodash';
 import { useContactFormApi } from '@kubio/block-library';
-import { DEFAULT_PLUGIN_FOR_PURPOSE } from '@kubio/constants';
 import {
 	useAIData,
 	initGenerationSession,
@@ -22,18 +28,15 @@ import {
 	createSiteStructureAndUpdateMenu,
 	getGeneratedDataStoredInTheDatabase,
 	createSiteStructureAndUpdateMenuForBlog,
-	generateBlogStructure,
 	saveArticlesByCategory,
 } from '@kubio/ai';
 import { OnboardingKubioBlinkingLoader } from '../components/onboarding-kubio-blinking-loader';
 import { GenerateOverlay } from '../../../../ai-page-generator/generate-overlay';
 import { usePrimaryMenuBlockEditor } from '@kubio/menu-data';
-import { onAddContactFormShortcodeToPregeneratedContent } from './utils';
 import {
 	sleep,
 	kubioCloneDeep,
 	getBackendData,
-	getColorPalettesAreEqual,
 	transformTemplateToBlock,
 	getSectionIsHeroAccent,
 } from '@kubio/utils';
@@ -45,21 +48,22 @@ import {
 	getShouldReplacePlaceholderTextOnInsert,
 } from '../utils';
 import { useEntityProp } from '@wordpress/core-data';
-import { useSiteLogoImages } from '@kubio/global-data';
-import { useTypographyStep } from '../components/typography';
-import { typographyPresets } from '../components/typography/config';
-import { useColorSchemeStep } from '../components/color-scheme';
-import { useGlobalDataColors, useGlobalDataStyle } from '@kubio/global-data';
-
-import { WEBSITE_TYPES } from '@kubio/constants';
 import {
+	useSiteLogoImages,
+	useGlobalDataColors,
+	useGlobalDataStyle,
+} from '@kubio/global-data';
+import { useTypographyStep } from '../components/typography';
+import { useColorSchemeStep } from '../components/color-scheme';
+
+import {
+	onAddContactFormShortcodeToPregeneratedContent,
 	onStoreUsedImages,
 	onLoadPexelsImagesIfCached,
 	getPregeneratedStructure,
 	onReplacePlaceholderTextsFromAi,
 	getContentSectionsWithDescription,
 	getUsedColorSchemeAndTypography,
-	getSectionsBasedOnAiCategories,
 	getBlackWizardSectionCategory,
 	onGenerateInnerHeader,
 	addOnboardingGeneratingClass,
@@ -127,19 +131,20 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 
 			const isCurrentTemplateFSE = currentPageHasFSETemplate?.();
 
-			let postContentClientId = null;
-			const currentTheme = select( 'core' ).getCurrentTheme().stylesheet;
+			let postContentId = null;
+			const themeStylesheet =
+				select( 'core' ).getCurrentTheme().stylesheet;
 			if ( isCurrentTemplateFSE ) {
-				postContentClientId = getClientIdsWithDescendants().find(
+				postContentId = getClientIdsWithDescendants().find(
 					( clientId ) =>
 						getBlock( clientId )?.name === 'core/post-content'
 				);
 
-				if ( postContentClientId ) {
+				if ( postContentId ) {
 					return {
-						postContentClientId,
-						contentSectionsBlocks: getBlocks( postContentClientId ),
-						currentTheme,
+						postContentClientId: postContentId,
+						contentSectionsBlocks: getBlocks( postContentId ),
+						currentTheme: themeStylesheet,
 					};
 				}
 			}
@@ -147,16 +152,13 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 			return {
 				postContentClientId: null,
 				contentSectionsBlocks: [],
-				currentTheme,
+				currentTheme: themeStylesheet,
 			};
 		}, [] );
 
 	const headerBlock = useSelect( ( select ) => {
-		const {
-			getClientIdsWithDescendants,
-			getBlock,
-			getBlocks: getBlocks_,
-		} = select( 'core/block-editor' );
+		const { getClientIdsWithDescendants, getBlock } =
+			select( 'core/block-editor' );
 
 		const getClientIdByBlockName = ( blockName ) => {
 			const names = _.castArray( blockName );
@@ -173,20 +175,19 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		if ( ! headerClientId ) {
 			return null;
 		}
-		const headerBlock = getBlock( headerClientId );
-		return headerBlock;
+		return getBlock( headerClientId );
 	}, [] );
 	const { setPalette } = useGlobalDataColors();
 	const { globalStyle } = useGlobalDataStyle();
-	const { editEntityRecord, saveEntityRecord } = useDispatch( 'core' );
+	const { editEntityRecord } = useDispatch( 'core' );
 	const { setLogoImage } = useSiteLogoImages();
 	const [ , setTitle ] = useEntityProp( 'root', 'site', 'title' );
 
 	const { getBlockOrder, getBlock } = rootSelect( 'core/block-editor' );
 	const getSectionGenerateParamsFromBlock = ( {
 		block,
-		siteContext,
-		pageContext,
+		siteContext: sectionSiteContext,
+		pageContext: sectionPageContext,
 		categoryWithSavedItems,
 	} ) => {
 		const isHeader = block.name === 'kubio/header';
@@ -215,8 +216,8 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		const params = {
 			sectionCategory: getBlackWizardSectionCategory( block ),
 			clientId: block.clientId,
-			pageContext,
-			siteContext,
+			pageContext: sectionPageContext,
+			siteContext: sectionSiteContext,
 			pageTitle,
 			replaceBlocks,
 			block,
@@ -240,14 +241,14 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 	const firstSectionGeneratedNodeRef = useRef();
 	const generateSection = async ( {
 		block,
-		siteContext,
-		pageContext,
+		siteContext: sectionSiteContext,
+		pageContext: sectionPageContext,
 		categoryWithSavedItems,
 	} ) => {
 		await onBeforeInsert( {
 			block,
-			siteContext,
-			pageContext,
+			siteContext: sectionSiteContext,
+			pageContext: sectionPageContext,
 			pageTitle,
 			setCurrentlyGeneratingMessage,
 			websiteType,
@@ -265,8 +266,8 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		}
 		const params = getSectionGenerateParamsFromBlock( {
 			block,
-			siteContext,
-			pageContext,
+			siteContext: sectionSiteContext,
+			pageContext: sectionPageContext,
 			categoryWithSavedItems,
 		} );
 
@@ -294,14 +295,15 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 					break;
 			}
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
 		//start inner header generation after a few sections finished generating
 		if ( params.sectionCategory === 'about' ) {
 			onGenerateInnerHeader( {
-				siteContext,
-				pageContext,
+				siteContext: sectionSiteContext,
+				pageContext: sectionPageContext,
 				pageTitle,
 				currentTheme,
 			} );
@@ -316,38 +318,42 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 	const { saveEditedEntityRecord } = useDispatch( 'core' );
 
 	const customizerColorScheme = useMemo( () => {
-		let customizerColorScheme = siteContext?.customizerData?.colorScheme;
-		if ( ! customizerColorScheme ) {
+		let colorScheme = siteContext?.customizerData?.colorScheme;
+		if ( ! colorScheme ) {
 			return null;
 		}
-		customizerColorScheme = _.cloneDeep( customizerColorScheme );
-		customizerColorScheme = customizerColorScheme.map( ( item ) => {
+		colorScheme = _.cloneDeep( colorScheme );
+		colorScheme = colorScheme.map( ( item ) => {
 			return {
 				...item,
 				color: item.color.map( ( color ) => parseInt( color ) ),
 			};
 		} );
-		return customizerColorScheme;
+		return colorScheme;
 	}, [] );
 	const customizerTypography = useMemo( () => {
 		return siteContext.customizerData?.typography;
 	}, [] );
 	const setGlobals = async () => {
 		const aiInRealTime = getAIDataInRealTime();
-		const { pageContext, siteContext, pageTitle, record, isFrontPage } =
-			aiInRealTime;
+		const {
+			pageContext: realTimePageContext,
+			siteContext: realTimeSiteContext,
+			pageTitle: realTimePageTitle,
+			record,
+		} = aiInRealTime;
 
 		editEntityRecord( 'postType', record.type, record.id, {
 			meta: {
 				saved_in_kubio: true,
 			},
-			title: pageTitle,
-			kubio_ai_page_context: pageContext,
+			title: realTimePageTitle,
+			kubio_ai_page_context: realTimePageContext,
 		} );
 
 		//Update website logo
-		if ( siteContext.website_logo?.id ) {
-			setLogoImage( siteContext.website_logo.id );
+		if ( realTimeSiteContext.website_logo?.id ) {
+			setLogoImage( realTimeSiteContext.website_logo.id );
 		}
 
 		if ( initialBusinessName ) {
@@ -414,40 +420,36 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		addOnboardingGeneratingClass();
 		top.skipSaveAiData = true;
 
-		addFilter(
-			'kubio.aiFetch.isGuest',
-			'blackWizardGenerator',
-			( value ) => {
-				return true;
-			}
-		);
+		addFilter( 'kubio.aiFetch.isGuest', 'blackWizardGenerator', () => {
+			return true;
+		} );
 		setShowUserPreferencesModal( true );
 	};
 
 	//to not call endpoints for data that is already in the database we initially load all the data we need from the
 	//database then we add the result to the request so that we don't redo all the logic to handle this use case we add a
 	//filter so we just skip the ajax call and spoon fed the results
-	const onAddPrefetchedResponsesToApiCalls = ( pregeneratedData = {} ) => {
+	const onAddPrefetchedResponsesToApiCalls = ( prefetchedData = {} ) => {
 		addFilter(
 			'kubio.aiFetch.prefetchedResponse',
 			'blackWizardGenerator',
 			( response, { endpoint, ...params } ) => {
 				switch ( endpoint ) {
 					case 'get-default-homepage-sections-used-images':
-						const imageResponse = pregeneratedData?.images;
+						const imageResponse = prefetchedData?.images;
 						if ( ! _.isEmpty( imageResponse ) ) {
 							return imageResponse;
 						}
 						break;
 					case 'get-default-homepage-sections-summaries-by-anchor':
-						const summaries = pregeneratedData?.summaries;
+						const summaries = prefetchedData?.summaries;
 						if ( ! _.isEmpty( summaries ) ) {
 							return summaries;
 						}
 						break;
 					case 'generate-section-content':
 					case 'rephrase-section-content':
-						const sectionsByAnchor = pregeneratedData?.sections;
+						const sectionsByAnchor = prefetchedData?.sections;
 						const endpointAnchor = params?.sectionParams?.anchor;
 						const sectionResponse =
 							sectionsByAnchor?.[ endpointAnchor ];
@@ -458,14 +460,13 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 
 					case 'generate-site-structure':
 						//when generated with but not saved by designer
-						let innerPages = pregeneratedData?.innerPages;
+						let innerPages = prefetchedData?.innerPages;
 						if ( ! _.isEmpty( innerPages ) ) {
 							return innerPages;
 						}
 
 						//when saved by designer
-						innerPages =
-							pregeneratedData?.generatedPage?.innerPages;
+						innerPages = prefetchedData?.generatedPage?.innerPages;
 						if ( ! _.isEmpty( innerPages ) ) {
 							return innerPages;
 						}
@@ -590,8 +591,8 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		const onReplaceContent = async () => {
 			setCurrentlyGeneratingMessage( 'Preparing content' );
 
-			const onReplacePlaceholderTitle = ( generatedPage ) => {
-				let generatedPageString = JSON.stringify( generatedPage );
+			const onReplacePlaceholderTitle = ( page ) => {
+				let generatedPageString = JSON.stringify( page );
 				if ( getShouldReplacePlaceholderTextOnInsert() ) {
 					const replaceRegex = new RegExp(
 						businessNamePlaceholder,
@@ -705,6 +706,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 			pagesAndCategories =
 				await onCreatePagesPostsAndMenu( pageNamesToGenerate );
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 		let aiDataInRealTime = kubioCloneDeep( getAIDataInRealTime() );
@@ -737,14 +739,12 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 	const startGeneratingWithAi = async ( {
 		pageNamesToGenerate,
 		colorSchemeAndTypography,
-		pregeneratedData,
 	} ) => {
 		let mergedSiteContext = kubioCloneDeep( siteContextWithDummyData );
 		let categories = [];
 		let otherPages = [];
 		let categoryWithSavedItems = null;
 
-		let pexelsImagesLoadedFromCache = false;
 		const endGenerationSession = initGenerationSession();
 		let contentSectionsWithDescription = contentSectionsBlocks;
 
@@ -753,6 +753,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 			pagesAndCategories =
 				await onCreatePagesPostsAndMenu( pageNamesToGenerate );
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 		otherPages = pagesAndCategories?.pages;
@@ -792,16 +793,12 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 				theme: currentTheme,
 				importDesignIndex,
 			} );
-			const [ result1, result2 ] = await Promise.allSettled( [
+			const [ result1 ] = await Promise.allSettled( [
 				promise1,
 				promise2,
 			] );
 			if ( result1.status === 'fulfilled' ) {
 				contentSectionsWithDescription = result1.value;
-			}
-
-			if ( result2.status === 'fulfilled' ) {
-				pexelsImagesLoadedFromCache = result2.value;
 			}
 
 			//replace the page with the filtered out sections in the order selected by AI
@@ -810,6 +807,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 				contentSectionsWithDescription
 			);
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
@@ -831,9 +829,6 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		);
 
 		try {
-			const pregeneratedSectionsByAnchor =
-				pregeneratedData?.sections || {};
-			let allSectionsArePregenerated = true;
 			const sectionQueueItems = sections.map( ( block, index ) => {
 				let anchor = block?.attributes?.anchor;
 
@@ -844,11 +839,6 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 					);
 					const hero = innerBlocks?.[ 1 ];
 					anchor = hero?.attributes?.anchor;
-				}
-				//if any section needs request to server to generate than we use the animation for insertion. If all sections
-				//all ready then we skip the animation for a faster response
-				if ( ! anchor || ! pregeneratedSectionsByAnchor?.[ anchor ] ) {
-					allSectionsArePregenerated = false;
 				}
 				const sectionCategory = getBlackWizardSectionCategory( block );
 				return {
@@ -907,6 +897,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 
 			await blackWizardSectionsQueue.start();
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
@@ -930,6 +921,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 				importDesignIndex,
 			} );
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
@@ -960,6 +952,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		try {
 			onBeforeGenerating();
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 	}, [] );
@@ -1005,6 +998,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 		try {
 			startGenerating( { pageNamesToGenerate } );
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 	};
@@ -1020,6 +1014,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 						break;
 				}
 			} catch ( e ) {
+				// eslint-disable-next-line no-console
 				console.error( e );
 			}
 		}
@@ -1038,12 +1033,14 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 				await onCreatePagesPostsAndMenu( pageNamesToGenerate );
 			}
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
 		try {
 			onInstallThirdPartyPlugins( pluginsNamesToActivate );
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
@@ -1069,6 +1066,7 @@ const BlackWizardGenerator = ( { onFinish } ) => {
 						importDesignIndex,
 					} );
 			} catch ( e ) {
+				// eslint-disable-next-line no-console
 				console.error( e );
 			}
 			if ( ! _.isEmpty( localPregeneratedData ) ) {
@@ -1161,6 +1159,7 @@ const onBeforeBlogInsert = async ( {
 			category: blogCategory,
 		} );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 };

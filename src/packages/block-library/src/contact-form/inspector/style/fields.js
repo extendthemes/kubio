@@ -7,14 +7,14 @@ import {
 	ToggleGroup,
 	TypographyControlPopupWithPath,
 } from '@kubio/controls';
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { useGetFormDataWithInherited } from '@kubio/global-data';
 import { __ } from '@wordpress/i18n';
 import { properties } from '../../config';
 import { ElementsEnum } from '../../elements';
-import _ from 'lodash';
 
-const Panel_ = ( { computed } ) => {
+const Panel_ = ( { computed, withPanel = true, colorsAndAlign = false } ) => {
 	const { currentState, getFormData, getFormDataWithState } = computed;
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
@@ -22,7 +22,12 @@ const Panel_ = ( { computed } ) => {
 	};
 
 	return (
-		<KubioPanelBody title={ __( 'Fields', 'kubio' ) } initialOpen={ false }>
+		<PanelWrapper
+			as={ KubioPanelBody }
+			withPanel={ withPanel }
+			title={ __( 'Fields', 'kubio' ) }
+			initialOpen={ false }
+		>
 			<ToggleGroup
 				options={ properties.fieldsStates.options }
 				{ ...currentState }
@@ -67,33 +72,37 @@ const Panel_ = ( { computed } ) => {
 				{ ...getFormData( 'typography' ) }
 			/>
 
-			<SeparatorHorizontalLine />
+			{ ! colorsAndAlign && (
+				<>
+					<SeparatorHorizontalLine />
 
-			<BoxUnitValueControlWithPath
-				label={ __( 'Padding', 'kubio' ) }
-				path={ 'padding' }
-				capMin={ true }
-				min={ 0 }
-				{ ...commonOptions }
-				{ ...getFormData( 'padding' ) }
-			/>
+					<BoxUnitValueControlWithPath
+						label={ __( 'Padding', 'kubio' ) }
+						path={ 'padding' }
+						capMin={ true }
+						min={ 0 }
+						{ ...commonOptions }
+						{ ...getFormData( 'padding' ) }
+					/>
 
-			<BoxUnitValueControlWithPath
-				label={ __( 'Margin', 'kubio' ) }
-				path={ 'margin' }
-				{ ...commonOptions }
-				{ ...getFormData( 'margin' ) }
-			/>
+					<BoxUnitValueControlWithPath
+						label={ __( 'Margin', 'kubio' ) }
+						path={ 'margin' }
+						{ ...commonOptions }
+						{ ...getFormData( 'margin' ) }
+					/>
 
-			<SeparatorHorizontalLine />
+					<SeparatorHorizontalLine />
 
-			<BordersAndRadiusWithPath
-				path={ 'border' }
-				withColor={ false }
-				{ ...commonOptions }
-				{ ...getFormData( 'border' ) }
-			/>
-		</KubioPanelBody>
+					<BordersAndRadiusWithPath
+						path={ 'border' }
+						withColor={ false }
+						{ ...commonOptions }
+						{ ...getFormData( 'border' ) }
+					/>
+				</>
+			) }
+		</PanelWrapper>
 	);
 };
 

@@ -77,7 +77,7 @@ const getUpdatedIconListWithAi = ( { block, siteContext } ) => {
 addFilter(
 	'kubio.ai.generateSectionBlocks.afterBlockGenerated',
 	'iconsList',
-	( block, siteContext, pageContext, rootBlocks ) => {
+	( block, siteContext ) => {
 		if ( block.name !== ICON_LIST ) {
 			return block;
 		}

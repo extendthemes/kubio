@@ -1,0 +1,49 @@
+// the font picker: a white search input, rounded font rows like the soft dropdown menus ( the selected one is filled )
+// and the providers link under a light line, apart from the list
+body.toplevel_page_kubio .kubio-fontpicker-content {
+	.components-text-control__input {
+		background-color: var(--kubio-soft-fill);
+		border-color: var(--kubio-soft-line);
+	}
+
+	.components-text-control__input::placeholder {
+		font-style: normal;
+		color: $gray-700;
+	}
+
+	.kubio-font-list-preview-item {
+		border-radius: var(--kubio-soft-inner-radius);
+		color: $gray-900;
+		font-size: 13px;
+
+		&:hover {
+			background-color: var(--kubio-soft-fill-hover);
+		}
+
+		&.selected-font {
+			border: none;
+			background-color: var(--kubio-soft-active);
+			color: $gray-900;
+		}
+	}
+
+	.kubio-font-list-category-separator {
+		background: var(--kubio-soft-line);
+	}
+
+	.kubio-font-footer {
+		margin-top: 8px;
+		padding-top: 8px;
+		border-top: 1px solid var(--kubio-soft-line);
+
+		> .components-button {
+			padding: 4px 8px;
+			color: var(--wp-admin-theme-color);
+			text-decoration: none;
+
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+}

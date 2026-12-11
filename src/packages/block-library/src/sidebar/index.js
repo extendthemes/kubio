@@ -13,12 +13,12 @@ const settings = extendBlockMeta( metadata, {
 		'kubio'
 	),
 	__experimentalLabel: experimentalLabal(
-		/* translators: Display sidebar name */
+		/* translators: %s: sidebar name */
 		__( '%s (Sidebar)', 'kubio' )
 	),
 	icon: BlockIcons.Sidebar,
 	keywords: [ __( 'Sidebar', 'kubio' ) ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

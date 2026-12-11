@@ -14,7 +14,6 @@ import { useCallback, useRef, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import classNames from 'classnames';
 import { isFunction, noop } from 'lodash';
-import { useProModal } from '@kubio/pro';
 
 const VideoPreview = ( { url } ) => {
 	// noinspection JSXNamespaceValidation
@@ -22,10 +21,10 @@ const VideoPreview = ( { url } ) => {
 };
 
 const ImagePreview = ( { url, onError, onLoad } ) => {
-	// eslint-disable-next-line jsx-a11y/alt-text
 	return (
 		<img
 			src={ url }
+			alt=""
 			onError={ () => onError( 'image' ) }
 			onLoad={ onLoad }
 		/>
@@ -39,16 +38,16 @@ const MediaPicker = ( {
 	type = 'image',
 	showButton = false,
 	showRemoveButton = false,
-	buttonLabel = __( 'Change background image', 'kubio' ),
+	buttonLabel = __( 'Change image', 'kubio' ),
 	removeButtonLabel = __( 'Remove image', 'kubio' ),
 	label,
 	withReset = false,
 	toggable = false,
 	toggleValue = false,
 	updateToggleValue = noop,
-	isProOnly = false,
 	mediaId,
-	upgradeUrlArgs = {},
+	// a shorter preview ( logos, icons ): the 16:9 box takes a lot of room for them
+	compactPreview = false,
 	...otherProps
 } ) => {
 	const url = value?.url ? value.url : value;
@@ -57,7 +56,6 @@ const MediaPicker = ( {
 		() => updateToggleValue( ! toggleValue ),
 		[ toggleValue, updateToggleValue ]
 	);
-	const [ ProModal, showModal ] = useProModal();
 	const [ errorOnType, setErrorOnType ] = useState( '' );
 
 	const handleFileErrors = ( allowedType ) => {
@@ -76,7 +74,6 @@ const MediaPicker = ( {
 					'kubio-control'
 				) }
 			>
-				{ /*<BaseControl.VisualLabel>{label}</BaseControl.VisualLabel>*/ }
 				<Flex justify={ 'space-between' } style={ { marginBottom: 5 } }>
 					<FlexBlock>
 						<BaseControl.VisualLabel>
@@ -95,14 +92,9 @@ const MediaPicker = ( {
 									>
 										<FormToggle
 											checked={ toggleValue }
-											onChange={ ( newValue ) => {
-												if ( isProOnly ) {
-													showModal( true );
-													return;
-												}
-
-												onToggleChange( newValue );
-											} }
+											onChange={ ( newValue ) =>
+												onToggleChange( newValue )
+											}
 										/>
 									</div>
 								</FlexItem>
@@ -124,10 +116,6 @@ const MediaPicker = ( {
 						</Flex>
 					</FlexItem>
 				</Flex>
-				<ProModal
-					anchorRef={ toggleRef.current }
-					urlArgs={ upgradeUrlArgs }
-				/>
 				{ ( ! toggable || ( toggable && toggleValue ) ) && (
 					<>
 						<MediaUpload
@@ -141,9 +129,13 @@ const MediaPicker = ( {
 										{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events */ }
 										<div
 											// onClick={open}
-											className={
-												'kubio-media-picker-container'
-											}
+											className={ classNames(
+												'kubio-media-picker-container',
+												{
+													'kubio-media-picker-container--compact':
+														compactPreview,
+												}
+											) }
 											role="button"
 											tabIndex="0"
 										>
@@ -161,7 +153,10 @@ const MediaPicker = ( {
 									</BaseControl>
 
 									{ showButton && (
-										<Flex align="center">
+										<Flex
+											align="center"
+											className="kubio-media-picker__buttons"
+										>
 											<Button
 												isPrimary
 												onClick={ open }

@@ -64,6 +64,7 @@ const generateSectionBlocks = async ( {
 	sectionParams,
 	pregeneratedStructure,
 	shouldUpdateAnchorAndName,
+	keepStyles = false,
 } ) => {
 	const labelBase = sectionCategoryToLabel( section.category );
 
@@ -91,7 +92,8 @@ const generateSectionBlocks = async ( {
 		blocks = updateBlocksAfterAiGeneratedContent(
 			blocks,
 			siteContext,
-			pageContext
+			pageContext,
+			{ keepStyles }
 		);
 	} catch ( e ) {
 		throw e;
@@ -110,6 +112,7 @@ const rephraseSectionBlocks = async ( {
 	sectionParams,
 	pregeneratedStructure,
 	shouldUpdateAnchorAndName,
+	keepStyles = false,
 } ) => {
 	const labelBase = section.category.replaceAll( '.', '' );
 
@@ -135,17 +138,29 @@ const rephraseSectionBlocks = async ( {
 	blocks = updateBlocksAfterAiGeneratedContent(
 		blocks,
 		siteContext,
-		pageContext
+		pageContext,
+		{ keepStyles }
 	);
 	return blocks;
 };
 
+/**
+ * @param {Array}   blocks
+ * @param {Object}  siteContext
+ * @param {Object}  pageContext
+ * @param {Object}  options
+ * @param {boolean} options.keepStyles The template is the user's own section ( regenerate content ): keep its
+ *                                     styling as is, fonts included. A pattern drops its fonts to follow the site's.
+ */
 const updateBlocksAfterAiGeneratedContent = (
 	blocks,
 	siteContext,
-	pageContext
+	pageContext,
+	{ keepStyles = false } = {}
 ) => {
-	blocks = cleanFontFamilyFromBlocks( blocks );
+	if ( ! keepStyles ) {
+		blocks = cleanFontFamilyFromBlocks( blocks );
+	}
 	walkBlocks( blocks, ( block ) => {
 		block = applyFilters(
 			'kubio.ai.generateSectionBlocks.afterBlockGenerated',

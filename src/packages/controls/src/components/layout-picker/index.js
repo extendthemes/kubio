@@ -1,16 +1,18 @@
 import { STORE_KEY } from '@kubio/constants';
 import { createBlockWithDataHelper, isKubioEditor } from '@kubio/core';
-import { useEffectAsync } from '@kubio/core-hooks';
 import { KubioAI } from '@kubio/icons';
 import { columnWidth } from '@kubio/style-manager';
-import { slugify } from '@kubio/utils';
+import {
+	refreshBlockStyleRefs,
+	slugify,
+	useOpenSectionTemplateGallery,
+} from '@kubio/utils';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createBlock, parse } from '@wordpress/blocks';
 import { Button, Icon } from '@wordpress/components';
 import {
 	compose,
 	createHigherOrderComponent,
-	pure,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalUseDropZone as useDropZone,
 } from '@wordpress/compose';
@@ -18,6 +20,7 @@ import { useEntityBlockEditor } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
 	Fragment,
+	memo,
 	useCallback,
 	useEffect,
 	useRef,
@@ -29,11 +32,8 @@ import { addQueryArgs } from '@wordpress/url';
 import classNames from 'classnames';
 import _ from 'lodash';
 import { HeroTemplatesList, TemplatesList } from './templates-list';
-import { ProItem } from '@kubio/pro';
 
-import { AI_IN_PRO } from '@kubio/utils';
 import { close } from '@wordpress/icons';
-import classnames from 'classnames';
 const { ColumnWidthTypes } = columnWidth;
 
 const getPercentageColumn = ( percentage ) => {
@@ -228,8 +228,10 @@ const LayoutStructuresContainer = ( props ) => {
 		handleGenerateAISection();
 	}, [ handleGenerateAISection ] );
 
+	const openTemplateGallery = useOpenSectionTemplateGallery();
 	const onHideHeroLayoutPicker = () => {
 		hiddenHeroesClientIds[ clientId ] = true;
+		// eslint-disable-next-line no-restricted-syntax -- not an id, a new value that forces a re-render
 		setDummyState( Math.random() );
 	};
 
@@ -243,7 +245,7 @@ const LayoutStructuresContainer = ( props ) => {
 
 		return (
 			<div
-				className={ classnames(
+				className={ classNames(
 					'layout-structures d-flex flex-column',
 					hideCloseClass,
 					{
@@ -276,12 +278,24 @@ const LayoutStructuresContainer = ( props ) => {
 						className="layout-structures-close-button"
 						onClick={ () => setDisplayStructures( false ) }
 					>
-						×
+						<Icon icon={ close } size={ 20 } />
 					</span>
 				) }
 			</div>
 		);
 	}
+
+	const onAddPredesignedSection = () => {
+		openTemplateGallery( {
+			area: isHero ? 'header' : 'content',
+			category: null,
+			action: {
+				type: replaceBlockInsteadInsert ? 'replace' : 'insert',
+				areaClientId: replaceBlockInsteadInsert ? null : clientId,
+				replaceClientId: replaceBlockInsteadInsert ? clientId : null,
+			},
+		} );
+	};
 
 	return (
 		<>
@@ -300,37 +314,19 @@ const LayoutStructuresContainer = ( props ) => {
 				>
 					{ addBlankLabel }
 				</Button>
-				<Button
-					isPrimary
-					onClick={ () =>
-						setOpenInserter(
-							'pattern-inserter/post-content',
-							clientId,
-							{
-								replace: replaceBlockInsteadInsert,
-								closeOnSelect: isHero || isSection,
-							}
-						)
-					}
-				>
+				<Button isPrimary onClick={ onAddPredesignedSection }>
 					{ addSectionLabel }
 				</Button>
 				{ isAIEnabled && ! ( isHero || isSection ) && (
 					<>
 						{ aiSetupModal }
-						<ProItem
-							isProItem={ AI_IN_PRO }
-							tag={ Button }
+						<Button
 							className={ 'kubio-ai-button' }
 							icon={ KubioAI }
 							onClick={ handleGenerateAISection }
-							urlArgs={ {
-								source: 'AI',
-								content: 'layout-picker-ai-section',
-							} }
 						>
 							{ __( 'Generate with AI', 'kubio' ) }
-						</ProItem>
+						</Button>
 					</>
 				) }
 			</div>
@@ -353,6 +349,56 @@ function useDirectInsert() {
 
 	return onDirectInsert;
 }
+
+let cachedContent = null;
+
+const contentRetrieval = async ( {
+	kubioThemeAssetsUrlBase,
+	stylesheet: themeStylesheet,
+	template: themeTemplate,
+	abortSignal,
+} ) => {
+	if ( cachedContent ) {
+		return cachedContent.map( ( block ) => refreshBlockStyleRefs( block ) );
+	}
+
+	const url = addQueryArgs(
+		`https://themes.kubiobuilder.com/${ themeStylesheet }__${ themeTemplate }__only-front.data`,
+		{
+			json: 'true',
+		}
+	);
+	try {
+		const response = await fetch( url, {
+			signal: abortSignal,
+		} );
+
+		if ( ! response.ok ) {
+			return null;
+		}
+
+		const json = await response.json();
+		const frontPage = _.get( json, [ 'pages', 'front-page' ] );
+
+		if ( frontPage ) {
+			const newTemplate = frontPage.replaceAll(
+				'{{{kubio_asset_base_url}}}',
+				kubioThemeAssetsUrlBase
+			);
+			const newBlocks = parse( newTemplate );
+			if ( ! newBlocks && ! newBlocks.length ) {
+				return null;
+			}
+			cachedContent = newBlocks.map( ( block ) =>
+				refreshBlockStyleRefs( block )
+			);
+			return cachedContent;
+		}
+	} catch ( e ) {
+		return null;
+	}
+	return null;
+};
 
 const LayoutPicker_ = ( props ) => {
 	const { clientId, frontPageSuggestions, replaceBlockInsteadInsert } = props;
@@ -456,56 +502,56 @@ const LayoutPicker = compose(
 			};
 		} );
 
-		useEffectAsync(
-			async ( isMounted ) => {
-				if ( isMounted() ) {
-					const url = addQueryArgs(
-						`https://themes.kubiobuilder.com/${ stylesheet }__${ template }__only-front.data`,
-						{
-							json: 'true',
-						}
-					);
+		// the theme front page is offered only on an empty front page, so it is fetched only then ( not on every
+		// editor load )
+		const hasBlocks = blocks?.length > 0;
+		useEffect( () => {
+			if ( ! isFrontPage || ! stylesheet || ! template || hasBlocks ) {
+				return;
+			}
 
-					const response = await window
-						.fetch( url )
-						.then( ( res ) => {
-							return res.json();
-						} );
+			const abortController = new AbortController();
+			const { signal } = abortController;
 
-					const frontPage = _.get( response, [
-						'pages',
-						'front-page',
-					] );
-					if ( frontPage ) {
-						const newTemplate = response?.pages[
-							'front-page'
-						].replaceAll(
-							'{{{kubio_asset_base_url}}}',
-							kubioThemeAssetsUrlBase
-						);
-						const newBlocks = parse( newTemplate );
-
-						if ( isMounted() ) {
-							setFrontPageBlocks( newBlocks );
-						}
-					}
+			contentRetrieval( {
+				kubioThemeAssetsUrlBase,
+				stylesheet,
+				template,
+				abortSignal: signal,
+			} ).then( ( newBlocks ) => {
+				if ( newBlocks ) {
+					setFrontPageBlocks( newBlocks );
 				}
-			},
-			[ kubioThemeAssetsUrlBase ]
-		);
+			} );
+
+			return () => {
+				abortController.abort();
+			};
+		}, [
+			isFrontPage,
+			kubioThemeAssetsUrlBase,
+			stylesheet,
+			template,
+			hasBlocks,
+		] );
 
 		useEffect( () => {
 			if ( isInserting === true ) {
 				replaceInnerBlocks( contentClientId, frontPageBlocks );
 			}
-		}, [ isInserting ] );
+		}, [
+			contentClientId,
+			frontPageBlocks,
+			isInserting,
+			replaceInnerBlocks,
+		] );
 
 		// reset isInserting after added the blocks
 		useEffect( () => {
 			if ( blocks?.length === 0 && isInserting ) {
 				setIsInserting( false );
 			}
-		}, [ blocks?.length ] );
+		}, [ blocks?.length, isInserting ] );
 
 		if (
 			hideFPS ||
@@ -579,7 +625,7 @@ const LayoutPicker = compose(
 								className={ importButtonClasses }
 							>
 								{ sprintf(
-									// translators: %$1s is for the Theme's name.
+									// translators: %1$s is for the Theme's name.
 									__( 'Yes, import %1$s homepage', 'kubio' ),
 									themeName?.raw
 								) }
@@ -599,6 +645,14 @@ const LayoutPicker = compose(
 				<span
 					className="kubio-front-page-suggestions-close-button"
 					onClick={ hideFPSPanel }
+					onKeyDown={ ( event ) => {
+						if ( event.key === 'Enter' || event.key === ' ' ) {
+							event.preventDefault();
+							hideFPSPanel();
+						}
+					} }
+					role="button"
+					tabIndex={ 0 }
 				>
 					×
 				</span>
@@ -612,7 +666,7 @@ const LayoutPicker = compose(
 			/>
 		);
 	} ),
-	pure
+	memo
 )( LayoutPicker_ );
 
 export { LayoutPicker };

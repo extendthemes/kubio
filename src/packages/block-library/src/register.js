@@ -39,8 +39,11 @@ const registerBlockWithStyle = ( block ) => {
 		settings.parent = undefined;
 	}
 
-	const result = registerBlockType( name, settings );
-	const test = 4;
+	if ( settings.apiVersion === undefined ) {
+		settings.apiVersion = 3;
+	}
+
+	registerBlockType( name, settings );
 };
 
 const replacedBlocks = {};

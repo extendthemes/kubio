@@ -18,7 +18,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'article', 'kubio' ),
 	],
 	icon: BlockIcons.PostTitle,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -6,7 +6,6 @@
 	padding-left: var(--horizontal-padding);
 	padding-right: var(--horizontal-padding);
 
-
 	height: 100%;
 
 	&__header {
@@ -35,7 +34,7 @@
 		}
 
 		&__current-step-header:not(#extra-1):not(#extra-2) {
-			color: #EB7442;
+			color: $kubio-special;
 		}
 	}
 
@@ -75,10 +74,9 @@
 		button:nth-child(1) {
 			--color: var(--secondary-color);
 			border: 1px solid var(--color);
-
-			svg {
-				fill: var(--color);
-			}
+			// the arrow is a stroke icon ( @wordpress/icons 19+, stroke: currentColor ): the color draws it, not fill;
+			// enabled, the button's own dark color hid it
+			color: var(--color);
 
 			&:hover:not([disabled]) {
 				--color: var(--primary-color);
@@ -90,102 +88,4 @@
 			justify-content: center;
 		}
 	}
-}
-.kubio-front-page-wizard-editor-modal {
-  &.kubio-front-page-wizard-editor-modal--show-upgrade-button {
-	max-width: 350px;
-  }
-  &.kubio-front-page-wizard-editor-modal--show-license {
-	max-width: 60vw;
-
-	.components-modal__content {
-	  margin-top: 0;
-	  padding-top: 32px;
-	}
-	.components-modal__header {
-	  display: none;
-	}
-	.kubio-front-page-wizard-editor-modal__license {
-
-	  &__header {
-		margin: 0px;
-		padding: 20px 0px;
-		color: #171927;
-		font-size: 18px;
-		font-weight: 600;
-		line-height: 1em;
-	  }
-	  &__content {
-		border-bottom: 1px solid rgba(23, 25, 39, 0.1);
-		border-top: 1px solid rgba(23, 25, 39, 0.1);
-		padding-top: 20px;
-		padding-bottom: 20px;
-	  }
-	  &__input {
-		input {
-		  border: 1px solid rgba(23, 25, 39, 0.1);
-		  border-right: 0px;
-		  border-radius: 4px 0px 0px 4px;
-		  font-size: 14px;
-		  min-height: 44px;
-		  line-height: 24px;
-		  width: 388px;
-		  padding: 10px;
-		  height: 45px;
-		  outline: none;
-		}
-
-		button:not(#extra-1) {
-		  font-size: 14px;
-		  min-height: 44px;
-		  line-height: 42px;
-		  height: 44px;
-		  font-weight: 600;
-		  border-radius: 0px 4px 4px 0px;
-		}
-	  }
-
-	  &__description {
-		margin: 10px 0px 0px;
-		font-weight: 400;
-		color: #5c5e67;
-		display: block;
-		font-size: 0.9em;
-		font-style: italic;
-	  }
-
-	  &__status {
-		margin-top: 20px;
-		display: flex;
-		align-items: center;
-		width: 100%;
-		max-width: 565px;
-		background-color: #e9f0f7;
-		border-left: 4px solid #2271b1;
-		border-radius: 4px 0px 0px 4px;
-		padding: 12px 15px 13px;
-		outline: none;
-		svg {
-		  fill: var(--wp-admin-theme-color) !important;
-		  width: 14px !important;
-		  height: 14px !important;
-		  margin-right: 5px;
-		}
-
-	  }
-	  &__error {
-		margin-top: 20px;
-		color: #d63638;
-		max-width: 565px;
-	  }
-	}
-  }
-
-  .kubio-feature-upgrade-to-pro {
-	border: 0;
-	margin: 0;
-	padding: 0;
-	background: unset;
-	display: block;
-  }
 }

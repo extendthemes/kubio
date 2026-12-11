@@ -26,11 +26,19 @@
 	right: 5px;
 }
 
+$kubio-pro-badge-color: #d0021b;
+
 @mixin banner-base-style() {
 	position: absolute;
-	background-color: #d0021b;
+	background-color: $kubio-pro-badge-color;
 	color: white;
 	border-radius: 3px;
+}
+
+// the size and corner of a badge no rule below places: small, top right ( no specificity, any other rule wins )
+:where(.kubio-pro-item__badge) {
+	@include banner-size--small();
+	@include banner-position--top-right();
 }
 
 .kubio-pro-item {
@@ -88,10 +96,12 @@
 	}
 }
 
-.kubio-background-type-container {
+// on the option's top corner, clear of its label
+.kubio-background-type-container,
+.kubio-typography-toolbar-color__mode {
 	position: relative;
 	z-index: 1;
-	
+
 	.kubio-pro-item .kubio-pro-item__badge {
 		margin-top: -10px;
 		margin-right: -10px;

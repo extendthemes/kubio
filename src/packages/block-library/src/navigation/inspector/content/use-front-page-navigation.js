@@ -6,6 +6,7 @@ import { useMemo } from '@wordpress/element';
 import _ from 'lodash';
 
 const blockEditorStore = 'core/block-editor';
+const EMPTY_SELECTION = {};
 
 function useFrontPageNavigation( dataHelper ) {
 	const { replaceBlock, selectBlock } = useDispatch( blockEditorStore );
@@ -15,43 +16,46 @@ function useFrontPageNavigation( dataHelper ) {
 		};
 	}, [] );
 
-	if ( ! isGutentag ) {
-		return {
-			showCopyFrontpage: false,
-			copyNavFromFrontpage: _.noop(),
-			isNavigationLinkedToFrontPage: false,
-			onCopyFrontNavigationChange: _.noop(),
-		};
-	}
-
+	// The hooks below run in every render ( rules of hooks ); without the
+	// Kubio editor store they select nothing and the hook returns early.
 	const {
 		currentFrontEntity,
 		getEntityRecords,
 		currentSlug,
 		getEntityRecordEdits,
-	} = useSelect( ( select ) => {
-		// eslint-disable-next-line no-shadow
-		const {
-			getEntityRecords,
-			getEntityRecordEdits,
-			getEditedEntityRecord,
-		} = select( 'core' );
-		// eslint-disable-next-line no-shadow
-		const currentSlug = _.get( select( STORE_KEY ).getPage(), 'slug', '' );
+	} = useSelect(
+		( select ) => {
+			if ( ! isGutentag ) {
+				return EMPTY_SELECTION;
+			}
 
-		// eslint-disable-next-line no-shadow
-		const currentFrontEntity = getEditedEntityRecord(
-			'root',
-			'site'
-		).show_on_front;
+			const {
+				getEntityRecords: selectEntityRecords,
+				getEntityRecordEdits: selectEntityRecordEdits,
+				getEditedEntityRecord,
+			} = select( 'core' );
+			// eslint-disable-next-line no-shadow
+			const currentSlug = _.get(
+				select( STORE_KEY ).getPage(),
+				'slug',
+				''
+			);
 
-		return {
-			currentSlug,
-			getEntityRecordEdits,
-			getEntityRecords,
-			currentFrontEntity,
-		};
-	}, [] );
+			// eslint-disable-next-line no-shadow
+			const currentFrontEntity = getEditedEntityRecord(
+				'root',
+				'site'
+			).show_on_front;
+
+			return {
+				currentSlug,
+				getEntityRecordEdits: selectEntityRecordEdits,
+				getEntityRecords: selectEntityRecords,
+				currentFrontEntity,
+			};
+		},
+		[ isGutentag ]
+	);
 
 	const { frontendHeaderSlug, frontendNavigation } = useMemo( () => {
 		if ( currentFrontEntity !== 'page' ) {
@@ -104,6 +108,9 @@ function useFrontPageNavigation( dataHelper ) {
 	}, [] );
 
 	const showCopyFrontpage = useMemo( () => {
+		if ( ! isGutentag ) {
+			return false;
+		}
 		const headerElement = dataHelper.withParent();
 		return (
 			currentSlug !== 'front_page' &&
@@ -111,6 +118,15 @@ function useFrontPageNavigation( dataHelper ) {
 			frontendNavigation !== false
 		);
 	}, [ frontendHeaderSlug, currentSlug ] );
+
+	if ( ! isGutentag ) {
+		return {
+			showCopyFrontpage: false,
+			copyNavFromFrontpage: _.noop(),
+			isNavigationLinkedToFrontPage: false,
+			onCopyFrontNavigationChange: _.noop(),
+		};
+	}
 
 	const copyNavFromFrontpage = () => {
 		if ( frontendNavigation !== false ) {

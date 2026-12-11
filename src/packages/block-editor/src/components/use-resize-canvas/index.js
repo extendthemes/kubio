@@ -49,22 +49,19 @@ export default function useResizeCanvas( deviceType ) {
 		const height = `min( calc(100% - 30px), ${
 			deviceType === 'Mobile' ? '768px' : '1200px'
 		})`;
+
 		switch ( deviceType ) {
 			case 'Tablet':
 			case 'Mobile':
 				return {
-					width: getCanvasWidth( deviceType ),
-					flexGrow: 0,
+					width: getCanvasWidth( deviceType ) + 'px',
 					height,
-					maxHeight: '100%',
 					borderRadius: '4px',
 				};
 			default:
 				return {
 					width: '100%',
-					flexGrow: 0,
 					height: '100%',
-					maxHeight: '100%',
 					borderRadius: '0px',
 				};
 		}

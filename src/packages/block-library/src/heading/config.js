@@ -1,4 +1,3 @@
-import { addProTagToItems } from '@kubio/pro';
 import { __ } from '@wordpress/i18n';
 
 const headingTypeValues = {
@@ -49,62 +48,13 @@ const typeHighlightedValues = {
 	X: 'x',
 };
 
-const typeAnimationFreeValues = [ typeAnimationValues.ROTATE_1 ];
 let typeAnimationOptions = [
 	{ label: __( '3D flip', 'kubio' ), value: typeAnimationValues.ROTATE_1 },
-	{
-		label: __( 'Type', 'kubio' ),
-		value: typeAnimationValues.TYPE,
-	},
-	{
-		label: __( 'Letter flip', 'kubio' ),
-		value: typeAnimationValues.ROTATE_3,
-	},
-	{
-		label: __( 'Letter flip vertical', 'kubio' ),
-		value: typeAnimationValues.ROTATE_2,
-	},
-	{ label: __( 'Slide', 'kubio' ), value: typeAnimationValues.SLIDE },
-	{ label: __( 'Clip', 'kubio' ), value: typeAnimationValues.CLIP },
-	{ label: __( 'Zoom', 'kubio' ), value: typeAnimationValues.ZOOM },
-	{ label: __( 'Scale', 'kubio' ), value: typeAnimationValues.SCALE },
-	{ label: __( 'Push', 'kubio' ), value: typeAnimationValues.PUSH },
 ];
 
-typeAnimationOptions = addProTagToItems(
-	typeAnimationOptions,
-	typeAnimationFreeValues
-);
-
-const typeHighlightedFreeValues = [ typeHighlightedValues.CURLY ];
 let typeHighlightedOptions = [
 	{ label: __( 'Curly', 'kubio' ), value: typeHighlightedValues.CURLY },
-	{ label: __( 'Circle', 'kubio' ), value: typeHighlightedValues.CIRCLE },
-	{
-		label: __( 'Underline', 'kubio' ),
-		value: typeHighlightedValues.UNDERLINE,
-	},
-	{ label: __( 'Double', 'kubio' ), value: typeHighlightedValues.DOUBLE },
-	{
-		label: __( 'Double Underline', 'kubio' ),
-		value: typeHighlightedValues.DOUBLE_UNDERLINE,
-	},
-	{
-		label: __( 'Underline zigzag', 'kubio' ),
-		value: typeHighlightedValues.UNDERLINE_ZIGZAG,
-	},
-	{ label: __( 'Diagonal', 'kubio' ), value: typeHighlightedValues.DIAGONAL },
-	{
-		label: __( 'Strikethrough', 'kubio' ),
-		value: typeHighlightedValues.STRIKETHROUGH,
-	},
-	{ label: __( 'X', 'kubio' ), value: typeHighlightedValues.X },
 ];
-
-typeHighlightedOptions = addProTagToItems(
-	typeHighlightedOptions,
-	typeHighlightedFreeValues
-);
 
 const typeStyleValues = {
 	NONE: 'none',

@@ -1,12 +1,10 @@
 import {
-	BoxShadowWithPath,
 	BoxShadowPopupWithPath,
 	ColorIndicatorPopover,
 	GutentagSelectControl,
 	PopoverOptionsButton,
 	RangeWithUnitControl,
 	RangeWithUnitWithPath,
-	ToggleControlWithPath,
 } from '@kubio/controls';
 import {
 	useTransformStyle,
@@ -25,6 +23,14 @@ import { useUIVersion } from '@kubio/core-hooks';
 const commonDataHelperOptions = {
 	styledComponent: ElementsEnum.FRAME_IMAGE,
 };
+
+// the frame's four corners, written together ( the image's own Radius is the same border.*.radius.* )
+const FRAME_RADIUS_PATHS = [
+	'border.top.radius.left',
+	'border.top.radius.right',
+	'border.bottom.radius.left',
+	'border.bottom.radius.right',
+];
 
 const setStyleOnBorder = ( path, value, dataHelper ) => {
 	const sides = [ 'left', 'right', 'bottom', 'top' ];
@@ -113,6 +119,17 @@ const PopupContent = ( { computed } ) => {
 					{ ...frameThickness }
 				/>
 			) }
+
+			{ /* the frame's own corners ( a round picture over a square frame ); none set, square as before */ }
+			<RangeWithUnitWithPath
+				label={ __( 'Frame radius', 'kubio' ) }
+				path={ FRAME_RADIUS_PATHS }
+				units={ [ 'px', '%' ] }
+				min={ 0 }
+				max={ 200 }
+				step={ 1 }
+				{ ...commonOptions }
+			/>
 
 			<ToggleControl
 				className={ 'kubio-toggle-control' }

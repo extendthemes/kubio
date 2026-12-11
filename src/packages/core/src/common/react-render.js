@@ -1,24 +1,17 @@
-import { createRoot, render, unmountComponentAtNode } from '@wordpress/element';
-import { isFunction } from 'lodash';
+import { createRoot } from '@wordpress/element';
 
 const dataMap = new WeakMap();
 
+// WP 7.0+ ships React 18+: createRoot is always there ( render / unmountComponentAtNode are gone in React 19 )
 const reactRender = ( component, container ) => {
-	if ( isFunction( createRoot ) ) {
-		const root = createRoot( container );
-		dataMap.set( container, root );
-		root.render( component );
-	} else {
-		render( component, container );
-	}
+	const root = createRoot( container );
+	dataMap.set( container, root );
+	root.render( component );
 };
 
 const reactUnmount = ( container ) => {
-	if ( dataMap.get( container ) ) {
-		dataMap.get( container ).unmount();
-	} else {
-		unmountComponentAtNode( container );
-	}
+	dataMap.get( container )?.unmount();
+	dataMap.delete( container );
 };
 
 export { reactRender, reactUnmount };

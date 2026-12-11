@@ -2,6 +2,10 @@
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action(
 	'rest_api_init',
 	function () {
@@ -14,7 +18,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_api_prepare_contact_form_plugin',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
 			)
@@ -27,7 +31,7 @@ add_action(
 				'methods'             => 'GET',
 				'callback'            => 'kubio_api_get_contact_forms',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
 			)
@@ -68,7 +72,6 @@ function kubio_api_prepare_contact_form_plugin( WP_REST_Request $request ) {
 		}
 
 		$errors = ob_get_clean();
-
 
 		wp_send_json_success( $forms );
 

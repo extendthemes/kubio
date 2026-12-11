@@ -6,9 +6,9 @@ import _ from 'lodash';
 import isEqual from 'react-fast-compare';
 
 const getTemplateData = ( state, action ) => {
-	const data = _.get( action, 'value', {} );
-	if ( ! isEqual( data, state ) ) {
-		return data;
+	const templateData = _.get( action, 'value', {} );
+	if ( ! isEqual( templateData, state ) ) {
+		return templateData;
 	}
 
 	return state;

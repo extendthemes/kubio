@@ -27,8 +27,10 @@ export function useCanBlockToolbarBeFocused() {
 
 		const selectedBlockId =
 			getFirstMultiSelectedBlockClientId() || getSelectedBlockClientId();
+		// kubio: 'content', so an empty kubio/text ( the Kubio editor's default block ) counts as unmodified; its kubio attribute is written on mount
 		const isEmptyDefaultBlock = isUnmodifiedDefaultBlock(
-			getBlock( selectedBlockId ) || {}
+			getBlock( selectedBlockId ) || {},
+			'content'
 		);
 
 		// Fixed Toolbar can be focused when:

@@ -32,6 +32,7 @@ const onCustomInitFunc = async ( {
 	try {
 		await apiFetch( {
 			path: addQueryArgs( initApiPath ),
+			method: 'POST',
 		} );
 
 		const calendars = await getFluentCalendars();
@@ -89,6 +90,7 @@ export const fluentBookingSampleCalendar = {
 	author_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 	slot: {
 		status: 'active',
+		// translators: title of a sample booking event: an appointment where the visitor can schedule a meeting with the site owner
 		title: __( `Meet with us`, 'kubio' ),
 		duration: '30',
 		event_type: 'single',

@@ -18,7 +18,6 @@ const elementsByName = {
 			filters: {
 				background: {
 					types: [ 'none', 'image', 'gradient' ],
-					showOverlayOptions: true,
 				},
 			},
 		},
@@ -50,6 +49,7 @@ const elementsByName = {
 	},
 
 	[ ElementsEnum.EVEN ]: {
+		// translators: a style element of the comments list: the even-numbered comments ( 2nd, 4th... ), as opposed to odd; parity, not "even if"
 		label: __( 'Even comment', 'kubio' ),
 		supports: {
 			styles: [
@@ -62,6 +62,7 @@ const elementsByName = {
 	},
 
 	[ ElementsEnum.ODD ]: {
+		// translators: a style element of the comments list: the odd-numbered comments ( 1st, 3rd... ), as opposed to even; parity, not "strange"
 		label: __( 'Odd comment', 'kubio' ),
 		supports: {
 			styles: [

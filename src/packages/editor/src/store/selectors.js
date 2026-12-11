@@ -1,7 +1,7 @@
 /**
  * External dependencies
  */
-import _, { find, get, isEmpty } from 'lodash';
+import _, { find, get } from 'lodash';
 import createSelector from 'rememo';
 
 /**
@@ -9,7 +9,6 @@ import createSelector from 'rememo';
  */
 import { createRegistrySelector, select as storeSelect } from '@wordpress/data';
 import { uploadMedia } from '@wordpress/media-utils';
-import { STORE_KEY } from './constants';
 import { currentTemplateIsPage, defaultTemplatesByPostType } from '@kubio/core';
 
 const classicThemeDefaultTemplates = Object.values(
@@ -235,24 +234,6 @@ export function getShowOnFront( state ) {
 	return state.showOnFront;
 }
 
-export const isEditorSidebarOpened = createRegistrySelector(
-	( select ) =>
-		( state, sidebar = null ) => {
-			const activeGeneralSidebar = select(
-				'core/interface'
-			).getActiveComplementaryArea( `${ STORE_KEY }/sidebars` );
-
-			if ( sidebar ) {
-				return (
-					activeGeneralSidebar ===
-					`${ STORE_KEY }/sidebar/${ sidebar }`
-				);
-			}
-
-			return ! isEmpty( activeGeneralSidebar );
-		}
-);
-
 export function getOpenedInserter( state ) {
 	return state.openedInserter?.value;
 }
@@ -271,15 +252,6 @@ export function getOpenedInsertedShouldCloseOnSelect( state ) {
 
 export function getCurrentAncestor( state ) {
 	return state.currentAncestor;
-}
-export function getEditorOpenedSidebar() {
-	return storeSelect( 'core/interface' ).getActiveComplementaryArea(
-		`${ STORE_KEY }/sidebars`
-	);
-}
-
-export function getSubSidebars( state ) {
-	return state.subSidebars;
 }
 
 export function isGlobalStyleEditing( state ) {
@@ -547,19 +519,6 @@ export const isAICapabilityEnabled = createSelector(
 	( state ) => [ state.settings ]
 );
 
-export const getKubioEditorMode = createSelector(
-	( state ) => {
-		const globalSettings = state.settings?.kubioGlobalSettings;
-		return 'full';
-	},
-	( state ) => [ state.settings ]
-);
-
-export const getKubioEditorModeIsSimple = ( state ) => {
-	const kubioEditorMode = getKubioEditorMode( state );
-	return false;
-};
-
 export const getAIInfo = ( state ) => {
 	return state.aiInfo || { remainingCredits: 0, isStub: true };
 };
@@ -580,4 +539,28 @@ export function getCanvasMode( state ) {
 
 export const getExcludedSectionCategories = ( state ) => {
 	return state.settings?.kubioGlobalSettings?.excludedSectionCategories || [];
+};
+
+export const getBlockScreenshots = ( state ) => {
+	return state.blockScreenshots || {};
+};
+
+export const getKubioNavigationActiveButton = ( state ) => {
+	return state.kubioNavigationActiveButton.value || '';
+};
+
+export const getKubioNavigationKeepOnBlockChange = ( state ) => {
+	return state.kubioNavigationActiveButton.keepOnBlockChange || false;
+};
+
+export const getOpenedNestedSidebar = ( state, namespace ) => {
+	return state.nestedSidebars[ namespace ] || null;
+};
+
+export const getAdditionalNestedSidebars = ( state, namespace ) => {
+	return state.additionalNestedSidebars[ namespace ] || [];
+};
+
+export const getBlockInspectorTab = ( state ) => {
+	return state.blockInspectorTab || 'content';
 };

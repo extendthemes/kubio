@@ -2,18 +2,10 @@ import { CanvasIcon } from '@kubio/controls';
 import { withColibriDataAutoSave, withStyledElements } from '@kubio/core';
 import { compose } from '@wordpress/compose';
 import { ElementsEnum } from './elements';
-import { ToolbarControl } from './toolbar';
 
-const Component = ( { isSelected, StyledElements, clientId, dataHelper } ) => {
+const Component = ( { StyledElements } ) => {
 	return (
 		<>
-			{ isSelected && (
-				<ToolbarControl
-					isSelected={ isSelected }
-					clientId={ clientId }
-					dataHelper={ dataHelper }
-				/>
-			) }
 			<StyledElements.Link>
 				<StyledElements.Icon tag={ CanvasIcon } shouldRender={ true } />
 			</StyledElements.Link>

@@ -1,24 +1,21 @@
-import { STORE_KEY } from '@kubio/constants';
+import { EMPTY_OBJECT, STORE_KEY } from '@kubio/constants';
 import {
 	useGetGlobalSessionProp,
-	useSetGlobalSessionProp,
+	useGlobalSessionProp,
 } from '@kubio/editor-data';
+import { getBackendData } from '@kubio/utils';
 import { useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import { addQueryArgs } from '@wordpress/url';
 import { BLOG_BLOCK_TEMPLATES } from './const';
-import { getBackendData } from '@kubio/utils';
 
 const useIsThirdPartyBlog = () => {
 	const isReady = useGetGlobalSessionProp( 'ready', false );
-	const urlTemplatesMap = useGetGlobalSessionProp(
+	const [ urlTemplatesMap, setUrlTemplatesMap ] = useGlobalSessionProp(
 		'urlBasedTemplatesMap',
-		{}
+		EMPTY_OBJECT
 	);
-	const setUrlTemplatesMap = useSetGlobalSessionProp(
-		'urlBasedTemplatesMap',
-		{}
-	);
+
 	const [ isThirdPartyBlog, setIsThirdPartyBlog ] = useState( false );
 
 	const { getEntity, page, templateType, templateId, hasQueryBlock } =

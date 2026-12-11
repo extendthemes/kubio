@@ -1,6 +1,6 @@
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import {
 	GradientColorPickerWithPath,
-	RangeControl,
 	RangeWithUnitWithPath,
 	SelectControlWithPath,
 	KubioPanelBody,
@@ -10,7 +10,8 @@ import {
 	WithDataPathTypes,
 	withObserveOtherBlocks,
 } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
+
+import { ProMoreOptions, withCurrentOption } from '@kubio/pro';
 import { compose } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import {
@@ -62,15 +63,26 @@ const DropDownMenuEffects_ = ( props ) => {
 	);
 
 	return (
-		<KubioPanelBody
+		<PanelWrapper
+			as={ KubioPanelBody }
+			withPanel={ props.withPanel ?? true }
 			title={ __( 'Main menu effect', 'kubio' ) }
 			initialOpen={ false }
 		>
 			<SelectControlWithPath
 				label={ __( 'Button highlight type', 'kubio' ) }
-				options={ HOVER_EFFECT_TYPE_OPTIONS }
+				options={ withCurrentOption(
+					HOVER_EFFECT_TYPE_OPTIONS,
+					effectType
+				) }
 				path={ 'hoverEffect.type' }
 				type={ WithDataPathTypes.PROP }
+				footer={
+					<ProMoreOptions
+						label={ __( 'More hover effects in PRO', 'kubio' ) }
+						urlArgs={ { source: 'menu', content: 'hover-effects' } }
+					/>
+				}
 			/>
 
 			{ effectType !== HOVER_EFFECT_TYPE_VALUES.NONE && (
@@ -82,7 +94,7 @@ const DropDownMenuEffects_ = ( props ) => {
 					) }
 				</>
 			) }
-		</KubioPanelBody>
+		</PanelWrapper>
 	);
 };
 

@@ -9,7 +9,7 @@ import { each, isEmpty } from 'lodash';
 
 import isEqual from 'react-fast-compare';
 
-import { useDebounce, useThrottle } from '@wordpress/compose';
+import { useThrottle } from '@wordpress/compose';
 
 const getDimension = ( container, element, offset = 0 ) => {
 	const blockContainerRect = container.getBoundingClientRect();
@@ -48,50 +48,54 @@ const useBindOverlayDimensions = ( {
 			if ( ! isEqual( overlayStyle, style ) ) {
 				setOverlayStyle( style );
 			}
-		}, [ overlayStyle ] ),
+		}, [ bindToRef, containerRef, offset, overlayStyle ] ),
 		1000
 	);
 
+	// the style element is made on the first overlay ( a hover ), not on mount: a style element added to the head
+	// recalculates the styles of the whole page, e.g. for every link block that gets its document on a device switch
 	useLayoutEffect( () => {
-		if ( ownerDocument ) {
-			styleEl.current = ownerDocument.createElement( 'style' );
-			ownerDocument.head.appendChild( styleEl.current );
-			return () => {
-				styleEl.current.remove?.();
-			};
-		}
-	}, [ ownerDocument ] );
+		return () => {
+			styleEl.current?.remove?.();
+			styleEl.current = null;
+		};
+	}, [] );
 
 	useLayoutEffect( () => {
 		if ( containerRef?.current && bindToRef?.current ) {
-			containerRef?.current?.addEventListener(
-				'mouseover',
-				updateOverlayStyle
-			);
+			const node = containerRef?.current;
+
+			if ( ! node ) {
+				return;
+			}
+
+			node.addEventListener( 'mouseover', updateOverlayStyle );
 
 			return () => {
-				containerRef?.current?.removeEventListener(
-					'mouseover',
-					updateOverlayStyle
-				);
+				node.removeEventListener( 'mouseover', updateOverlayStyle );
 			};
 		}
-	}, [] );
+	}, [ bindToRef, containerRef, updateOverlayStyle ] );
 
 	useEffect( () => {
 		let styleText = '';
 
-		if ( ! styleEl.current ) {
+		if ( ! ownerDocument || isEmpty( overlayStyle ) ) {
 			return;
 		}
-		if ( ! isEmpty( overlayStyle ) ) {
-			each( overlayStyle, ( value, key ) => {
-				styleText += `${ key }:${ value }px; !important`;
-			} );
 
-			styleEl.current.textContent = `#block-${ clientId }:after{ ${ styleText } }`;
+		if ( styleEl.current?.ownerDocument !== ownerDocument ) {
+			styleEl.current?.remove?.();
+			styleEl.current = ownerDocument.createElement( 'style' );
+			ownerDocument.head.appendChild( styleEl.current );
 		}
-	}, [ overlayStyle ] );
+
+		each( overlayStyle, ( value, key ) => {
+			styleText += `${ key }:${ value }px; !important`;
+		} );
+
+		styleEl.current.textContent = `#block-${ clientId }:after{ ${ styleText } }`;
+	}, [ clientId, overlayStyle, ownerDocument ] );
 };
 
 export { useBindOverlayDimensions };

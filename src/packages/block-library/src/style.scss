@@ -1,3 +1,8 @@
+// the frontend scripts ( accordion, tabs, colibri ) toggle .hide
+@import '../../base-styles/libraries/helper-classes';
+// animate.css: the offcanvas menu slide ( Colibri.animate ), the entrance animations ( aos ), the flip box effects
+@import '../../base-styles/libraries/animate';
+
 @include kubio-resizable-section-start();
 @import 'styles/style';
 @import 'blocks-style';

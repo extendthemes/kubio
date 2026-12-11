@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
@@ -16,7 +15,7 @@ const commonStoreOptions = {
 	styledComponent: ElementsEnum.ICON,
 };
 
-const Component_ = ( { computed, dataHelper } ) => {
+const Component_ = ( { computed, dataHelper, withPanel = true } ) => {
 	const { iconPosition, iconSpacing, showIcon } = computed;
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
@@ -39,43 +38,57 @@ const Component_ = ( { computed, dataHelper } ) => {
 		linkHoverColor ||
 		defaultColors.states.hover.color;
 
+	if ( ! showIcon ) {
+		return null;
+	}
+
+	const content = (
+		<>
+			<RangeWithUnitWithPath
+				label={ __( 'Icon size', 'kubio' ) }
+				path={ 'size' }
+				max={ 30 }
+				capMax={ false }
+				capMin={ true }
+				{ ...commonOptions }
+			/>
+			<ColorWithPath
+				label={ __( 'Icon color', 'kubio' ) }
+				path={ 'fill' }
+				{ ...commonOptions }
+				defaultValue={ iconColor }
+			/>
+			<ColorWithPath
+				label={ __( 'Icon hover color', 'kubio' ) }
+				path={ 'fill' }
+				state={ 'hover' }
+				{ ...commonOptions }
+				defaultValue={ iconHoverColor }
+			/>
+			<GutentagSelectControl
+				label={ __( 'Icon position', 'kubio' ) }
+				path={ 'iconPosition' }
+				options={ properties.iconPosition.options }
+				{ ...iconPosition }
+			/>
+			<RangeWithUnitControl
+				label={ __( 'Icon spacing', 'kubio' ) }
+				capMax={ false }
+				max={ 50 }
+				{ ...iconSpacing }
+			/>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
 	return (
 		<>
 			{ showIcon && (
 				<KubioPanelBody title={ __( 'Icon style', 'kubio' ) }>
-					<RangeWithUnitWithPath
-						label={ __( 'Icon size', 'kubio' ) }
-						path={ 'size' }
-						max={ 30 }
-						capMax={ false }
-						capMin={ true }
-						{ ...commonOptions }
-					/>
-					<ColorWithPath
-						label={ __( 'Icon color', 'kubio' ) }
-						path={ 'fill' }
-						{ ...commonOptions }
-						defaultValue={ iconColor }
-					/>
-					<ColorWithPath
-						label={ __( 'Icon hover color', 'kubio' ) }
-						path={ 'fill' }
-						state={ 'hover' }
-						{ ...commonOptions }
-						defaultValue={ iconHoverColor }
-					/>
-					<GutentagSelectControl
-						label={ __( 'Icon position', 'kubio' ) }
-						path={ 'iconPosition' }
-						options={ properties.iconPosition.options }
-						{ ...iconPosition }
-					/>
-					<RangeWithUnitControl
-						label={ __( 'Icon spacing', 'kubio' ) }
-						capMax={ false }
-						max={ 50 }
-						{ ...iconSpacing }
-					/>
+					{ content }
 				</KubioPanelBody>
 			) }
 		</>

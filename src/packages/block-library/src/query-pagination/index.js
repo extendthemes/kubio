@@ -18,7 +18,7 @@ const settings = extendBlockMeta( metadata, {
 	providesContext: {
 		'kubio/parentKubio': 'kubio',
 	},
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -5,6 +5,10 @@
 
 namespace Kubio\DemoSites;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class WXRExporter {
 
 	const WXR_VERSION = '1.2';
@@ -31,10 +35,10 @@ class WXRExporter {
 			}
 		}
 
-		$esses = array_fill( 0, count( $post_types ), '%s' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQL.NotPrepared
-		$where = $wpdb->prepare( "{$wpdb->posts}.post_type IN (" . implode( ',', $esses ) . ')', $post_types );
+		$where = $wpdb->prepare(
+			"{$wpdb->posts}.post_type IN (" . implode( ',', array_fill( 0, count( $post_types ), '%s' ) ) . ')',
+			$post_types
+		);
 
 		if ( $args['status'] && ( 'post' === $args['content'] || 'page' === $args['content'] ) ) {
 			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_status = %s", $args['status'] );
@@ -66,7 +70,7 @@ class WXRExporter {
 		}
 
 		// Grab a snapshot of post IDs, just in case it changes during the export.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- core's export query: $join is table names only, every value in $where went through $wpdb->prepare()
 		$post_ids = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} $join WHERE $where" );
 
 		$cats  = array();
@@ -124,20 +128,20 @@ class WXRExporter {
 
 		<?php the_generator( 'export' ); ?>
 		<rss version="2.0"
-			xmlns:excerpt="http://wordpress.org/export/<?php echo WXRExporter::WXR_VERSION; ?>/excerpt/"
+			xmlns:excerpt="http://wordpress.org/export/<?php echo esc_xml( WXRExporter::WXR_VERSION ); ?>/excerpt/"
 			xmlns:content="http://purl.org/rss/1.0/modules/content/"
 			xmlns:dc="http://purl.org/dc/elements/1.1/"
-			xmlns:wp="http://wordpress.org/export/<?php echo WXRExporter::WXR_VERSION; ?>/"
+			xmlns:wp="http://wordpress.org/export/<?php echo esc_xml( WXRExporter::WXR_VERSION ); ?>/"
 		>
 
 			<channel>
 				<title><?php bloginfo_rss( 'name' ); ?></title>
 				<link><?php bloginfo_rss( 'url' ); ?></link>
 				<description><?php bloginfo_rss( 'description' ); ?></description>
-				<pubDate><?php echo gmdate( 'D, d M Y H:i:s +0000' ); ?></pubDate>
+				<pubDate><?php echo esc_xml( gmdate( 'D, d M Y H:i:s +0000' ) ); ?></pubDate>
 				<language><?php bloginfo_rss( 'language' ); ?></language>
-				<wp:wxr_version><?php echo WXRExporter::WXR_VERSION; ?></wp:wxr_version>
-				<wp:base_site_url><?php echo static::getSiteURL(); ?></wp:base_site_url>
+				<wp:wxr_version><?php echo esc_xml( WXRExporter::WXR_VERSION ); ?></wp:wxr_version>
+				<wp:base_site_url><?php echo esc_xml( static::getSiteURL() ); ?></wp:base_site_url>
 				<wp:base_blog_url><?php bloginfo_rss( 'url' ); ?></wp:base_blog_url>
 
 				<?php static::printAuthorsList( $post_ids ); ?>
@@ -145,8 +149,8 @@ class WXRExporter {
 				<?php foreach ( $cats as $c ) : ?>
 					<wp:category>
 						<wp:term_id><?php echo (int) $c->term_id; ?></wp:term_id>
-						<wp:category_nicename><?php echo static::getCData( $c->slug ); ?></wp:category_nicename>
-						<wp:category_parent><?php echo static::getCData( $c->parent ? $cats[ $c->parent ]->slug : '' ); ?></wp:category_parent>
+						<wp:category_nicename><?php echo esc_xml( static::getCData( $c->slug ) ); ?></wp:category_nicename>
+						<wp:category_parent><?php echo esc_xml( static::getCData( $c->parent ? $cats[ $c->parent ]->slug : '' ) ); ?></wp:category_parent>
 						<?php
 						static::printCatName( $c );
 						static::printCatDescription( $c );
@@ -157,7 +161,7 @@ class WXRExporter {
 				<?php foreach ( $tags as $t ) : ?>
 					<wp:tag>
 						<wp:term_id><?php echo (int) $t->term_id; ?></wp:term_id>
-						<wp:tag_slug><?php echo static::getCData( $t->slug ); ?></wp:tag_slug>
+						<wp:tag_slug><?php echo esc_xml( static::getCData( $t->slug ) ); ?></wp:tag_slug>
 						<?php
 						static::printTagName( $t );
 						static::printTagDescription( $t );
@@ -168,9 +172,9 @@ class WXRExporter {
 				<?php foreach ( $terms as $t ) : ?>
 					<wp:term>
 						<wp:term_id><?php echo (int) $t->term_id; ?></wp:term_id>
-						<wp:term_taxonomy><?php echo static::getCData( $t->taxonomy ); ?></wp:term_taxonomy>
-						<wp:term_slug><?php echo static::getCData( $t->slug ); ?></wp:term_slug>
-						<wp:term_parent><?php echo static::getCData( $t->parent ? $terms[ $t->parent ]->slug : '' ); ?></wp:term_parent>
+						<wp:term_taxonomy><?php echo esc_xml( static::getCData( $t->taxonomy ) ); ?></wp:term_taxonomy>
+						<wp:term_slug><?php echo esc_xml( static::getCData( $t->slug ) ); ?></wp:term_slug>
+						<wp:term_parent><?php echo esc_xml( static::getCData( $t->parent ? $terms[ $t->parent ]->slug : '' ) ); ?></wp:term_parent>
 						<?php
 						static::printTermName( $t );
 						static::printTermDescription( $t );
@@ -182,6 +186,7 @@ class WXRExporter {
 
 				<?php
 				/** This action is documented in wp-includes/feed-rss2.php */
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
 				do_action( 'rss2_head' );
 				?>
 
@@ -197,9 +202,14 @@ class WXRExporter {
 
 					// Fetch 20 posts at a time rather than loading the entire table into memory.
 					while ( $next_posts = array_splice( $post_ids, 0, 20 ) ) {
-						$where = 'WHERE ID IN (' . implode( ',', $next_posts ) . ')';
-						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-						$posts = $wpdb->get_results( "SELECT * FROM {$wpdb->posts} $where" );
+						$next_posts = array_map( 'absint', $next_posts );
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the export reads the posts 20 at a time
+						$posts = $wpdb->get_results(
+							$wpdb->prepare(
+								"SELECT * FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', array_fill( 0, count( $next_posts ), '%d' ) ) . ')',
+								$next_posts
+							)
+						);
 
 						// Begin Loop.
 						foreach ( $posts as $post ) {
@@ -213,6 +223,7 @@ class WXRExporter {
 							 * @since 5.7.0
 							 *
 							 */
+							// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
 							$title = static::getCData( apply_filters( 'the_title_export', $post->post_title ) );
 
 							/**
@@ -223,6 +234,7 @@ class WXRExporter {
 							 * @since 2.5.0
 							 *
 							 */
+							// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
 							$content = static::getCData( apply_filters( 'the_content_export', $post->post_content ) );
 
 							/**
@@ -233,35 +245,36 @@ class WXRExporter {
 							 * @since 2.6.0
 							 *
 							 */
+							// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
 							$excerpt = static::getCData( apply_filters( 'the_excerpt_export', $post->post_excerpt ) );
 
 							$is_sticky = is_sticky( $post->ID ) ? 1 : 0;
 							?>
 							<item>
-								<title><?php echo $title; ?></title>
+								<title><?php echo esc_xml( $title ); ?></title>
 								<link><?php the_permalink_rss(); ?></link>
-								<pubDate><?php echo mysql2date( 'D, d M Y H:i:s +0000', get_post_time( 'Y-m-d H:i:s', true ), false ); ?></pubDate>
-								<dc:creator><?php echo static::getCData( get_the_author_meta( 'login' ) ); ?></dc:creator>
+								<pubDate><?php echo esc_xml( mysql2date( 'D, d M Y H:i:s +0000', get_post_time( 'Y-m-d H:i:s', true ), false ) ); ?></pubDate>
+								<dc:creator><?php echo esc_xml( static::getCData( get_the_author_meta( 'login' ) ) ); ?></dc:creator>
 								<guid isPermaLink="false"><?php the_guid(); ?></guid>
 								<description></description>
-								<content:encoded><?php echo $content; ?></content:encoded>
-								<excerpt:encoded><?php echo $excerpt; ?></excerpt:encoded>
+								<content:encoded><?php echo esc_xml( $content ); ?></content:encoded>
+								<excerpt:encoded><?php echo esc_xml( $excerpt ); ?></excerpt:encoded>
 								<wp:post_id><?php echo (int) $post->ID; ?></wp:post_id>
-								<wp:post_date><?php echo static::getCData( $post->post_date ); ?></wp:post_date>
-								<wp:post_date_gmt><?php echo static::getCData( $post->post_date_gmt ); ?></wp:post_date_gmt>
-								<wp:post_modified><?php echo static::getCData( $post->post_modified ); ?></wp:post_modified>
-								<wp:post_modified_gmt><?php echo static::getCData( $post->post_modified_gmt ); ?></wp:post_modified_gmt>
-								<wp:comment_status><?php echo static::getCData( $post->comment_status ); ?></wp:comment_status>
-								<wp:ping_status><?php echo static::getCData( $post->ping_status ); ?></wp:ping_status>
-								<wp:post_name><?php echo static::getCData( $post->post_name ); ?></wp:post_name>
-								<wp:status><?php echo static::getCData( $post->post_status ); ?></wp:status>
+								<wp:post_date><?php echo esc_xml( static::getCData( $post->post_date ) ); ?></wp:post_date>
+								<wp:post_date_gmt><?php echo esc_xml( static::getCData( $post->post_date_gmt ) ); ?></wp:post_date_gmt>
+								<wp:post_modified><?php echo esc_xml( static::getCData( $post->post_modified ) ); ?></wp:post_modified>
+								<wp:post_modified_gmt><?php echo esc_xml( static::getCData( $post->post_modified_gmt ) ); ?></wp:post_modified_gmt>
+								<wp:comment_status><?php echo esc_xml( static::getCData( $post->comment_status ) ); ?></wp:comment_status>
+								<wp:ping_status><?php echo esc_xml( static::getCData( $post->ping_status ) ); ?></wp:ping_status>
+								<wp:post_name><?php echo esc_xml( static::getCData( $post->post_name ) ); ?></wp:post_name>
+								<wp:status><?php echo esc_xml( static::getCData( $post->post_status ) ); ?></wp:status>
 								<wp:post_parent><?php echo (int) $post->post_parent; ?></wp:post_parent>
 								<wp:menu_order><?php echo (int) $post->menu_order; ?></wp:menu_order>
-								<wp:post_type><?php echo static::getCData( $post->post_type ); ?></wp:post_type>
-								<wp:post_password><?php echo static::getCData( $post->post_password ); ?></wp:post_password>
+								<wp:post_type><?php echo esc_xml( static::getCData( $post->post_type ) ); ?></wp:post_type>
+								<wp:post_password><?php echo esc_xml( static::getCData( $post->post_password ) ); ?></wp:post_password>
 								<wp:is_sticky><?php echo (int) $is_sticky; ?></wp:is_sticky>
 								<?php if ( 'attachment' === $post->post_type ) : ?>
-									<wp:attachment_url><?php echo static::getCData( wp_get_attachment_url( $post->ID ) ); ?></wp:attachment_url>
+									<wp:attachment_url><?php echo esc_xml( static::getCData( wp_get_attachment_url( $post->ID ) ) ); ?></wp:attachment_url>
 								<?php endif; ?>
 								<?php static::printPostTaxonomy( $post ); ?>
 								<?php
@@ -281,11 +294,12 @@ class WXRExporter {
 									 * @since 3.3.0
 									 *
 									 */
+									// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
 									if ( ! apply_filters( 'wxr_export_skip_postmeta', false, $meta->meta_key, $meta ) ) {
 										?>
 										<wp:postmeta>
-											<wp:meta_key><?php echo static::getCData( $meta->meta_key ); ?></wp:meta_key>
-											<wp:meta_value><?php echo static::getCData( $meta->meta_value ); ?></wp:meta_value>
+											<wp:meta_key><?php echo esc_xml( static::getCData( $meta->meta_key ) ); ?></wp:meta_key>
+											<wp:meta_value><?php echo esc_xml( static::getCData( $meta->meta_value ) ); ?></wp:meta_value>
 										</wp:postmeta>
 										<?php
 									}
@@ -298,15 +312,15 @@ class WXRExporter {
 									?>
 									<wp:comment>
 										<wp:comment_id><?php echo (int) $c->comment_ID; ?></wp:comment_id>
-										<wp:comment_author><?php echo static::getCData( $c->comment_author ); ?></wp:comment_author>
-										<wp:comment_author_email><?php echo static::getCData( $c->comment_author_email ); ?></wp:comment_author_email>
-										<wp:comment_author_url><?php echo esc_url_raw( $c->comment_author_url ); ?></wp:comment_author_url>
-										<wp:comment_author_IP><?php echo static::getCData( $c->comment_author_IP ); ?></wp:comment_author_IP>
-										<wp:comment_date><?php echo static::getCData( $c->comment_date ); ?></wp:comment_date>
-										<wp:comment_date_gmt><?php echo static::getCData( $c->comment_date_gmt ); ?></wp:comment_date_gmt>
-										<wp:comment_content><?php echo static::getCData( $c->comment_content ); ?></wp:comment_content>
-										<wp:comment_approved><?php echo static::getCData( $c->comment_approved ); ?></wp:comment_approved>
-										<wp:comment_type><?php echo static::getCData( $c->comment_type ); ?></wp:comment_type>
+										<wp:comment_author><?php echo esc_xml( static::getCData( $c->comment_author ) ); ?></wp:comment_author>
+										<wp:comment_author_email><?php echo esc_xml( static::getCData( $c->comment_author_email ) ); ?></wp:comment_author_email>
+										<wp:comment_author_url><?php echo esc_url( $c->comment_author_url ); ?></wp:comment_author_url>
+										<wp:comment_author_IP><?php echo esc_xml( static::getCData( $c->comment_author_IP ) ); ?></wp:comment_author_IP>
+										<wp:comment_date><?php echo esc_xml( static::getCData( $c->comment_date ) ); ?></wp:comment_date>
+										<wp:comment_date_gmt><?php echo esc_xml( static::getCData( $c->comment_date_gmt ) ); ?></wp:comment_date_gmt>
+										<wp:comment_content><?php echo esc_xml( static::getCData( $c->comment_content ) ); ?></wp:comment_content>
+										<wp:comment_approved><?php echo esc_xml( static::getCData( $c->comment_approved ) ); ?></wp:comment_approved>
+										<wp:comment_type><?php echo esc_xml( static::getCData( $c->comment_type ) ); ?></wp:comment_type>
 										<wp:comment_parent><?php echo (int) $c->comment_parent; ?></wp:comment_parent>
 										<wp:comment_user_id><?php echo (int) $c->user_id; ?></wp:comment_user_id>
 										<?php
@@ -326,13 +340,14 @@ class WXRExporter {
 											 * @since 4.0.0
 											 *
 											 */
-											if ( apply_filters( 'static::wxr_export_skip_commentmeta', false, $meta->meta_key, $meta ) ) {
+											// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
+											if ( apply_filters( 'wxr_export_skip_commentmeta', false, $meta->meta_key, $meta ) ) {
 												continue;
 											}
 											?>
 											<wp:commentmeta>
-												<wp:meta_key><?php echo static::getCData( $meta->meta_key ); ?></wp:meta_key>
-												<wp:meta_value><?php echo static::getCData( $meta->meta_value ); ?></wp:meta_value>
+												<wp:meta_key><?php echo esc_xml( static::getCData( $meta->meta_key ) ); ?></wp:meta_key>
+												<wp:meta_value><?php echo esc_xml( static::getCData( $meta->meta_value ) ); ?></wp:meta_value>
 											</wp:commentmeta>
 										<?php endforeach; ?>
 									</wp:comment>
@@ -377,19 +392,23 @@ class WXRExporter {
 	 * @since 3.1.0
 	 *
 	 */
-	private static function printAuthorsList( array $post_ids = null ) {
+	private static function printAuthorsList( ?array $post_ids = null ) {
 		global $wpdb;
 
+		$authors = array();
 		if ( ! empty( $post_ids ) ) {
 			$post_ids = array_map( 'absint', $post_ids );
-			$and      = 'AND ID IN ( ' . implode( ', ', $post_ids ) . ')';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the export reads the authors once
+			$results = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_status != 'auto-draft' AND ID IN (" . implode( ',', array_fill( 0, count( $post_ids ), '%d' ) ) . ')',
+					$post_ids
+				)
+			);
 		} else {
-			$and = '';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the export reads the authors once
+			$results = $wpdb->get_results( "SELECT DISTINCT post_author FROM {$wpdb->posts} WHERE post_status != 'auto-draft'" );
 		}
-
-		$authors = array();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$results = $wpdb->get_results( "SELECT DISTINCT post_author FROM $wpdb->posts WHERE post_status != 'auto-draft' $and" );
 		foreach ( (array) $results as $result ) {
 			$authors[] = get_userdata( $result->post_author );
 		}
@@ -399,11 +418,11 @@ class WXRExporter {
 		foreach ( $authors as $author ) {
 			echo "\t<wp:author>";
 			echo '<wp:author_id>' . (int) $author->ID . '</wp:author_id>';
-			echo '<wp:author_login>' . static::getCData( $author->user_login ) . '</wp:author_login>';
-			echo '<wp:author_email>' . static::getCData( $author->user_email ) . '</wp:author_email>';
-			echo '<wp:author_display_name>' . static::getCData( $author->display_name ) . '</wp:author_display_name>';
-			echo '<wp:author_first_name>' . static::getCData( $author->first_name ) . '</wp:author_first_name>';
-			echo '<wp:author_last_name>' . static::getCData( $author->last_name ) . '</wp:author_last_name>';
+			echo '<wp:author_login>' . esc_xml( static::getCData( $author->user_login ) ) . '</wp:author_login>';
+			echo '<wp:author_email>' . esc_xml( static::getCData( $author->user_email ) ) . '</wp:author_email>';
+			echo '<wp:author_display_name>' . esc_xml( static::getCData( $author->display_name ) ) . '</wp:author_display_name>';
+			echo '<wp:author_first_name>' . esc_xml( static::getCData( $author->first_name ) ) . '</wp:author_first_name>';
+			echo '<wp:author_last_name>' . esc_xml( static::getCData( $author->last_name ) ) . '</wp:author_last_name>';
 			echo "</wp:author>\n";
 		}
 	}
@@ -418,8 +437,12 @@ class WXRExporter {
 	 *
 	 */
 	private static function getCData( $str ) {
-		if ( ! seems_utf8( $str ) ) {
-			$str = utf8_encode( $str );
+		$str = (string) $str;
+
+		// As WordPress' wxr_cdata(): seems_utf8() is deprecated since WP 6.9, utf8_encode() since PHP 8.2 ( the same
+		// ISO-8859-1 to UTF-8 conversion ).
+		if ( ! wp_is_valid_utf8( $str ) ) {
+			$str = mb_convert_encoding( $str, 'UTF-8', 'ISO-8859-1' );
 		}
 
 		$str = '<![CDATA[' . str_replace( ']]>', ']]]]><![CDATA[>', $str ) . ']]>';
@@ -440,7 +463,7 @@ class WXRExporter {
 			return;
 		}
 
-		echo '<wp:cat_name>' . static::getCData( $category->name ) . "</wp:cat_name>\n";
+		echo '<wp:cat_name>' . esc_xml( static::getCData( $category->name ) ) . "</wp:cat_name>\n";
 	}
 
 	/**
@@ -456,7 +479,7 @@ class WXRExporter {
 			return;
 		}
 
-		echo '<wp:category_description>' . static::getCData( $category->description ) . "</wp:category_description>\n";
+		echo '<wp:category_description>' . esc_xml( static::getCData( $category->description ) ) . "</wp:category_description>\n";
 	}
 
 	/**
@@ -487,8 +510,9 @@ class WXRExporter {
 			 * @since 4.6.0
 			 *
 			 */
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's export_wp() hook
 			if ( ! apply_filters( 'wxr_export_skip_termmeta', false, $meta->meta_key, $meta ) ) {
-				printf( "\t\t<wp:termmeta>\n\t\t\t<wp:meta_key>%s</wp:meta_key>\n\t\t\t<wp:meta_value>%s</wp:meta_value>\n\t\t</wp:termmeta>\n", wxr_cdata( $meta->meta_key ), wxr_cdata( $meta->meta_value ) );
+				printf( "\t\t<wp:termmeta>\n\t\t\t<wp:meta_key>%s</wp:meta_key>\n\t\t\t<wp:meta_value>%s</wp:meta_value>\n\t\t</wp:termmeta>\n", esc_xml( static::getCData( $meta->meta_key ) ), esc_xml( static::getCData( $meta->meta_value ) ) );
 			}
 		}
 	}
@@ -506,7 +530,7 @@ class WXRExporter {
 			return;
 		}
 
-		echo '<wp:tag_name>' . static::getCData( $tag->name ) . "</wp:tag_name>\n";
+		echo '<wp:tag_name>' . esc_xml( static::getCData( $tag->name ) ) . "</wp:tag_name>\n";
 	}
 
 	/**
@@ -522,7 +546,7 @@ class WXRExporter {
 			return;
 		}
 
-		echo '<wp:tag_description>' . static::getCData( $tag->description ) . "</wp:tag_description>\n";
+		echo '<wp:tag_description>' . esc_xml( static::getCData( $tag->description ) ) . "</wp:tag_description>\n";
 	}
 
 	/**
@@ -538,7 +562,7 @@ class WXRExporter {
 			return;
 		}
 
-		echo '<wp:term_name>' . static::getCData( $term->name ) . "</wp:term_name>\n";
+		echo '<wp:term_name>' . esc_xml( static::getCData( $term->name ) ) . "</wp:term_name>\n";
 	}
 
 	/**
@@ -554,7 +578,7 @@ class WXRExporter {
 			return;
 		}
 
-		echo "\t\t<wp:term_description>" . static::getCData( $term->description ) . "</wp:term_description>\n";
+		echo "\t\t<wp:term_description>" . esc_xml( static::getCData( $term->description ) ) . "</wp:term_description>\n";
 	}
 
 	/**
@@ -572,7 +596,7 @@ class WXRExporter {
 			echo "\t<wp:term>";
 			echo '<wp:term_id>' . (int) $menu->term_id . '</wp:term_id>';
 			echo '<wp:term_taxonomy>nav_menu</wp:term_taxonomy>';
-			echo '<wp:term_slug>' . static::getCData( $menu->slug ) . '</wp:term_slug>';
+			echo '<wp:term_slug>' . esc_xml( static::getCData( $menu->slug ) ) . '</wp:term_slug>';
 			static::printTermName( $menu );
 			echo "</wp:term>\n";
 		}
@@ -592,7 +616,7 @@ class WXRExporter {
 		$terms = wp_get_object_terms( $post->ID, $taxonomies );
 
 		foreach ( (array) $terms as $term ) {
-			echo "\t\t<category domain=\"{$term->taxonomy}\" nicename=\"{$term->slug}\">" . static::getCData( $term->name ) . "</category>\n";
+			echo "\t\t<category domain=\"" . esc_attr( $term->taxonomy ) . '" nicename="' . esc_attr( $term->slug ) . '">' . esc_xml( static::getCData( $term->name ) ) . "</category>\n";
 		}
 	}
 

@@ -1,0 +1,14 @@
+// One scrollbar look in the whole Kubio editor, the page and the canvas, css only: thin, no track, the thumb shows
+// while the pointer is over the scroll area, close to the macOS overlay scrollbars. Overlay scrollbars ( mac ) take no
+// space; classic ones ( windows ) keep their thin width, css can't make them overlay. No global stable gutter: it would
+// also reserve space on every overflow hidden element. Areas with their own scrollbar colors ( the AI wizards ) keep them
+html,
+html * {
+	scrollbar-width: thin;
+	scrollbar-color: transparent transparent;
+}
+
+html:hover,
+html *:hover {
+	scrollbar-color: rgba(0, 0, 0, 0.3) transparent;
+}

@@ -1,0 +1,161 @@
+// Soft popovers in the kubio editor ( toolbar popovers, dropdown menus, color pickers ): a white rounded card with a soft
+// shadow ( the controls are in soft.scss ). The block toolbar and the tooltips keep their own look.
+body.toplevel_page_kubio .components-popover:not(.components-tooltip, .block-editor-block-popover, .block-editor-block-list__block-popover) {
+	> .components-popover__content {
+		border: none;
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-popover-shadow);
+		outline: none;
+	}
+
+	// dropdown menus ( e.g. the heading level ): rounded rows, the selected one is filled
+	.components-dropdown-menu__menu {
+		padding: 4px;
+	}
+
+	.components-dropdown-menu__menu-item.components-button {
+		border-radius: var(--kubio-soft-inner-radius);
+		color: $gray-900;
+
+		&:hover:not(:disabled) {
+			background: var(--kubio-soft-fill-hover);
+			color: $gray-900;
+		}
+
+		&:focus:not(:disabled) {
+			box-shadow: none;
+		}
+
+		&.is-active {
+			background: var(--kubio-soft-active);
+		}
+
+		svg.is-pressed {
+			background: transparent;
+			box-shadow: none;
+			color: inherit;
+		}
+	}
+
+	// menus with labels ( e.g. the border style ): rounded rows, the selected one is filled
+	.components-menu-group {
+		padding: 4px;
+	}
+
+	// the group labels start where the item labels start ( e.g. the crop aspect ratio: Landscape / Portrait ): the block
+	// settings menu styles give them 16px, the rows have 8px
+	.components-dropdown-menu__menu .components-menu-group__label {
+		padding-left: 8px;
+	}
+
+	.components-menu-item__button.components-button {
+		min-height: 36px;
+		border-radius: var(--kubio-soft-inner-radius);
+		color: $gray-900;
+
+		&:hover:not(:disabled) {
+			background: var(--kubio-soft-fill-hover);
+			color: $gray-900;
+		}
+
+		&:focus:not(:disabled) {
+			box-shadow: none;
+		}
+
+		&[aria-checked="true"] {
+			background: var(--kubio-soft-active);
+		}
+	}
+
+	.kubio-toolbar-popover-content {
+		--kubio-toolbar-popover-padding: 16px;
+	}
+
+	// the kubio popover ( controls/src/components/kubio-popover ), the class is on the popover itself
+	// ( not the preview box popovers, they go edge to edge )
+	&.kubio-popover:not(.kubio-preview-box-control__popover) {
+		--kubio-popover-padding: 16px;
+	}
+}
+
+// the kubio custom select list is portaled outside the popovers: a rounded card with rounded rows, the hovered row is
+// light and the selected one is filled, like the other soft dropdown menus
+// its positioning wrapper has a white background, around the rounded list
+body.toplevel_page_kubio .h-select-control__popover {
+	background: transparent;
+}
+
+body.toplevel_page_kubio .h-select-control__menu {
+	padding: 4px !important;
+	background: $white;
+	border-radius: var(--kubio-soft-radius);
+	box-shadow: var(--kubio-soft-popover-shadow);
+
+	.h-select-control__item {
+		min-height: 32px;
+		padding: 6px 10px;
+		border-radius: var(--kubio-soft-inner-radius);
+		color: $gray-900;
+
+		&.is-highlighted {
+			background-color: var(--kubio-soft-fill-hover);
+		}
+
+		&.is-active {
+			background-color: var(--kubio-soft-active);
+			color: $gray-900;
+		}
+	}
+
+	.h-select-control__footer {
+		margin-top: 4px;
+		padding-top: 6px;
+		border-top-color: var(--kubio-soft-line);
+	}
+}
+
+// the modals ( e.g. the unsaved changes one ): the action buttons are rounded like the soft controls
+body.toplevel_page_kubio .components-modal__frame {
+	.components-button.is-primary,
+	.components-button.is-secondary,
+	.components-button.is-tertiary {
+		border-radius: var(--kubio-soft-inner-radius);
+	}
+}
+
+// the PRO popup of a locked option ( pro-modal.js ): the soft card with the text and the theme tinted buttons of the
+// upgrade box in the panels
+body.toplevel_page_kubio .kubio-upgrade-to-pro-popup.components-popover {
+	// as wide as the text needs, up to two buttons side by side
+	> .components-popover__content {
+		width: max-content;
+		min-width: 240px;
+		max-width: 320px;
+		padding: 16px;
+	}
+
+	.kubio-feature-upgrade-to-pro {
+		margin: 0;
+		padding: 0;
+		border: none;
+		background: transparent;
+
+		.upgrade-to-pro__content {
+			min-width: 0;
+		}
+
+		.label-title {
+			max-width: none;
+			color: $gray-900;
+			font-size: 13px;
+			line-height: 1.5;
+		}
+
+		.upgrade-to-pro__content-buttons {
+			gap: 8px;
+			margin-top: 12px;
+		}
+	}
+
+	@include kubio-soft-upgrade-buttons;
+}

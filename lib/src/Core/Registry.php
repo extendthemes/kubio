@@ -3,12 +3,16 @@
 namespace Kubio\Core;
 
 use Exception;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Background\Background;
 use Kubio\Core\Blocks\BlockElement;
 use Kubio\Core\GlobalElements\Icon;
 use Kubio\Core\GlobalElements\LinkWrapper;
 use Kubio\Core\Separators\Separators;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Registry {
 
@@ -44,8 +48,7 @@ class Registry {
 		$metadata   = kubio_get_block_metadata_mixin( $block_json );
 
 		if ( ! $metadata ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-			throw new Exception( "Kubio register block missing metadata. Path: {$block_json}" );
+			throw new Exception( esc_html( "Kubio register block missing metadata. Path: {$block_json}" ) );
 		}
 
 		$metadata_mixins = Arr::get( $args, 'metadata_mixins', array() );
@@ -55,8 +58,7 @@ class Registry {
 			$mixin_data = kubio_get_block_metadata_mixin( $mixin_path );
 
 			if ( ! $mixin_data ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-				throw new Exception( "Kubio register block missing metadata mixin. Path: {$mixin_path}" );
+				throw new Exception( esc_html( "Kubio register block missing metadata mixin. Path: {$mixin_path}" ) );
 			}
 
 			$metadata = array_replace_recursive( $metadata, $mixin_data );
@@ -83,8 +85,7 @@ class Registry {
 		$block_name = Arr::get( $metadata, 'name', null );
 
 		if ( ! $block_name ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-			throw new Exception( "Kubio register block missing block name. Path: {$block_json}" );
+			throw new Exception( esc_html( "Kubio register block missing block name. Path: {$block_json}" ) );
 		}
 
 		self::getInstance()->registered[ $block_name ] = $handle_class;

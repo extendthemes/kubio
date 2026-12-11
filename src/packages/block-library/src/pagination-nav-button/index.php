@@ -2,8 +2,13 @@
 
 namespace Kubio\Blocks;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+use Kubio\Core\Blocks\Query\QueryPagination;
 use Kubio\Core\Registry;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class PaginationNavButtonBlock extends ButtonBlock {
 
@@ -45,7 +50,7 @@ class PaginationNavButtonBlock extends ButtonBlock {
 		}
 
 		$current_map[ ButtonBlock::LINK ] = array(
-			'href'          => call_user_func( $this->action_url_map[ $action_type ] ),
+			'href'          => $this->isCustomQuery() ? $this->customQueryLink() : call_user_func( $this->action_url_map[ $action_type ] ),
 			'typeOpenLink'  => 'sameWindow',
 			'noFollow'      => false,
 			'lightboxMedia' => '',
@@ -62,9 +67,21 @@ class PaginationNavButtonBlock extends ButtonBlock {
 		return parent::render( $wp_block );
 	}
 
+	// inside a query loop that doesn't use the main query: it pages with its own ?query-N-page argument
+	private function isCustomQuery() {
+		return ! empty( $this->block_context ) && ! Arr::get( $this->block_context, 'useMainQuery', false );
+	}
+
+	private function customQueryLink() {
+		$page = QueryPagination::currentPage( $this->block_context );
+		$step = $this->getAttribute( 'action', 'prev' ) === 'prev' ? -1 : 1;
+
+		return QueryPagination::pageLink( $this->block_context, $page + $step );
+	}
+
 	private function shouldRender() {
 
-		if ( empty( $this->block_context ) || Arr::get( $this->block_context, 'useMainQuery', false ) ) {
+		if ( ! $this->isCustomQuery() ) {
 			return $this->shouldRenderMainQueryButton();
 		}
 
@@ -96,17 +113,13 @@ class PaginationNavButtonBlock extends ButtonBlock {
 	}
 
 	private function shouldRenderCustomQueryButton() {
-		$query_id = Arr::get( $this->block_context, 'queryId', false );
-		$page_key = $query_id ? 'query-' . $query_id . '-page' : 'query-page';
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-		$page  = empty( $_GET[ $page_key ] ) ? 1 : filter_var( $_GET[ $page_key ], FILTER_VALIDATE_INT );
-		$pages = Arr::get( $this->block_context, 'query.pages', 1 );
+		$page = QueryPagination::currentPage( $this->block_context );
 
 		if ( $this->getAttribute( 'action' ) === 'prev' ) {
-			return ( intval( $page ) !== 1 );
-		} else {
-			return ( intval( $page ) < intval( $pages ) );
+			return ( $page > 1 );
 		}
+
+		return ( $page < QueryPagination::totalPages( $this->block_context ) );
 	}
 }
 

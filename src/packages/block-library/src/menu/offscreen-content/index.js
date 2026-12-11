@@ -11,7 +11,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Offscreen Menu Content', 'kubio' ),
 	parent: [ NamesOfBlocks.MENU_OFFSCREEN ],
 	icon: BlockIcons.Offscreen,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

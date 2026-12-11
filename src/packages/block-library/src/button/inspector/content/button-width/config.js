@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { TextAlignLeft, TextAlignCenter, TextAlignRight } from '@kubio/icons';
+import { alignCenter, alignLeft, alignRight } from '@wordpress/icons';
 import { HorizontalAlignFlexValues } from '@kubio/style-manager';
 const buttonWidthValues = {
 	FIT_TO_CONTENT: 'fitToContent',
@@ -23,17 +23,17 @@ const buttonTextAlignOptions = [
 	{
 		value: HorizontalAlignFlexValues.LEFT,
 		label: __( 'Left', 'kubio' ),
-		icon: TextAlignLeft,
+		icon: alignLeft,
 	},
 	{
 		value: HorizontalAlignFlexValues.CENTER,
 		label: __( 'Center', 'kubio' ),
-		icon: TextAlignCenter,
+		icon: alignCenter,
 	},
 	{
 		value: HorizontalAlignFlexValues.RIGHT,
 		label: __( 'Right', 'kubio' ),
-		icon: TextAlignRight,
+		icon: alignRight,
 	},
 ];
 

@@ -10,16 +10,16 @@ import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
 import { useInheritedTypographyValue } from '@kubio/global-data';
 import { ElementsEnum } from '../../elements';
 
-const commonOptions = {
+export const commonOptions = {
 	type: WithDataPathTypes.STYLE,
 	style: ElementsEnum.TEXT,
 };
 
-const linkOptions = {
+export const linkOptions = {
 	type: WithDataPathTypes.STYLE,
 	style: ElementsEnum.METADATALINKS,
 };
-const iconOptions = {
+export const iconOptions = {
 	type: WithDataPathTypes.STYLE,
 	style: ElementsEnum.ICONS,
 };
@@ -88,7 +88,7 @@ const Panel = ( { computed } ) => {
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+export const useComputed = ( dataHelper ) => {
 	function getSpaceBetween() {
 		const options = {
 			styledComponent: ElementsEnum.SEPARATORS,
@@ -98,11 +98,13 @@ const useComputed = ( dataHelper ) => {
 			null,
 			options
 		);
-		if ( ! isNaN( paddingLeft?.value ) ) {
-			paddingLeft.value = paddingLeft.value * 2;
-		}
+		// a copy: getStyle returns the block data object itself ( the defaults too ), doubling it in place doubled
+		// the separators' padding on every render ( a block drag re-renders many times )
+		const value = isNaN( paddingLeft?.value )
+			? paddingLeft
+			: { ...paddingLeft, value: paddingLeft.value * 2 };
 		return {
-			value: paddingLeft,
+			value,
 			onChange: ( newValue ) => {
 				const halfValue = parseInt( parseInt( newValue?.value ) / 2 );
 				const horizontalValue = {

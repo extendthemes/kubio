@@ -1,136 +1,199 @@
-import {
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalNavigationItem as NavigationItem,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalNavigationMenu as NavigationMenu,
-} from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
-import { currentTemplateIsPage, currentTemplateIsPost } from '@kubio/core';
 import { useSelect } from '@wordpress/data';
 import { useCallback, useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import { map } from 'lodash';
+import { NestedSidebar, NestedSidebarLink } from '../../../nested-sidebar';
 import {
 	MENU_ROOT,
 	MENU_TEMPLATES,
-	MENU_TEMPLATES_GENERAL,
+	MENU_TEMPLATES_ARCHIVES,
 	MENU_TEMPLATES_PAGES,
 	MENU_TEMPLATES_POSTS,
+	MENU_TEMPLATES_SPECIAL,
 } from '../constants';
 import NewTemplateDropdown from '../new-template-dropdown';
 import SearchResults from '../search-results';
-import TemplateCategories from './templates-categories';
+import { SitePanelItem, SitePanelList } from '../site-panel-list';
+import TemplateNavigationItem from '../template-navigation-item';
 
-export default function TemplatesMenu() {
+// internal templates: the recommendation pages ( the button popups content ) render through it, not a site template
+const HIDDEN_TEMPLATE_SLUGS = [ 'single-kubio_recommend_page' ];
+
+const POST_SLUGS = [ 'home', 'single', 'singular' ];
+const ARCHIVE_SLUGS = [
+	'archive',
+	'category',
+	'tag',
+	'taxonomy',
+	'author',
+	'date',
+];
+const SPECIAL_SLUGS = [ '404', 'search', 'index' ];
+
+// the main templates first, the rest by title
+const SLUGS_ORDER = [
+	'front-page',
+	'page',
+	'home',
+	'single',
+	'singular',
+	'archive',
+	'category',
+	'tag',
+	'author',
+	'date',
+	'404',
+	'search',
+	'index',
+];
+
+// one sub menu per kind of template, like the template parts areas
+const TEMPLATES_SUB_MENUS = [
+	{
+		name: 'pages',
+		menu: MENU_TEMPLATES_PAGES,
+		title: __( 'Pages', 'kubio' ),
+	},
+	{
+		name: 'posts',
+		menu: MENU_TEMPLATES_POSTS,
+		title: __( 'Posts', 'kubio' ),
+	},
+	{
+		name: 'archives',
+		menu: MENU_TEMPLATES_ARCHIVES,
+		title: __( 'Archives', 'kubio' ),
+	},
+	{
+		name: 'special',
+		menu: MENU_TEMPLATES_SPECIAL,
+		title: __( 'Special pages', 'kubio' ),
+	},
+];
+
+const matchesSlug = ( slug, base ) =>
+	slug === base || slug.startsWith( `${ base }-` );
+
+// pages are the rest: front page, page, page-*, the custom templates ( full width, landing page… )
+const getTemplateGroup = ( template ) => {
+	const slug = template.slug.split( '//' ).pop();
+
+	if ( SPECIAL_SLUGS.some( ( base ) => matchesSlug( slug, base ) ) ) {
+		return 'special';
+	}
+
+	if ( ARCHIVE_SLUGS.some( ( base ) => matchesSlug( slug, base ) ) ) {
+		return 'archives';
+	}
+
+	if ( POST_SLUGS.some( ( base ) => matchesSlug( slug, base ) ) ) {
+		return 'posts';
+	}
+
+	return 'pages';
+};
+
+const getOrder = ( template ) => {
+	const index = SLUGS_ORDER.indexOf( template.slug );
+	return index === -1 ? SLUGS_ORDER.length : index;
+};
+
+const getTitle = ( template ) =>
+	template.title?.rendered || template.title?.raw || template.slug;
+
+const sortTemplates = ( templates ) =>
+	[ ...templates ].sort(
+		( a, b ) =>
+			getOrder( a ) - getOrder( b ) ||
+			getTitle( a ).localeCompare( getTitle( b ) )
+	);
+
+// the templates screens of the Site panel: the list ( new, search, the kinds of templates ), a screen per kind
+export default function TemplatesScreens() {
 	const [ search, setSearch ] = useState( '' );
-	const onSearch = useCallback( ( value ) => {
-		setSearch( value );
-	} );
+	const onSearch = useCallback( ( value ) => setSearch( value ), [] );
 
-	const { templates } = useSelect( ( select ) => {
+	const { allTemplates } = useSelect( ( select ) => {
 		const { getEntityRecords } = select( coreStore );
 		return {
-			templates: getEntityRecords( 'postType', 'wp_template', {
+			allTemplates: getEntityRecords( 'postType', 'wp_template', {
 				per_page: -1,
 			} ),
 		};
 	}, [] );
 
-	const templatesBySlug = useMemo( () => {
-		return ( templates || [] ).reduce( ( acc, template ) => {
-			let category = 'general';
-			const slug = template.slug;
+	// null while loading ( the Loading… row )
+	const templates = useMemo(
+		() =>
+			allTemplates?.filter(
+				( { slug } ) => ! HIDDEN_TEMPLATE_SLUGS.includes( slug )
+			) ?? allTemplates,
+		[ allTemplates ]
+	);
 
-			if ( currentTemplateIsPage( slug ) ) {
-				category = 'page';
-			}
-
-			if ( currentTemplateIsPost( slug ) ) {
-				category = 'post';
-			}
-
-			return {
-				...acc,
-				[ category ]: [ ...( acc[ category ] || [] ), template ],
-			};
-		}, {} );
+	const templatesByGroup = useMemo( () => {
+		const result = {};
+		sortTemplates( templates || [] ).forEach( ( template ) => {
+			const group = getTemplateGroup( template );
+			result[ group ] = [ ...( result[ group ] || [] ), template ];
+		} );
+		return result;
 	}, [ templates ] );
 
 	return (
 		<>
-			<NavigationMenu
-				menu={ MENU_TEMPLATES }
+			<NestedSidebar
+				name={ MENU_TEMPLATES }
+				parent={ MENU_ROOT }
 				title={ __( 'Templates', 'kubio' ) }
-				titleAction={ <NewTemplateDropdown /> }
-				parentMenu={ MENU_ROOT }
-				hasSearch={ true }
-				onSearch={ onSearch }
-				search={ search }
 			>
-				{ search && (
-					<SearchResults items={ templates } search={ search } />
-				) }
+				<SitePanelList
+					title={ __( 'Templates', 'kubio' ) }
+					actions={ <NewTemplateDropdown /> }
+					onSearch={ onSearch }
+					search={ search }
+				>
+					{ search && (
+						<SearchResults items={ templates } search={ search } />
+					) }
 
-				{ ! search && (
-					<>
-						{ !! templatesBySlug.page?.length && (
-							<NavigationItem
-								navigateToMenu={ MENU_TEMPLATES_PAGES }
-								title={ __( 'Page templates', 'kubio' ) }
-								hideIfTargetMenuEmpty
-							/>
+					{ ! search &&
+						TEMPLATES_SUB_MENUS.map(
+							( { name, menu, title } ) =>
+								!! templatesByGroup[ name ]?.length && (
+									<li key={ menu }>
+										<NestedSidebarLink
+											name={ menu }
+											label={ title }
+										/>
+									</li>
+								)
 						) }
-						{ !! templatesBySlug.post?.length && (
-							<NavigationItem
-								navigateToMenu={ MENU_TEMPLATES_POSTS }
-								title={ __( 'Post templates', 'kubio' ) }
-								hideIfTargetMenuEmpty
-							/>
-						) }
-						{ !! templatesBySlug.general?.length && (
-							<NavigationItem
-								navigateToMenu={ MENU_TEMPLATES_GENERAL }
-								title={ __( 'General templates', 'kubio' ) }
-								hideIfTargetMenuEmpty
-							/>
-						) }
-					</>
-				) }
 
-				{ ! search && templates === null && (
-					<NavigationItem
-						title={ __( 'Loading…', 'kubio' ) }
-						isText
-					/>
-				) }
-			</NavigationMenu>
-			{ !! templatesBySlug.page?.length && (
-				<TemplateCategories
-					menu={ MENU_TEMPLATES_PAGES }
-					title={ __( 'Page templates', 'kubio' ) }
-					templates={ templatesBySlug.page }
-					hasAdd={ false }
-					category={ 'page' }
-				/>
-			) }
-			{ !! templatesBySlug.post?.length && (
-				<TemplateCategories
-					menu={ MENU_TEMPLATES_POSTS }
-					title={ __( 'Post templates', 'kubio' ) }
-					templates={ templatesBySlug.post }
-					category={ 'post' }
-					hasAdd={ false }
-				/>
-			) }
+					{ ! search && templates === null && (
+						<SitePanelItem text={ __( 'Loading…', 'kubio' ) } />
+					) }
+				</SitePanelList>
+			</NestedSidebar>
 
-			{ !! templatesBySlug.general?.length && (
-				<TemplateCategories
-					menu={ MENU_TEMPLATES_GENERAL }
-					title={ __( 'General templates', 'kubio' ) }
-					templates={ templatesBySlug.general }
-					hasAdd={ false }
-					category={ 'general' }
-				/>
-			) }
+			{ TEMPLATES_SUB_MENUS.map( ( { name, menu, title } ) => (
+				<NestedSidebar
+					key={ menu }
+					name={ menu }
+					parent={ MENU_TEMPLATES }
+					title={ title }
+				>
+					<SitePanelList title={ title }>
+						{ map( templatesByGroup[ name ], ( template ) => (
+							<TemplateNavigationItem
+								item={ template }
+								key={ `wp_template-${ template.id }` }
+							/>
+						) ) }
+					</SitePanelList>
+				</NestedSidebar>
+			) ) }
 		</>
 	);
 }

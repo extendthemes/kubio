@@ -1,8 +1,7 @@
-import { cloneDeep, get, merge } from 'lodash';
+import { get, merge } from 'lodash';
 import { getBlockTransform } from './block-transforms';
-import generateShortId from 'shortid';
 import { Log } from '@kubio/log';
-import { kubioCloneDeep } from '@kubio/utils';
+import { generateId, kubioCloneDeep } from '@kubio/utils';
 
 function walkTemplateBlocks( block, callback, path = [] ) {
 	const [ name, , innerBlocks = [] ] = block;
@@ -26,7 +25,7 @@ const generateElementId = ( element, indexByElementName ) => {
 	}
 	const getRandomTextForElementId = () => {
 		//remove - from random text to use - as separator. if the random text also generates - it messes up the logic to split parts
-		return generateShortId().replace( /-/g, '' );
+		return generateId().replace( /-/g, '' );
 	};
 	return (
 		elementName +

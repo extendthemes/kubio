@@ -1,0 +1,7 @@
+@import "./blocks/pricing-table-item/style";
+
+//some predefined sections need to overflow so we can't add overflow hidden. Another reason is for box shadow.
+// With overflow hidden the box shadow is not visible
+//.wp-block-kubio-pricing-table-item__inner {
+//  overflow: hidden;
+//}

@@ -15,7 +15,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'divider', 'kubio' ),
 		__( 'line', 'kubio' ),
 	],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

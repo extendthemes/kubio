@@ -1,64 +1,43 @@
 .h-template-part-overlay {
-	position: absolute;
-	top: 0;
-	right: 0;
-	bottom: 0;
-	left: 0;
-
-	@supports (backdrop-filter: blur(5px)) {
-		backdrop-filter: blur(0px);
-		transition: backdrop-filter 0.4s ease;
-	}
-
-	cursor: pointer;
-
 	&__container {
 		position: relative;
 		max-width: unset !important;
-		> .h-template-part-overlay__content {
-			@supports not (backdrop-filter: blur(5px)) {
-				transition: blur 0.4s ease;
+
+		&.kubio-is-locked-on-drop-template-part,
+		&--active {
+			>.h-template-part-overlay__mask {
+				z-index: 1000000;
+				backdrop-filter: blur(5px);
 			}
 		}
 
-		//pointer-events: initial !important;
-		&.h-template-part-overlay__container--hovered {
-			> .h-template-part-overlay__content {
-				//when you set filter you create a stacking context. Overlay div is after the content so overlay will be over the filter.
-				//Because of this z-index is not needed
-				// filter: blur(5px);
-				z-index: 0;
-				position: relative;
-
-				* {
-					pointer-events: none !important;
-				}
-
-				// firefox does not supper backdrop-filter;
-				@supports not (backdrop-filter: blur(5px)) {
-					filter: blur(2px);
-				}
-			}
-
-			> .h-template-part-overlay {
-				@supports (backdrop-filter: blur(5px)) {
-					backdrop-filter: blur(5px);
-				}
-
-				z-index: 1;
+		&.kubio-is-locked-on-drop-template-part {
+			>.h-template-part-overlay__mask {
+				display: block;
 			}
 		}
 	}
+
+	&__mask {
+		pointer-events: all;
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		display: none;
+		transition: opacity backdrop-filter 200ms ease-in-out;
+		transition-delay: 100ms;
+		backdrop-filter: blur(0px);
+
+		&--visible {
+			display: block;
+		}
+	}
+
 	&__controls {
 		position: absolute;
 		top: 50%;
 		left: 50%;
 		transform: translate(-50%, -50%);
 		width: 100%;
-	}
-}
-.kubio-iframe-holder--hide {
-	.h-template-part-overlay {
-		display: none;
 	}
 }

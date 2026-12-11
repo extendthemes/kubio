@@ -3,10 +3,14 @@
 
 namespace Kubio\Blocks;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\AssetsDependencyInjector;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 trait RecommendationsTrait {
 

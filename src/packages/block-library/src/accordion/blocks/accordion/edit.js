@@ -1,9 +1,9 @@
-import { withPropsChecker } from '@kubio/core';
 import { useState } from '@wordpress/element';
 import { AccordionContext } from '../../context';
 import { Content } from '../../inspector/content';
 import { Style } from '../../inspector/style';
 import { Accordion } from './component';
+import { Toolbar } from '../../toolbar';
 
 function AccordionEdit( props ) {
 	const [ currentAccordionSlugs, setCurrentAccordionSlugs ] = useState( [] );
@@ -49,9 +49,10 @@ function AccordionEdit( props ) {
 		<AccordionContext.Provider value={ context }>
 			<Content { ...props } />
 			<Style { ...props } />
+			<Toolbar />
 			<Accordion { ...props } />
 		</AccordionContext.Provider>
 	);
 }
 
-export default withPropsChecker( AccordionEdit );
+export default AccordionEdit;

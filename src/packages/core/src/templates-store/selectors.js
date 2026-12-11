@@ -2,8 +2,10 @@
  * External dependencies
  */
 
+import { get } from 'lodash';
+
 export function getIsEditableTemplatePartArea( state, templatePart ) {
-	return _.get(
+	return get(
 		state,
 		[ 'isEditableTemplatePartAreaById', templatePart ],
 		false

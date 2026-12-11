@@ -36,7 +36,7 @@ const Component = ( { computed, StyledElements, clientId } ) => {
 	);
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useComputed = () => {
 	const { ancestor } = useAncestorContext();
 	return { showSticky: ancestor === 'sticky' };
 };

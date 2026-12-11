@@ -2,6 +2,10 @@
 
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 register_meta(
 	'post',
 	'saved_in_kubio',

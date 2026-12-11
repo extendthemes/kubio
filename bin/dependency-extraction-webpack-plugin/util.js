@@ -1,10 +1,17 @@
 const WORDPRESS_NAMESPACE = '@wordpress/';
 const GUTENTAG_NAMESPACE = '@kubio/';
+// compiled into Kubio instead of loaded from wp.*: packages with no wp-* script on every supported WP version, or that
+// Kubio needs newer than the oldest supported WP ships ( style-engine 3 ). The interface and the global styles engine
+// are local copies ( editor/src/components/interface, block-editor/src/global-styles-engine ), nothing imports them
 const BUNDLED_PACKAGES = [
 	'@wordpress/icons',
-	'@wordpress/interface',
 	// '@wordpress/preferences',
 	'@wordpress/style-engine',
+	'@wordpress/dataviews',
+	'@wordpress/ui',
+	'@wordpress/style-runtime', // a dependency of ui
+	'@wordpress/kebab-case', // new in the 7.2 block-editor
+	'@wordpress/react-inert-value', // new in the 7.2 block-editor
 ];
 
 /**
@@ -37,6 +44,10 @@ function defaultRequestToExternal(request) {
 
 		case 'react-dom':
 			return 'ReactDOM';
+
+		// core's jsx runtime ( WP 6.6+ ), never a bundled copy of React's
+		case 'react/jsx-runtime':
+			return 'ReactJSXRuntime';
 	}
 
 	if (request.includes('react-refresh/runtime')) {
@@ -83,6 +94,9 @@ function defaultRequestToHandle(request) {
 
 		case 'lodash-es':
 			return 'lodash';
+
+		case 'react/jsx-runtime':
+			return 'react-jsx-runtime';
 	}
 
 	if (request.includes('react-refresh/runtime')) {

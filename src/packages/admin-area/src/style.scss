@@ -6,10 +6,9 @@
 @import "./styles/common/continouse-loader";
 @import "./styles/common/base";
 @import "./styles/get-started-page";
-@import "./styles/ai-styles";
 @import "./admin-pages/starter/style";
 @import "./styles/upgrade-reason-popup";
-@import "./multilanguage/style";
+
 #kubio-admin-page {
 	.limited-width {
 		max-width: 1000px;
@@ -50,16 +49,16 @@
 		border-radius: 50%;
 	}
 
-	
+
 
 	.kubio-admin-page-tabs {
 		ul {
 			li.tab_get_pro {
-				color: #eb7442;
+				color: $kubio-special;
 
 				&.active,
 				&:hover {
-					border-bottom-color: #eb7442;
+					border-bottom-color: $kubio-special;
 				}
 			}
 		}
@@ -70,7 +69,7 @@
 	li#toplevel_page_kubio {
 		li.li-pro-upgrade {
 			a {
-				color: #eb7442;
+				color: $kubio-special;
 			}
 		}
 	}
@@ -176,7 +175,7 @@
 		width: 100%;
 		max-width: 565px;
 		background-color: #e9f0f7;
-		border-left: 4px solid #2271b1;
+		border-left: 4px solid var(--wp-admin-theme-color);
 		border-radius: 4px 0px 0px 4px;
 		padding: 12px 15px 13px;
 
@@ -192,7 +191,7 @@
 				color: #3d9f47;
 			}
 
-			> * {
+			>* {
 				display: none;
 			}
 
@@ -297,10 +296,12 @@
 .kubio-remote-notification {
 	padding: 0;
 
+	// the info notices follow the WordPress admin color
 	&-info {
-		border-left-color: #5246f1;
+		border-left-color: var(--wp-admin-theme-color);
+
 		.kubio-remote-notification-icon {
-			fill: #5246f1;
+			fill: var(--wp-admin-theme-color);
 		}
 	}
 
@@ -331,10 +332,10 @@
 	display: flex;
 	align-items: center;
 	width: 20px;
-	color: #5246f1;
-	fill: #5246f1;
+	color: var(--wp-admin-theme-color);
+	fill: var(--wp-admin-theme-color);
 	padding: 16px;
-	background-color: rgba(82, 70, 241, 0.1);
+	background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
 
 	svg {
 		height: 20px;
@@ -348,7 +349,7 @@
 	font-size: 16px;
 
 	a {
-		color: #5246f1;
+		color: var(--wp-admin-theme-color);
 	}
 
 	p {
@@ -357,7 +358,7 @@
 		font-size: 1em;
 	}
 
-	& > :first-child {
+	&> :first-child {
 		margin-top: 0;
 	}
 }
@@ -378,21 +379,21 @@
 	}
 
 	.kubio-remote-notification-primary {
-		background-color: rgba(82, 70, 241, 1);
+		background-color: var(--wp-admin-theme-color);
 		color: #ffffff;
 
 		&:hover {
-			background-color: #352d9b;
+			background-color: var(--wp-admin-theme-color-darker-20);
 			color: #ffffff;
 		}
 	}
 
 	.kubio-remote-notification-secondary {
-		color: #5246f1;
+		color: var(--wp-admin-theme-color);
 
 		&:hover {
 			background-color: #ffffff;
-			color: #352d9b;
+			color: var(--wp-admin-theme-color-darker-20);
 		}
 	}
 }
@@ -408,23 +409,29 @@
 	}
 }
 
-.button {
-	&.button-danger {
-		$color: #c50f1f;
-		border-color: $color;
-		background-color: $color;
-		color: #fff;
+.kubio-notice.notice {
+	background-color: white;
+}
 
-		&:hover,
-		&:focus,
-		&:active {
-			border-color: darken($color, 10%);
-			background-color: darken($color, 10%);
-			color: #fff;
-		}
+/**
+wp 7 fixes
+ */
+:where(#kubio-admin-page),
+:where(.kubio-notice.notice) {
 
-		&:focus {
-			box-shadow: 0 0 0 1px darken($color, 10%);
-		}
+
+	@include wp7-inputs-resetter-css;
+
+}
+
+
+
+.wp-core-ui {
+
+	:where(#kubio-admin-page),
+	:where(.kubio-notice.notice) {
+		@include wp7-buttons-resetter-css;
 	}
 }
+
+

@@ -1,4 +1,5 @@
 {
+  "apiVersion": 3,
   "name": "kubio/navigation-sticky-items",
   "category": "kubio-basic",
   "attributes": {

@@ -2,23 +2,13 @@ import { SITE_MOOD_VALUES, STORE_KEY } from '@kubio/constants';
 import { Log } from '@kubio/log';
 import apiFetch from '@wordpress/api-fetch';
 import { dispatch, select } from '@wordpress/data';
-import { addFilter, doAction } from '@wordpress/hooks';
+import { applyFilters, doAction } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { store as noticeStore } from '@wordpress/notices';
-import { applyFilters } from '@wordpress/hooks';
-import _, {
-	cloneDeep,
-	get,
-	isEmpty,
-	isNull,
-	isString,
-	noop,
-	unset,
-} from 'lodash';
+import _, { get, isEmpty, isNull, isString, noop, unset } from 'lodash';
 import { simplifyStructure } from './filters/simplify-strucure';
-import shortid from 'shortid';
 import { addQueryArgs } from '@wordpress/url';
-import { kubioCloneDeep } from '@kubio/utils';
+import { generateId, kubioCloneDeep } from '@kubio/utils';
 
 export class AIApiError extends Error {}
 
@@ -48,7 +38,7 @@ const fetch = async (
 	const { updateAIInfo = noop } = dispatch( STORE_KEY ) || {};
 	const { getAIInfo = noop } = select( STORE_KEY ) || {};
 	isGuest = applyFilters( 'kubio.aiFetch.isGuest', isGuest );
-	const callId = previousCallId || shortid.generate();
+	const callId = previousCallId || generateId();
 	if ( ! skipCreditsCheck && isGuest ) {
 		skipCreditsCheck = true;
 	}
@@ -639,55 +629,6 @@ export const textToImage = async ( {
 	} );
 };
 
-export const aiImageGenerateFromText = async ( {
-	imagePrompt,
-	initialImage,
-	imageSize,
-	imageStyle,
-	imageType,
-	numberOfImages,
-	aspectRatio,
-} ) => {
-	return await fetch( 'generate-text-to-image', {
-		imagePrompt,
-		initialImage,
-		imageSize,
-		imageStyle,
-		imageType,
-		numberOfImages,
-		aspectRatio,
-	} );
-};
-
-export const aiImageVariations = async ( {
-	imagePrompt,
-	currentSelectedImage,
-	imageSize,
-	imageStyle,
-	imageType,
-	numberOfImages,
-} ) => {
-	return await fetch( 'generate-image-variations', {
-		imagePrompt,
-		currentSelectedImage,
-		imageSize,
-		imageStyle,
-		imageType,
-		numberOfImages,
-	} );
-};
-
-export const aiImageMask = async ( {
-	imagePrompt,
-	currentSelectedImage,
-	maskImage,
-} ) => {
-	return await fetch( 'image-mask', {
-		imagePrompt,
-		currentSelectedImage,
-		maskImage,
-	} );
-};
 
 export const aiSearchImages = async ( {
 	search,
@@ -731,6 +672,7 @@ export const generateBlogStructure = async ( {
 			pageTitle,
 		} );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 		return Array( 4 )
 			.fill( null )
@@ -754,6 +696,7 @@ export const generateBlogStructureAndArticles = async ( {
 			pageTitle,
 		} );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 		return Array( 4 )
 			.fill( null )
@@ -864,6 +807,7 @@ export const generateShopStructure = async ( {
 			pageTitle,
 		} );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 		return Array( 4 )
 			.fill( null )

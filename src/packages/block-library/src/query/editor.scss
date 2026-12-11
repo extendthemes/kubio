@@ -15,6 +15,7 @@
 		pointer-events: none;
 	}
 }
+
 .kubio-loop-item-editor-preview {
 	.kubio-loop-item-overlay-wrapper {
 		position: absolute;
@@ -62,10 +63,11 @@
 	&:hover {
 		@supports not (backdrop-filter: blur(5px)) {
 			.wp-block-kubio-query-loop-item__inner
-				> .block-editor-block-list__layout {
+			> .block-editor-block-list__layout {
 				filter: blur(3px);
 			}
 		}
+
 		.kubio-loop-item-overlay-wrapper {
 			.kubio-loop-item-overlay-controls {
 				display: inline-flex;
@@ -139,5 +141,20 @@
 	.components-form-token-field__input-container,
 	.components-text-control__input {
 		border-color: #cccccc;
+	}
+}
+
+// Toolbar controls styling
+.kubio-toolbar-popover-content {
+	.components-base-control + .components-base-control {
+		margin-bottom: 10px;
+	}
+
+	.kubio-query-control--inline {
+		label:not(.extra-1) {
+			font-size: 13px;
+			font-weight: normal;
+			text-transform: none;
+		}
 	}
 }

@@ -20,45 +20,48 @@ import { AccordionItemProperties } from './accordion-item-properties';
 import { generateSlug } from '@kubio/utils';
 import { useAccordionContext } from '../../context';
 
-const Component_ = ( { computed } ) => {
+const AccordionItemsControls_ = ( { computed } ) => {
 	const { afterAddHook, openMultipleItems } = computed;
 	const { setActiveItem, currentAccordionSlugs } = useAccordionContext();
 
 	return (
-		<KubioPanelBody title={ __( 'Accordion Properties', 'kubio' ) }>
-			<SortableCollapseGroupWithData
-				// titleGetter={titleGetter}
-				titlePath={ 'title' }
-				afterAddHook={ afterAddHook }
-				afterDuplicateHook={ afterAddHook }
-				activeItems={ currentAccordionSlugs }
-				onSelect={ ( item ) => setActiveItem( item.id ) }
-				allowMultipleExpanded={ openMultipleItems.value }
-				label={ __( 'Accordion items', 'kubio' ) }
-				iconGetter={ () => false }
-			>
-				{ ( item ) => {
-					return (
-						<DataHelperContextFromClientId
-							clientId={ item.clientId }
-						>
-							<AccordionItemProperties
-								openMultipleItems={ openMultipleItems.value }
-							/>
-						</DataHelperContextFromClientId>
-					);
-				} }
-			</SortableCollapseGroupWithData>
+		<SortableCollapseGroupWithData
+			// titleGetter={titleGetter}
+			titlePath={ 'title' }
+			afterAddHook={ afterAddHook }
+			afterDuplicateHook={ afterAddHook }
+			activeItems={ currentAccordionSlugs }
+			onSelect={ ( item ) => setActiveItem( item.id ) }
+			allowMultipleExpanded={ openMultipleItems.value }
+			label={ __( 'Accordion items', 'kubio' ) }
+			iconGetter={ () => false }
+		>
+			{ ( item ) => {
+				return (
+					<DataHelperContextFromClientId clientId={ item.clientId }>
+						<AccordionItemProperties
+							openMultipleItems={ openMultipleItems.value }
+						/>
+					</DataHelperContextFromClientId>
+				);
+			} }
+		</SortableCollapseGroupWithData>
+	);
+};
 
-			<SeparatorHorizontalLine />
+const OpenMultipleItemsToggle_ = ( { computed } ) => {
+	const { openMultipleItems } = computed;
+	return (
+		<ToggleControl
+			label={ __( 'Allow multiple items open', 'kubio' ) }
+			{ ...openMultipleItems }
+		/>
+	);
+};
 
-			<ToggleControl
-				label={ __( 'Allow multiple items open', 'kubio' ) }
-				{ ...openMultipleItems }
-			/>
-
-			<SeparatorHorizontalLine />
-
+const AccordionIconPickers = () => {
+	return (
+		<>
 			<IconPickerWithPath
 				label={ __( 'Normal Icon', 'kubio' ) }
 				path="accordionItems.normalIcon"
@@ -69,6 +72,22 @@ const Component_ = ( { computed } ) => {
 				path="accordionItems.activeIcon"
 				type={ WithDataPathTypes.PROP }
 			/>
+		</>
+	);
+};
+
+const Component = () => {
+	return (
+		<KubioPanelBody title={ __( 'Accordion Properties', 'kubio' ) }>
+			<AccordionItemsControls />
+
+			<SeparatorHorizontalLine />
+
+			<OpenMultipleItemsToggle />
+
+			<SeparatorHorizontalLine />
+
+			<AccordionIconPickers />
 
 			<RangeWithUnitWithPath
 				label={ __( 'Icon size', 'kubio' ) }
@@ -81,7 +100,7 @@ const Component_ = ( { computed } ) => {
 	);
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useAccordionItemsHooks = ( dataHelper ) => {
 	const { ownerDocument } = useOwnerDocumentContext();
 
 	const afterAddHook = ( itemDataHelper ) => {
@@ -131,6 +150,19 @@ const useComputed = ( dataHelper, ownProps ) => {
 	};
 };
 
-const AccordionProperties = withComputedData( useComputed )( Component_ );
+const AccordionItemsControls = withComputedData( useAccordionItemsHooks )(
+	AccordionItemsControls_
+);
+const OpenMultipleItemsToggle = withComputedData( useAccordionItemsHooks )(
+	OpenMultipleItemsToggle_
+);
 
-export { AccordionProperties };
+const AccordionProperties = Component;
+
+export {
+	AccordionProperties,
+	AccordionItemsControls,
+	OpenMultipleItemsToggle,
+	AccordionIconPickers,
+	useAccordionItemsHooks,
+};

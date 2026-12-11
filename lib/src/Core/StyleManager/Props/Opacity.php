@@ -6,6 +6,10 @@ use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\StyleManager\ParserUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Opacity extends PropertyBase {
 
 	public function parse( $value, $options ) {

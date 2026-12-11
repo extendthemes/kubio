@@ -15,11 +15,23 @@
 			}
 		}
 		getContentWindow() {
+			return this.getIframe()?.contentWindow;
+		}
+		getIframe() {
 			const $iframe = this.$element.find( 'iframe' );
 			if ( $iframe.length < 1 ) {
 				return;
 			}
-			return $iframe.get( 0 ).contentWindow;
+			return $iframe.get( 0 );
+		}
+		// the iframe's own origin: Privacy mode embeds from www.youtube-nocookie.com, and a message posted to another
+		// origin is dropped by the browser
+		getIframeOrigin( fallback ) {
+			try {
+				return new URL( this.getIframe()?.src ).origin;
+			} catch ( e ) {
+				return fallback;
+			}
 		}
 	}
 	class YoutubeHandler extends BaseHandler {
@@ -45,7 +57,7 @@
 
 			contentWindow.postMessage(
 				youtubeCommand,
-				'https://www.youtube.com'
+				this.getIframeOrigin( 'https://www.youtube.com' )
 			);
 		}
 	}
@@ -89,7 +101,7 @@
 		}
 
 		play() {
-			this.video.play().catch( ( e ) => {
+			this.video.play().catch( () => {
 				this.video.muted = true;
 			} );
 		}
@@ -102,7 +114,7 @@
 		}
 	}
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.defaults = {
 			data: {},
@@ -127,6 +139,15 @@
 					break;
 			}
 			this.addVideoHandler();
+
+			// a block preview never plays the video
+			if ( this.isBlockPreview() ) {
+				this.$element.find( 'video' ).each( ( index, video ) => {
+					video.autoplay = false;
+					video.pause();
+				} );
+				return;
+			}
 
 			//the interaction observer callback is called when the observer is initiated so we have to ignore that call
 			let interactionObserverFirstCallbackCall = false;
@@ -225,7 +246,7 @@
 					$.fancybox.open( {
 						src: url,
 						opts: {
-							beforeClose( instance, current ) {
+							beforeClose() {
 								element
 									.find( '.wp-block-kubio-video__poster' )
 									.show();
@@ -236,9 +257,6 @@
 					this.handler.play();
 				}
 			} else if ( lightBox ) {
-				const videoContainer = element.find(
-					'.wp-block-kubio-video__video'
-				);
 				$.fancybox.open( {
 					src: element.find( 'video' ),
 					type: 'inline',
@@ -254,7 +272,7 @@
 							$video.removeClass( 'h-video-main' );
 							// $video.get(0).play();
 						},
-						beforeClose( instance, current ) {
+						beforeClose() {
 							element
 								.find( '.wp-block-kubio-video__poster' )
 								.show();

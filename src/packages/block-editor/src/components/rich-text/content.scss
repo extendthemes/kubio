@@ -1,4 +1,4 @@
-
+// kubio: removed the base-styles @use rules ( the Kubio build imports base-styles globally )
 
 .rich-text {
 	[data-rich-text-placeholder] {
@@ -10,6 +10,8 @@
 		// Use opacity to work in various editor styles.
 		// We don't specify the color here, because blocks or editor styles might provide their own.
 		opacity: 0.62;
+		// Reset the text shadow from the global styles.
+		text-shadow: none;
 	}
 
 	&:focus {
@@ -51,4 +53,10 @@ figcaption.block-editor-rich-text__editable [data-rich-text-placeholder]::before
 // Hide selection within non-editable elements, we draw our own boundaries.
 .rich-text [contenteditable="false"]::selection {
 	background-color: transparent;
+}
+
+// A background, not a pseudo-element: generated content adds a caret stop in
+// Firefox.
+.is-selected .non-breaking-space {
+	background: radial-gradient(circle, var(--wp-admin-theme-color) 2px, transparent 2.5px) center / 100% 100% no-repeat;
 }

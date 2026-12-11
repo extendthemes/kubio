@@ -1,207 +1,87 @@
 /**
- * Detect Element Resize
+ * window.addResizeListener( element, fn ) / window.removeResizeListener( element, fn ): calls fn when the element
+ * changes size ( the navigation, the slider, the parallax and the video backgrounds use it ).
  *
- * https://github.com/sdecima/javascript-detect-element-resize
- * Sebastian Decima
- *
- * version: 0.5.3
+ * It was the detect-element-resize polyfill ( scroll triggers added inside each element, their scroll positions read
+ * and set on each check: forced layouts on page and editor load ). A ResizeObserver does the same now.
  */
 
-let attachEvent = document.attachEvent,
-	stylesCreated = false;
+const elementsData = new WeakMap();
 
-function resetTriggers( element ) {
-	const triggers = element.__resizeTriggers__,
-		expand = triggers.firstElementChild,
-		contract = triggers.lastElementChild,
-		expandChild = expand.firstElementChild;
-	contract.scrollLeft = contract.scrollWidth;
-	contract.scrollTop = contract.scrollHeight;
-	expandChild.style.width = expand.offsetWidth + 1 + 'px';
-	expandChild.style.height = expand.offsetHeight + 1 + 'px';
-	expand.scrollLeft = expand.scrollWidth;
-	expand.scrollTop = expand.scrollHeight;
-}
+// the element of a jQuery object too ( some callers pass one )
+const toElement = ( element ) => ( element?.jquery ? element[ 0 ] : element );
 
-function checkTriggers( element ) {
-	return (
-		element.offsetWidth != element.__resizeLast__.width ||
-		element.offsetHeight != element.__resizeLast__.height
-	);
-}
+const resizeObserver = window.ResizeObserver
+	? new window.ResizeObserver( ( entries ) => {
+			entries.forEach( ( entry ) => {
+				const element = entry.target;
+				const data = elementsData.get( element );
 
-function scrollListener( e ) {
-	const element = this;
-	resetTriggers( this );
-	if ( this.__resizeRAF__ ) {
-		cancelFrame( this.__resizeRAF__ );
-	}
-	this.__resizeRAF__ = requestFrame( function () {
-		if ( checkTriggers( element ) ) {
-			element.__resizeLast__.width = element.offsetWidth;
-			element.__resizeLast__.height = element.offsetHeight;
-			element.__resizeListeners__.forEach( function ( fn ) {
-				fn.call( element, e );
-			} );
-		}
-	} );
-}
-
-if ( ! attachEvent ) {
-	var requestFrame = ( function () {
-		const raf =
-			window.requestAnimationFrame ||
-			window.mozRequestAnimationFrame ||
-			window.webkitRequestAnimationFrame ||
-			function ( fn ) {
-				return window.setTimeout( fn, 20 );
-			};
-		return function ( fn ) {
-			return raf( fn );
-		};
-	} )();
-
-	var cancelFrame = ( function () {
-		const cancel =
-			window.cancelAnimationFrame ||
-			window.mozCancelAnimationFrame ||
-			window.webkitCancelAnimationFrame ||
-			window.clearTimeout;
-		return function ( id ) {
-			return cancel( id );
-		};
-	} )();
-
-	/* Detect CSS Animations support to detect element display/re-attach */
-	var animation = false,
-		animationstring = 'animation',
-		keyframeprefix = '',
-		animationstartevent = 'animationstart',
-		domPrefixes = 'Webkit Moz O ms'.split( ' ' ),
-		startEvents =
-			'webkitAnimationStart animationstart oAnimationStart MSAnimationStart'.split(
-				' '
-			),
-		pfx = '';
-	{
-		const elm = document.createElement( 'fakeelement' );
-		if ( elm.style.animationName !== undefined ) {
-			animation = true;
-		}
-
-		if ( animation === false ) {
-			for ( let i = 0; i < domPrefixes.length; i++ ) {
-				if (
-					elm.style[ domPrefixes[ i ] + 'AnimationName' ] !==
-					undefined
-				) {
-					pfx = domPrefixes[ i ];
-					animationstring = pfx + 'Animation';
-					keyframeprefix = '-' + pfx.toLowerCase() + '-';
-					animationstartevent = startEvents[ i ];
-					animation = true;
-					break;
+				if ( ! data ) {
+					return;
 				}
-			}
-		}
-	}
 
-	var animationName = 'resizeanim';
-	var animationKeyframes =
-		'@' +
-		keyframeprefix +
-		'keyframes ' +
-		animationName +
-		' { from { opacity: 0; } to { opacity: 0; } } ';
-	var animationStyle =
-		keyframeprefix + 'animation: 1ms ' + animationName + '; ';
-}
+				// the border box, as offsetWidth / offsetHeight ( what the polyfill compared )
+				const box = entry.borderBoxSize?.[ 0 ];
+				const width = box ? box.inlineSize : element.offsetWidth;
+				const height = box ? box.blockSize : element.offsetHeight;
 
-function createStyles() {
-	if ( ! stylesCreated ) {
-		//opacity:0 works around a chrome bug https://code.google.com/p/chromium/issues/detail?id=286360
-		const css =
-				( animationKeyframes ? animationKeyframes : '' ) +
-				'.resize-triggers { ' +
-				( animationStyle ? animationStyle : '' ) +
-				'visibility: hidden; opacity: 0; } ' +
-				'.resize-triggers, .resize-triggers > div, .contract-trigger:before { content: " "; display: block; position: absolute; top: 0; left: 0; height: 100%; width: 100%; overflow: hidden; } .resize-triggers > div { background: #eee; overflow: auto; } .contract-trigger:before { width: 200%; height: 200%; }',
-			head =
-				document.head || document.getElementsByTagName( 'head' )[ 0 ],
-			style = document.createElement( 'style' );
+				if ( width === data.width && height === data.height ) {
+					return;
+				}
 
-		style.type = 'text/css';
-		if ( style.styleSheet ) {
-			style.styleSheet.cssText = css;
-		} else {
-			style.appendChild( document.createTextNode( css ) );
-		}
+				data.width = width;
+				data.height = height;
 
-		head.appendChild( style );
-		stylesCreated = true;
-	}
-}
+				data.listeners
+					.slice()
+					.forEach( ( fn ) => fn.call( element, entry ) );
+			} );
+	  } )
+	: null;
 
 window.addResizeListener = function ( element, fn ) {
-	if ( attachEvent ) {
-		element.attachEvent( 'onresize', fn );
-	} else {
-		if ( ! element.__resizeTriggers__ ) {
-			if ( getComputedStyle( element ).position == 'static' ) {
-				element.style.position = 'relative';
-			}
-			createStyles();
-			element.__resizeLast__ = {};
-			element.__resizeListeners__ = [];
-			( element.__resizeTriggers__ =
-				document.createElement( 'div' ) ).className = 'resize-triggers';
-			element.__resizeTriggers__.innerHTML =
-				'<div class="expand-trigger"><div></div></div>' +
-				'<div class="contract-trigger"></div>';
-			element.appendChild( element.__resizeTriggers__ );
-			resetTriggers( element );
-			element.addEventListener( 'scroll', scrollListener, {
-				passive: true,
-			} );
+	element = toElement( element );
 
-			/* Listen for a css animation to detect element display/re-attach */
-			if ( animationstartevent ) {
-				element.__resizeTriggers__.addEventListener(
-					animationstartevent,
-					function ( e ) {
-						if ( e.animationName == animationName ) {
-							resetTriggers( element );
-						}
-					}
-				);
-			}
-		}
-		element.__resizeListeners__.push( fn );
+	if ( ! element || ! resizeObserver ) {
+		return;
 	}
+
+	let data = elementsData.get( element );
+
+	if ( ! data ) {
+		// the polyfill made static elements relative ( for its triggers ): kept, styles may rely on it
+		if (
+			element.ownerDocument.defaultView.getComputedStyle( element )
+				.position === 'static'
+		) {
+			element.style.position = 'relative';
+		}
+
+		data = { listeners: [], width: null, height: null };
+		elementsData.set( element, data );
+		resizeObserver.observe( element );
+	}
+
+	data.listeners.push( fn );
 };
 
 window.removeResizeListener = function ( element, fn ) {
-	if ( attachEvent ) {
-		element.detachEvent( 'onresize', fn );
-	} else {
-		if (
-			! (
-				element &&
-				element.__resizeListeners__ &&
-				element.__resizeTriggers__
-			)
-		) {
-			return;
-		}
-		element.__resizeListeners__.splice(
-			element.__resizeListeners__.indexOf( fn ),
-			1
-		);
-		if ( ! element.__resizeListeners__.length ) {
-			element.removeEventListener( 'scroll', scrollListener );
-			element.__resizeTriggers__ = ! element.removeChild(
-				element.__resizeTriggers__
-			);
-		}
+	element = toElement( element );
+	const data = element && elementsData.get( element );
+
+	if ( ! data ) {
+		return;
+	}
+
+	const index = data.listeners.indexOf( fn );
+
+	if ( index !== -1 ) {
+		data.listeners.splice( index, 1 );
+	}
+
+	if ( ! data.listeners.length ) {
+		resizeObserver.unobserve( element );
+		elementsData.delete( element );
 	}
 };

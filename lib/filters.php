@@ -1,9 +1,13 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_filter(
 	'kubio/preview/template_part_blocks',
@@ -85,7 +89,8 @@ add_filter( 'after_setup_theme', 'kubio_add_full_hd_image_size' );
 
 function kubio_url_import_cdn_files( $url ) {
 	if ( strpos( $url, 'wp-content/uploads' ) !== false ) {
-		if ( \_\startsWith( $url, site_url() ) ) {
+		$site_url = site_url();
+		if ( substr( $url, 0, strlen( $site_url ) ) === $site_url ) {
 			return $url;
 		}
 
@@ -100,6 +105,14 @@ function kubio_url_import_cdn_files( $url ) {
 }
 
 add_filter( 'kubio/importer/kubio-source-url', 'kubio_url_import_cdn_files' );
+
+/**
+ * The Kubio editor asks WordPress which template a page uses ( `?_wp-find-template`, answered by core ).
+ */
+function kubio_is_kubio_editor_find_template_request() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read: core answers it with the template, Kubio only picks which one for its editor
+	return isset( $_GET['_wp-find-template'] ) && Utils::hasKubioEditorReferer() && current_user_can( 'edit_posts' );
+}
 
 //load full width template if the page is empty
 add_action(
@@ -123,13 +136,10 @@ add_action(
 				return;
 			}
 
-			$template      = get_page_template_slug( $post->ID );
-			$is_from_kubio = Utils::hasKubioEditorReferer();
+			$template = get_page_template_slug( $post->ID );
 			if (
 				empty( trim( $post->post_content ) ) &&
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				isset( $_GET['_wp-find-template'] ) &&
-				$is_from_kubio &&
+				kubio_is_kubio_editor_find_template_request() &&
 				empty( $template )
 			) {
 				/**
@@ -165,13 +175,7 @@ add_action(
 
 		//when the front page is the latest posts load the home or index template
 		if ( is_front_page() && is_home() ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$referer       = Arr::get( $_SERVER, 'HTTP_REFERER', '' );
-			$callFromKubio =
-				strpos( $referer, 'page=kubio' ) !== false &&
-				strpos( $referer, admin_url() ) !== false;
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( isset( $_GET['_wp-find-template'] ) && $callFromKubio ) {
+			if ( kubio_is_kubio_editor_find_template_request() ) {
 				locate_block_template( 'home', 'page', array( 'home.php' ) );
 				locate_block_template( 'index', 'page', array( 'index.php' ) );
 			}
@@ -180,17 +184,13 @@ add_action(
 	5
 );
 function kubio_change_customize_link_to_open_kubio_editor() {
-	$kubio_url = Utils::kubioGetEditorURL(); ?>
-	<script>
-		(function () {
-			var button = document.querySelector('.button.load-customize,#welcome-panel .load-customize');
-
-			if (button) {
-				button.href = "<?php echo esc_url( $kubio_url ); ?>";
-			}
-		})();
-	</script>
-	<?php
+	$kubio_url = Utils::kubioGetEditorURL();
+	wp_print_inline_script_tag(
+		sprintf(
+			'(function () { var button = document.querySelector(".button.load-customize,#welcome-panel .load-customize"); if (button) { button.href = %s; } })();',
+			wp_json_encode( esc_url_raw( $kubio_url ) )
+		)
+	);
 }
 
 add_action(
@@ -200,15 +200,7 @@ add_action(
 );
 
 function kubio_plugin_meta( $plugin_meta, $plugin_file ) {
-	$plugins_dir = trailingslashit(
-		wp_normalize_path( WP_CONTENT_DIR . '/plugins/' )
-	);
-	$kubio_file  = str_replace(
-		$plugins_dir,
-		'',
-		wp_normalize_path( KUBIO_ENTRY_FILE )
-	);
-	if ( $plugin_file === $kubio_file ) {
+	if ( plugin_basename( KUBIO_ENTRY_FILE ) === $plugin_file ) {
 		$plugin_meta[0] =
 			"{$plugin_meta[0]} (build: " . KUBIO_BUILD_NUMBER . ')';
 	}
@@ -294,10 +286,10 @@ function kubio_add_flags_to_redirects( $location ) {
 	);
 
 	foreach ( $flags as $flag ) {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		if ( isset( $_GET[ $flag ] ) && ! empty( $_GET[ $flag ] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Recommended
-			$location = add_query_arg( $flag, $_GET[ $flag ], $location );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the editor's own flags, carried over to the page it is redirected to
+		$value = isset( $_GET[ $flag ] ) ? sanitize_text_field( wp_unslash( $_GET[ $flag ] ) ) : '';
+		if ( '' !== $value ) {
+			$location = add_query_arg( $flag, rawurlencode( $value ), $location );
 		}
 	}
 
@@ -317,38 +309,56 @@ add_action( 'after_setup_theme', 'kubio_remove_widget_block_editor' );
 
 
 //when blog as homepage disable the front page template in the function used to determine the page template
-add_filter('pre_get_block_templates', function( $template, $query, $template_type) {
-	$is_front_page = LodashBasic::get($query, 'slug__in.0') === 'front-page';
-	if(!$is_front_page) {
+add_filter(
+	'pre_get_block_templates',
+	function ( $template, $query, $template_type ) {
+		$is_front_page = LodashBasic::get( $query, 'slug__in.0' ) === 'front-page';
+		if ( ! $is_front_page ) {
+			return $template;
+		}
+
+		$blog_as_homepage = get_option( 'show_on_front' ) === 'posts';
+		if ( ! $blog_as_homepage ) {
+			return $template;
+		}
+
+		//only allow the option to use index as blog for new sites to not have the frontpage change for exsiting users
+		if ( ! Flags::getSetting( 'enableBlogAsFrontPageFromGeneralSettings' ) ) {
+			return $template;
+		}
+
+		$blog_query = array(
+			'slug__in' => array(
+				//can't have two templates as it will cause errors if the site has both home and index templates
+				//  'home',
+					'index',
+			),
+		);
+		$result     = get_block_templates( $blog_query, 'wp_template' );
+		if ( ! empty( $result ) ) {
+			return $result;
+		}
+
 		return $template;
-	}
+	},
+	9999,
+	3
+);
 
-	$blog_as_homepage = get_option('show_on_front') === 'posts';
-	if(!$blog_as_homepage) {
-		return $template;
-	}
-
-
-	//only allow the option to use index as blog for new sites to not have the frontpage change for exsiting users
-	if(	!Flags::getSetting( 'enableBlogAsFrontPageFromGeneralSettings' )){
-		return $template;
-	}
-
-	$blog_query = [
-		'slug__in' => [
-			//can't have two templates as it will cause errors if the site has both home and index templates
-		//	'home',
-			'index',
-		]
-	];
-	$result = get_block_templates($blog_query, 'wp_template');
-	if(!empty($result)) {
-		return $result;
-	}
-
-	return $template;
-}, 9999, 3);
-
+//add_filter( 'wp_theme_json_data_theme', function( $theme_json ) {
+//	$custom_viewport_data = array(
+//		'settings' => array(
+//			'viewport' => array(
+//				'mobile' => '766px',
+//				'tablet' => '1022px',
+//			),
+//		),
+//	);
+//
+//	$theme_json->update_with( $custom_viewport_data );
+//
+//	return $theme_json;
+//} );
 
 require_once __DIR__ . '/filters/kubio-fresh-site.php';
 require_once __DIR__ . '/filters/dismissable-notice.php';

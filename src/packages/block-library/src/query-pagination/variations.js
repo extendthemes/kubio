@@ -3,7 +3,7 @@ import { ButtonsAndNumbers, ButtonsOnly } from './icons';
 
 const prevButtonDesign = {
 	text: __( 'Previous', 'kubio' ),
-	icon: { name: 'ionicons/ios-arrow-left' },
+	icon: { name: 'font-awesome/angle-left' },
 	action: 'prev',
 	kubio: {
 		props: {
@@ -25,7 +25,7 @@ const prevButtonDesign = {
 
 const nextButtonDesign = {
 	text: __( 'Next', 'kubio' ),
-	icon: { name: 'ionicons/ios-arrow-right' },
+	icon: { name: 'font-awesome/angle-right' },
 	action: 'next',
 	kubio: {
 		props: { showIcon: true, iconPosition: 'after' },
@@ -39,9 +39,6 @@ const nextButtonDesign = {
 	},
 };
 
-//disable icon on free because you can't change it this is a pro feature.
-prevButtonDesign.kubio.props.showIcon = false;
-nextButtonDesign.kubio.props.showIcon = false;
 const variations = [
 	{
 		name: 'buttons-and-numbers',

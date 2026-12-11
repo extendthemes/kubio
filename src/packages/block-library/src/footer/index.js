@@ -13,12 +13,12 @@ const settings = extendBlockMeta( metadata, {
 		'kubio'
 	),
 	__experimentalLabel: experimentalLabal(
-		/* translators: Display footer name */
+		/* translators: %s: footer name */
 		__( '%s (Footer)', 'kubio' )
 	),
 	icon: BlockIcons.Footer,
 	keywords: [ __( 'Footer', 'kubio' ) ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

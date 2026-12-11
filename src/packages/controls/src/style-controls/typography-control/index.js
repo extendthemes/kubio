@@ -1,8 +1,14 @@
-import _, { set } from 'lodash';
-import { Flex, FlexBlock, FlexItem } from '@wordpress/components';
-import { useEffect } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 import { useGlobalDataFonts } from '@kubio/global-data';
+import { Flex, FlexBlock } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import _, { isString, set } from 'lodash';
+import {
+	ColorIndicatorPopover,
+	FontPicker,
+	GutentagSelectControl,
+	RangeWithUnitControl,
+} from '../../components';
+import { WithInheritedTypography } from '../../hocs/with-inherited-typography';
 import {
 	decorationOptions,
 	sizeOptions,
@@ -10,16 +16,22 @@ import {
 	styleOptions,
 	transformOptions,
 	weightOptions,
+	wrapOptions,
 } from './config';
-import {
-	FontPicker,
-	GutentagSelectControl,
-	RangeWithUnitControl,
-	ColorIndicatorPopover,
-} from '../../components';
-import { WithInheritedTypography } from '../../hocs/with-inherited-typography';
 
+import { withColibriPath } from '@kubio/core';
 import { types } from '@kubio/style-manager';
+import { useCallback, useMemo } from '@wordpress/element';
+
+const stringValueToObject = ( value ) => {
+	if ( isString( value ) ) {
+		const number = parseFloat( value ) || null;
+		const unit = value.replace( number, '' );
+		return { value: number, unit };
+	}
+
+	return value;
+};
 
 const TypographyControl = ( props ) => {
 	const { getFontWeights } = useGlobalDataFonts();
@@ -35,41 +47,63 @@ const TypographyControl = ( props ) => {
 		withTransform = true,
 		withStyle = true,
 		withDecoration = true,
+		// where lines break: shown in Advanced only (typography-advanced)
+		withWrap = false,
 		withLineHeight = true,
 		withLetterSpacing = true,
 		hideReset = false,
+		allowFontReset = true,
 	} = props;
 
 	readValue = readValue || currentValue;
 	readValue = _.merge( {}, types.props.typography.default, readValue );
 
-	let { family, weight } = readValue;
-	weight = Number( weight );
-	const onPropChange = ( path ) => ( newValue ) => {
-		const changes = set( {}, path, newValue );
-		onChange( changes );
-	};
+	const onPropChange = useCallback(
+		( path ) => ( newValue ) => {
+			const changes = set( {}, path, newValue );
+			onChange( changes );
+		},
+		[ onChange ]
+	);
 
-	const onResetValue = ( path ) => () => {
-		onReset( path );
-	};
+	const onResetValue = useCallback(
+		( path ) => () => {
+			onReset( path );
+		},
+		[ onReset ]
+	);
 
-	const getValue = ( path ) => {
-		return _.get( readValue, path );
-	};
+	const getValue = useCallback(
+		( path ) => {
+			return _.get( readValue, path );
+		},
+		[ readValue ]
+	);
 
-	const getData = ( path, fallback = '' ) => {
-		return {
-			value: getValue( path, fallback ),
-			onChange: onPropChange( path ),
-			onReset: onResetValue( path ),
-		};
-	};
+	const getData = useCallback(
+		( path, fallback = '' ) => {
+			return {
+				value: getValue( path, fallback ),
+				onChange: onPropChange( path ),
+				onReset: onResetValue( path ),
+			};
+		},
+		[ getValue, onPropChange, onResetValue ]
+	);
 
 	const fontWeightProps = getData( 'weight' );
 	fontWeightProps.value = parseInt( fontWeightProps.value );
 
+	const fontSizeProps = useMemo( () => {
+		const s = getData( 'size' );
+		return {
+			...s,
+			value: stringValueToObject( s.value ),
+		};
+	}, [ getData ] );
+
 	const currentWeights = getFontWeights( getValue( 'family' ) );
+
 	const currentWeightsOptions = weightOptions.filter(
 		( { value } ) => currentWeights.indexOf( value ) !== -1
 	);
@@ -107,6 +141,7 @@ const TypographyControl = ( props ) => {
 						<FontPicker
 							{ ...familyData }
 							onChange={ onFamilyChange }
+							allowReset={ allowFontReset }
 						/>
 					</FlexBlock>
 				</Flex>
@@ -132,7 +167,7 @@ const TypographyControl = ( props ) => {
 
 			{ withSize && (
 				<RangeWithUnitControl
-					{ ...getData( 'size' ) }
+					{ ...fontSizeProps }
 					label={ __( 'Size', 'kubio' ) }
 					{ ...sizeOptions }
 					allowReset={ ! hideReset }
@@ -166,6 +201,15 @@ const TypographyControl = ( props ) => {
 				/>
 			) }
 
+			{ withWrap && (
+				<GutentagSelectControl
+					label={ __( 'Text wrap', 'kubio' ) }
+					className={ 'kubio-select-control-container' }
+					{ ...getData( 'wrap' ) }
+					options={ wrapOptions }
+				/>
+			) }
+
 			{ withLineHeight && (
 				<RangeWithUnitControl
 					label={ __( 'Line height', 'kubio' ) }
@@ -186,6 +230,8 @@ const TypographyControl = ( props ) => {
 					units={ sizeUnitsOptions }
 					min={ 0 }
 					max={ 10 }
+					// no value of its own: the field says so ( CSS letter-spacing: normal )
+					emptyPlaceholder={ __( 'Normal', 'kubio' ) }
 					allowReset={ ! hideReset }
 				/>
 			) }
@@ -199,4 +245,11 @@ const findClosestAvailableFontWeight = ( weights, currentWeight ) => {
 			: a;
 	} );
 };
-export default WithInheritedTypography( TypographyControl );
+const TypographyControlWithInherit =
+	WithInheritedTypography( TypographyControl );
+
+export const TypographyControlWithPath = withColibriPath(
+	TypographyControlWithInherit
+);
+
+export default TypographyControlWithInherit;

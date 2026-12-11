@@ -2,6 +2,10 @@
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_has_kubio_woocommerce_support() {
 	$has_support = current_theme_supports( 'kubio-woocommerce' );
 

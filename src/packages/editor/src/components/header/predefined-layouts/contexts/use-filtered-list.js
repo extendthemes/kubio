@@ -83,6 +83,10 @@ const FilteredListWrapper = memo( ( { children } ) => {
 		setSelectedCategory = setInternalSelectedCategory;
 	}
 
+	if ( ! selectedCategory ) {
+		selectedCategory = allCategoryValue;
+	}
+
 	//allow to inherit the value for tags issue
 	let searchString, setSearchString;
 
@@ -125,7 +129,7 @@ const FilteredListWrapper = memo( ( { children } ) => {
 				{ value: allCategoryValue, label: 'All' },
 			];
 
-			const nrOfItemsPerCategory = {};
+			const itemsPerCategory = {};
 
 			filteredItemsBySearch.forEach( ( demo ) => {
 				const originalCategories = demo?.categories || [];
@@ -139,11 +143,11 @@ const FilteredListWrapper = memo( ( { children } ) => {
 						( item ) => item.value
 					);
 
-					originalCategories.forEach( ( category ) => {
-						if ( ! nrOfItemsPerCategory[ category ] ) {
-							nrOfItemsPerCategory[ category ] = 1;
+					originalCategories.forEach( ( demoCategory ) => {
+						if ( ! itemsPerCategory[ demoCategory ] ) {
+							itemsPerCategory[ demoCategory ] = 1;
 						} else {
-							nrOfItemsPerCategory[ category ]++;
+							itemsPerCategory[ demoCategory ]++;
 						}
 					} );
 					if ( resultedCategoriesValues.includes( category ) ) {
@@ -168,10 +172,10 @@ const FilteredListWrapper = memo( ( { children } ) => {
 			} );
 
 			// calculate the number of found items for the 'all' category
-			nrOfItemsPerCategory[ allCategoryValue ] = Object.keys(
-				nrOfItemsPerCategory
+			itemsPerCategory[ allCategoryValue ] = Object.keys(
+				itemsPerCategory
 			).reduce(
-				( acc, current ) => acc + nrOfItemsPerCategory[ current ],
+				( acc, current ) => acc + itemsPerCategory[ current ],
 				0
 			);
 
@@ -191,7 +195,10 @@ const FilteredListWrapper = memo( ( { children } ) => {
 				);
 			}
 
-			return { resultedCategories, nrOfItemsPerCategory };
+			return {
+				resultedCategories,
+				nrOfItemsPerCategory: itemsPerCategory,
+			};
 		}, [
 			filteredItemsBySearch,
 			categoriesFromParent,

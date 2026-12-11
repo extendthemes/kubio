@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * REST API: WP_REST_Menu_Locations_Controller class
  *
@@ -176,6 +181,7 @@ class WP_REST_Menu_Locations_Controller extends WP_REST_Controller {
 		 * @param object           $location The original status object.
 		 * @param WP_REST_Request  $request  Request used to generate the response.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		return apply_filters( 'rest_prepare_menu_location', $response, $location, $request );
 	}
 

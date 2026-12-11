@@ -6,11 +6,11 @@ import {
 	getFromGenerationSession,
 	setInGenerationSession,
 } from '../generation-session';
-import { getIsValidUrl, getIsBlackWizardOnboarding } from '@kubio/utils';
 import {
 	getAiOnboardingCachedImageUrl,
 	setAiOnboardingCachedImage,
 } from '../onboarding-used-images-in-generation';
+import { EMPTY_OBJECT } from '@kubio/constants';
 
 export const galleryTransform = {
 	blocks: [ 'kubio/image-gallery' ],
@@ -43,7 +43,7 @@ export const galleryTransform = {
 				query = null,
 				caption: captionPlaceholder = '',
 				color = null,
-			} = elementContent || {};
+			} = elementContent || EMPTY_OBJECT;
 			const sectionAnchor = _.get( sectionTemplate, [ 1, 'anchor' ] );
 			const showMasonry = get( sectionTemplate, [
 				...elementStructure.path,

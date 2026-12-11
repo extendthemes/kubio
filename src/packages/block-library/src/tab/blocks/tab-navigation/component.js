@@ -3,12 +3,9 @@ import {
 	withRedirectSelectionToParent,
 	withStyledElements,
 } from '@kubio/core';
+import { InteractiveBlockPreview } from '@kubio/controls';
 import { transformTemplateToBlock } from '@kubio/utils';
-import {
-	BlockContextProvider,
-	BlockEditorProvider,
-	BlockList,
-} from '@wordpress/block-editor';
+import { BlockContextProvider, BlockList } from '@wordpress/block-editor';
 import { compose } from '@wordpress/compose';
 import { withSelect } from '@wordpress/data';
 import { useMemo } from '@wordpress/element';
@@ -49,16 +46,17 @@ const Component = ( { computed, StyledElements, tabItems, tabClientId } ) => {
 					key={ blockContext.id }
 					value={ blockContext }
 				>
-					<BlockEditorProvider value={ blockListTemplate }>
+					{ /* the tab titles take clicks ( they switch the tab ) */ }
+					<InteractiveBlockPreview blocks={ blockListTemplate }>
 						<BlockList renderAppender={ false } />
-					</BlockEditorProvider>
+					</InteractiveBlockPreview>
 				</BlockContextProvider>
 			) ) }
 		</StyledElements.Outer>
 	);
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	const tabDataHelper = dataHelper.withParent();
 	const iconEnabled = tabDataHelper.getProp( 'icons.show' );
 	return {

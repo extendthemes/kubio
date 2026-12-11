@@ -1,6 +1,6 @@
 import { useActiveMedia, useKubioBlockContext } from '@kubio/core';
-import { compose, createHigherOrderComponent, pure } from '@wordpress/compose';
-import { useMemo, useEffect, useState } from '@wordpress/element';
+import { compose, createHigherOrderComponent } from '@wordpress/compose';
+import { useEffect, useState, memo } from '@wordpress/element';
 import { addFilter } from '@wordpress/hooks';
 import isEqual from 'react-fast-compare';
 import useGlobalDataStyle from '../use-global-data-style';
@@ -18,22 +18,20 @@ import {
 const BlockListBlockGlobalStyleWithContext = ( { children } ) => {
 	const globalData = useGlobalDataStyle();
 
-	const globalDataMemoizedValue = useMemo( () => {
-		return globalData;
-	}, [ globalData ] );
-
 	return (
-		<KubioGlobalStyleContext.Provider value={ globalDataMemoizedValue }>
+		<KubioGlobalStyleContext.Provider value={ globalData }>
 			{ children }
 		</KubioGlobalStyleContext.Provider>
 	);
 };
 const BlockListBlockGlobalStyle = createHigherOrderComponent(
 	( BlockListBlock ) => {
-		return ( props ) => {
+		// only the top level blocks read the global data: read in every block, each global data change rendered all
+		// the blocks of the page again
+		const TopLevelBlock = ( props ) => {
 			const { global } = useKubioGlobalDataContext() || {};
 
-			if ( ! props.rootClientId && global ) {
+			if ( global ) {
 				return (
 					<BlockListBlockGlobalStyleWithContext>
 						<BlockListBlock { ...props } />
@@ -42,22 +40,32 @@ const BlockListBlockGlobalStyle = createHigherOrderComponent(
 			}
 			return <BlockListBlock { ...props } />;
 		};
+
+		return ( props ) => {
+			if ( ! props.rootClientId ) {
+				return <TopLevelBlock { ...props } />;
+			}
+			return <BlockListBlock { ...props } />;
+		};
 	},
 	'BlockListBlockGlobalStyle'
 );
 
 const BlockListBlockInheritedStyle = compose( [
-	pure,
+	memo,
 	createHigherOrderComponent( ( BlockListBlock ) => {
 		return ( props ) => {
 			const { dataHelper } = useKubioBlockContext();
 			const activeMedia = useActiveMedia();
-			const [ style, setStyle ] = useState();
-
-			useEffect( () => {
-				const nextStyle = dataHelper
+			const getStyle = () =>
+				dataHelper
 					? getInheritableStyle( dataHelper, { media: activeMedia } )
 					: {};
+			// the style of the first render: set later, in the effect, every block rendered twice when it was added
+			const [ style, setStyle ] = useState( getStyle );
+
+			useEffect( () => {
+				const nextStyle = getStyle();
 
 				setStyle( ( currentStyle ) => {
 					if ( ! isEqual( nextStyle, currentStyle ) ) {

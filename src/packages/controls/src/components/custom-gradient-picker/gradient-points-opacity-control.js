@@ -1,168 +1,132 @@
-import { useDebounce, useDeepCallback, useDeepMemo } from '@kubio/core';
-import { useEffect, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { BaseControl, Button, Tooltip } from '@wordpress/components';
+import { useState } from '@wordpress/element';
+import { __, sprintf } from '@wordpress/i18n';
+import { link, linkOff } from '@wordpress/icons';
 import _ from 'lodash';
-import isEqual from 'react-fast-compare';
 import tinycolor from 'tinycolor2';
-import GutentagRangeControl from '../range-control/range-control';
+import ThrottledRangeControl from '../range-control/throttled-range-control';
 import { serializeGradient } from './serializer';
 import { getMarkerPoints } from './utils';
 
-const sliderConfig = {
-	min: 0,
-	max: 1,
-	step: 0.1,
-	capMax: true,
-};
+const percentOf = ( opacity ) => Math.round( opacity * 100 );
 
+/**
+ * The gradient's opacity ( the overlay's gradient ), as the border's sides: linked, one slider in % for every stop;
+ * unlinked ( the link button ), a slider per stop. It opens unlinked when the stops differ; linking
+ * them again gives every stop the first one's opacity. The sliders write at most every 100ms while dragging
+  ( ThrottledRangeControl ).
+ *
+ * @param {Object}   props
+ * @param {Object}   props.gradientAST the parsed gradient
+ * @param {Function} props.onChange    ( gradient ) => void
+ * @param {number}   props.resetValue  the opacity the reset gives every stop, 0 – 1
+ */
 const GradientPointsOpacityControl = ( {
 	gradientAST,
 	onChange,
 	resetValue = 0.7,
 } ) => {
 	const markerPoints = getMarkerPoints( gradientAST );
-
-	const storePointsWithOpacity = useDeepMemo( () => {
-		return markerPoints.map( ( point ) => {
-			return {
-				...point,
-				opacity: tinycolor( point.color ).getAlpha(),
-			};
-		} );
-	}, [ markerPoints ] );
-
-	const [ localPointsWithOpacity, setLocalPointsWithOpacity ] = useState(
-		storePointsWithOpacity
+	const opacities = markerPoints.map( ( point ) =>
+		tinycolor( point.color ).getAlpha()
 	);
+	const mixed =
+		opacities.length > 1 &&
+		opacities.some( ( opacity ) => opacity !== opacities[ 0 ] );
+	const [ isLinked, setIsLinked ] = useState( ! mixed );
 
-	const [ isLinked, setIsLinked ] = useState(
-		arePointsLinked( localPointsWithOpacity )
-	);
-
-	const storePointsWithOpacityMemoized = useDeepMemo( () => {
-		return storePointsWithOpacity;
-	}, [ storePointsWithOpacity ] );
-
-	useEffect( () => {
-		if ( ! isEqual( storePointsWithOpacity, localPointsWithOpacity ) ) {
-			setLocalPointsWithOpacity( storePointsWithOpacity );
-			const newIsLinked = arePointsLinked( storePointsWithOpacity );
-			if ( ! isEqual( isLinked, newIsLinked ) ) {
-				setIsLinked( newIsLinked );
-			}
-		}
-	}, [ storePointsWithOpacityMemoized ] );
-
-	const onLinkedValueChange = useDeepCallback(
-		( newValue ) => {
-			const newPointsWithOpacity = _.cloneDeep( localPointsWithOpacity );
-			newPointsWithOpacity.forEach( ( point ) => {
-				point.opacity = newValue;
-			} );
-			onMarkPointsChanged( newPointsWithOpacity );
-		},
-		[ onChange, localPointsWithOpacity, gradientAST ]
-	);
-	const onLinkedChangedDebounce = useDebounce( onLinkedValueChange, 250 );
-
-	const onChangeUnlinked = useDeepCallback(
-		( index, newValue ) => {
-			const newPointsWithOpacity = _.cloneDeep( localPointsWithOpacity );
-			_.set( newPointsWithOpacity, [ index, 'opacity' ], newValue );
-			onMarkPointsChanged( newPointsWithOpacity );
-		},
-		[ onChange, localPointsWithOpacity, gradientAST ]
-	);
-
-	const onChangeUnlinkedDebounce = useDebounce( onChangeUnlinked, 250 );
-
-	function onLocalChange( newMarkedPoints ) {
-		const newIsLinked = arePointsLinked( newMarkedPoints );
-		setLocalPointsWithOpacity( newMarkedPoints );
-		if ( newIsLinked !== isLinked ) {
-			setIsLinked( newIsLinked );
-		}
-	}
-
-	function onMarkPointsChanged( newMarkedPointsWithOpacity ) {
-		const nextGradient = {
-			...gradientAST,
-			colorStops: newMarkedPointsWithOpacity.map(
-				( markedPoint, index ) => {
-					const astPoint = _.get( gradientAST, [
-						'colorStops',
-						index,
-					] );
-					let opacity = markedPoint?.opacity;
-					if ( ! opacity ) {
-						opacity = 1;
-					}
-					const color = tinycolor( markedPoint.color );
-					const colorValue = [
-						color._r,
-						color._g,
-						color._b,
-						opacity,
-					];
-
+	// the stops' opacities ( 0 – 1 each ), the colors kept
+	const setOpacities = ( next ) => {
+		onChange(
+			serializeGradient( {
+				...gradientAST,
+				colorStops: gradientAST.colorStops.map( ( stop, index ) => {
+					const color = tinycolor( markerPoints[ index ]?.color );
 					return {
-						...astPoint,
-						value: colorValue,
+						...stop,
 						type: 'rgba',
+						value: [ color._r, color._g, color._b, next[ index ] ],
 					};
-				}
-			),
-		};
-		const serialized = serializeGradient( nextGradient );
-		onLocalChange( newMarkedPointsWithOpacity );
-		onChange( serialized );
-	}
+				} ),
+			} )
+		);
+	};
+	const setAll = ( opacity ) =>
+		setOpacities( opacities.map( () => _.clamp( opacity, 0, 1 ) ) );
+	const setOne = ( index, opacity ) =>
+		setOpacities(
+			opacities.map( ( current, i ) =>
+				i === index ? _.clamp( opacity, 0, 1 ) : current
+			)
+		);
 
-	const firstControlPointOpacity = _.get(
-		localPointsWithOpacity,
-		[ 0, 'opacity' ],
-		1
-	);
+	const toggleLinked = () => {
+		if ( ! isLinked && mixed ) {
+			setAll( opacities[ 0 ] );
+		}
+		setIsLinked( ! isLinked );
+	};
 
 	return (
-		<div className="components-custom-gradient-picker__external-opacity-container">
-			{ isLinked && (
-				<GutentagRangeControl
-					label={ __( 'Opacity', 'kubio' ) }
-					value={ firstControlPointOpacity }
-					{ ...sliderConfig }
-					onChange={ onLinkedChangedDebounce }
-					onReset={ () => {
-						onLinkedChangedDebounce( resetValue );
-					} }
+		<BaseControl className="components-custom-gradient-picker__external-opacity-container kubio-control">
+			<div className="components-custom-gradient-picker__opacity-header">
+				<BaseControl.VisualLabel>
+					{ __( 'Opacity', 'kubio' ) }
+				</BaseControl.VisualLabel>
+				<Tooltip
+					text={
+						isLinked
+							? __( 'Set each stop', 'kubio' )
+							: __( 'Same for every stop', 'kubio' )
+					}
+				>
+					<span>
+						<Button
+							isSmall
+							icon={ isLinked ? link : linkOff }
+							onClick={ toggleLinked }
+							className={
+								isLinked
+									? 'kubio-popover-options-icon kubio-color-indicator-popover-reset-icon kubio-linked-button'
+									: 'kubio-popover-options-icon kubio-color-indicator-popover-reset-icon kubio-link-button'
+							}
+						/>
+					</span>
+				</Tooltip>
+			</div>
+			{ isLinked ? (
+				<ThrottledRangeControl
+					value={ percentOf( opacities[ 0 ] ?? 1 ) }
+					min={ 0 }
+					max={ 100 }
+					step={ 1 }
+					capMax={ true }
+					onChange={ ( percent ) => setAll( percent / 100 ) }
+					onReset={ () => setAll( resetValue ) }
 				/>
-			) }
-			{ ! isLinked &&
-				localPointsWithOpacity.map( ( controlPoint, index ) => (
-					<GutentagRangeControl
-						label={ __(
-							'Opacity for point ' + ( index + 1 ),
-							'kubio'
+			) : (
+				opacities.map( ( opacity, index ) => (
+					<ThrottledRangeControl
+						key={ index }
+						label={ sprintf(
+							// translators: %d: the gradient stop number, starting from 1
+							__( 'Stop %d', 'kubio' ),
+							index + 1
 						) }
-						value={ controlPoint?.opacity }
-						{ ...sliderConfig }
-						onChange={ ( newValue ) => {
-							onChangeUnlinkedDebounce( index, newValue );
-						} }
-						onReset={ () => {
-							onChangeUnlinkedDebounce( index, resetValue );
-						} }
+						value={ percentOf( opacity ) }
+						min={ 0 }
+						max={ 100 }
+						step={ 1 }
+						capMax={ true }
+						onChange={ ( percent ) =>
+							setOne( index, percent / 100 )
+						}
+						onReset={ () => setOne( index, resetValue ) }
 					/>
-				) ) }
-		</div>
+				) )
+			) }
+		</BaseControl>
 	);
 };
-
-function arePointsLinked( markedPoints ) {
-	const firstPointColor = _.get( markedPoints, [ 0, 'opacity' ] );
-	return markedPoints.every(
-		( point ) => point?.opacity === firstPointColor
-	);
-}
 
 export { GradientPointsOpacityControl };

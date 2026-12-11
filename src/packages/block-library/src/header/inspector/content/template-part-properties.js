@@ -1,21 +1,32 @@
-import { GutentagSelectWithDelete, TemplatePartWizard } from '@kubio/controls';
+import { GutentagSelectWithDelete, KubioPanelBody } from '@kubio/controls';
 import {
 	useKubioNotices,
 	useTemplateData,
 	withComputedData,
 } from '@kubio/core';
-import { ProItem } from '@kubio/pro';
-import {
-	BaseControl,
-	Button,
-	ButtonGroup,
-	Modal,
-	PanelBody,
-} from '@wordpress/components';
+import { ProMoreOptions } from '@kubio/pro';
+import { BaseControl, Button, Modal } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
 import { useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import _ from 'lodash';
+
+// "Create new header / footer / sidebar"
+let CreateTemplatePart = ( { type } ) => {
+	const labels = {
+		header: __( 'More header settings in PRO', 'kubio' ),
+		footer: __( 'More footer settings in PRO', 'kubio' ),
+		sidebar: __( 'More sidebar settings in PRO', 'kubio' ),
+	};
+
+	return (
+		<ProMoreOptions
+			label={ labels[ type ] || labels.header }
+			urlArgs={ { source: type, content: 'create-new' } }
+		/>
+	);
+};
+
 
 const Panel_ = ( { computed, type, beforeComponent, afterComponent } = {} ) => {
 	const { currentTemplate, templatePartsOptions, config } =
@@ -26,7 +37,6 @@ const Panel_ = ( { computed, type, beforeComponent, afterComponent } = {} ) => {
 		slug: null,
 	} );
 
-	const [ showAddWizard, setShowAddWizard ] = useState( false );
 	const openModal = ( slug ) => {
 		setModalData( { show: true, slug } );
 	};
@@ -67,7 +77,7 @@ const Panel_ = ( { computed, type, beforeComponent, afterComponent } = {} ) => {
 	const modalIsOpen = _.get( modalData, 'show' );
 
 	return (
-		<PanelBody
+		<KubioPanelBody
 			title={ sprintf(
 				// translators: %s: type label
 				__( '%s settings', 'kubio' ),
@@ -87,36 +97,7 @@ const Panel_ = ( { computed, type, beforeComponent, afterComponent } = {} ) => {
 				onDelete={ openModal }
 				{ ...currentSlug }
 			/>
-			<BaseControl>
-				<ProItem
-					tag={ Button }
-					onClick={ () => {
-						if ( ! showAddWizard ) {
-							setShowAddWizard( true );
-						}
-					} }
-					isPrimary
-					className={ 'kubio-button-100' }
-					urlArgs={ {
-						source: type,
-						content: `create-new`,
-					} }
-				>
-					{ sprintf(
-						// translators: %s: type label
-						__( 'Create new %s', 'kubio' ),
-						typeLabel.toLowerCase()
-					) }
-					{ showAddWizard && (
-						<TemplatePartWizard
-							type={ type }
-							onClose={ () => {
-								setShowAddWizard( false );
-							} }
-						/>
-					) }
-				</ProItem>
-			</BaseControl>
+			<CreateTemplatePart type={ type } typeLabel={ typeLabel } />
 
 			{ modalIsOpen && (
 				<Modal
@@ -126,9 +107,7 @@ const Panel_ = ( { computed, type, beforeComponent, afterComponent } = {} ) => {
 					<p>
 						{ __( 'Are you sure you want to delete it?', 'kubio' ) }
 					</p>
-					<ButtonGroup
-						className={ 'h-template-part-modal__button-group' }
-					>
+					<div className={ 'h-template-part-modal__button-group' }>
 						<Button isSecondary onClick={ closeModal }>
 							{ __( 'Cancel', 'kubio' ) }
 						</Button>
@@ -139,11 +118,11 @@ const Panel_ = ( { computed, type, beforeComponent, afterComponent } = {} ) => {
 						>
 							{ __( 'Delete', 'kubio' ) }
 						</Button>
-					</ButtonGroup>
+					</div>
 				</Modal>
 			) }
 			{ afterComponent }
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

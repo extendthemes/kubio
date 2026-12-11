@@ -1,110 +1,94 @@
-import { getBackendData, sleep } from '@kubio/utils';
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import classnames from 'classnames';
-import _ from 'lodash';
-import {
-	useGlobalSessionProp,
-	useSetGlobalSessionProp,
-} from '@kubio/editor-data';
 import { useDispatch } from '@wordpress/data';
-import { useSelect } from '@wordpress/data';
-import generateShortID from 'shortid';
+import { useEffect, useRef } from '@wordpress/element';
 
-import { useActiveMedia } from '@kubio/core';
 import { STORE_KEY } from '@kubio/constants';
-import { useSiteLeadsFrontendWidgetRetriever } from './use-siteleads-frontend-widget-retriever';
-
-const pluginUrlString = 'siteleads';
-const pluginIdString = 'siteleads';
+import { CONTACTS_SIDEBAR_NAME, CONTACTS_SIDEBAR_NAMESPACE } from '.';
+import { useSiteLeadsPanelIsOpen } from './use-siteleads-panel-is-open';
 
 const previewCSS = `
 .siteleads-fc-widgets {
-\t\t--kubio-overlay-width: 2px;
-\t\t--kubio-overlay-color: 85, 170, 212;
-\t\t--kubio-overlay-hover-color: 85, 170, 212;
-\t}
-\t.siteleads-fc-widgets:not(#extra-1)::after {
-\t\tinset: -4px !important;
-\t\tborder-radius: 0px !important;
-\t\tposition: absolute !important;
-\t\topacity: 0;
-\t\tcontent: "";
-\t\ttransition: opacity 0.3s ease-in;
-\t\tz-index: 10000 !important;
-\t\tpointer-events: none !important;
-\t\toutline-offset: 2px;
-\t}
-\t.siteleads-fc-widgets:not(#extra-1):hover::after {
-\t\tposition: absolute;
-\t\toutline: var(--kubio-overlay-width) dotted rgb(var(--kubio-overlay-color)) !important;
-\t\twidth: auto;
-\t\tdisplay: block;
-\t\topacity: 1 !important;
-\t}
+        --kubio-overlay-width: 2px;
+        --kubio-overlay-color: 85, 170, 212;
+        --kubio-overlay-hover-color: 85, 170, 212;
+    }
+    .siteleads-fc-widgets:not(#extra-1)::after {
+        inset: -4px !important;
+        border-radius: 999px !important;
+        position: absolute !important;
+        opacity: 0;
+        content: "";
+        transition: opacity 0.3s ease-in;
+        z-index: 10000 !important;
+        pointer-events: none !important;
+    }
+    .siteleads-fc-widgets:not(#extra-1):hover::after {
+        position: absolute;
+        outline: var(--kubio-overlay-width) dotted rgb(var(--kubio-overlay-color)) !important;
+        box-shadow: 0 0 0 var(--kubio-overlay-width) rgba(255, 255, 255, 0.8) !important;
+        width: auto;
+        display: block;
+        opacity: 1 !important;
+    }
 .kubio-site-leads-previewer--general-siteleads-panel-open:not(#extra-1) {
-\t.siteleads-fc-widgets:not(#extra-1)::after {
-\t\toutline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color)) !important;
-\t\twidth: auto;
-\t\tdisplay: block;
-\t\topacity: 1 !important;
-\t}
+    .siteleads-fc-widgets:not(#extra-1)::after {
+        outline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color)) !important;
+        box-shadow: 0 0 0 calc(var(--kubio-overlay-width) + 0.5px) rgba(255, 255, 255, 0.3) !important;
+        width: auto;
+        display: block;
+        opacity: 1 !important;
+    }
 }
 `;
 
-const SiteLeadsPreviewerNonFse = ( {
-	widgetCurrentPage,
-	widgetIdCurrentPage,
-	siteLeadsData,
-} ) => {
+const SiteLeadsPreviewerNonFse = () => {
 	const ref = useRef();
+
+	const { openNestedSidebar, setKubioNavigationActiveButton } =
+		useDispatch( STORE_KEY );
+	// the widget is selected instead of the block
 	const { clearSelectedBlock } = useDispatch( 'core/block-editor' );
-	const { openSidebar } = useDispatch( 'kubio/edit-site' );
+	const siteLeadsGeneralPanelIsActive = useSiteLeadsPanelIsOpen();
 
-	const { currentSidebar } = useSelect( ( select ) => {
-		return {
-			currentSidebar: select( STORE_KEY ).getEditorOpenedSidebar(),
-		};
-	}, [] );
-
-	const siteLeadsGeneralPanelIsActive =
-		currentSidebar?.endsWith( 'contact-settings' );
-
-	const onSelectPanelOnClick = () => {
-		const ownerDocument = ref?.current?.ownerDocument;
-		const widgets = [
-			...ownerDocument.body.querySelectorAll( '.siteleads-fc-widgets' ),
-		];
-		widgets.forEach( ( widget ) => {
-			const onClickWidget = ( e ) => {
-				e.stopPropagation();
-				e.preventDefault();
-				e.stopImmediatePropagation();
-				clearSelectedBlock().then( () =>
-					openSidebar?.( 'document/contact-settings' )
-				);
-			};
-			widget.addEventListener( 'click', onClickWidget, true );
-		} );
-	};
-
-	const onAddExtraStyle = () => {
-		const ownerDocument = ref?.current?.ownerDocument;
-		const style = ownerDocument.createElement( 'style' );
-		style.textContent = previewCSS;
-		ownerDocument.head.appendChild( style );
-	};
-	const onAddListeners = () => {
-		const ownerDocument = ref?.current?.ownerDocument;
+	// a click on a widget opens the contact settings; the outline styles go in the page
+	useEffect( () => {
+		const ownerDocument = ref.current?.ownerDocument;
 		if ( ! ownerDocument ) {
 			return;
 		}
-		onSelectPanelOnClick();
-		onAddExtraStyle();
-	};
 
-	useEffect( () => {
-		onAddListeners();
-	}, [] );
+		const onClickWidget = ( e ) => {
+			e.stopPropagation();
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			clearSelectedBlock();
+			setKubioNavigationActiveButton( CONTACTS_SIDEBAR_NAMESPACE );
+			openNestedSidebar(
+				CONTACTS_SIDEBAR_NAMESPACE,
+				CONTACTS_SIDEBAR_NAME
+			);
+		};
+		const widgets = [
+			...ownerDocument.body.querySelectorAll( '.siteleads-fc-widgets' ),
+		];
+		widgets.forEach( ( widget ) =>
+			widget.addEventListener( 'click', onClickWidget, true )
+		);
+
+		const style = ownerDocument.createElement( 'style' );
+		style.textContent = previewCSS;
+		ownerDocument.head.appendChild( style );
+
+		return () => {
+			widgets.forEach( ( widget ) =>
+				widget.removeEventListener( 'click', onClickWidget, true )
+			);
+			style.remove();
+		};
+	}, [
+		clearSelectedBlock,
+		setKubioNavigationActiveButton,
+		openNestedSidebar,
+	] );
 
 	useEffect( () => {
 		const onToggleSiteLeadsPanelIsActiveClass = () => {

@@ -1,5 +1,4 @@
 import { __ } from '@wordpress/i18n';
-import { addProTagToItems } from '@kubio/pro';
 
 const HOVER_EFFECT_TYPE_VALUES = {
 	NONE: 'none',
@@ -23,29 +22,7 @@ let HOVER_EFFECT_TYPE_OPTIONS = [
 		label: __( 'Bottom line', 'kubio' ),
 		value: HOVER_EFFECT_TYPE_VALUES.BOTTOM_LINE,
 	},
-	{
-		label: __( 'Top line', 'kubio' ),
-		value: HOVER_EFFECT_TYPE_VALUES.TOP_LINE,
-	},
-	{
-		label: __( 'Double line', 'kubio' ),
-		value: HOVER_EFFECT_TYPE_VALUES.DOUBLE_LINE,
-	},
-	{
-		label: __( 'Background', 'kubio' ),
-		value: HOVER_EFFECT_TYPE_VALUES.BACKGROUND,
-	},
 ];
-
-const HOVER_EFFECT_TYPE_FREE_VALUES = [
-	HOVER_EFFECT_TYPE_VALUES.NONE,
-	HOVER_EFFECT_TYPE_VALUES.BOTTOM_LINE,
-];
-
-HOVER_EFFECT_TYPE_OPTIONS = addProTagToItems(
-	HOVER_EFFECT_TYPE_OPTIONS,
-	HOVER_EFFECT_TYPE_FREE_VALUES
-);
 
 const HOVER_EFFECT_BORDER_TRANSITION_VALUES = {
 	DROP_IN: 'effect-borders-in',
@@ -57,6 +34,7 @@ const HOVER_EFFECT_BORDER_TRANSITION_VALUES = {
 };
 const HOVER_EFFECT_BORDER_TRANSITION_OPTIONS = [
 	{
+		// translators: menu hover effect: the border drops in from above ( falls into place ), not "delete"
 		label: __( 'Drop in', 'kubio' ),
 		value: HOVER_EFFECT_BORDER_TRANSITION_VALUES.DROP_IN,
 	},

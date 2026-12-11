@@ -52,6 +52,7 @@ const transformOptions = [
 	{ label: __( 'Normal', 'kubio' ), value: 'none' },
 	{ label: __( 'Uppercase', 'kubio' ), value: 'uppercase' },
 	{ label: __( 'Lowercase', 'kubio' ), value: 'lowercase' },
+	// translators: CSS text-transform: capitalize the first letter of each word, not all uppercase
 	{ label: __( 'Capitalize', 'kubio' ), value: 'capitalize' },
 	{ label: __( 'Default', 'kubio' ), value: '' },
 ];
@@ -65,8 +66,18 @@ const styleOptions = [
 const decorationOptions = [
 	{ label: __( 'None', 'kubio' ), value: 'none' },
 	{ label: __( 'Underline', 'kubio' ), value: 'underline' },
+	// translators: CSS text-decoration: overline, a line drawn above the text
 	{ label: __( 'Overline', 'kubio' ), value: 'overline' },
 	{ label: __( 'Line Through', 'kubio' ), value: 'line-through' },
+	{ label: __( 'Default', 'kubio' ), value: '' },
+];
+
+// Where the lines break (CSS text-wrap): balanced lines for a title, no short last line for a paragraph.
+const wrapOptions = [
+	{ label: __( 'Normal', 'kubio' ), value: 'wrap' },
+	{ label: __( 'Balance', 'kubio' ), value: 'balance' },
+	{ label: __( 'Pretty', 'kubio' ), value: 'pretty' },
+	{ label: __( 'No wrap', 'kubio' ), value: 'nowrap' },
 	{ label: __( 'Default', 'kubio' ), value: '' },
 ];
 
@@ -79,4 +90,5 @@ export {
 	transformOptions,
 	styleOptions,
 	decorationOptions,
+	wrapOptions,
 };

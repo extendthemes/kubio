@@ -21,17 +21,14 @@ export * from './import-design-indexes';
 export * from './blocks';
 export * from './third-party-plugins';
 
-const EASY_MODE_VALUES = {
-	simple: 'simple',
-	full: 'full',
-};
+export const EMPTY_ARRAY = Object.freeze( [] );
+export const EMPTY_OBJECT = Object.freeze( {} );
 
 export {
 	HERO_ACCENT_CATEGORY,
 	INNER_HEADERS_CATEGORY,
 	FRONT_HEADERS_CATEGORY,
 	FOOTER_CATEGORY,
-	EASY_MODE_VALUES,
 	AI_READY_TAG,
 	WEBSITE_TYPES,
 	INNER_HERO_ANCHOR,

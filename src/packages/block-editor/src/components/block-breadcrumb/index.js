@@ -1,10 +1,15 @@
 /**
  * WordPress dependencies
  */
-import { Button } from '@wordpress/components';
+import {
+	getBlockSelectedWithParent,
+	SELECTED_WITH_PARENT_ALWAYS,
+	useBlocksSelectedWithParentChange,
+} from '@kubio/core-hooks';
+import { Button, Tooltip } from '@wordpress/components';
 import { useSelect, useDispatch } from '@wordpress/data';
-import { __ } from '@wordpress/i18n';
-import { chevronRightSmall, Icon } from '@wordpress/icons';
+import { __, _x } from '@wordpress/i18n';
+import { chevronRightSmall, Icon, lock } from '@wordpress/icons';
 import { useRef } from '@wordpress/element';
 
 /**
@@ -15,6 +20,48 @@ import { store as blockEditorStore } from '../../store';
 import { unlock } from '../../lock-unlock';
 import { useBlockElementRef } from '../block-list/use-block-props/use-block-refs';
 import getEditorRegion from '../../utils/get-editor-region';
+import useBlockLock from '../block-lock/use-block-lock';
+
+// kubio: the tooltip of a block selected with its parent, by reason
+const SELECTED_WITH_PARENT_TOOLTIPS = {
+	[ SELECTED_WITH_PARENT_ALWAYS ]: __(
+		'This block is managed by one of its parents.',
+		'kubio'
+	),
+};
+
+// kubio: a locked block ( the selected one and its parents ): a lock icon before its name, its tooltip tells what the
+// lock stops
+const BreadcrumbLockIndicator = ( { clientId } ) => {
+	const { isLocked, canMove, canRemove } = useBlockLock( clientId );
+	if ( ! isLocked ) {
+		return null;
+	}
+
+	let text = __( 'This block is locked: it can’t be edited.', 'kubio' );
+	if ( ! canMove && ! canRemove ) {
+		text = __(
+			'This block is locked: it can’t be moved or removed.',
+			'kubio'
+		);
+	} else if ( ! canMove ) {
+		text = __( 'This block is locked: it can’t be moved.', 'kubio' );
+	} else if ( ! canRemove ) {
+		text = __( 'This block is locked: it can’t be removed.', 'kubio' );
+	}
+
+	return (
+		<Tooltip text={ text }>
+			<span
+				className="kubio-breadcrumb-lock"
+				role="img"
+				aria-label={ text }
+			>
+				<Icon icon={ lock } size={ 14 } />
+			</span>
+		</Tooltip>
+	);
+};
 
 /**
  * Block breadcrumb component, displaying the hierarchy of the current block selection as a breadcrumb.
@@ -38,7 +85,14 @@ function BlockBreadcrumb( { rootLabelText } ) {
 			hasSelection: !! getSelectionStart().clientId,
 		};
 	}, [] );
-	const rootLabel = rootLabelText || __( 'Document' );
+
+	// kubio: the blocks selected with their parent ( the parts of a block ) are
+	// greyed out, a tooltip tells why
+	useBlocksSelectedWithParentChange();
+
+	// translators: Default label for the Document in the Block Breadcrumb.
+	const rootLabel =
+		rootLabelText || _x( 'Document', 'noun, breadcrumb', 'kubio' );
 
 	// We don't care about this specific ref, but this is a way
 	// to get a ref within the editor canvas so we can focus it later.
@@ -54,7 +108,7 @@ function BlockBreadcrumb( { rootLabelText } ) {
 		<ul
 			className="block-editor-block-breadcrumb"
 			role="list"
-			aria-label={ __( 'Block breadcrumb' ) }
+			aria-label={ __( 'Block breadcrumb', 'kubio' ) }
 		>
 			<li
 				className={
@@ -91,30 +145,59 @@ function BlockBreadcrumb( { rootLabelText } ) {
 				) }
 			</li>
 
-			{ parents.map( ( parentClientId ) => (
-				<li key={ parentClientId }>
+			{ parents.map( ( parentClientId ) => {
+				const selectedWithParent =
+					getBlockSelectedWithParent( parentClientId );
+				const button = (
 					<Button
 						size="small"
 						className="block-editor-block-breadcrumb__button"
 						onClick={ () => selectBlock( parentClientId ) }
+						disabled={ !! selectedWithParent }
+						accessibleWhenDisabled
 					>
+						<BreadcrumbLockIndicator clientId={ parentClientId } />
 						<BlockTitle
 							clientId={ parentClientId }
 							maximumLength={ 35 }
+							context="breadcrumb"
 						/>
 					</Button>
-					<Icon
-						icon={ chevronRightSmall }
-						className="block-editor-block-breadcrumb__separator"
-					/>
-				</li>
-			) ) }
+				);
+				return (
+					<li key={ parentClientId }>
+						{ selectedWithParent ? (
+							<Tooltip
+								className="kubio-breadcrumb-selected-with-parent__tooltip"
+								text={
+									SELECTED_WITH_PARENT_TOOLTIPS[
+										selectedWithParent
+									]
+								}
+							>
+								{ button }
+							</Tooltip>
+						) : (
+							button
+						) }
+						<Icon
+							icon={ chevronRightSmall }
+							className="block-editor-block-breadcrumb__separator"
+						/>
+					</li>
+				);
+			} ) }
 			{ !! clientId && (
 				<li
 					className="block-editor-block-breadcrumb__current"
 					aria-current="true"
 				>
-					<BlockTitle clientId={ clientId } maximumLength={ 35 } />
+					<BreadcrumbLockIndicator clientId={ clientId } />
+					<BlockTitle
+						clientId={ clientId }
+						maximumLength={ 35 }
+						context="breadcrumb"
+					/>
 				</li>
 			) }
 		</ul>

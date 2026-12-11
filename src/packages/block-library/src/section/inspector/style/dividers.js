@@ -3,17 +3,25 @@ import { WithDataPathTypes } from '@kubio/core';
 import { DividersControlWithPath, KubioPanelBody } from '@kubio/controls';
 import { SectionElementsEnum } from '../../elements';
 
-const DividersSection = ( props ) => {
+const DividersSection = ( { withPanel = true } ) => {
+	const content = (
+		<DividersControlWithPath
+			style={ SectionElementsEnum.OUTER }
+			type={ WithDataPathTypes.STYLE }
+			path={ 'separators' }
+		/>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
 	return (
 		<KubioPanelBody
 			title={ __( 'Dividers', 'kubio' ) }
 			initialOpen={ false }
 		>
-			<DividersControlWithPath
-				style={ SectionElementsEnum.OUTER }
-				type={ WithDataPathTypes.STYLE }
-				path={ 'separators' }
-			/>
+			{ content }
 		</KubioPanelBody>
 	);
 };

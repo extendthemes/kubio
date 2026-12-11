@@ -1,5 +1,5 @@
 import { Utils } from '@kubio/style-manager';
-import { compareVersions, getBrowser } from '@kubio/utils';
+import { compareVersions, generateId, getBrowser } from '@kubio/utils';
 import { getBlockSupport, hasBlockSupport } from '@wordpress/blocks';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import {
@@ -11,11 +11,9 @@ import {
 import { addFilter, applyFilters } from '@wordpress/hooks';
 import classnames from 'classnames';
 import { first, has, map, omit, set } from 'lodash';
-import shortid from 'shortid';
 import { useCallback } from 'use-memo-one';
 import { useOwnerDocumentContext, useRootElementContext } from '..';
 import { getStyledElementClassName } from '../common/hocs';
-import { withCopyStyleToolbar } from '../common/hocs/with-copy-style';
 import { useKubioBlockContext } from '../context';
 import withInspectorControlsColibriJson from '../dev/colibri-json-inspector';
 import { addKubioSupport } from '../support';
@@ -71,7 +69,7 @@ export const addKubioProps = ( props, blockType, attributes ) => {
 
 			className = getStyledElementClassName( {
 				styleRef: kubio.styleRef,
-				localId: kubio?.id ?? shortid.generate(),
+				localId: kubio?.id ?? generateId(),
 				name: defaultStyledElement,
 				blockName: `kubio-${ name }`,
 			} );
@@ -135,11 +133,6 @@ addFilter(
 
 addFilter( 'editor.BlockEdit', 'kubio.dev', withInspectorControlsColibriJson );
 
-addFilter(
-	'editor.BlockListBlock',
-	'kubio.withCopyStyleToolbar',
-	withCopyStyleToolbar
-);
 
 const isHiddenStyleMapper = ( { dataHelper } ) => {
 	const hiddenByMedia =
@@ -161,6 +154,37 @@ addFilter(
 	'kubio.style-mappers.handle-is-hidden',
 	( styleMappers ) => {
 		styleMappers.push( isHiddenStyleMapper );
+		return styleMappers;
+	}
+);
+
+// A block's position (its `position` prop): a class a device on the element the block places — the one its
+// elementsByName marks `position: true` (a column: its container), else its wrapper; the offsets are that element's
+// style (style-manager's normalizeData). Twin of BlockBase::mapPropsToElementsWithDefaults.
+const positionStyleMapper = ( { dataHelper, blockName } ) => {
+	const name = blockName || dataHelper?.blockName;
+	const merged = dataHelper?.mergedData?.() || {};
+	const byMedia = Utils.positionByMedia( merged.props );
+	Object.entries( Utils.positionByMedia( merged._props ) ).forEach(
+		( [ media, fields ] ) => {
+			byMedia[ media ] = { ...( byMedia[ media ] || {} ), ...fields };
+		}
+	);
+	const classes = Utils.mapPositionClassesByMedia( byMedia );
+	if ( ! classes.length || ! name ) {
+		return {};
+	}
+	const element = Utils.positionElementName(
+		getBlockSupport( name, 'kubio', {} )?.elementsByName
+	);
+	return element ? { [ element ]: { className: classes } } : {};
+};
+
+addFilter(
+	'kubio.style-mappers',
+	'kubio.style-mappers.handle-position',
+	( styleMappers ) => {
+		styleMappers.push( positionStyleMapper );
 		return styleMappers;
 	}
 );
@@ -215,86 +239,106 @@ const getComputedAnimationDelay = ( target ) => {
 	return 0;
 };
 
+const AppearanceEffectWrapper = ( { BlockEdit, dataHelper, props } ) => {
+	const appearanceEffect = dataHelper.getAttribute(
+		'appearanceEffect',
+		'none'
+	);
+
+	let animationDependencies = {
+		appearanceEffect,
+	};
+
+	if ( appearanceEffect !== 'none' ) {
+		const appearanceEffectRefreshKey = dataHelper.getContextProp(
+			'appearanceEffectRefreshKey',
+			''
+		);
+
+		animationDependencies = {
+			...animationDependencies,
+			appearanceEffectRefreshKey,
+		};
+	}
+
+	const animationDependenciesMemoized = useDeepMemo( () => {
+		return animationDependencies;
+	}, [ animationDependencies ] );
+
+	const isFirstTime = useRef( true );
+
+	const { ownerDocument } = useOwnerDocumentContext();
+	const onAnimationEnd = useCallback( function () {
+		const node = this;
+		node.removeEventListener( 'animationend', onAnimationEnd );
+		node.classList.add( 'kubio-aos-hide-animation' );
+	}, [] );
+
+	useLayoutEffect( () => {
+		let to = null;
+		if ( ownerDocument ) {
+			const node = ownerDocument?.querySelector(
+				`[data-block='${ dataHelper.clientId }']`
+			);
+
+			if ( ! node ) {
+				return;
+			}
+
+			const { appearanceEffect: effect = 'none' } =
+				animationDependenciesMemoized || {};
+
+			if ( effect === 'none' ) {
+				return;
+			}
+
+			if ( isFirstTime.current ) {
+				node.classList.add( 'kubio-aos-hide-animation' );
+				isFirstTime.current = false;
+				return;
+			}
+
+			node.addEventListener( 'animationend', onAnimationEnd );
+			node.classList.add( 'force-hide' );
+			const delay = Math.max( 0, getComputedAnimationDelay( node ) );
+
+			to = setTimeout( () => {
+				node.classList.remove( 'force-hide' );
+			}, delay );
+
+			node.classList.remove( 'kubio-aos-hide-animation' );
+		}
+
+		return () => {
+			if ( to ) {
+				clearTimeout( to );
+			}
+		};
+	}, [
+		animationDependenciesMemoized,
+		dataHelper.clientId,
+		onAnimationEnd,
+		ownerDocument,
+	] );
+
+	return <BlockEdit { ...props } />;
+};
+
 const withAppearanceEffect = createHigherOrderComponent( ( BlockEdit ) => {
 	return ( props ) => {
 		const { dataHelper } = useKubioBlockContext();
-		const appearanceEffect = dataHelper.getAttribute(
-			'appearanceEffect',
-			'none'
-		);
 
-		let animationDependencies = {
-			appearanceEffect,
-		};
-
-		if ( appearanceEffect !== 'none' ) {
-			const appearanceEffectRefreshKey = dataHelper.getContextProp(
-				'appearanceEffectRefreshKey',
-				''
-			);
-
-			animationDependencies = {
-				...animationDependencies,
-				appearanceEffectRefreshKey,
-			};
+		if ( ! dataHelper ) {
+			return <BlockEdit { ...props } />;
 		}
 
-		const animationDependenciesMemoized = useDeepMemo( () => {
-			return animationDependencies;
-		}, [ animationDependencies ] );
-
-		const isFirstTime = useRef( true );
-
-		const { ownerDocument } = useOwnerDocumentContext();
-		const onAnimationEnd = useCallback( function () {
-			const node = this;
-			node.removeEventListener( 'animationend', onAnimationEnd );
-			node.classList.add( 'kubio-aos-hide-animation' );
-		}, [] );
-
-		useLayoutEffect( () => {
-			let to = null;
-			if ( ownerDocument ) {
-				const node = ownerDocument?.querySelector(
-					`[data-block='${ dataHelper.clientId }']`
-				);
-
-				if ( ! node ) {
-					return;
-				}
-
-				const { appearanceEffect: effect = 'none' } =
-					animationDependenciesMemoized || {};
-
-				if ( effect === 'none' ) {
-					return;
-				}
-
-				if ( isFirstTime.current ) {
-					node.classList.add( 'kubio-aos-hide-animation' );
-					isFirstTime.current = false;
-					return;
-				}
-
-				node.addEventListener( 'animationend', onAnimationEnd );
-				node.classList.add( 'force-hide' );
-				const delay = Math.max( 0, getComputedAnimationDelay( node ) );
-
-				to = setTimeout( () => {
-					node.classList.remove( 'force-hide' );
-				}, delay );
-
-				node.classList.remove( 'kubio-aos-hide-animation' );
-			}
-
-			return () => {
-				if ( to ) {
-					clearTimeout( to );
-				}
-			};
-		}, [ animationDependenciesMemoized, ownerDocument ] );
-
-		return <BlockEdit { ...props } />;
+		return (
+			<AppearanceEffectWrapper
+				BlockEdit={ BlockEdit }
+				dataHelper={ dataHelper }
+				props={ props }
+			/>
+		);
 	};
 }, 'withAppearanceEffect' );
 

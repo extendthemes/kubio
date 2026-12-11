@@ -11,7 +11,8 @@ import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
 import { useInheritedTypographyValue } from '@kubio/global-data';
 
-const Panel = ( { computed } ) => {
+// withPanel / showAlign: the toolbar style popover shows the controls without the panel, its own align is in the toolbar
+const Panel = ( { computed, withPanel = true, showAlign = true } ) => {
 	const { layoutType, textAlign } = computed;
 
 	const textCommonOptions = {
@@ -83,8 +84,8 @@ const Panel = ( { computed } ) => {
 		);
 	}
 
-	return (
-		<KubioPanelBody title={ __( 'Logo', 'kubio' ) }>
+	const controls = (
+		<>
 			{ logoStyling }
 			<BoxUnitValueControlWithPath
 				label={ __( 'Padding', 'kubio' ) }
@@ -93,10 +94,22 @@ const Panel = ( { computed } ) => {
 				min={ 0 }
 			/>
 
-			<HorizontalFlexAlign
-				label={ __( 'Align', 'kubio' ) }
-				{ ...textAlign }
-			/>
+			{ showAlign && (
+				<HorizontalFlexAlign
+					label={ __( 'Align', 'kubio' ) }
+					{ ...textAlign }
+				/>
+			) }
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return controls;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Logo', 'kubio' ) }>
+			{ controls }
 		</KubioPanelBody>
 	);
 };

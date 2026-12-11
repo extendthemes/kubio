@@ -1,17 +1,16 @@
+import { useAIData } from '@kubio/ai';
 import {
 	removeCachedAllMergedAttributes,
-	useResetUndoStack,
 	useUnloadStoreEntities,
 } from '@kubio/core';
 import { useSetGlobalSessionProp } from '@kubio/editor-data';
-import { Button, ButtonGroup, Modal } from '@wordpress/components';
+import { Button, Modal } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useCallback, useEffect, useState } from '@wordpress/element';
 import { doAction } from '@wordpress/hooks';
 import { __, sprintf } from '@wordpress/i18n';
 import { noop } from 'lodash';
 import { STORE_NAME } from '../../../../store/constants';
-import { useAIData } from '@kubio/ai';
 
 const excludedPostTypes = [ 'attachment', 'kubio_changeset' ];
 
@@ -26,7 +25,7 @@ const ChangeEntityModal = ( {
 	changePage = true,
 } ) => {
 	const resetEntities = useUnloadStoreEntities();
-	const resetUndoStack = useResetUndoStack();
+
 	const setReady = useSetGlobalSessionProp( 'ready' );
 
 	const [ isSaving, setIsSaving ] = useState( false );
@@ -75,7 +74,6 @@ const ChangeEntityModal = ( {
 		const { requestIdleCallback } = window;
 		requestIdleCallback( () => {
 			resetEntities();
-			resetUndoStack();
 			removeCachedAllMergedAttributes();
 			// reset page context when changing the entity
 			updateAIData( null );
@@ -86,10 +84,10 @@ const ChangeEntityModal = ( {
 	}, [
 		setIsNavigationPanelOpened,
 		changeReadyState,
-		setPage,
 		setReady,
+		changePage,
+		setPage,
 		resetEntities,
-		resetUndoStack,
 		updateAIData,
 		onComplete,
 	] );
@@ -146,9 +144,7 @@ const ChangeEntityModal = ( {
 							'kubio'
 						) }
 					</p>
-					<ButtonGroup
-						className={ 'h-template-part-modal__button-group' }
-					>
+					<div className={ 'h-template-part-modal__button-group' }>
 						<Button isLink onClick={ onDiscard }>
 							{ __( 'Discard changes', 'kubio' ) }
 						</Button>
@@ -160,7 +156,7 @@ const ChangeEntityModal = ( {
 						>
 							{ __( 'Save changes', 'kubio' ) }
 						</Button>
-					</ButtonGroup>
+					</div>
 				</ModalComponent>
 			) }
 		</>

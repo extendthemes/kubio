@@ -3,6 +3,9 @@
 
 namespace Kubio\Core\StyleManager;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class DynamicStyles {
 

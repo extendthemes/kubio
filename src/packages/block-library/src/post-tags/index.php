@@ -6,6 +6,10 @@ use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PostTagsBlock extends BlockBase {
 
 	const CONTAINER   = 'container';

@@ -2,9 +2,14 @@
 
 namespace Kubio\Blocks;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+use Kubio\Core\Blocks\Query\QueryPagination;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class PaginationNumbersBlock extends BlockBase {
 	const OUTER = 'outer';
@@ -19,6 +24,10 @@ class PaginationNumbersBlock extends BlockBase {
 
 	private function getPageNumbers() {
 
+		if ( ! Arr::get( $this->block_context, 'useMainQuery', false ) ) {
+			return QueryPagination::numbersHtml( $this->block_context, $this->getAttribute( 'show_all', false ) );
+		}
+
 		$pages_data = $this->getPagesData();
 
 		return paginate_links(
@@ -31,22 +40,11 @@ class PaginationNumbersBlock extends BlockBase {
 		);
 	}
 
+	// the main query's pages
 	private function getPagesData() {
 		global $wp_query;
-		$current = 1;
-		$total   = 1;
-
-		if ( Arr::get( $this->block_context, 'useMainQuery', false ) ) {
-			$current = get_query_var( 'paged' ) ? (int) get_query_var( 'paged' ) : 1;
-			$total   = isset( $wp_query->max_num_pages ) ? $wp_query->max_num_pages : 1;
-		} else {
-
-			$query_id = Arr::get( $this->block_context, 'queryId', false );
-			$page_key = $query_id ? 'query-' . $query_id . '-page' : 'query-page';
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-			$current = empty( $_GET[ $page_key ] ) ? 1 : filter_var( $_GET[ $page_key ], FILTER_VALIDATE_INT );
-			$total   = Arr::get( $this->block_context, 'query.pages', 1 );
-		}
+		$current = get_query_var( 'paged' ) ? (int) get_query_var( 'paged' ) : 1;
+		$total   = isset( $wp_query->max_num_pages ) ? $wp_query->max_num_pages : 1;
 
 		return array(
 			'total'   => $total,
@@ -92,9 +90,7 @@ class PaginationNumbersBlock extends BlockBase {
 	}
 
 	private function shouldRenderCustomQueryButton() {
-		$pages = Arr::get( $this->block_context, 'query.pages', 1 );
-
-		return ( $pages > 1 );
+		return QueryPagination::totalPages( $this->block_context ) > 1;
 	}
 }
 

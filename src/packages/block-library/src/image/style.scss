@@ -155,3 +155,25 @@
 .image-size-row-dropdown {
 	flex-grow: 1;
 }
+
+// the focal point: its label as the other controls' ( core's is the old uppercase one ), and its Left / Top fields on
+// one line ( the popovers and the sidebar space consecutive base controls, so Top sat lower than Left )
+.kubio-image-focal-point {
+	> legend {
+		text-transform: none;
+		font-size: 13px;
+		font-weight: 400;
+	}
+
+	// no % after the numbers: the fields are percentages anyway
+	.components-unit-control__unit-label,
+	.components-unit-control__select {
+		display: none;
+	}
+
+	.components-base-control + .components-base-control,
+	.components-base-control:has(+ .components-base-control) {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+}

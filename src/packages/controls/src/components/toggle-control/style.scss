@@ -13,6 +13,13 @@
 			cursor: unset;
 		}
 	}
+
+	// the help under the label: core indents it after a toggle on the left, here the toggle is on the right
+	.components-base-control__help,
+	.components-toggle-control__help {
+		margin-top: 4px;
+		margin-inline-start: 0;
+	}
 }
 
 .components-form-toggle {

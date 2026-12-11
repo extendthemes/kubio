@@ -2,7 +2,13 @@ import { useDeepMemo } from '@kubio/core';
 import { BlockEditorProvider, BlockList } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
 import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import classNames from 'classnames';
 import _ from 'lodash';
 import isEqual from 'react-fast-compare';
@@ -57,6 +63,15 @@ const LoopPreview = ( {
 		[]
 	);
 
+	const settings = useMemo(
+		() => ( {
+			...originalSettings,
+			focusMode: false, // Disable "Spotlight mode".
+			isPreviewMode: true,
+		} ),
+		[ originalSettings ]
+	);
+
 	const { selectBlock } = useDispatch( 'core/block-editor' );
 
 	const { queryLoopClientId: clientId } = providerData;
@@ -103,6 +118,7 @@ const LoopPreview = ( {
 	const forceRefreshState = () => {
 		clearTimeout( useRefDummyTimeoutRef.current );
 		useRefDummyTimeoutRef.current = setTimeout( () => {
+			// eslint-disable-next-line no-restricted-syntax -- forces a re-render, not an id
 			setDummyState( Math.random() );
 		}, 100 );
 	};
@@ -124,10 +140,7 @@ const LoopPreview = ( {
 		'components-disabled'
 	);
 	return (
-		<BlockEditorProvider
-			value={ renderedBlocks }
-			settings={ originalSettings }
-		>
+		<BlockEditorProvider value={ renderedBlocks } settings={ settings }>
 			<BlockListComponent
 				jsComponentProps={ jsComponentProps }
 				className={ className }

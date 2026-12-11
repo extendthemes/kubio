@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
@@ -8,6 +7,7 @@ import {
 	RangeWithUnitWithPath,
 	SeparatorHorizontalLine,
 	TypographyControlPopupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { ElementsEnum } from '../../elements';
 import {
@@ -26,7 +26,10 @@ const Component = ( { computed } ) => {
 
 	return (
 		captionEnabled && (
-			<PanelBody title={ __( 'Caption', 'kubio' ) } initialOpen={ false }>
+			<KubioPanelBody
+				title={ __( 'Caption', 'kubio' ) }
+				initialOpen={ false }
+			>
 				<HorizontalTextAlignControlWithPath
 					path="textAlign"
 					label={ __( 'Text align', 'kubio' ) }
@@ -50,14 +53,17 @@ const Component = ( { computed } ) => {
 				<SeparatorHorizontalLine />
 
 				<RangeWithUnitWithPath
-					label={ __( 'Space', 'kubio' ) }
+					label={
+						// translators: the distance ( margin ) between the image and its caption, spacing, not the space bar or outer space
+						__( 'Space', 'kubio' )
+					}
 					path={ 'margin.top' }
 					capMax={ false }
 					min={ 0 }
 					max={ 50 }
 					{ ...commonOptions }
 				/>
-			</PanelBody>
+			</KubioPanelBody>
 		)
 	);
 };

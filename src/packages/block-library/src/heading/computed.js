@@ -116,6 +116,7 @@ const rotatingHeading = ( { fancy } ) => {
 
 	return (
 		<span
+			// eslint-disable-next-line react-hooks/rules-of-hooks -- useJSComponentProps is a plain function, it calls no React hooks
 			{ ...useJSComponentProps( 'fancy-title', {
 				animationDuration: animationDuration?.value,
 				typeAnimation,

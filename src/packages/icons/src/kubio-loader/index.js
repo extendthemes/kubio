@@ -1,4 +1,4 @@
-// eslint-disable-next-line eslint-comments/disable-enable-pair
+// eslint-disable-next-line @eslint-community/eslint-comments/disable-enable-pair
 /* eslint-disable no-restricted-syntax */
 import { G, Path, SVG } from '@wordpress/primitives';
 import { KubioLoaderStyle } from './kubio-loader-style';

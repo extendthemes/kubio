@@ -17,7 +17,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'cta', 'kubio' ),
 		__( 'call to action', 'kubio' ),
 	],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
@@ -29,6 +29,8 @@ const settings = extendBlockMeta( metadata, {
 	edit,
 	save,
 	innerBlocksDisableInBetweenInserter: true,
+	// a button / link can be dragged to another group ( use-block-drop-zone )
+	innerBlocksAllowItemsDrop: true,
 	variationsFilter,
 } );
 

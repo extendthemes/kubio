@@ -14,6 +14,13 @@ import { useCallback } from '@wordpress/element';
  */
 import { store as blockEditorStore } from '../../../store';
 
+export const KUBIO_SKIPPED_DEFAULT_CATEGORIES = [
+	'text',
+	'media',
+	'design',
+	'theme',
+];
+
 /**
  * Retrieves the block types inserter state.
  *
@@ -27,6 +34,14 @@ const useBlockTypesState = ( rootClientId, onInsert, syncStatus ) => {
 		( select ) => {
 			const { getInserterItems } = select( blockEditorStore );
 			const { getCategories, getCollections } = select( blocksStore );
+
+			const filteredItems = getInserterItems(
+				rootClientId,
+				syncStatus
+			).filter(
+				( { category } ) =>
+					! KUBIO_SKIPPED_DEFAULT_CATEGORIES.includes( category )
+			);
 
 			const _categories = getCategories().sort(
 				(
@@ -52,7 +67,7 @@ const useBlockTypesState = ( rootClientId, onInsert, syncStatus ) => {
 			return {
 				categories: _categories,
 				collections: getCollections(),
-				items: getInserterItems( rootClientId, syncStatus ),
+				items: filteredItems,
 			};
 		},
 		[ rootClientId, syncStatus ]

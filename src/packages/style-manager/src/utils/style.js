@@ -45,14 +45,6 @@ const normalizedStates = () => {
 	return normalized;
 };
 
-const normalizeMedias = () => {
-	const normalized = {};
-	_.each( mediasById, ( media, mediaId ) => {
-		normalized[ mediaId ] = {};
-	} );
-	return normalized;
-};
-
 const normalizedDefault = () => {
 	const normalized = {};
 	Object.keys( mediasById ).forEach( ( mediaId ) => {

@@ -32,14 +32,10 @@
         }
     }
 
-    .components-input-control__container {
-        color: var(--heading-color);
-        background-color: transparent;
-    }
-
     .components-input-control__backdrop:not(#extra-1) {
         border-radius: var(--border-radius);
-        border-color: var(--border-color) !important;
+        // the industry select border ( --border-color is set only in the industry select )
+        border-color: var(--border-color, rgb(114, 114, 114)) !important;
     }
 
     &__error {
@@ -51,4 +47,11 @@
 
 
     }
+}
+
+// the dark field: transparent over the wizard, not the white of the kubio editor soft inputs ( editor-style,
+// body.toplevel_page_kubio .components-input-control__container )
+.kubio-black-wizard-onboarding .kubio-black-wizard-onboarding__control .components-input-control__container {
+    color: var(--heading-color);
+    background-color: transparent;
 }

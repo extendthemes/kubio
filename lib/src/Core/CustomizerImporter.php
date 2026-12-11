@@ -3,9 +3,13 @@
 namespace Kubio\Core;
 
 use ColibriWP\Theme\Defaults;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\StyleManager\Utils;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class CustomizerImporter {
 
@@ -209,14 +213,6 @@ class CustomizerImporter {
 				Arr::get( $current_data, 'blog_show_post_thumb_placeholder', true )
 			);
 		}
-		if ( $block_name === 'kubio/footer' ) {
-			Arr::set(
-				$parsed_block,
-				'attrs.kubio.props.useFooterParallax',
-				Arr::get( $current_data, 'footer.footer.props.useFooterParallax' )
-			);
-		}
-
 		if ( $block_name === 'kubio/dropdown-menu' && $this->slug === 'header' ) {
 			$data        = $this->getCurrentData();
 			$menu_effect = Arr::get( $data, 'front-header.header-menu.props.hoverEffect.border.effect' );
@@ -378,7 +374,7 @@ class CustomizerImporter {
 			Arr::forget( $style, 'descendants.frameImage.zIndex' );
 		}
 
-		// Check - image has border style from design (https://mantis.iconvert.pro/view.php?id=55688)
+		// Check - image has border style from design
 		$image_border_style = Arr::get( $parsed_block, 'attrs.kubio.style.descendants.image.border' );
 		if ( $image_border_style ) {
 			Arr::set( $style, 'descendants.image.border', $image_border_style );
@@ -595,8 +591,8 @@ class CustomizerImporter {
 	}
 
 	private function normalizeNavigation( $parsed_block, $data, $item_data ) {
-		if( Arr::get( $data, 'props.useWhiteText', false ) ) {
-			$this->makeTextWhiteForInnerBlocks($parsed_block, ['kubio/logo', 'kubio/dropdown-menu']);
+		if ( Arr::get( $data, 'props.useWhiteText', false ) ) {
+			$this->makeTextWhiteForInnerBlocks( $parsed_block, array( 'kubio/logo', 'kubio/dropdown-menu' ) );
 		}
 
 		$show_top_bar = Arr::get( $item_data, 'props.showTopBar', false );
@@ -779,8 +775,8 @@ class CustomizerImporter {
 		Arr::set( $data, 'style.descendants.outer.separators.bottom', $bottom_separator );
 		Arr::set( $data, 'style.descendants.outer.textAlign', 'center' );
 
-		if( Arr::get( $data, 'props.useWhiteText', false ) ) {
-			$this->makeTextWhiteForInnerBlocks($parsed_block);
+		if ( Arr::get( $data, 'props.useWhiteText', false ) ) {
+			$this->makeTextWhiteForInnerBlocks( $parsed_block );
 		}
 
 		if ( $gradient_bg ) {
@@ -816,8 +812,22 @@ class CustomizerImporter {
 		$padding_style_path  = 'style.descendants.outer.padding';
 		$hero_padding_top    = Arr::get( $item_data, 'style.descendants.outer.padding.top.value' );
 		$hero_padding_bottom = Arr::get( $item_data, 'style.descendants.outer.padding.bottom.value' );
-		$hero_padding_left   = Arr::get( $item_data, 'style.descendants.outer.padding.left', array( 'value' => 0, 'unit' => 'px' ) );
-		$hero_padding_right  = Arr::get( $item_data, 'style.descendants.outer.padding.right', array( 'value' => 0, 'unit' => 'px' ) );
+		$hero_padding_left   = Arr::get(
+			$item_data,
+			'style.descendants.outer.padding.left',
+			array(
+				'value' => 0,
+				'unit'  => 'px',
+			)
+		);
+		$hero_padding_right  = Arr::get(
+			$item_data,
+			'style.descendants.outer.padding.right',
+			array(
+				'value' => 0,
+				'unit'  => 'px',
+			)
+		);
 		$full_height         = Arr::get( $item_data, 'full_height' );
 
 		if (
@@ -1183,10 +1193,11 @@ class CustomizerImporter {
 	}
 
 	private function makeTextWhiteForInnerBlocks(
-		array &$parsed_blocks, $blockNames = [
-		'kubio/text',
-		'kubio/heading'
-	]
+		array &$parsed_blocks,
+		$blockNames = array(
+			'kubio/text',
+			'kubio/heading',
+		)
 	) {
 		$white_color = 'rgba(255,255,255,1)';
 

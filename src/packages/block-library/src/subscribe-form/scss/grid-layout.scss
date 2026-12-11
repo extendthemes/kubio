@@ -1,0 +1,132 @@
+@each $breakpoint in map-keys($grid-breakpoints) {
+	$infix: breakpoint-infix($breakpoint, $grid-breakpoints);
+	@include media-breakpoint-up($breakpoint, $grid-breakpoints) {
+		.submit-button--inline#{$infix} {
+			.mc4wp-form-fields {
+				//fallback for old versions of browsers that doesn't support grid
+				display: inline-flex;
+				flex-wrap: wrap;
+
+				display: inline-grid;
+				grid-template-columns: auto auto;
+
+				input:not([type='file']):not([type='radio']):not([type='checkbox']):not([type='submit']) {
+					width: 100%;
+				}
+
+				.kubio-newsletter {
+					&__email-group {
+						//fallback for old versions of browsers that doesn't support grid
+						flex: 1 1 auto;
+
+						flex-direction: row;
+						justify-content: flex-start;
+						align-items: center;
+					}
+
+					&__agree-terms-group {
+						//fallback for old versions of browsers that doesn't support grid
+						flex: 0 1 100%;
+
+						grid-column: 1 / 2 span;
+						grid-row: 2;
+					}
+
+					&__submit-group {
+						//fallback for old versions of browsers that doesn't support grid
+						flex: 0 1 auto;
+
+						grid-column: 2 / 1 span;
+						grid-row: 1;
+					}
+				}
+			}
+
+			&.kubio-newsletter-email--auto#{$infix} {
+				.mc4wp-form-fields {
+					grid-template-columns: 1fr auto;
+					width: 100%;
+
+					.kubio-newsletter__email-group input {
+						min-width: 100% !important;
+					}
+				}
+			}
+
+			&.kubio-newsletter-email--custom#{$infix} {
+				.mc4wp-form-fields {
+					grid-template-columns: auto auto;
+					width: auto;
+
+					.kubio-newsletter__email-group input {
+						min-width: unset !important;
+					}
+				}
+			}
+		}
+		.kubio-newsletter-email--auto#{$infix} {
+			width: 100%;
+
+			form {
+				width: 100%;
+			}
+		}
+		.kubio-newsletter-email--custom#{$infix} {
+			width: auto;
+
+			form {
+				width: auto;
+			}
+		}
+
+		.submit-button--below#{$infix} {
+			.mc4wp-form-fields {
+				display: block;
+
+				.kubio-newsletter {
+					&__email-group {
+						flex-direction: column;
+						justify-content: center;
+						align-items: flex-start;
+					}
+
+					&__agree-terms-group {
+						grid-column: unset;
+						grid-row: unset;
+					}
+
+					&__submit-group {
+						grid-column: unset;
+						grid-row: unset;
+					}
+				}
+			}
+
+			&.kubio-newsletter-email--auto#{$infix} {
+				.kubio-newsletter__email-group input {
+					min-width: 100% !important;
+				}
+			}
+
+			&.kubio-newsletter-email--custom#{$infix} {
+				.kubio-newsletter__email-group input {
+					min-width: unset !important;
+				}
+			}
+		}
+		.kubio-newsletter--shortcode-layout {
+			&.submit-button-align--flex-start#{$infix} [type='submit'] {
+				margin-left: 0 !important;
+				margin-right: auto !important;
+			}
+			&.submit-button-align--center#{$infix} [type='submit'] {
+				margin-left: auto !important;
+				margin-right: auto !important;
+			}
+			&.submit-button-align--flex-end#{$infix} [type='submit'] {
+				margin-left: auto !important;
+				margin-right: 0 !important;
+			}
+		}
+	}
+}

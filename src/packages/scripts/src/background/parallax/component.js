@@ -3,7 +3,7 @@ import './paraxify/paraxify';
 ( function ( $, Colibri ) {
 	const className = 'parallax';
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.defaults = {};
 		// Parent Constructor
@@ -24,7 +24,7 @@ import './paraxify/paraxify';
 				return;
 			}
 			if ( this.$element[ 0 ] ) {
-				this.paraxify = paraxify( this.$element[ 0 ] );
+				this.paraxify = window.paraxify( this.$element[ 0 ] );
 			}
 			const self = this;
 			this.firstRestart = false;

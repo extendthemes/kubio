@@ -2,13 +2,99 @@
 
 namespace Kubio\Core;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RegexIterator;
 use WP_Query;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Importer {
+
+	const STYLE_REF_LETTERS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+	/**
+	 * A short random id like the JS generateId() ( @kubio/utils ): 9 chars, a letter first, valid in class names.
+	 *
+	 * @return string
+	 */
+	public static function generateId() {
+		$alphabet = '0123456789' . static::STYLE_REF_LETTERS . '_-';
+		$id       = static::STYLE_REF_LETTERS[ wp_rand( 0, strlen( static::STYLE_REF_LETTERS ) - 1 ) ];
+
+		for ( $i = 1; $i < 9; $i++ ) {
+			$id .= $alphabet[ wp_rand( 0, strlen( $alphabet ) - 1 ) ];
+		}
+
+		return $id;
+	}
+
+	/**
+	 * Gives every Kubio block a `kubio.styleRef` and a `kubio.hash` when it has none. The existing values are kept, so
+	 * linked blocks stay linked. Mirrors ensureBlockStyleRefs() in @kubio/utils.
+	 *
+	 * @param array $blocks Parsed blocks.
+	 * @param bool  $changed Set to true when a block got a value.
+	 * @return array
+	 */
+	public static function ensureBlockStyleRefs( $blocks, &$changed = false ) {
+		if ( ! is_array( $blocks ) ) {
+			return $blocks;
+		}
+
+		foreach ( $blocks as $index => $block ) {
+			if ( $block instanceof \WP_Block_Parser_Block ) {
+				$block = (array) $block;
+			}
+
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+
+			$name = isset( $block['blockName'] ) ? $block['blockName'] : '';
+
+			if ( is_string( $name ) && strpos( $name, 'kubio/' ) === 0 ) {
+				$attrs = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+				$kubio = isset( $attrs['kubio'] ) && is_array( $attrs['kubio'] ) ? $attrs['kubio'] : array();
+
+				if ( empty( $kubio['styleRef'] ) || empty( $kubio['hash'] ) ) {
+					$kubio['styleRef'] = empty( $kubio['styleRef'] ) ? static::generateId() : $kubio['styleRef'];
+					$kubio['hash']     = empty( $kubio['hash'] ) ? static::generateId() : $kubio['hash'];
+					$attrs['kubio']    = $kubio;
+					$block['attrs']    = $attrs;
+					$changed           = true;
+				}
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$block['innerBlocks'] = static::ensureBlockStyleRefs( $block['innerBlocks'], $changed );
+			}
+
+			$blocks[ $index ] = $block;
+		}
+
+		return $blocks;
+	}
+
+	/**
+	 * ensureBlockStyleRefs() on block markup. The content is serialized again only when a block got a value.
+	 *
+	 * @param string|null $content
+	 * @return string|null
+	 */
+	public static function ensureContentStyleRefs( $content ) {
+		if ( ! is_string( $content ) || strpos( $content, '<!-- wp:kubio/' ) === false ) {
+			return $content;
+		}
+
+		$changed = false;
+		$blocks  = static::ensureBlockStyleRefs( parse_blocks( $content ), $changed );
+
+		return $changed ? kubio_serialize_blocks( $blocks ) : $content;
+	}
 
 	const IMPORT_REMOTE_FILE_TRANSIENT_KEY = 'kubioImporterImportRemoteFileMap';
 	/**
@@ -24,8 +110,6 @@ class Importer {
 		$template_types = kubio_get_default_template_types();
 		$theme          = get_stylesheet();
 
-		kubio_register_wp_theme_taxonomy();
-
 		if ( isset( $template_types[ $slug ] ) ) {
 			$title = $template_types[ $slug ]['title'];
 		} else {
@@ -33,25 +117,20 @@ class Importer {
 		}
 
 		if ( ! static::entityExists( $slug ) ) {
-			return wp_insert_post(
-			// post content should be slashed - same thing happens on rest api call
-				wp_slash(
-					array(
-						'post_content' => $content,
-						'post_title'   => $title,
-						'post_status'  => 'publish',
-						'post_type'    => 'wp_template',
-						'post_name'    => $slug,
-						'tax_input'    => array(
-							'wp_theme' => array( $theme ),
-						),
-						'meta_input'   => array(
-							'_kubio_template_source' => $source,
-						),
-
-					)
+			return static::insertEntity(
+				array(
+					'post_content' => $content,
+					'post_title'   => $title,
+					'post_status'  => 'publish',
+					'post_type'    => 'wp_template',
+					'post_name'    => $slug,
+					'meta_input'   => array(
+						'_kubio_template_source' => $source,
+					),
 				),
-				true
+				array(
+					'wp_theme' => array( $theme ),
+				)
 			);
 		} else {
 			if ( $override ) {
@@ -62,18 +141,19 @@ class Importer {
 		return true;
 	}
 
-	public static function deleteTemplate($slug) {
+	public static function deleteTemplate( $slug ) {
 		// Query to find the wp_template with slug 'front_page'
-		$query = new WP_Query([
-			'post_type' => 'wp_template',
-			'name' => $slug,
-			'posts_per_page' => 1,
-		]);
+		$query = new WP_Query(
+			array(
+				'post_type'      => 'wp_template',
+				'name'           => $slug,
+				'posts_per_page' => 1,
+			)
+		);
 
 		if ( $query->have_posts() ) {
 
 			$template_post = $query->posts[0];
-
 
 			wp_trash_post( $template_post->ID, true );
 		}
@@ -115,6 +195,43 @@ class Importer {
 		}
 
 		return $title;
+	}
+
+	/**
+	 * Inserts a template or a template part, then gives it its terms ( its theme, a part's area ). The terms are not
+	 * passed as `tax_input`: wp_insert_post() applies those only for a user who can assign terms, so an import without
+	 * a user ( a theme activated through WP-CLI ) saved the templates without their theme, and WordPress then didn't
+	 * see them as the theme's templates.
+	 *
+	 * When a term can't be set the new post is deleted and the error returned: a template without its theme is never
+	 * found, and the next import would add another one.
+	 *
+	 * @param array $postarr The post data, unslashed ( slashed here, as the REST API does ).
+	 * @param array $terms   Term names by taxonomy.
+	 * @return int|\WP_Error The post ID, or the insert / terms error.
+	 */
+	private static function insertEntity( $postarr, $terms ) {
+		$id = wp_insert_post( wp_slash( $postarr ), true );
+
+		if ( is_wp_error( $id ) || ! $id ) {
+			return $id;
+		}
+
+		foreach ( $terms as $taxonomy => $names ) {
+			$result = wp_set_post_terms( $id, $names, $taxonomy );
+
+			if ( is_wp_error( $result ) || empty( $result ) ) {
+				wp_delete_post( $id, true );
+
+				return is_wp_error( $result ) ? $result : new \WP_Error(
+					'kubio_template_terms',
+					// translators: %s is the taxonomy name, e.g. wp_theme
+					sprintf( __( 'The template could not be assigned its %s term.', 'kubio' ), $taxonomy )
+				);
+			}
+		}
+
+		return $id;
 	}
 
 	private static function entityExists( $slug, $type = 'wp_template' ) {
@@ -184,9 +301,6 @@ class Importer {
 
 	public static function createTemplatePart( $slug, $content, $override = false, $source = 'theme' ) {
 
-		kubio_register_wp_theme_taxonomy();
-		kubio_register_wp_template_part_area_taxonomy();
-
 		if ( ! static::entityExists( $slug, 'wp_template_part' ) ) {
 			$area = WP_TEMPLATE_PART_AREA_UNCATEGORIZED;
 
@@ -205,27 +319,21 @@ class Importer {
 			$title = static::maybeTransformSlugToTitle( $slug );
 			$theme = get_stylesheet();
 
-			return wp_insert_post(
-			// post content should be slashed - same thing happens on rest api call
-				wp_slash(
-					array(
-						'post_content' => $content,
-						'post_title'   => $title,
-						'post_status'  => 'publish',
-						'post_type'    => 'wp_template_part',
-						'post_name'    => $slug,
-						'tax_input'    => array(
-							'wp_theme'              => array( $theme ),
-							'wp_template_part_area' => array(
-								$area,
-							),
-						),
-						'meta_input'   => array(
-							'_kubio_template_source' => $source,
-						),
-					)
+			return static::insertEntity(
+				array(
+					'post_content' => $content,
+					'post_title'   => $title,
+					'post_status'  => 'publish',
+					'post_type'    => 'wp_template_part',
+					'post_name'    => $slug,
+					'meta_input'   => array(
+						'_kubio_template_source' => $source,
+					),
 				),
-				true
+				array(
+					'wp_theme'              => array( $theme ),
+					'wp_template_part_area' => array( $area ),
+				)
 			);
 
 		} else {
@@ -285,7 +393,19 @@ class Importer {
 			}
 		}
 
-		return apply_filters( 'kubio/importer/content', $content, $type, $slug );
+		$content = apply_filters( 'kubio/importer/content', $content, $type, $slug );
+
+		// the images bundled with the plugin ( {{{kubio_local_asset_base_url}}}, e.g. the third-party themes' templates ), and
+		// the theme's images left as {{{kubio_asset_base_url}}}: the asset import above swaps them only for a user who can
+		// upload files, so an import without one ( a theme switch finished by a visitor's or WP-Cron's request ) saved
+		// the placeholder, an image address no browser can load
+		if ( is_string( $content ) ) {
+			$content = static::replaceLocalAssetPlaceholder( $content );
+			$content = static::replaceThemeAssetPlaceholder( $content );
+		}
+
+		// the theme / remote content can have Kubio blocks without a styleRef or a hash
+		return static::ensureContentStyleRefs( $content );
 	}
 
 	public static function getAvailableTemplates( $extra_paths = array() ) {
@@ -402,38 +522,34 @@ class Importer {
 		return $files;
 	}
 
-	public static function getCachedImportRemoteFileByUrl($source_url) {
+	public static function getCachedImportRemoteFileByUrl( $source_url ) {
 
-		$files_map = get_transient(static::IMPORT_REMOTE_FILE_TRANSIENT_KEY);
-		if(empty($files_map) || !is_array($files_map)) {
+		$files_map = get_transient( static::IMPORT_REMOTE_FILE_TRANSIENT_KEY );
+		if ( empty( $files_map ) || ! is_array( $files_map ) ) {
 			return null;
 		}
-		$result = isset($files_map[$source_url]) ? $files_map[$source_url] : null;
+		$result = isset( $files_map[ $source_url ] ) ? $files_map[ $source_url ] : null;
 		return $result;
 	}
 
-	//used for this 	0057827: Images from pexels are duplicated in media library every time you save some changes
-	public static function storeInCacheImportRemoteFileByUrl($source_url, $file) {
-		if(empty($file)) {
+	//used for this     0057827: Images from pexels are duplicated in media library every time you save some changes
+	public static function storeInCacheImportRemoteFileByUrl( $source_url, $file ) {
+		if ( empty( $file ) ) {
 			return;
 		}
-		$files_map = get_transient(static::IMPORT_REMOTE_FILE_TRANSIENT_KEY);
-		if(empty($files_map)) {
-			$files_map = [];
+		$files_map = get_transient( static::IMPORT_REMOTE_FILE_TRANSIENT_KEY );
+		if ( empty( $files_map ) ) {
+			$files_map = array();
 		}
-		$files_map[$source_url] = $file;
+		$files_map[ $source_url ] = $file;
 
 		//30 minutes in seconds.
 		$time = 30 * 60;
-		set_transient(static::IMPORT_REMOTE_FILE_TRANSIENT_KEY, $files_map, $time);
+		set_transient( static::IMPORT_REMOTE_FILE_TRANSIENT_KEY, $files_map, $time );
 	}
 	public static function importRemoteFile( $source_url ) {
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-
-
-		$cached_result = static::getCachedImportRemoteFileByUrl($source_url);
-		if(!empty($cached_result)) {
+		$cached_result = static::getCachedImportRemoteFileByUrl( $source_url );
+		if ( ! empty( $cached_result ) ) {
 			return $cached_result;
 		}
 		if ( apply_filters( 'kubio/importer/disabled-import-remote-file', false ) ) {
@@ -446,11 +562,8 @@ class Importer {
 		static $imported_files;
 		$imported_files = is_array( $imported_files ) ? $imported_files : array();
 
-		$replacement = untrailingslashit( apply_filters( 'kubio/importer/kubio-url-placeholder-replacement', '' ) );
-
-		// the next replacement ensure we don't have double slashes inside our url
-		$source_url = str_replace( '{{{kubio_asset_base_url}}}/', '{{{kubio_asset_base_url}}}', $source_url );
-		$source_url = str_replace( '{{{kubio_asset_base_url}}}', "{$replacement}/", $source_url );
+		$source_url = static::replaceThemeAssetPlaceholder( $source_url );
+		$source_url = static::replaceLocalAssetPlaceholder( $source_url );
 
 		$source_url = apply_filters( 'kubio/importer/kubio-source-url', $source_url );
 
@@ -545,6 +658,10 @@ class Importer {
 
 			$post_id = wp_insert_attachment( $post, $upload['file'] );
 
+			if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/image.php';
+			}
+
 			wp_update_attachment_metadata(
 				$post_id,
 				wp_generate_attachment_metadata( $post_id, $upload['file'] )
@@ -554,7 +671,7 @@ class Importer {
 				'id'  => intval( $post_id ),
 				'url' => $upload['url'],
 			);
-			static::storeInCacheImportRemoteFileByUrl($source_url, $result);
+			static::storeInCacheImportRemoteFileByUrl( $source_url, $result );
 			$imported_files[ $source_url ] = $result;
 
 			return $result;
@@ -569,9 +686,6 @@ class Importer {
 
 
 	public static function base64ToImage( $file_name, $base64 ) {
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-
 		$upload = wp_upload_bits( $file_name, null, base64_decode( $base64 ) );
 
 		if ( $upload['error'] !== false ) {
@@ -588,6 +702,10 @@ class Importer {
 		}
 
 		$post_id = wp_insert_attachment( $post, $upload['file'] );
+
+		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+		}
 
 		wp_update_attachment_metadata(
 			$post_id,
@@ -645,10 +763,41 @@ class Importer {
 		if ( $value === null ) {
 			$value = '';
 		}
-		return ( filter_var( $value, FILTER_VALIDATE_URL ) || strpos( $value, '{{{kubio_asset_base_url}}}' ) === 0 );
+		return ( filter_var( $value, FILTER_VALIDATE_URL ) || strpos( $value, '{{{kubio_asset_base_url}}}' ) === 0 || strpos( $value, '{{{kubio_local_asset_base_url}}}' ) === 0 );
+	}
+
+	/**
+	 * {{{kubio_local_asset_base_url}}} points to the images bundled with the plugin ( static/default-assets ), used
+	 * by the default site data ( defaults/default-site.dat ) so it loads no image from a remote server.
+	 *
+	 * @param string $url
+	 * @return string
+	 */
+	public static function replaceLocalAssetPlaceholder( $url ) {
+		$url = str_replace( '{{{kubio_local_asset_base_url}}}/', '{{{kubio_local_asset_base_url}}}', $url );
+		return str_replace( '{{{kubio_local_asset_base_url}}}', Utils::getDefaultAssetsURL( '' ), $url );
+	}
+
+	/**
+	 * {{{kubio_asset_base_url}}} points to the theme's images on Kubio's CDN ( the
+	 * `kubio/importer/kubio-url-placeholder-replacement` filter: static-assets.kubiobuilder.com/themes/<theme>/assets/ ).
+	 *
+	 * @param string $url A URL or a whole content.
+	 * @return string
+	 */
+	public static function replaceThemeAssetPlaceholder( $url ) {
+		$replacement = untrailingslashit( apply_filters( 'kubio/importer/kubio-url-placeholder-replacement', '' ) );
+
+		// no double slash: the placeholder stands for the address with its trailing slash
+		$url = str_replace( '{{{kubio_asset_base_url}}}/', '{{{kubio_asset_base_url}}}', $url );
+		return str_replace( '{{{kubio_asset_base_url}}}', "{$replacement}/", $url );
 	}
 
 	public static function maybeImportBlockAssets( $blocks, $on_time_expired = null ) {
+
+		if ( ! static::canUploadFiles() ) {
+			return $blocks;
+		}
 
 		require_once KUBIO_ROOT_DIR . '/lib/importer/assets-importer-filters.php';
 
@@ -664,6 +813,17 @@ class Importer {
 		}
 
 		return $blocks;
+	}
+
+	private static function canUploadFiles() {
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return true;
+		}
+
+		$current_user = wp_get_current_user();
+
+		return user_can( $current_user, 'upload_files' );
 	}
 
 	public static function setBlocksLocks( $blocks, $value = null ) {

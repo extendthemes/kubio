@@ -9,11 +9,11 @@ import {
 } from '@kubio/controls';
 import { compose } from '@wordpress/compose';
 
-const IconPanel_ = ( { computed } ) => {
+const IconStyleControls_ = ( { computed } ) => {
 	const { size } = computed;
 
 	return (
-		<KubioPanelBody title={ __( 'Icon', 'kubio' ) } initialOpen={ false }>
+		<>
 			<ColorWithPath
 				label={ __( 'Icon color', 'kubio' ) }
 				path={ 'fill' }
@@ -51,7 +51,7 @@ const IconPanel_ = ( { computed } ) => {
 				style={ ElementsEnum.ICON }
 				type={ WithDataPathTypes.STYLE }
 			/>
-		</KubioPanelBody>
+		</>
 	);
 };
 
@@ -83,6 +83,16 @@ const useComputed = ( dataHelper ) => {
 	};
 };
 
-const IconPanel = compose( withComputedData( useComputed ) )( IconPanel_ );
+const IconStyleControls = compose( withComputedData( useComputed ) )(
+	IconStyleControls_
+);
 
-export { IconPanel };
+const IconPanel = () => {
+	return (
+		<KubioPanelBody title={ __( 'Icon', 'kubio' ) } initialOpen={ false }>
+			<IconStyleControls />
+		</KubioPanelBody>
+	);
+};
+
+export { IconPanel, IconStyleControls };

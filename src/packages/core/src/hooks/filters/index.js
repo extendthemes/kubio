@@ -9,10 +9,10 @@ import { BlockListBlockColibri } from './ancestors';
 import { withLocalId } from './local-id';
 import { BlockAddMigrations, kubioApplyBlockMigrations } from './migrations';
 import { BlockListBlockOwnerDocument } from './owner-document';
+import { withRootElement } from './root-element';
 import { withEnsureStyleRef } from './styleref';
 import { withUpdateVariationsRef } from './update-variations-ref';
 import { KubioUseBlockCss } from './use-block-css';
-import { withRootElement } from './root-element';
 
 addFilter( 'editor.BlockListBlock', 'kubio/style/edit', KubioUseBlockCss, 1 );
 

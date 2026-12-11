@@ -9,14 +9,10 @@ import { withSelect } from '@wordpress/data';
 import { addFilter } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { StyleInspectorControls } from './inspector-controls';
+import { KubioInGutenbergTabResponsiveFill } from '../gutenberg-responsive-style-slot-fill';
 
-import {
-	UpgradeToProOverlay,
-} from '@kubio/pro';
-
-import {
-	blockIsFromPro
-} from '@kubio/utils'
+import { useShowGutenbergResponsiveSlotFill } from '../use-show-gutenberg-responsive-slot-fill';
+import { useState, useEffect } from '@wordpress/element';
 
 const BlockInspector = ( {
 	blockType,
@@ -46,13 +42,8 @@ const BlockInspector = ( {
 		return null;
 	}
 
-	const flag = blockIsFromPro(selectedBlockName);
 	return (
 		<div className="block-editor-block-inspector kubio-inspector">
-			<UpgradeToProOverlay flag={flag} urlArgs={{
-				source: "sidebar-style/" + selectedBlockName,
-				content: selectedBlockName,
-			}} />
 			<StyleInspectorControls.Slot bubblesVirtually />
 		</div>
 	);
@@ -86,21 +77,40 @@ const StyleBlockInspector = compose( [
 /**
  *  load the style panel as inspector control blocks outside the kubio editor
  */
+
 const withKubioStyleInspectorOutsideKubioEditor = createHigherOrderComponent(
 	( BlockEdit ) => {
 		return ( props ) => {
+			const { isSelected, name } = props;
+			const isKubioBlock = name.startsWith( 'kubio/' );
+			if ( ! isKubioBlock ) {
+				return <BlockEdit { ...props } />;
+			}
+			const showResponsiveInspector =
+				useShowGutenbergResponsiveSlotFill();
+			const InspectorComponentBasedOnResponsive = showResponsiveInspector
+				? KubioInGutenbergTabResponsiveFill
+				: InspectorControls;
+			const [ , setDummyState ] = useState();
+			useEffect( () => {
+				if ( isSelected && showResponsiveInspector ) {
+					// eslint-disable-next-line no-restricted-syntax -- not an id, a new value that forces a re-render
+					setDummyState( Math.random() );
+				}
+			}, [ isSelected ] );
+
 			return (
 				<>
-					{ ! window.isKubioBlockEditor && (
-						<InspectorControls>
+					{ isSelected && ! window.isKubioBlockEditor && (
+						<InspectorComponentBasedOnResponsive>
 							<LinkedNotice { ...props } />
-						</InspectorControls>
+						</InspectorComponentBasedOnResponsive>
 					) }
 					<BlockEdit { ...props } />
-					{ ! window.isKubioBlockEditor && (
-						<InspectorControls>
+					{ isSelected && ! window.isKubioBlockEditor && (
+						<InspectorComponentBasedOnResponsive>
 							<StyleBlockInspector />
-						</InspectorControls>
+						</InspectorComponentBasedOnResponsive>
 					) }
 				</>
 			);
@@ -109,10 +119,14 @@ const withKubioStyleInspectorOutsideKubioEditor = createHigherOrderComponent(
 	'withKubioStyleInspectorOutsideKubioEditor'
 );
 
-addFilter(
-	'editor.BlockEdit',
-	'kubio.third-party-controls',
-	withKubioStyleInspectorOutsideKubioEditor
-);
+// the default editor only: the Kubio editor has its own panels ( the fork's block-editor sets isKubioBlockEditor when it
+// loads, before this script ), registered there it wrapped the edit of every block for nothing
+if ( ! window.isKubioBlockEditor ) {
+	addFilter(
+		'editor.BlockEdit',
+		'kubio.style-inspector-outside-kubio-editor',
+		withKubioStyleInspectorOutsideKubioEditor
+	);
+}
 
 export { StyleBlockInspector };

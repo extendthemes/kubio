@@ -1,27 +1,25 @@
 import {
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalLinkControl,
 	BlockEditorKeyboardShortcuts,
 	BlockEditorProvider,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalLinkControl,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__unstableEditorStyles as EditorStyles,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__unstableUseMouseMoveTypingReset as useMouseMoveTypingReset,
 } from '@wordpress/block-editor';
-import { compose, createHigherOrderComponent, pure } from '@wordpress/compose';
+import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { useEntityBlockEditor } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { useCallback, useMemo } from '@wordpress/element';
+import { useCallback, memo } from '@wordpress/element';
 import { STORE_KEY } from '../../store/constants';
+import AdvancedBlockInspector from '../advanced-block-inspector';
+import { useAIInit } from '../ai/hooks/use-ai-init';
+import { SidebarInspectorFill } from '../inspector-slot-fill';
 import NavigateToLink from '../navigate-to-link';
-import { SidebarInspectorFill } from '../sidebar';
-import AdvancedBlockInspector from '../sidebar/advanced-block-inspector';
 import { Iframe } from './iframe';
 import { IframeContent } from './iframe-content';
 import { IframeWrapper } from './iframe-wrapper';
-import { iframeStyle } from './utils';
-import { useAIInit } from '../ai/hooks/use-ai-init';
 import { useSiteEditorSettings } from './use-site-editor-settings';
+import { iframeStyle } from './utils';
 
 const withCurrentEditorEntity = createHigherOrderComponent(
 	( WrappedComponent ) => ( ownProps ) => {
@@ -79,38 +77,22 @@ function FSEThemeBlockEditor( {
 
 	const ref = useMouseMoveTypingReset();
 
-	const headHTML = window.__kubioEditorStyles.html + iframeStyle;
+	const { styles = '', scripts = '' } = useSelect( ( select ) => {
+		return (
+			select( 'core/block-editor' ).getSettings()
+				?.__unstableResolvedAssets || {}
+		);
+	}, [] );
 
-	const isKubioTemplate = useSelect(
-		( select ) => {
-			const source = select( STORE_KEY ).getCurrentKubioTemplateSource();
-
-			return source?.startsWith( 'kubio' );
-		},
-		[ templateType, templateId ]
-	);
-
-	const styles = useMemo( () => {
-		if ( ! isKubioTemplate ) {
-			return settings.styles;
-		}
-		return settings.styles /* .filter(
-			(style) => style.__unstableType !== 'theme'
-		) */;
-	}, [ isKubioTemplate, settings.styles ] );
+	const headHTML = styles + iframeStyle + scripts;
 
 	const iframe = useCallback(
 		( mergedRefs ) => (
-			<Iframe
-				headHTML={ headHTML }
-				ref={ ref }
-				head={ <EditorStyles styles={ styles } /> }
-				contentRef={ mergedRefs }
-			>
+			<Iframe headHTML={ headHTML } ref={ ref } contentRef={ mergedRefs }>
 				<IframeContent />
 			</Iframe>
 		),
-		[ ref, headHTML, styles ]
+		[ headHTML, ref ]
 	);
 
 	return (
@@ -142,4 +124,4 @@ function FSEThemeBlockEditor( {
 	);
 }
 
-export default compose( withCurrentEditorEntity, pure )( FSEThemeBlockEditor );
+export default compose( withCurrentEditorEntity, memo )( FSEThemeBlockEditor );

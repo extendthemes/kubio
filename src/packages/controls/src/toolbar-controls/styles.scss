@@ -1,0 +1,42 @@
+@import 'toolbar-popover/style';
+@import 'typography-control/style';
+@import 'toolbar-linked-notice/style';
+
+
+// the actions of the selected item inside its toolbar region ( e.g. the selected image of the image collage ): a lighter
+// band, so they read as "this item"; the soft dark toolbar sets its own shade
+.kubio-toolbar-item-group {
+	display: flex;
+	align-items: center;
+	margin-left: $grid-unit-05;
+	padding: 0 $grid-unit-05;
+	background-color: var(--kubio-toolbar-item-group-background, rgba(0, 0, 0, 0.04));
+}
+
+// if the group is empty or it has and empty slot, hide it ( also the `other` group holding only an empty styling region:
+// a toolbar without styling and without extras, e.g. the image collage in the default editor )
+.components-toolbar-group:empty,
+.components-toolbar-group:has(.block-editor-block-toolbar__slot:empty:only-child),
+.components-toolbar-group:has(> .block-editor-block-toolbar__slot:only-child > .kubio-toolbar-region:empty:only-child) {
+	display: none;
+}
+
+// a PRO block's toolbar in the free version ( map, tabs, accordion on a new site ): the upgrade, a button in the theme
+// color ( as the upgrade buttons of the PRO bars )
+.components-button.kubio-toolbar-upgrade-to-pro {
+	margin: 0 6px;
+	padding: 0 10px;
+	height: 28px;
+	min-height: 28px;
+	align-self: center;
+	border-radius: 6px;
+	background: var(--wp-admin-theme-color);
+	color: #fff;
+	font-weight: 600;
+
+	&:hover:not(:disabled),
+	&:focus:not(:disabled) {
+		background: var(--wp-admin-theme-color-darker-10, var(--wp-admin-theme-color));
+		color: #fff;
+	}
+}

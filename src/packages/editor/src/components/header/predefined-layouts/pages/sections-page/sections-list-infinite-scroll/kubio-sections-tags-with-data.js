@@ -1,5 +1,5 @@
-import { memo, useMemo } from '@wordpress/element';
-import { ALL_TAG, KubioSectionsTags } from '@kubio/utils';
+import { useMemo } from '@wordpress/element';
+import { KubioSectionsTags } from '@kubio/utils';
 import {
 	SectionsPageWrapper,
 	useSectionPageContext,
@@ -11,7 +11,7 @@ import { FilteredListWrapper, useFilteredList } from '../../../contexts';
  * We compute again the list of section with all filters besides public tags so the tags works as expected. Without this when you click on tag
  * you only see the sections from tag tag and the rest of the tags disspaers
  *
- * @return {JSX.Element}
+ * @return {Object} The section tags, computed from the filtered sections list.
  * @class
  */
 const KubioSectionsTagsWithData = () => {

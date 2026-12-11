@@ -3,7 +3,6 @@ import _ from 'lodash';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	Button,
-	ButtonGroup,
 	__experimentalInputControl as InputControl,
 } from '@wordpress/components';
 import {
@@ -88,7 +87,7 @@ function Step1Content( {
 							  ),
 				} }
 			></p>
-			<ButtonGroup className={ 'h-template-part-modal__button-group' }>
+			<div className={ 'h-template-part-modal__button-group' }>
 				<Button isLink onClick={ onAllPages }>
 					{ __( 'Apply to all pages', 'kubio' ) }
 				</Button>
@@ -103,7 +102,7 @@ function Step1Content( {
 				>
 					{ __( 'Apply to this page only', 'kubio' ) }
 				</ProItem>
-			</ButtonGroup>
+			</div>
 		</>
 	);
 }
@@ -174,7 +173,7 @@ function Step2Content( {
 				</div>
 			</div>
 
-			<ButtonGroup className={ 'h-template-part-modal__button-group' }>
+			<div className={ 'h-template-part-modal__button-group' }>
 				<Button isLink onClick={ onCloseModal }>
 					{ __( 'Cancel', 'kubio' ) }
 				</Button>
@@ -185,7 +184,7 @@ function Step2Content( {
 						areaLabel
 					) }
 				</Button>
-			</ButtonGroup>
+			</div>
 		</>
 	);
 }

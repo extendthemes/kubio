@@ -1,1 +1,1 @@
-export * from './wpml'
+export * from './wpml';

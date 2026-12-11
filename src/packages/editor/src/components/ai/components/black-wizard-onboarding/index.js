@@ -18,7 +18,7 @@ const useShowBlackWizardOnboarding = ( {
 	setShowSidebar,
 } ) => {
 	const isReady = useGetGlobalSessionProp( 'ready' );
-	const [ aiData, setAIData ] = useAIData();
+	const [ aiData ] = useAIData();
 	const { getAIDataInRealTime } = aiData;
 	const { isAIEnabled, canStartWithBlackWizardOnboarding } = useSelect(
 		( select ) => {

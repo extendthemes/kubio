@@ -1,6 +1,6 @@
 import _, { omit } from 'lodash';
 import { dispatch, select } from '@wordpress/data';
-import { STORE_KEY } from '../../constants';
+import { STORE_KEY } from '@kubio/constants';
 import { removeEmptyObjectV2 } from './index';
 // import { isFreeVersion } from "@kubio/pro";
 
@@ -34,7 +34,7 @@ const TypesByBlockName = {
  * This function returns the clean version of a given block, without styleRef data. Maybe move this in '@kubio/utils';
  *
  * @param {Object} props   The given props for the function.
- * @param          options
+ * @param {Object} options The options ( removeKubioIds ).
  */
 const getCleanBlock = ( props, options = {} ) => {
 	const { removeKubioIds = true } = _.merge(
@@ -82,10 +82,8 @@ const URLtoDataURL = ( url ) =>
 /**
  * This is used only with cloud snippets
  *
- * @param template
- * @param key
- * @param hooks
- * @param replace
+ * @param {Object}  template The pattern from the cloud.
+ * @param {boolean} replace  Replace the pattern with the same cloud id instead of adding it.
  */
 const registerPattern = ( template, replace = false ) => {
 	let settings = select( STORE_KEY ).getSettings();
@@ -127,7 +125,7 @@ const registerPattern = ( template, replace = false ) => {
 		const patterns = settings[ PATTERNS_KEY ];
 		const currentIndex = _.findIndex(
 			patterns,
-			( pattern ) => pattern?.cloudPresetId === cloudPresetId
+			( item ) => item?.cloudPresetId === cloudPresetId
 		);
 		if ( currentIndex !== -1 ) {
 			settings[ PATTERNS_KEY ][ currentIndex ] = pattern;
@@ -165,7 +163,7 @@ const registerPreset = ( presetFromCloud, replace = false ) => {
 		const presets = settings[ BLOCK_PRESETS_KEY ];
 		const currentIndex = _.findIndex(
 			presets,
-			( preset ) => preset?.cloudPresetId === cloudPresetId
+			( item ) => item?.cloudPresetId === cloudPresetId
 		);
 		if ( currentIndex !== -1 ) {
 			settings[ BLOCK_PRESETS_KEY ][ currentIndex ] = preset;

@@ -18,7 +18,7 @@ const settings = extendBlockMeta( mergedMeta, {
 	title: __( 'Blog layout', 'kubio' ),
 	icon: BlockIcons.BlogLayout,
 	keywords: [],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

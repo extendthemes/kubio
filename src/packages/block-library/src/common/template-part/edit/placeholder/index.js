@@ -6,6 +6,8 @@ import { useCallback, useState } from '@wordpress/element';
 import { useDispatch } from '@wordpress/data';
 import { Placeholder, Dropdown, Button } from '@wordpress/components';
 import { blockDefault } from '@wordpress/icons';
+import { PreviewPlaceholder } from '@kubio/controls';
+import { useIsBlockPreview } from '@kubio/core';
 import { serialize } from '@wordpress/blocks';
 import { store as coreStore } from '@wordpress/core-data';
 
@@ -21,7 +23,6 @@ const PLACEHOLDER_STEPS = {
 };
 
 export default function TemplatePartPlaceholder( {
-	area,
 	clientId,
 	setAttributes,
 	blockArea = undefined,
@@ -58,6 +59,12 @@ export default function TemplatePartPlaceholder( {
 		[ setAttributes, blockArea ]
 	);
 
+	// no create / choose controls in a block preview
+	const isPreview = useIsBlockPreview();
+	if ( isPreview ) {
+		return <PreviewPlaceholder icon={ blockDefault } />;
+	}
+
 	return (
 		<>
 			{ step === PLACEHOLDER_STEPS.initial && (
@@ -71,7 +78,7 @@ export default function TemplatePartPlaceholder( {
 				>
 					<Dropdown
 						contentClassName="wp-block-template-part__placeholder-preview-dropdown-content"
-						position="bottom right left"
+						popoverProps={ { placement: 'bottom-start' } }
 						renderToggle={ ( { isOpen, onToggle } ) => (
 							<>
 								<Button

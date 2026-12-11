@@ -9,6 +9,11 @@ function useOnClickOutsidePerDocument(
 	useEffect(
 		() => {
 			const listener = ( event ) => {
+				// the copy of a canvas press on the iframe element ( WP 7.2 bubbling ): the canvas document listener has it
+				if ( event.iframeEvent ) {
+					return;
+				}
+
 				// Do nothing if clicking ref's element or descendent elements
 				if ( ! ref.current || ref.current.contains( event.target ) ) {
 					return;

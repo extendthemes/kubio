@@ -12,7 +12,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Post Comments', 'kubio' ),
 	keywords: [ __( 'comment', 'kubio' ) ],
 	icon: BlockIcons.PostComments,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

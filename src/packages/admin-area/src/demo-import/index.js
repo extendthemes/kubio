@@ -1,9 +1,18 @@
 import { addUIEvents } from './ui';
-import { setDemosData } from './global';
+import { getDemosData, setDemosData } from './global';
+export { installPlugin, activatePlugin } from './import-plugins';
 
 const initDemoImport = ( data ) => {
 	setDemosData( data );
 	addUIEvents();
 };
 
-export { initDemoImport };
+const initAdminData = ( data ) => {
+	setDemosData( data );
+};
+
+const getAdminData = () => {
+	return getDemosData();
+};
+
+export { initDemoImport, initAdminData, getAdminData };

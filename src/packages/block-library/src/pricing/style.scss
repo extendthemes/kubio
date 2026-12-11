@@ -1,0 +1,28 @@
+@include c(pricing) {
+
+  margin-bottom: 0;
+  max-width: 100%;
+  display: flex;
+
+
+  &.wp-block[data-kubio] {
+	line-height: 1;
+  }
+
+  @include e(container) {
+	@include e(originalPrice) {
+	  padding-right: 10px;
+	}
+    @include e((currentPrice, originalPrice)) {
+      display: flex;
+
+      @include e( '> span' ) {
+        display: block;
+      }
+    }
+  }
+
+  @include e((originalPriceInner, originalPriceDecimal, originalPriceSymbol)) {
+    text-decoration: line-through;
+  }
+}

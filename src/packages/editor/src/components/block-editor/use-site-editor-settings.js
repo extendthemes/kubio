@@ -1,12 +1,13 @@
 /**
  * WordPress dependencies
  */
-import { useDispatch, useSelect } from '@wordpress/data';
-import { useMemo } from '@wordpress/element';
+import { useDispatch, useRegistry, useSelect } from '@wordpress/data';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { store as coreStore } from '@wordpress/core-data';
 /**
  * Internal dependencies
  */
+import { useNaturalDrag } from '@kubio/core-hooks';
 import { STORE_KEY } from '../../store/constants';
 
 import inserterMediaCategories from './inserter-media-categories';
@@ -85,11 +86,18 @@ function useArchiveLabel( templateSlug ) {
 
 export function useSiteEditorSettings() {
 	const { setOpenInserter } = useDispatch( STORE_KEY );
-	const { storedSettings, canvasMode, templateType, siteSettings } =
-		useSelect( ( select ) => {
+	const {
+		storedSettings,
+		canvasMode,
+		templateType,
+		siteSettings,
+		selectedClientId,
+	} = useSelect(
+		( select ) => {
 			const { canUser, getEntityRecord } = select( coreStore );
 			const { getSettings, getCanvasMode, getEditedPostType } =
 				select( STORE_KEY );
+			const { getSelectedBlockClientId } = select( 'core/block-editor' );
 
 			return {
 				storedSettings: getSettings( setOpenInserter ),
@@ -98,8 +106,33 @@ export function useSiteEditorSettings() {
 				siteSettings: canUser( 'read', 'settings' )
 					? getEntityRecord( 'root', 'site' )
 					: undefined,
+				selectedClientId: getSelectedBlockClientId(),
 			};
-		}, [] );
+		},
+		[ setOpenInserter ]
+	);
+
+	const registry = useRegistry();
+	const prevSelectedClientId = useRef( selectedClientId );
+
+	useEffect( () => {
+		if ( selectedClientId !== prevSelectedClientId.current ) {
+			prevSelectedClientId.current = selectedClientId;
+			// a block dropped from the inserter is selected, the Add panel stays open for the next one ( user,
+			// 2026-11-20; use-on-block-drop marks the drop )
+			const isInserterDrop =
+				selectedClientId &&
+				registry
+					.select( 'core/block-editor' )
+					.wasBlockJustInserted(
+						selectedClientId,
+						'kubio-inserter-drop'
+					);
+			if ( ! isInserterDrop ) {
+				setOpenInserter( false, null );
+			}
+		}
+	}, [ selectedClientId, setOpenInserter, registry ] );
 
 	const settingsBlockPatterns =
 		storedSettings.__experimentalAdditionalBlockPatterns ?? // WP 6.0
@@ -133,6 +166,7 @@ export function useSiteEditorSettings() {
 		};
 	}, [] );
 	const archiveLabels = useArchiveLabel( templateSlug );
+	const [ naturalDrag ] = useNaturalDrag();
 
 	const blockPatterns = useMemo(
 		() =>
@@ -184,6 +218,15 @@ export function useSiteEditorSettings() {
 			__experimentalArchiveTitleNameLabel: archiveLabels.archiveNameLabel,
 			pageOnFront: siteSettings?.page_on_front,
 			pageForPosts: siteSettings?.page_for_posts,
+			// Kubio has its own states system ( the advanced panel ), so the core block states UI stays off here.
+			// The default editor keeps core's behaviour.
+			blockStatesEditingEnabled: false,
+			responsiveEditingEnabled: false,
+			// a theme's template part ( Ipsum's footer / search bar ) is edited in place, block by block, as on WP 7.1;
+			// WP 7.2 would lock it as a content-only section. Unsynced patterns stay sections ( Edit pattern unlocks them )
+			disableContentOnlyForTemplateParts: true,
+			// the fork's block drag: a selected block dragged by itself ( on ) or only by its toolbar drag handle ( off )
+			kubioNaturalDrag: naturalDrag,
 		};
 	}, [
 		storedSettings,
@@ -195,5 +238,6 @@ export function useSiteEditorSettings() {
 		archiveLabels.archiveNameLabel,
 		siteSettings?.page_on_front,
 		siteSettings?.page_for_posts,
+		naturalDrag,
 	] );
 }

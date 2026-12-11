@@ -12,15 +12,14 @@ import {
 import { useState } from '@wordpress/element';
 import { properties } from '../../config';
 
-const IconPanel_ = ( { computed } ) => {
+const AccordionIconLayoutControls_ = ( { computed } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.ICON,
 	};
-
-	const { currentState, setCurrentState, iconPositionIsLeft } = computed;
+	const { iconPositionIsLeft } = computed;
 	return (
-		<KubioPanelBody title={ __( 'Icon', 'kubio' ) } initialOpen={ false }>
+		<>
 			<SelectControlWithPath
 				label={ __( 'Icon position', 'kubio' ) }
 				options={ properties.iconPosition.options }
@@ -43,6 +42,34 @@ const IconPanel_ = ( { computed } ) => {
 					{ ...commonOptions }
 				/>
 			) }
+		</>
+	);
+};
+
+const useIconLayoutComputed = ( dataHelper ) => {
+	const iconPosition = dataHelper.getProp( 'accordionItems.iconPosition' );
+	const iconPositionIsLeft =
+		iconPosition === properties.iconPosition.values.LEFT;
+
+	return {
+		iconPositionIsLeft,
+	};
+};
+
+const AccordionIconLayoutControls = withComputedData( useIconLayoutComputed )(
+	AccordionIconLayoutControls_
+);
+
+const IconPanel_ = ( { computed } ) => {
+	const commonOptions = {
+		type: WithDataPathTypes.STYLE,
+		style: ElementsEnum.ICON,
+	};
+
+	const { currentState, setCurrentState } = computed;
+	return (
+		<KubioPanelBody title={ __( 'Icon', 'kubio' ) } initialOpen={ false }>
+			<AccordionIconLayoutControls />
 
 			<ToggleGroup
 				label={ __( 'State', 'kubio' ) }
@@ -60,21 +87,16 @@ const IconPanel_ = ( { computed } ) => {
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+const useComputed = () => {
 	const [ currentState, setCurrentState ] = useState(
 		properties.titlesStates.values.NORMAL
 	);
 
-	const iconPosition = dataHelper.getProp( 'accordionItems.iconPosition' );
-	const iconPositionIsLeft =
-		iconPosition === properties.iconPosition.values.LEFT;
-
 	return {
-		iconPositionIsLeft,
 		currentState,
 		setCurrentState,
 	};
 };
 
 const IconPanel = withComputedData( useComputed )( IconPanel_ );
-export { IconPanel };
+export { IconPanel, AccordionIconLayoutControls };

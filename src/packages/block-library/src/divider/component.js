@@ -27,7 +27,7 @@ const Component = ( props ) => {
 	);
 };
 
-const stylesMapper = ( { computed } = {} ) => {
+const stylesMapper = () => {
 	return {
 		[ ElementsEnum.OUTER ]: {
 			className: () => {

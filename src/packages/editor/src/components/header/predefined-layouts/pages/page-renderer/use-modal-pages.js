@@ -68,11 +68,9 @@ const ModalPagesContextWrapper = memo(
 			const { getPage = _.noop, getTemplateId = _.noop } =
 				select( 'kubio/edit-site' ) || {};
 			const page = getPage();
-			const templateId = getTemplateId() || '';
-			const postId = _.get( page, 'context.postId' );
 			return {
-				templateId,
-				postId,
+				templateId: getTemplateId() || '',
+				postId: _.get( page, 'context.postId' ),
 			};
 		}, [] );
 

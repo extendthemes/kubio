@@ -2,7 +2,7 @@ import { PredefinedLayoutsInnerModal } from '../../../common';
 import { DisabledNotice } from '../disabled-notice';
 const { memo } = require( '@wordpress/element' );
 import { __ } from '@wordpress/i18n';
-import { useCallback, useMemo, useRef, useState } from '@wordpress/element';
+import { useCallback, useMemo, useState } from '@wordpress/element';
 
 const DisabledPageModal = memo( ( { onClose } ) => {
 	const [ hideModal, setHideModal ] = useState( false );

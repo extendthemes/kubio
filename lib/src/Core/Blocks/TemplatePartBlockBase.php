@@ -3,7 +3,9 @@
 
 namespace Kubio\Core\Blocks;
 
-
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class TemplatePartBlockBase extends BlockBase {
 	const CONTAINER = 'container';
@@ -35,13 +37,7 @@ class TemplatePartBlockBase extends BlockBase {
 		//$content = wpautop( $content );
 
 		$content = shortcode_unautop( $content );
-		if ( function_exists( 'wp_filter_content_tags' ) ) {
-			$content = wp_filter_content_tags( $content );
-		} else {
-			// backward compatibility for WP < 5.5
-			// phpcs:ignore WordPress.WP.DeprecatedFunctions.wp_make_content_images_responsiveFound
-			$content = wp_make_content_images_responsive( $content );
-		}
+		$content = wp_filter_content_tags( $content );
 		$content = do_shortcode( $content );
 
 		return str_replace( ']]>', ']]&gt;', $content );

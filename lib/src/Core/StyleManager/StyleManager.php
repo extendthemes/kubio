@@ -7,6 +7,11 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils;
 
 use function array_merge;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 #[\AllowDynamicProperties]
 class StyleManager {
 
@@ -17,6 +22,9 @@ class StyleManager {
 		'dynamic' => array(),
 		'global'  => array(),
 	);
+
+	/** The blocks' own CSS (CustomCss), printed after every other rule. */
+	private $custom = array();
 
 	private $style_join = array(
 		'new_line' => '',
@@ -50,6 +58,10 @@ class StyleManager {
 		}
 	}
 
+	function registerCustomCss( $rules ) {
+		$this->custom = array_merge( $this->custom, $rules );
+	}
+
 	public function render() {
 		$renderByMedia = array();
 		foreach ( $this->styles as $styleByMedia ) {
@@ -81,6 +93,7 @@ class StyleManager {
 		}
 
 		$render .= join( '', $device_rules );
+		$render .= join( $this->style_join['new_line'], array_unique( $this->custom ) );
 
 		return $render;
 	}

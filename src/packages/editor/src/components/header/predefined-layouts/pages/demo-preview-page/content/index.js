@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from '@wordpress/element';
+import { memo, useMemo } from '@wordpress/element';
 import { useDemoSitesData } from '../../../contexts';
 import { ModalLayout } from '../../../modal-layout';
 

@@ -1,10 +1,5 @@
 import { SectionFactory } from '../../../section/component';
-import { TopBarDefault } from './default';
-import { topBarMenuItems } from './config';
 
-const { Section: TopBar } = SectionFactory( {
-	// template: TopBarDefault,
-	menuItems: topBarMenuItems,
-} );
+const { Section: TopBar } = SectionFactory( {} );
 
 export { TopBar };

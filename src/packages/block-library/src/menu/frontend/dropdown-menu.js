@@ -137,7 +137,6 @@
 			return temp.length;
 		},
 		addTabletMenuLogic() {
-			const self = this;
 			const $menu = this.opts.$menu;
 			if ( ! this.opts.clickOnLink ) {
 				this.opts.clickOnLink = this.clickOnLink.bind( this );

@@ -3,9 +3,9 @@ import {
 	RangeWithUnitWithPath,
 	SeparatorHorizontalLine,
 	ToggleGroup,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { elementsEnum } from '../settings';
 import { useState } from '@wordpress/element';
@@ -42,7 +42,7 @@ const WidgetDropdownPanel = ( { computed } ) => {
 	};
 
 	return (
-		<PanelBody title={ __( 'Widget Dropdown', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Widget Dropdown', 'kubio' ) }>
 			<ToggleGroup
 				label={ __( 'Width', 'kubio' ) }
 				options={ toggleOptions }
@@ -71,7 +71,7 @@ const WidgetDropdownPanel = ( { computed } ) => {
 				path={ 'border' }
 				{ ...widgetDropdownOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

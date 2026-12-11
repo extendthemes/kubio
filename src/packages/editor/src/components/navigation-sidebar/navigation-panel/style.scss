@@ -1,26 +1,15 @@
 $nav-sidebar-width: 300px;
 
 .edit-site-navigation-panel {
-	height: 100%;
 	position: relative;
-	width: 0;
 	overflow: hidden;
-	background: $gray-900;
 	transition: width 100ms linear;
+
+	width: 300px;
+	border-right: 1px solid #e0e0e0;
+	height: calc(100svh - var(--kubio-breadcrumb-height));
+
 	@include reduce-motion("transition");
-
-	// Footer is visible from medium so we subtract footer's height
-	@include break-medium() {
-		height: calc(100% - #{$button-size-small + $border-width});
-	}
-
-	.navigation-add-new-entity {
-		.components-navigation__item-badge {
-			svg {
-				width: 20px;
-			}
-		}
-	}
 }
 
 .edit-site-navigation-panel__inner {
@@ -44,32 +33,11 @@ $nav-sidebar-width: 300px;
 	}
 }
 
-.edit-site-navigation-panel__site-title-container {
-	height: $header-height;
-	padding-left: $header-height;
-	margin: 0 $grid-unit-20 0 $grid-unit-10;
-	display: flex;
-	align-items: center;
-}
-
-.edit-site-navigation-panel__site-title {
-	font-style: normal;
-	font-weight: 600;
-	font-size: 14px;
-	/* Matches menu items */
-	line-height: 20px;
-	color: $gray-300;
-
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
 .edit-site-navigation-panel__scroll-container {
 	overflow-x: hidden;
 	overflow-y: auto;
-	height: calc(100% - #{$header-height});
+	// the screens have their header inside ( nested sidebars )
+	height: 100%;
 
 	$track-color: rgba(0, 0, 0, 0.1);
 	$thumb-color: rgb(255 255 255 / 48%);
@@ -82,37 +50,9 @@ $nav-sidebar-width: 300px;
 		scrollbar-width: thin;
 		scrollbar-color: $thumb-color $track-color;
 	}
-
-	.components-navigation__menu-title-search {
-		input[type="search"].components-search-control__input {
-			color: #000000;
-		}
-	}
 }
 
-.edit-site-navigation-panel__back-to-dashboard.components-button.is-tertiary {
-	height: $button-size;
-	margin-top: $grid-unit-30;
-	padding: $grid-unit $grid-unit-20 $grid-unit $grid-unit;
-
-	&:focus:not(:disabled) {
-		border-bottom-color: transparent;
-	}
-}
-
-.edit-site-navigation-panel__preview {
-	display: none;
-	border: $border-width solid $gray-400;
-	width: $nav-sidebar-width;
-	padding: $grid-unit-20;
-	background: $white;
-	box-shadow: $shadow-popover;
-	border-radius: $radius-block-ui;
-	position: absolute;
-	top: $header-height + $grid-unit-15 + 1px; // +1px for the header border
-	left: $nav-sidebar-width + $grid-unit-15;
-	color: $gray-900;
-	z-index: 32;
+.edit-site-navigation-panel__preview { // +1px for the header border
 
 	@include break-medium {
 		display: block;
@@ -121,19 +61,52 @@ $nav-sidebar-width: 300px;
 
 .edit-site-navigation-panel__template-item {
 	display: block;
+}
 
-	.components-button {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		justify-content: center;
-		height: auto;
-		min-height: $button-size;
-		text-align: left;
-		padding-left: $grid-unit-20;
-		padding-right: $grid-unit-20;
-		color: inherit;
+.edit-site-navigation-panel__template-item-row {
+	position: relative;
+}
+
+.components-button.edit-site-navigation-panel__template-item-button {
+	display: flex;
+	align-items: center;
+	width: 100%;
+	height: auto;
+	min-height: $button-size;
+	text-align: left;
+	padding-left: $grid-unit-20;
+	// room for the info button
+	padding-right: $grid-unit-20 + 18px + $grid-unit-10;
+	color: inherit;
+}
+
+// the description is in a tooltip on this icon, shown while the row is hovered
+.edit-site-navigation-panel__template-item-info {
+	position: absolute;
+	top: 50%;
+	right: $grid-unit-20;
+	transform: translateY(-50%);
+	display: flex;
+	color: $gray-600;
+	opacity: 0;
+
+	.edit-site-navigation-panel__template-item:hover &,
+	.edit-site-navigation-panel__template-item:focus-within & {
+		opacity: 1;
 	}
+
+	&:hover {
+		color: $gray-900;
+	}
+
+	svg {
+		fill: currentColor;
+	}
+}
+
+// the tooltip renders in the popover slot, outside the row
+.components-tooltip.edit-site-navigation-panel__template-item-info-tooltip {
+	max-width: 240px;
 }
 
 .edit-site-navigation-panel__template-item-title {
@@ -145,49 +118,10 @@ $nav-sidebar-width: 300px;
 	}
 }
 
-.components-navigation__item {
-	&.kubio-navigation-item-active {
-		button {
-			opacity: 1;
-
-			span {
-				color: #ffffff !important;
-			}
-		}
-
-		background-color: var(--wp-admin-theme-color, #00669b);
-		color: rgb(255, 255, 255);
-	}
-
-	button:hover {
-		svg {
-			fill: #fff;
-		}
-	}
-
-	span.components-truncate {
-		white-space: nowrap;
-		display: block;
-	}
-}
-
-.components-navigation__item + .edit-site-navigation-panel__template-item {
-	margin-top: $grid-unit-20;
-}
-
-.edit-site-navigation-panel__template-item
-	+ .edit-site-navigation-panel__template-item {
-	margin-top: $grid-unit-10;
-}
-
 .edit-site-navigation-panel__info-wrapper {
+	flex: 1;
+	min-width: 0;
 	padding: $grid-unit-05 0;
-}
-
-.edit-site-navigation-panel__template-item-description {
-	padding-top: $grid-unit-10;
-	font-size: 12px;
-	line-height: 16px;
 }
 
 .edit-site-navigation-panel__new-template-dropdown {
@@ -204,12 +138,24 @@ $nav-sidebar-width: 300px;
 	}
 }
 
-.components-navigation__item-title {
+.edit-site-navigation-panel__custom-template-modal {
+	width: 400px;
+
+	&-actions {
+		display: flex;
+		justify-content: flex-end;
+		gap: $grid-unit-10;
+		margin-top: $grid-unit-30;
+	}
+}
+
+.kubio-site-panel-list__item-title {
+	display: block;
 	max-width: 50ch;
 	overflow: hidden;
+	white-space: nowrap;
 	text-overflow: ellipsis;
-
-	margin: 0px auto 0px 0px;
+	margin: 0 auto 0 0;
 	font-weight: normal;
 	font-size: 14px;
 	line-height: 20px;
@@ -225,7 +171,6 @@ $nav-sidebar-width: 300px;
 		opacity: 1 !important;
 
 		* {
-			color: rgb(221, 221, 221) !important;
 			cursor: default;
 		}
 	}
@@ -235,18 +180,15 @@ $nav-sidebar-width: 300px;
 		height: auto;
 		min-height: 40px;
 
-		.components-navigation__item-title {
+		.kubio-site-panel-list__item-title {
 			max-width: 22ch;
 		}
 	}
 
-	.components-navigation__item-badge {
-		margin-left: 0;
-		margin-right: 0 !important;
+	// the icon of the front page, the posts page, the shop
+	.kubio-site-panel-list__item-icon {
 		display: inline-flex;
 		padding: 4px 8px 4px 0;
-		border-radius: 2px;
-		animation: 250ms ease-out 0s 1 normal none running fade-in;
 	}
 
 	.components-dropdown {
@@ -258,9 +200,11 @@ $nav-sidebar-width: 300px;
 					right: 0;
 					transform: translate(0, -50%);
 					visibility: hidden;
+
 					&.is-opened {
 						visibility: visible;
 					}
+
 					svg {
 						cursor: pointer;
 					}
@@ -293,14 +237,6 @@ $nav-sidebar-width: 300px;
 	}
 }
 
-.edit-site-navigation-panel__scroll-container * {
-	color: rgb(221, 221, 221);
-}
-
-.components-navigation__menu-title-heading {
-	font-size: 1.125em !important;
-}
-
 // Add new Entity
 #add-new-entity-icon {
 	fill: #dddddd;
@@ -308,10 +244,6 @@ $nav-sidebar-width: 300px;
 }
 
 .block-editor-block-new-entity-modal {
-	.components-input-control__backdrop {
-		border-color: #cccccc !important;
-	}
-
 	select {
 		option[disabled] {
 			color: #999;
@@ -328,7 +260,7 @@ $nav-sidebar-width: 300px;
 	}
 }
 
-.kubio-new-page-btn, .kubio-new-page-ai-btn {
+.kubio-new-page-btn {
 	position: relative;
 	width: 72px;
 	height: 32px;
@@ -345,29 +277,13 @@ $nav-sidebar-width: 300px;
 	}
 }
 
-.kubio-new-page-ai-btn {
-	width: 90px;
-}
-
-.components-navigation__menu-title-heading {
-	span:nth-child(2) {
-		height: auto;
-		flex-direction: row;
-		align-items: center;
-		display: flex;
-	}
-}
-
-.components-navigation__item-badge {
-	margin-right: -12px !important;
-}
-
 .components-popover.edit-site-kubio-more-menu__content {
 	.components-popover__content {
 		margin-top: 9px;
 		margin-right: 0px !important;
 		min-width: 268px;
 	}
+
 	.components-menu-group {
 		.components-button {
 			svg {
@@ -376,4 +292,59 @@ $nav-sidebar-width: 300px;
 			}
 		}
 	}
+}
+
+// the Site panel lists ( SitePanelList ): a Site settings group, its title row with the actions and the search, then
+// the rows
+.kubio-nested-sidebar-group__title.kubio-site-panel-list__title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	min-height: 48px;
+	margin-bottom: 8px;
+	padding: 4px 8px 4px 12px;
+}
+
+.kubio-site-panel-list__search {
+	padding: 8px 4px;
+}
+
+.kubio-site-panel-list__items {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	// wp-admin gives the list items a bottom margin
+	> li {
+		margin: 0;
+	}
+}
+
+.kubio-site-panel-list__item {
+	margin: 0;
+
+	> .components-button,
+	> .kubio-site-panel-list__text {
+		display: flex;
+		align-items: center;
+		width: 100%;
+		min-height: 40px;
+		text-align: left;
+	}
+
+	> .kubio-site-panel-list__text {
+		padding: 0 12px;
+		color: $gray-700;
+	}
+}
+
+// "Search results" / "No results found." above the found rows
+.kubio-site-panel-list__subtitle {
+	padding: 4px 12px 6px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: $gray-700;
 }

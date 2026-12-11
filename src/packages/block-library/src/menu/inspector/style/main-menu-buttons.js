@@ -1,3 +1,4 @@
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import {
 	ColorWithPath,
 	RangeWithUnitControl,
@@ -41,6 +42,9 @@ const MainMenuButtonsStyle_ = ( {
 	menuName,
 	menuClientId,
 	dataHelper: menuDataHelper,
+	withPanel = true,
+	// only the colors, typography and spacing sections ( used in the block toolbar )
+	basicOnly = false,
 } ) => {
 	const [ buttonState, setButtonState ] = useSessionProp(
 		menuClientId,
@@ -113,7 +117,11 @@ const MainMenuButtonsStyle_ = ( {
 	};
 
 	return (
-		<KubioPanelBody title={ __( 'Main menu buttons', 'kubio' ) }>
+		<PanelWrapper
+			as={ KubioPanelBody }
+			withPanel={ withPanel }
+			title={ __( 'Main menu buttons', 'kubio' ) }
+		>
 			<ToggleGroup
 				options={ mainMenuStates }
 				value={ buttonState }
@@ -180,65 +188,75 @@ const MainMenuButtonsStyle_ = ( {
 				) }
 			/>
 
-			{ menuName === NamesOfBlocks.ACCORDION_MENU && (
+			{ ! basicOnly && (
 				<>
-					<SeparatorHorizontalLine />
-					<SelectControlWithPath
-						label={ __( 'Divider', 'kubio' ) }
-						options={ borderStylesOptions }
-						path={ 'border.bottom.style' }
-						{ ...mainMenuAOptions }
-						state={ 'normal' }
-					/>
-					{ 'none' !==
-						getValue(
-							'border.bottom.style',
-							ElementsEnum.MAIN_MENU_A
-						) && (
+					{ menuName === NamesOfBlocks.ACCORDION_MENU && (
 						<>
-							<ColorWithPath
-								label={ __( 'Divider color', 'kubio' ) }
-								path={ 'border.bottom.color' }
+							<SeparatorHorizontalLine />
+							<SelectControlWithPath
+								label={ __( 'Divider', 'kubio' ) }
+								options={ borderStylesOptions }
+								path={ 'border.bottom.style' }
 								{ ...mainMenuAOptions }
 								state={ 'normal' }
 							/>
+							{ 'none' !==
+								getValue(
+									'border.bottom.style',
+									ElementsEnum.MAIN_MENU_A
+								) && (
+								<>
+									<ColorWithPath
+										label={ __( 'Divider color', 'kubio' ) }
+										path={ 'border.bottom.color' }
+										{ ...mainMenuAOptions }
+										state={ 'normal' }
+									/>
 
-							<RangeWithUnitWithPath
-								label={ __( 'Divider thickness', 'kubio' ) }
-								path={ 'border.bottom.width' }
-								{ ...mainMenuAOptions }
-								state={ 'normal' }
-							/>
+									<RangeWithUnitWithPath
+										label={ __(
+											'Divider thickness',
+											'kubio'
+										) }
+										path={ 'border.bottom.width' }
+										{ ...mainMenuAOptions }
+										state={ 'normal' }
+									/>
+								</>
+							) }
 						</>
 					) }
+
+					<SeparatorHorizontalLine />
+
+					<RangeWithUnitControl
+						label={ __( 'Dropdown icon spacing', 'kubio' ) }
+						value={ getSideValue(
+							'margin',
+							'left',
+							ElementsEnum.MAIN_MENU_ICON
+						) }
+						onChange={ generateSidesSetter(
+							'margin',
+							[ 'left', 'right' ],
+							ElementsEnum.MAIN_MENU_ICON
+						) }
+					/>
+
+					<RangeWithUnitControl
+						label={ __( 'Dropdown icon size', 'kubio' ) }
+						value={ getValue(
+							'width',
+							ElementsEnum.MAIN_MENU_ICON
+						) }
+						onChange={ generateSameValueSetter(
+							[ 'width', 'height' ],
+							ElementsEnum.MAIN_MENU_ICON
+						) }
+					/>
 				</>
 			) }
-
-			<SeparatorHorizontalLine />
-
-			<RangeWithUnitControl
-				label={ __( 'Dropdown icon spacing', 'kubio' ) }
-				value={ getSideValue(
-					'margin',
-					'left',
-					ElementsEnum.MAIN_MENU_ICON
-				) }
-				onChange={ generateSidesSetter(
-					'margin',
-					[ 'left', 'right' ],
-					ElementsEnum.MAIN_MENU_ICON
-				) }
-			/>
-
-			<RangeWithUnitControl
-				label={ __( 'Dropdown icon size', 'kubio' ) }
-				value={ getValue( 'width', ElementsEnum.MAIN_MENU_ICON ) }
-				onChange={ generateSameValueSetter(
-					[ 'width', 'height' ],
-					ElementsEnum.MAIN_MENU_ICON
-				) }
-			/>
-		</KubioPanelBody>
+		</PanelWrapper>
 	);
 };
 

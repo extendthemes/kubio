@@ -50,22 +50,22 @@ const Content = memo(
 /**
  * This function creates some dummy images to predownload the full height images for the pages in the selected demo site
  *
- * @param currentDemoParts
- * @param selectedDemoPart
+ * @param {Array}  currentDemoParts
+ * @param {Object} selectedDemoPart
  */
 function preloadFullImages( currentDemoParts, selectedDemoPart ) {
 	if ( ! Array.isArray( currentDemoParts ) || ! selectedDemoPart ) {
 		return;
 	}
 
-	const currentImage = new Image();
+	const currentImage = new window.Image();
 
 	currentImage.onload = () => {
 		const remainingDemoParts = currentDemoParts.filter(
 			( demoPart ) => demoPart.uniqueId !== selectedDemoPart?.uniqueId
 		);
 		remainingDemoParts.forEach( ( demoPart ) => {
-			const newImage = new Image();
+			const newImage = new window.Image();
 			newImage.src = demoPart.screenshotFull;
 		} );
 	};

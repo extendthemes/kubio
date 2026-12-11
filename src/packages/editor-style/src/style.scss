@@ -1,0 +1,41 @@
+// The Kubio editor look ( the soft design and the kubio purple ) on top of the core-like base styles of the other
+// packages. Loaded only in the Kubio editor, on the page and in the canvas iframe, after the base styles.
+// The two style layers: see .claude/rules/editor-css.md.
+
+// the values and the controls library ( mixins only )
+@import "./mixins";
+@import "./globals/index";
+
+// the values and the purple on the page
+@import "./tokens";
+
+// the controls library on the whole kubio editor page
+@import "./globals";
+
+// the areas
+@import "./panels";
+@import "./popovers";
+
+// kubio editor only stacking and fixes of the controls
+@import "./layers";
+
+// the canvas
+@import "./canvas";
+
+// the scrollbars, the page and the canvas
+@import "./scrollbars";
+
+// the Kubio look of the custom controls
+@import "./controls/icon-picker";
+@import "./controls/font-picker";
+@import "./controls/select-with-icon";
+@import "./controls/url-input";
+@import "./controls/gradient-picker";
+@import "./controls/sortable-accordion";
+@import "./controls/layers-list";
+
+// the in-between inserter ( the line and the plus between blocks )
+@import "./inserter";
+
+// the AI image editor ( an image's toolbar → AI Image Generator )
+@import "./ai-image-editor";

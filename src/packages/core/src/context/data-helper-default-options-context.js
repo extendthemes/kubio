@@ -1,7 +1,6 @@
-import { createContext, useContext, useMemo, useRef } from '@wordpress/element';
-import _ from 'lodash';
 import { createHigherOrderComponent } from '@wordpress/compose';
-import isEqual from 'react-fast-compare';
+import { createContext, useContext, useMemo } from '@wordpress/element';
+import _ from 'lodash';
 
 const DataHelperDefaultOptionsContext = createContext( {
 	defaultOptions: {},
@@ -9,15 +8,10 @@ const DataHelperDefaultOptionsContext = createContext( {
 
 const useDataHelperDefaultOptionsContext = ( overwrite = null ) => {
 	const context = useContext( DataHelperDefaultOptionsContext );
-	const overwriteRef = useRef();
-
-	if ( ! isEqual( overwriteRef.current, overwrite ) ) {
-		overwriteRef.current = overwrite;
-	}
 
 	const finalContext = useMemo( () => {
 		return overwrite ? _.merge( {}, context, overwrite ) : context;
-	}, [ context, overwriteRef.current ] );
+	}, [ context, overwrite ] );
 
 	return finalContext;
 };

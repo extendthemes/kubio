@@ -2,12 +2,17 @@
 
 namespace Kubio\DemoSites;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+use Kubio\Core\ProtectedUploads;
+use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class DemoSitesHelpers {
 
-	const IMPORT_TRANSIENT            = 'kubio_importer_data';
-	private static $import_start_time = 0;
+	const IMPORT_TRANSIENT = 'kubio_importer_data';
 
 	/**
 	 * Check if the AJAX call is valid.
@@ -22,7 +27,7 @@ class DemoSitesHelpers {
 					sprintf(
 					/* translators: %1$s - opening div and paragraph HTML tags, %2$s - closing div and paragraph HTML tags. */
 						__( '%1$sYour user role isn\'t high enough. You don\'t have permission to import demo data.%2$s', 'kubio' ),
-						'<div class="notice  notice-error"><p>',
+						'<div class="kubio-notice notice  notice-error"><p>',
 						'</p></div>'
 					)
 				)
@@ -39,61 +44,46 @@ class DemoSitesHelpers {
 		set_transient( DemoSitesHelpers::IMPORT_TRANSIENT, $data, 0.1 * HOUR_IN_SECONDS );
 	}
 
-	public static function setImportStartTime() {
-		self::$import_start_time = time();
+	/**
+	 * A new file for the starter site content ( WXR ) of this import: a random name in the protected
+	 * uploads/kubio/import-<token> folder ( no web access ). It is deleted when the import ends ( deleteImportFiles() ).
+	 *
+	 * @return string|\WP_Error
+	 */
+	private static function getImportFilePath() {
+		$folder = ProtectedUploads::getFolder( 'import' );
+
+		if ( is_wp_error( $folder ) ) {
+			return $folder;
+		}
+
+		return $folder . '/' . ProtectedUploads::randomFileName( 'demo-site', 'wxr' );
 	}
 
 	/**
-	 * Get log file path
-	 *
-	 * @return string, path to the log file
+	 * Delete the WXR files of the imports: the finished one, and any left by an import that stopped half way.
 	 */
-	public static function getLogFile() {
-		$upload_dir  = wp_upload_dir();
-		$upload_path = trailingslashit( $upload_dir['path'] );
+	public static function deleteImportFiles() {
+		$folder = ProtectedUploads::getFolder( 'import', false );
 
-		$time     = static::$import_start_time;
-		$log_path = "{$upload_path}kubio-demo-import/log_file_{$time}.txt";
+		if ( is_wp_error( $folder ) ) {
+			return;
+		}
 
-		self::registerFileAsMediaAttachment( $log_path );
+		$files = glob( $folder . '/*.wxr' );
 
-		return $log_path;
+		foreach ( is_array( $files ) ? $files : array() as $file ) {
+			wp_delete_file( $file );
+		}
 	}
-
-	/**
-	 * Register file as attachment to the Media page.
-	 *
-	 * @param string $file_path log file path.
-	 *
-	 * @return void
-	 */
-	public static function registerFileAsMediaAttachment( $file_path ) {
-		// Check the type of file.
-		$log_mimes = array( 'txt' => 'text/plain' );
-		$filetype  = wp_check_filetype( basename( $file_path ), $log_mimes );
-
-		$upload_dir = wp_upload_dir();
-		$upload_url = trailingslashit( $upload_dir['url'] );
-
-		// Prepare an array of post data for the attachment.
-		$attachment = array(
-			'guid'           => $upload_url . basename( $file_path ),
-			'post_mime_type' => $filetype['type'],
-			'post_title'     => esc_html__( 'Kubio Demo Import - ', 'kubio' ) . preg_replace( '/\.[^.]+$/', '', basename( $file_path ) ),
-			'post_content'   => '',
-			'post_status'    => 'inherit',
-		);
-
-		// Insert the file as attachment in Media page.
-		wp_insert_attachment( $attachment, $file_path );
-	}
-
 
 	public static function extractImporterFilesFromSource( $source ) {
 
+		// phpcs:disable PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- rewrites the old S3 URL of the demo files to the CDN host, loads nothing itself
 		if ( strpos( $source, 's3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com' ) !== false ) {
 			$source = str_replace( 's3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com', 'static-assets.kubiobuilder.com', $source );
 		}
+		// phpcs:enable PluginCheck.CodeAnalysis.Offloading.OffloadedContent
 
 		if ( empty( $source ) ) {
 			return new \WP_Error(
@@ -142,14 +132,15 @@ class DemoSitesHelpers {
 
 		}
 
-		$upload_dir  = wp_upload_dir();
-		$upload_path = trailingslashit( $upload_dir['path'] );
+		$path = static::getImportFilePath();
+		if ( is_wp_error( $path ) ) {
+			return $path;
+		}
 
-		//basename($url);
-		$time = static::$import_start_time;
-		$path = "{$upload_path}/kubio-demo-import/demo-site-{$time}.wxr";
-
-		$file_data   = unserialize( $content );
+		$file_data = static::parseKDSContent( $content );
+		if ( is_wp_error( $file_data ) ) {
+			return $file_data;
+		}
 		$wxr_content = Arr::get( $file_data, 'content', '' );
 
 		unset( $file_data['content'] );
@@ -160,17 +151,36 @@ class DemoSitesHelpers {
 		return array( $wxr_path, $import_options );
 	}
 
+	/**
+	 * A .kds file is a serialized array ( the WXR content and the import options ): arrays and strings; only stdClass
+	 * objects are built ( any other class named in the file never loads: it comes back as __PHP_Incomplete_Class, rejected ).
+	 *
+	 * @param string $content
+	 *
+	 * @return array|\WP_Error
+	 */
+	private static function parseKDSContent( $content ) {
+		$file_data = is_string( $content ) ? Utils::maybeUnserializeSafe( $content ) : null;
+
+		if ( ! is_array( $file_data ) || Utils::hasIncompleteObjects( $file_data ) || ! isset( $file_data['content'] ) || ! is_string( $file_data['content'] ) ) {
+			return new \WP_Error( 'kubio_invalid_kds', __( 'The starter site file is not valid.', 'kubio' ) );
+		}
+
+		return $file_data;
+	}
+
 	public static function useUploadedKDSFile( $kds_file ) {
 
-		$upload_dir  = wp_upload_dir();
-		$upload_path = trailingslashit( $upload_dir['path'] );
+		$path = static::getImportFilePath();
+		if ( is_wp_error( $path ) ) {
+			return $path;
+		}
 
-		//basename($url);
-		$time = static::$import_start_time;
-		$path = "{$upload_path}/kubio-demo-import/demo-site-{$time}.wxr";
-
-		$content     = file_get_contents( $kds_file );
-		$file_data   = unserialize( $content );
+		$content   = file_get_contents( $kds_file );
+		$file_data = static::parseKDSContent( $content );
+		if ( is_wp_error( $file_data ) ) {
+			return $file_data;
+		}
 		$wxr_content = Arr::get( $file_data, 'content', '' );
 
 		unset( $file_data['content'] );
@@ -218,11 +228,7 @@ class DemoSitesHelpers {
 			return $verified_credentials;
 		}
 
-		if ( ! file_exists( dirname( $file_path ) ) ) {
-			wp_mkdir_p( dirname( $file_path ) );
-		}
-
-		if ( false === file_put_contents( $file_path, $content ) ) {
+		if ( ! ProtectedUploads::putContents( $file_path, $content ) ) {
 			return new \WP_Error(
 				'failed_writing_file_to_server',
 				sprintf( /* translators: %1$s - br HTML tag, %2$s - file path */
@@ -252,68 +258,6 @@ class DemoSitesHelpers {
 					'<strong>',
 					'</strong>',
 					'<a href="https://wordpress.org/support/article/editing-wp-config-php/#override-of-default-file-permissions" target="_blank">How to set <strong>direct</strong> filesystem method</a>'
-				)
-			);
-		}
-
-		return true;
-	}
-
-	/**
-	 * Write the error to the log file and send the AJAX response.
-	 *
-	 * @param string $error_text text to display in the log file and in the AJAX response.
-	 * @param string $log_file_path path to the log file.
-	 * @param string $separator title separating the old and new content.
-	 */
-	public static function logErrorAndSendAjaxResponse( $error_text, $log_file_path, $separator = '' ) {
-		// Add this error to log file.
-		$log_added = self::appendToFile(
-			$error_text,
-			$log_file_path,
-			$separator
-		);
-
-		// Send JSON Error response to the AJAX call.
-		static::sendAjaxError( $error_text );
-	}
-
-	/**
-	 * Append content to the file.
-	 *
-	 * @param string $content content to be saved to the file.
-	 * @param string $file_path file path where the content should be saved.
-	 * @param string $separator_text separates the existing content of the file with the new content.
-	 *
-	 * @return boolean|\WP_Error, path to the saved file or WP_Error object with error message.
-	 */
-	public static function appendToFile( $content, $file_path, $separator_text = '' ) {
-		// Verify WP file-system credentials.
-		$verified_credentials = self::checkWpFileSystemCredentials();
-
-		if ( is_wp_error( $verified_credentials ) ) {
-			return $verified_credentials;
-		}
-
-		$existing_data = '';
-		if ( file_exists( $file_path ) ) {
-			$existing_data = file_get_contents( $file_path );
-		}
-
-		// Style separator.
-		$separator = PHP_EOL . '---' . $separator_text . '---' . PHP_EOL;
-
-		if ( ! file_exists( dirname( $file_path ) ) ) {
-			wp_mkdir_p( dirname( $file_path ) );
-		}
-
-		if ( ! file_put_contents( $file_path, $existing_data . $separator . $content . PHP_EOL ) ) {
-			return new \WP_Error(
-				'failed_writing_file_to_server',
-				sprintf( /* translators: %1$s - br HTML tag, %2$s - file path */
-					__( 'An error occurred while writing file to your server! Tried to write a file to: %1$s%2$s.', 'kubio' ),
-					'<br>',
-					$file_path
 				)
 			);
 		}

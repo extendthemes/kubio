@@ -4,6 +4,10 @@ namespace Kubio\Core\Blocks;
 
 use Kubio\Config;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BlockContainerBase extends BlockBase {
 
 

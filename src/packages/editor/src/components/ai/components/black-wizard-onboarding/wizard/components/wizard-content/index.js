@@ -2,10 +2,8 @@ import { ColorScheme } from '../color-scheme';
 import { Typography } from '../typography';
 import { Industry } from '../industry';
 import { BusinessName } from '../business-name';
-import { WebsiteLogo } from '../website-logo';
 import { __ } from '@wordpress/i18n';
 import { WizardControl } from '../wizard-control';
-import { SkipCacheControl } from '../skip-cache-control';
 
 const WizardContent = ( {
 	updateLocalAIDataPath,
@@ -40,8 +38,6 @@ const WizardContent = ( {
 				getSiteContextValue={ getSiteContextValue }
 				validationErrors={ validationErrors }
 			/>
-
-
 		</>
 	);
 };

@@ -1,5 +1,3 @@
-import apiFetch from '@wordpress/api-fetch';
-import { addQueryArgs } from '@wordpress/url';
 import _ from 'lodash';
 import { mergeNoArrays } from '@kubio/utils';
 import { combineReducers } from '@wordpress/data';

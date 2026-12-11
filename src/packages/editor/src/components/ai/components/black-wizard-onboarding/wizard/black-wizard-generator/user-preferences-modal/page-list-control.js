@@ -1,15 +1,6 @@
-import {
-	Modal,
-	Button,
-	CheckboxControl,
-	BaseControl,
-} from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
-import { InlineLabeledControl, ToggleControl } from '@kubio/controls';
-import { useEffect } from '@wordpress/element';
+import { CheckboxControl, BaseControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
-import { generateSiteStructure } from '@kubio/ai';
-import { useState } from '@wordpress/element';
 
 const PageListControl = ( { pagesList, setPagesList } ) => {
 	if ( _.isEmpty( pagesList ) ) {
@@ -47,6 +38,4 @@ const PageListControl = ( { pagesList, setPagesList } ) => {
 	);
 };
 
-export {
-    PageListControl
-}
+export { PageListControl };

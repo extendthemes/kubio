@@ -1,3 +1,5 @@
+@import "./section-switcher/style";
+@import "./fixed-on-screen-indicator/style";
 // The button element easily inherits styles that are meant for the editor style.
 // These rules enhance the specificity to reduce that inheritance.
 // This is duplicated in visual-editor.
@@ -20,22 +22,6 @@
 	&.is-tertiary,
 	&.has-icon {
 		padding: 6px;
-	}
-}
-
-.kubio_category_title {
-	background: #f0f0f0;
-	padding: 15px 10px;
-	margin: 10px 0;
-
-	&:first-of-type {
-		margin-top: 0;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: 14px;
-		font-weight: 700;
 	}
 }
 

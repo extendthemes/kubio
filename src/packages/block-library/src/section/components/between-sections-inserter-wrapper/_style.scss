@@ -1,71 +1,94 @@
 .kubio-section-between-sections-inserter-wrapper {
-  position: absolute;
-  width: 100%;
-  left: 0;
-  background: transparent;
-  height: 4px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-
-
-  .kubio-section-between-sections-inserter__line {
 	position: absolute;
-	width: 0;
-	height: 100%;
-	background: var(--wp-admin-theme-color);
-	transform-origin: center;
-	animation-name: between-section-inserter-animation;
-	animation-duration: 0.3s;
-	animation-fill-mode: both;
-	animation-timing-function: ease-in-out;
-  }
+	width: 100%;
+	left: 0;
+	background: transparent;
+	height: 4px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
 
 
 
-
-  &__dialog {
-	 width: 100%;
-	 height: 100%;
-	 z-index: 999999999;
-	 background: transparent;
-	 pointer-events: none;
-	 border: none;
-	 top: 0;
-	 padding: 0;
-	 button {
-	   pointer-events: initial;
-	   position: absolute;
-	 }
-   }
-
-  &--top {
-	top: -2px;
-	button {
-	  top: 50%;
-	  transform: translateY(-50%);
-
+	.kubio-section-between-sections-inserter__line {
+		position: absolute;
+		width: 0;
+		height: 100%;
+		background: var(--wp-admin-theme-color);
+		transform-origin: center;
+		animation-name: between-section-inserter-animation;
+		animation-duration: 0.3s;
+		animation-fill-mode: both;
+		animation-timing-function: ease-in-out;
 	}
-  }
-  &--bottom {
-	bottom: -2px;
-	button {
-	  top: 50%;
-	  transform: translateY(-50%);
+
+
+
+
+	&__dialog {
+		width: 100%;
+		height: 100%;
+		z-index: 999999999;
+		background: transparent;
+		pointer-events: none;
+		border: none;
+		top: 0;
+		padding: 0;
+
+		button {
+			pointer-events: initial;
+			position: absolute;
+		}
 	}
-  }
+
+	&--top {
+		top: -2px;
+
+		button {
+			top: 50%;
+			transform: translateY(-50%);
+
+		}
+	}
+
+	&--bottom {
+		bottom: -2px;
+
+		button {
+			top: 50%;
+			transform: translateY(-50%);
+		}
+	}
 }
 
+
+// the kubio editor canvas: the inserter line and button use the kubio purple like the rest of the editor ui ( the
+// canvas itself keeps the blue theme color for the blocks ), the button is rounded like the soft buttons
+.kubio-iframe .kubio-section-between-sections-inserter-wrapper {
+	@include admin-scheme($kubio-purple);
+
+	.components-button.kubio-between-sections-inserter {
+		border-radius: 8px;
+	}
+}
 
 @keyframes between-section-inserter-animation {
-  from {width: 50%}
-  to {width: 100%}
+	from {
+		width: 50%
+	}
+
+	to {
+		width: 100%
+	}
 }
 
-.kubio-inserter-popup-disabled {
-  display: none !important;
-}
-.kubio-disable-animation:not(#extra-1) {
-  animation-name: none;
+
+// the block toolbar covers the button: hidden, the section cog's Add section before / after does the
+// same; kept in place ( not unmounted ) so it can be measured again when the toolbar moves
+.kubio-section-between-sections-inserter-wrapper.is-under-toolbar {
+	visibility: hidden;
+
+	* {
+		pointer-events: none !important;
+	}
 }

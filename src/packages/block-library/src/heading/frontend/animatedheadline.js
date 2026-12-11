@@ -1,4 +1,7 @@
 ( function ( $ ) {
+	const escapeLetter = ( letter ) =>
+		( { '&': '&amp;', '<': '&lt;', '>': '&gt;' } )[ letter ] || letter;
+
 	const animatedHeadline = function ( options ) {
 		const settings = $.extend(
 			{
@@ -58,8 +61,8 @@
 				spanWrapper.css( 'width', newWidth );
 			} else if ( ! headline.find( '.ah-headline' ).hasClass( 'type' ) ) {
 				//assign to .ah-words-wrapper the width of its longest word
-				let words = headline.find( '.ah-words-wrapper b' ),
-					width = 0;
+				const words = headline.find( '.ah-words-wrapper b' );
+				let width = 0;
 				words.each( function () {
 					const wordWidth = $( this ).width();
 					if ( wordWidth > width ) {
@@ -78,7 +81,8 @@
 		function singleLetters( words ) {
 			words.each( function () {
 				const word = $( this ),
-					letters = word.text().split( '' ),
+					// .text() decodes the markup ( `&lt;` → `<` ): escape each letter before it goes back into .html()
+					letters = word.text().split( '' ).map( escapeLetter ),
 					selected = word.hasClass( 'is-visible' );
 				for ( const i in letters ) {
 					if ( word.parents( '.rotate-2' ).length > 0 ) {
@@ -89,6 +93,7 @@
 						: '<i>' + letters[ i ] + '</i>';
 				}
 				const newLetters = letters.join( '' );
+				// eslint-disable-next-line kubio/no-unsafe-jquery-html -- our own <i> / <em> tags around escaped letters
 				word.html( newLetters ).css( 'opacity', 1 );
 			} );
 		}
@@ -158,9 +163,14 @@
 			}
 		}
 
-		function showWord( word, duration ) {
+		function showWord( word, letterDuration ) {
 			if ( word.parents( '.ah-headline' ).hasClass( 'type' ) ) {
-				showLetter( word.find( 'i' ).eq( 0 ), word, false, duration );
+				showLetter(
+					word.find( 'i' ).eq( 0 ),
+					word,
+					false,
+					letterDuration
+				);
 				word.addClass( 'is-visible' ).removeClass( 'is-hidden' );
 			} else if ( word.parents( '.ah-headline' ).hasClass( 'clip' ) ) {
 				word.parents( '.ah-words-wrapper' ).animate(
@@ -175,13 +185,13 @@
 			}
 		}
 
-		function hideLetter( letter, word, bool, duration ) {
+		function hideLetter( letter, word, bool, letterDuration ) {
 			letter.removeClass( 'in' ).addClass( 'out' );
 
 			if ( ! letter.is( ':last-child' ) ) {
 				setTimeout( function () {
-					hideLetter( letter.next(), word, bool, duration );
-				}, duration );
+					hideLetter( letter.next(), word, bool, letterDuration );
+				}, letterDuration );
 			} else if ( bool ) {
 				setTimeout( function () {
 					hideWord( takeNext( word ) );
@@ -197,13 +207,13 @@
 			}
 		}
 
-		function showLetter( letter, word, bool, duration ) {
+		function showLetter( letter, word, bool, letterDuration ) {
 			letter.addClass( 'in' ).removeClass( 'out' );
 
 			if ( ! letter.is( ':last-child' ) ) {
 				setTimeout( function () {
-					showLetter( letter.next(), word, bool, duration );
-				}, duration );
+					showLetter( letter.next(), word, bool, letterDuration );
+				}, letterDuration );
 			} else {
 				if ( word.parents( '.ah-headline' ).hasClass( 'type' ) ) {
 					setTimeout( function () {
@@ -224,12 +234,6 @@
 			return ! word.is( ':last-child' )
 				? word.next()
 				: word.parent().children().eq( 0 );
-		}
-
-		function takePrev( word ) {
-			return ! word.is( ':first-child' )
-				? word.prev()
-				: word.parent().children().last();
 		}
 
 		function switchWord( oldWord, newWord ) {

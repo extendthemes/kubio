@@ -1,5 +1,4 @@
 import { ucwords } from '@kubio/utils';
-import { useCallback, useRef } from '@wordpress/element';
 import SeparatorHorizontalLine from '../../separator-horizontal-line';
 
 const FontListItem = ( {
@@ -8,16 +7,8 @@ const FontListItem = ( {
 	isSelected,
 	onClick,
 	pastSeparator = false,
-	isVisible = false,
 } ) => {
 	const isSeparator = !! item.separator;
-	const linkRef = useRef();
-
-	const onStyleLoaded = useCallback( () => {
-		if ( linkRef.current?.rel ) {
-			linkRef.current.rel = 'stylesheet';
-		}
-	}, [] );
 
 	if ( isSeparator ) {
 		style = { ...style, height: 20, top: style.top - 5 };
@@ -45,6 +36,9 @@ const FontListItem = ( {
 	const fontPreview = {
 		fontFamily: [ item.family, 'sans-serif' ].join( ',' ),
 	};
+	let label = item.family || 'Unknown Font';
+	label = label.replace( /["-]/g, '' );
+	label = ucwords( label );
 
 	return (
 		// eslint-disable-next-line jsx-a11y/click-events-have-key-events
@@ -55,18 +49,15 @@ const FontListItem = ( {
 			className={ itemClassName }
 			onClick={ () => onClick( item ) }
 		>
-			{ isVisible && (
-				<link
-					href={ `https://fonts.googleapis.com/css?family=${ item.family }&display=swap` }
-					rel="preload"
-					as="style"
-					ref={ linkRef }
-					onLoad={ onStyleLoaded }
-				/>
+			{ /* Google fonts: the image of the name from WordPress's Google Fonts collection ( s.w.org ), so browsing
+			the list loads nothing from Google; the other fonts are already on the page */ }
+			{ item.preview ? (
+				<span className="kubio-font-list-preview-item__image">
+					<img src={ item.preview } alt={ label } loading="lazy" />
+				</span>
+			) : (
+				<span style={ fontPreview }>{ label }</span>
 			) }
-			<span style={ fontPreview }>
-				{ ucwords( item.family.replace( /-/gi, ' ' ) ) }
-			</span>
 		</div>
 	);
 };

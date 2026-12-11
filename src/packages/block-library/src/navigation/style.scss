@@ -28,7 +28,10 @@
 
 	.h-navigation_sticky {
 		// needed after import of logo-above-menu layout because navigation has only two columns, no spacer present
-		.wp-block-kubio-row__inner {
+		// (a row of one column — a top bar's line of words, a bar's content box centred in a full-width navigation —
+		// keeps its own layout: as wide as the bar, aligned as its row says; spread to the start it jumped sideways
+		// when the bar stuck )
+		.wp-block-kubio-row__inner:not(:has(> :only-child)) {
 			display: grid;
 			grid-template-columns: auto auto;
 			justify-content: space-between !important;

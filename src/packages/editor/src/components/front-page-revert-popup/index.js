@@ -1,16 +1,9 @@
 import { getBackendData, sleep } from '@kubio/utils';
 import apiFetch from '@wordpress/api-fetch';
-import {
-	useEffect,
-	useState,
-	createPortal,
-	useCallback,
-} from '@wordpress/element';
-import { useSelect, useDispatch } from '@wordpress/data';
+import { useEffect, useState, createPortal } from '@wordpress/element';
+import { useSelect, useDispatch, select as rootSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
-import { useGlobalDataSetting } from '@kubio/global-data';
-import { Modal, Button, ButtonGroup } from '@wordpress/components';
-import { useUnloadStoreEntities } from '@kubio/core';
+import { Modal, Button } from '@wordpress/components';
 import { applyFilters } from '@wordpress/hooks';
 const showNotice = getBackendData( 'showFrontPageRevertNotice' );
 let popupClosedGlobally = false;
@@ -84,17 +77,21 @@ const FrontPageRevertNoticeInner = ( { onClose } ) => {
 		}
 
 		return () => {
-			const saveButton = document.querySelector(
+			const currentSaveButton = document.querySelector(
 				'.edit-site-save-button__button'
 			);
-			if ( saveButton ) {
-				saveButton.removeEventListener( 'click', onKeepHomePage );
+			if ( currentSaveButton ) {
+				currentSaveButton.removeEventListener(
+					'click',
+					onKeepHomePage
+				);
 			}
 		};
 	}, [] );
 	return (
 		<>
 			{ createPortal(
+				// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- delegates the clicks from the buttons inside the server HTML
 				<div
 					className="kubio-front-page-revert-popup__container"
 					dangerouslySetInnerHTML={ { __html: html } }
@@ -141,7 +138,7 @@ const RevertModal = ( { onClose, onSuccess } ) => {
 		>
 			<p>{ confirmationMessage }</p>
 			<div>
-				<ButtonGroup className="kubio-front-page-revert-notice__modal__footer">
+				<div className="kubio-front-page-revert-notice__modal__footer">
 					<Button isLink onClick={ onClose }>
 						{ __( 'Cancel', 'kubio' ) }
 					</Button>
@@ -152,14 +149,14 @@ const RevertModal = ( { onClose, onSuccess } ) => {
 					>
 						{ __( 'Restore home page', 'kubio' ) }
 					</Button>
-				</ButtonGroup>
+				</div>
 			</div>
 		</Modal>
 	);
 };
 
 const useOnNoticeActions = ( { onClose, setShowDiscardModal } ) => {
-	const { onDiscardEntities } = useOnDiscardChanges();
+	const { onSaveChanges } = useOnDiscardChanges();
 
 	const onKeepHomePage = async () => {
 		if ( userChoseAction ) {
@@ -168,7 +165,7 @@ const useOnNoticeActions = ( { onClose, setShowDiscardModal } ) => {
 		userChoseAction = true;
 		onClose();
 
-		wp.ajax.send( 'kubio_front_page_revert_action', {
+		window.wp.ajax.send( 'kubio_front_page_revert_action', {
 			data: {
 				_wpnonce: nonce,
 			},
@@ -179,8 +176,9 @@ const useOnNoticeActions = ( { onClose, setShowDiscardModal } ) => {
 		document.body.classList.add( 'kubio-iframe-holder--hide' );
 	};
 	const onRedirectToNewHomePage = async () => {
-		await onDiscardEntities();
-
+		await sleep( 300 );
+		await onSaveChanges();
+		await sleep( 300 );
 		const editorUrl = getBackendData( 'kubioEditorURL' );
 		window.location.href = editorUrl;
 	};
@@ -195,16 +193,16 @@ const useOnNoticeActions = ( { onClose, setShowDiscardModal } ) => {
 		onShowLoader();
 		userChoseAction = true;
 		onClose();
-		wp.ajax
+		window.wp.ajax
 			.send( 'kubio_restore_front_page', {
 				data: {
 					_wpnonce: nonce,
 				},
 			} )
-			.done( ( result ) => {
+			.done( () => {
 				onRedirectToNewHomePage();
 			} )
-			.fail( ( result ) => {
+			.fail( () => {
 				//	console.log( result );
 			} );
 	};
@@ -231,27 +229,59 @@ const useOnNoticeActions = ( { onClose, setShowDiscardModal } ) => {
 	};
 };
 const useOnDiscardChanges = () => {
-	const { entitiesToSave } = useSelect( ( select ) => {
-		const { __experimentalGetDirtyEntityRecords: getDirtyEntityRecords } =
+	const { getDirtyEntityRecords } = useSelect( ( select ) => {
+		const { __experimentalGetDirtyEntityRecords: getDirtyRecords } =
 			select( 'core' );
 
-		const dirtyEntitiesIds = getDirtyEntityRecords();
+		const dirtyEntitiesIds = getDirtyRecords();
 
 		return {
 			entitiesToSave: dirtyEntitiesIds,
+			getDirtyEntityRecords: getDirtyRecords,
 		};
 	} );
-	const resetEntities = useUnloadStoreEntities();
-	const onDiscardEntities = async () => {
+	//const resetEntities = useUnloadStoreEntities();
+	const { saveEditedEntityRecord } = useDispatch( 'core' );
+	const saveDirtyEntities = async ( dirtyRecords ) => {
+		// Remove site object and decouple into its edited pieces.
+		const dirtyRecordsWithoutSite = dirtyRecords.filter(
+			( record ) => ! ( record.kind === 'root' && record.name === 'site' )
+		);
+
+		const siteEdits = rootSelect( 'core' ).getEntityRecordEdits(
+			'root',
+			'site'
+		);
+
+		const siteEditsAsEntities = [];
+		for ( const property in siteEdits ) {
+			siteEditsAsEntities.push( {
+				kind: 'root',
+				name: 'site',
+				property,
+			} );
+		}
+		const dirtyRecordsWithSiteItems = [
+			...dirtyRecordsWithoutSite,
+			...siteEditsAsEntities,
+		];
+		for ( let i = 0; i < dirtyRecordsWithSiteItems.length; i++ ) {
+			const item = dirtyRecordsWithSiteItems[ i ];
+			const { kind, name, key } = item;
+			await saveEditedEntityRecord( kind, name, key );
+		}
+	};
+	const onSaveChanges = async () => {
+		const entitiesToSave = getDirtyEntityRecords();
 		const hasEntitiesToSave = entitiesToSave?.length > 0;
-		resetEntities();
+
 		if ( hasEntitiesToSave ) {
+			await saveDirtyEntities( entitiesToSave );
 			await sleep( 1000 );
 		}
 	};
 	return {
-		entitiesToSave,
-		onDiscardEntities,
+		onSaveChanges,
 	};
 };
 
@@ -273,6 +303,7 @@ const getHtml = async () => {
 		htmlResult = result;
 		return result;
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	} finally {
 		isPending = false;

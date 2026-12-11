@@ -1,32 +1,41 @@
 .block-editor-block-patterns-list__item {
 	width: 100%;
 }
-.kubio-secondary-sidebar .components-tab-panel__tab-content > .block-editor-inserter__panel-content{
-	padding: 0 !important;
-}
+
 .block-editor-block-toolbar__block-controls {
 	.block-editor-block-switcher__no-switcher-icon {
 		opacity: 1 !important;
 	}
 }
+
 .block-editor__spacing-visualizer {
 	display: none !important;
 }
+
 .components-button.block-editor-block-types-list__item:disabled {
 	cursor: default;
-	opacity: .6
+	opacity: .6;
 }
-.block-editor-block-types-list__item--disabled:not(#extra-1) {
+
+// the kubio disabled inserter item ( the core :disabled look, and no clicks ); the button class wins over the core button
+.components-button.block-editor-block-types-list__item--disabled {
 	cursor: default;
 	opacity: .6;
 	pointer-events: none;
 }
-.wp-embed-responsive.editor-styles-wrapper:not(#extra-1) {
+
+// the canvas body has no padding, over the theme editor styles ( body, .editor-styles-wrapper )
+body.wp-embed-responsive.editor-styles-wrapper {
 	padding: 0;
 }
-.components-button {
+
+// the ui buttons: the core font, with the Kubio weight ( 0057620: in WP 6.8 they inherited 300 ). Set with :root, so
+// the order of the stylesheets does not matter: the canvas also gets copies of the wp-admin css, after this one
+:root .components-button {
+	font-family: $default-font;
 	font-weight: 400;
 }
+
 .kubio-sidebar {
 	.components-base-control {
 		div:before,
@@ -35,17 +44,17 @@
 		}
 	}
 }
+
 .components-popover.components-dropdown__content {
 	.components-dropdown-content-wrapper {
 		margin: 0;
 	}
 }
-.wp-block-social-links .block-list-appender:not(#extra-1) {
-	position: static
-}
+
 .components-button.is-small.has-icon:not(.has-text) {
 	width: 24px;
 }
+
 .edit-site-save-button__dropdown,
 .edit-site-save-button__button {
 	&.is-primary:disabled,
@@ -60,3 +69,95 @@
 	}
 }
 
+.components-button svg {
+	flex-shrink: initial;
+}
+
+body:has(#wp-media-modal) .block-editor-media-replace-flow__media-upload-menu {
+	display: none;
+}
+
+body:has(#wp-media-modal) .block-editor-block-popover__inbetween {
+	display: none;
+}
+
+.components-panel__body-toggle.components-button {
+	font-weight: 500;
+}
+
+.block-editor-grid-item-resizer,
+.block-editor-grid-visualizer {
+	display: none;
+}
+
+// no wp 6.9 reset of the whole kubio editor page ( the theme color, every input, the buttons ): editor-style sets the
+// kubio look; the kubio controls keep the 6.9 sizes in both editors ( block-library styles/_wp69-compat.scss )
+
+/** wp7.1 fixes
+
+ */
+.background-block-support-panel.background-block-support-panel .background-block-support-panel__inner-wrapper {
+	row-gap: 0;
+}
+body:has(>.supports-drag-drop) .kubio-popover-slot-container {
+	display: none;
+}
+.interface-interface-skeleton__content {
+	position: relative;
+}
+
+// the editor notices ( e.g. the Kubio blog imported ): the core notice card ( status tint, border and radius ) floats
+// over the top of the canvas, on one row ( the text, the actions, the dismiss ), instead of a band above the canvas
+.interface-interface-skeleton__content > .notices-inline-notices-wrapper {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+	z-index: 30;
+	pointer-events: none;
+
+	// WP 7.2: InlineNotices renders the @wordpress/ui Notice ( .notices-inline-notices__list / __notice ), not the
+	// components NoticeList: without these the card stretched over the canvas top and, under the wrapper's
+	// pointer-events: none, its buttons ( Refresh page now, the dismiss ) took no clicks
+	.components-notice-list,
+	.notices-inline-notices__list {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		padding: 12px 16px;
+	}
+
+	.notices-inline-notices__notice {
+		width: 100%;
+		max-width: 760px;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+		pointer-events: auto;
+	}
+
+	.components-notice {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		max-width: 760px;
+		margin: 0;
+		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+		pointer-events: auto;
+	}
+
+	.components-notice__content {
+		flex-grow: 1;
+		margin: 0;
+	}
+
+	.components-notice__actions {
+		flex-shrink: 0;
+		width: auto;
+		margin: 0;
+	}
+
+	.components-notice__dismiss {
+		align-self: center;
+	}
+}

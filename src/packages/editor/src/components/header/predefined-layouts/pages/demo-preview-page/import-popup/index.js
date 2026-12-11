@@ -5,6 +5,9 @@ import { ImportCard } from './import-card';
 import { Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
+let defaultClassicValue = whatToImportValues.FULL_PAGE;
+defaultClassicValue = whatToImportValues.FULL_STARTER_SITE;
+
 const ImportPopup = memo(
 	( {
 		onClose,
@@ -18,7 +21,7 @@ const ImportPopup = memo(
 		//On third party when importing a tempalte the content option is disable so we set the initial option as full page
 		const initialValue = useMemo( () => {
 			return currentTemplateIsClassic
-				? whatToImportValues.FULL_PAGE
+				? defaultClassicValue
 				: whatToImportValues.CONTENT;
 		}, [ currentTemplateIsClassic ] );
 
@@ -37,8 +40,7 @@ const ImportPopup = memo(
 			return whatToImportOptions.map( ( item ) => {
 				const extraOptions = {};
 				if ( item.value === whatToImportValues.FULL_PAGE ) {
-					//when the selected demo page is a template that is classic we let full page import on free. Otherwise full page import is disalbed
-					if ( isFreeBuild && ! currentTemplateIsClassic ) {
+					if ( isFreeBuild ) {
 						extraOptions.isFreeOnPro = true;
 						extraOptions.urlArgs = {
 							source: 'templates_gallery',

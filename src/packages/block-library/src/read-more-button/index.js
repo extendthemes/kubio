@@ -13,7 +13,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Read More Button', 'kubio' ),
 	keywords: [ __( 'read more', 'kubio' ) ],
 	icon: BlockIcons.ReadMore,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
@@ -22,7 +22,6 @@ const settings = extendBlockMeta( metadata, {
 		html: false,
 	},
 	edit,
-
 	save: ( { attributes } ) => <RichText.Content value={ attributes.text } />,
 } );
 

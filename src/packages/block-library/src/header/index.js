@@ -13,11 +13,11 @@ const settings = extendBlockMeta( metadata, {
 		'kubio'
 	),
 	__experimentalLabel: experimentalLabal(
-		/* translators: Display header name */
+		/* translators: %s: header name */
 		__( '%s (Header)', 'kubio' )
 	),
 	icon: BlockIcons.Header,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

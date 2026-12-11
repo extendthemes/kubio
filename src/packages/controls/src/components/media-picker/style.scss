@@ -2,7 +2,7 @@
 	@include transparent-bg-grid;
 	position: relative;
 	padding-top: 56.25%;
-	border: 1px solid #cccccc;
+	border: 1px solid $gray-400;
 	cursor: pointer;
 	margin-bottom: 10px;
 
@@ -13,6 +13,26 @@
 		max-height: 100%;
 		max-width: 100%;
 		transform: translate(-50%, -50%);
+	}
+}
+
+// a logo or an icon needs less room than the 16:9 box
+.kubio-media-picker-container.kubio-media-picker-container--compact {
+	height: 96px;
+	padding-top: 0;
+}
+
+// the change button and an extra one ( free images ) share the row, a long label shrinks with an ellipsis
+.kubio-media-picker__buttons {
+	gap: 8px;
+
+	> .components-button {
+		flex: 1 1 0;
+		min-width: 0;
+		justify-content: center;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 	}
 }
 

@@ -1,8 +1,8 @@
 import { useGetGlobalSessionProp } from '@kubio/editor-data';
 import { __ } from '@wordpress/i18n';
-import { PresetList } from '../../../../../sidebar/areas/style-presets/preset-list';
+import { PresetList } from '../../../../../navigation-sidebar/navigation-general-style/style-presets/preset-list';
 import _ from 'lodash';
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { Icon } from '@wordpress/components';
 import { check } from '@wordpress/icons';
 import { StepWrapper } from './step-wrapper';

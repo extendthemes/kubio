@@ -1,7 +1,6 @@
 import TypographyForContainerWithPath from '../typography-for-container-wrapper';
 import PopoverOptionsButton from '../../../components/popover-options-button';
 import { memo } from '@wordpress/element';
-import _ from 'lodash';
 import { __ } from '@wordpress/i18n';
 import { AdvancedTypographyPopup } from './advanced-typography-popup';
 import { useDataHelperDefaultOptionsContext } from '@kubio/core';

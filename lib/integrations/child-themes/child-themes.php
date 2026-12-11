@@ -3,6 +3,10 @@
 use Kubio\Core\Activation;
 use Kubio\Core\Importer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_sync_child_theme_templates_and_parts() {
 	$stylesheet = get_stylesheet();
 	$template   = get_template();

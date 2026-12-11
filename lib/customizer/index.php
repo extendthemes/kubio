@@ -2,6 +2,10 @@
 
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_set_admin_bar_menu_customize_to_kubio_editor( WP_Admin_Bar &$admin_bar ) {
 
 	if ( ! is_user_logged_in() || ! kubio_theme_has_kubio_block_support() ) {
@@ -50,8 +54,7 @@ function kubio_update_theme_page_customize_url( $prepared_themes ) {
 
 function kubio_update_dashboard_customizer_url() {
 
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$request_uri                 = isset( $_SERVER['REQUEST_URI'] ) ? $_SERVER['REQUEST_URI'] : '';
+	$request_uri                 = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 	$is_dashboard_admin_or_theme = str_contains( $request_uri, 'wp-admin/index.php' ) || str_contains( $request_uri, 'wp-admin/themes.php' );
 
 	//Dashboard page or theme page
@@ -86,8 +89,7 @@ function kubio_update_dashboard_customizer_url() {
 	</script>
 	<?php
 
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags
-	$script = strip_tags( ob_get_clean() );
+	$script = kubio_script_from_buffer( ob_get_clean() );
 	wp_add_inline_script( 'jquery', $script );
 	return;
 }

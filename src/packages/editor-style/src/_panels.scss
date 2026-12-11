@@ -1,0 +1,741 @@
+// Soft panels: a gray panel where every group is a white rounded card without borders ( structure areas, panel bodies,
+// link lists, inserter categories, navigation menus ).
+// scoped under the frame twice so these rules win over the panels own styles ( imported later ) without !important
+.kubio-panel-frame .kubio-panel-frame__body {
+	.kubio-sidebar {
+		background: transparent;
+	}
+
+	// a column of cards spaced by the flex gap ( the nested sidebars, the Styles presets ): the cards have no margins,
+	// the gap alone separates them, the same 12px as the block settings cards
+	.kubio-panel-stack {
+		display: flex;
+		flex-direction: column;
+		gap: var(--kubio-soft-gap);
+
+		> .components-panel__body.components-panel__body {
+			margin-top: 0;
+			margin-bottom: 0;
+		}
+	}
+
+	.kubio-nested-sidebar-panel {
+		padding-bottom: var(--kubio-soft-gap);
+
+		// the panel scrolls, its blocks keep their height
+		> * {
+			flex-shrink: 0;
+		}
+
+		> :not(.kubio-panel-header) {
+			margin-left: var(--kubio-soft-gap);
+			margin-right: var(--kubio-soft-gap);
+		}
+	}
+
+	// --- groups: softly filled rounded blocks ---
+
+	// page structure areas ( header, content, footer )
+	.kubio-full-section {
+		margin-bottom: var(--kubio-soft-gap);
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+		overflow: hidden;
+
+		.kubio-subsidebar-title,
+		.kubio-subsidebar-container {
+			background: transparent;
+			border: none;
+		}
+	}
+
+	// the structure area buttons are tinted, not solid ( they repeat in every area )
+	.kubio-sidebar-add-section-button.components-button.is-primary {
+		background: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.1);
+		color: var(--wp-admin-theme-color, #007cba);
+		border-radius: var(--kubio-soft-inner-radius);
+		box-shadow: none;
+		font-weight: 500;
+
+		&:hover:not(:disabled) {
+			background: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.16);
+			color: var(--wp-admin-theme-color, #007cba);
+		}
+	}
+
+	.kubio-sections-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--kubio-soft-gap);
+	}
+
+	// panel bodies ( top level, the nested ones stay inside their block )
+	.components-panel__body:not(.components-panel__body .components-panel__body) {
+		width: auto;
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+
+		> .components-panel__body-title {
+			border-radius: var(--kubio-soft-radius);
+			background: transparent;
+
+			&:hover {
+				background: rgba(0, 0, 0, 0.03);
+			}
+		}
+
+		&.is-opened > .components-panel__body-title {
+			border-bottom-left-radius: 0;
+			border-bottom-right-radius: 0;
+		}
+
+		// not in a panel stack: its flex gap separates the cards ( the two made 24px )
+		+ .components-panel__body:not(.kubio-panel-stack > *) {
+			margin-top: var(--kubio-soft-gap);
+		}
+	}
+
+	// the panel titles stay dark and have no focus ring, the keyboard focus is a light fill
+	.components-panel__body-toggle.components-button {
+		&:hover,
+		&:focus,
+		&:focus-visible {
+			outline: none;
+			box-shadow: none;
+			color: $gray-900;
+		}
+
+		&:focus-visible {
+			background: var(--kubio-soft-fill-hover);
+		}
+	}
+
+	// opened panel titles stay dark ( like the core panels ), only the controls use the theme color
+	.components-panel__body.is-opened > .components-panel__body-title {
+		border-left: none;
+		box-shadow: none;
+
+		.components-panel__body-toggle,
+		.components-panel__body-toggle:focus,
+		.components-panel__arrow {
+			color: $gray-900;
+		}
+
+		// the card edge is the top line, the toggle keeps only the line under it ( the top one transparent: the title
+		// keeps its closed height, the chevron does not move )
+		.components-panel__body-toggle.components-button {
+			border-left: none;
+			border-top: 1px solid transparent;
+		}
+
+		// the chevron where it is when the panel is closed ( the advanced panel styles moved it 4px in )
+		.components-panel__arrow {
+			right: 16px;
+		}
+	}
+
+	// the title where it is when the panel is closed ( the advanced panel styles pulled it 16px up over a 15px padding )
+	.components-panel__body.is-opened:not(.components-panel__body .components-panel__body) > .components-panel__body-title {
+		margin-top: -15px;
+	}
+
+	// the block inspector panels are blocks with the same gap around them
+	.kubio-site-navigation-panel--block-settings {
+		padding-bottom: var(--kubio-soft-gap);
+
+		// the panel scrolls, the block name and the inspector keep their height
+		> * {
+			flex-shrink: 0;
+		}
+
+		// the block name and the inspector tabs are one card: the name on top, the tabs at the bottom
+		// ( the block name scrolls with the panel, so the tabs never cover it )
+		> .kubio-panel-header {
+			position: relative;
+			margin: var(--kubio-soft-gap) var(--kubio-soft-gap) 0;
+			padding: 12px 12px 8px;
+			background: var(--kubio-soft-fill);
+			border-radius: var(--kubio-soft-radius) var(--kubio-soft-radius) 0 0;
+		}
+
+		// what core puts between the block name and the tabs ( a heading's H1 - H6, Edit / Exit pattern ): the middle of
+		// that card ( 0062506 )
+		.block-editor-block-variation-transforms,
+		.block-editor-block-inspector-edit-contents {
+			margin: 0 var(--kubio-soft-gap);
+			padding: 4px 12px 8px;
+			background: var(--kubio-soft-fill);
+		}
+
+		// blocks without tabs: the name is a card on its own
+		&:not(:has(.kubio-inspector-tabs, .block-editor-block-inspector__tabs)) > .kubio-panel-header {
+			padding-bottom: 12px;
+			border-radius: var(--kubio-soft-radius);
+			box-shadow: var(--kubio-soft-shadow);
+		}
+
+		.kubio-inspector-tabs,
+		.block-editor-block-inspector__tabs [role="tablist"] {
+			margin: 0 var(--kubio-soft-gap);
+			padding: 0 8px 8px;
+			gap: 4px;
+			background: var(--kubio-soft-fill);
+			border-radius: 0 0 var(--kubio-soft-radius) var(--kubio-soft-radius);
+			box-shadow: var(--kubio-soft-shadow);
+		}
+
+		.components-panel__body:not(.components-panel__body .components-panel__body) {
+			margin: var(--kubio-soft-gap) var(--kubio-soft-gap) 0;
+		}
+
+		// core blocks tools panels ( typography, background, dimensions ... ) are blocks too
+		.components-tools-panel {
+			width: auto;
+			margin: var(--kubio-soft-gap) var(--kubio-soft-gap) 0;
+			background: var(--kubio-soft-fill);
+			border: none;
+			border-radius: var(--kubio-soft-radius);
+			box-shadow: var(--kubio-soft-shadow);
+		}
+
+		// the state ( normal / hover ) switch is a block too
+		.kubio-editing-header {
+			width: auto;
+			margin: var(--kubio-soft-gap) var(--kubio-soft-gap) 0;
+			padding: 12px 16px 16px;
+			background: var(--kubio-soft-fill);
+			border: none;
+			border-radius: var(--kubio-soft-radius);
+			box-shadow: var(--kubio-soft-shadow);
+		}
+
+		.components-tools-panel .components-item-group,
+		.components-tools-panel .block-editor-tools-panel-color-gradient-settings__item,
+		.components-tools-panel .components-toggle-group-control {
+			background: $white;
+		}
+
+		.components-tools-panel .components-item-group,
+		.components-tools-panel .components-toggle-group-control {
+			border-radius: var(--kubio-soft-inner-radius);
+		}
+	}
+
+	// a titled group of links ( site settings ): one filled block with rounded rows, like the Site panel menus
+	.kubio-nested-sidebar-group {
+		padding: 4px;
+		background: var(--kubio-soft-fill);
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+
+		.kubio-nested-sidebar-label {
+			width: 100%;
+			display: flex;
+			align-items: center;
+			min-height: 40px;
+			margin: 0;
+			padding: 0 8px 0 12px;
+			background: transparent;
+			border: none;
+			border-radius: var(--kubio-soft-inner-radius);
+			color: $gray-900;
+			font-weight: 400;
+
+			&:hover {
+				background: var(--kubio-soft-fill-hover);
+				color: $gray-900;
+			}
+
+			&:focus-visible {
+				box-shadow: inset 0 0 0 1.5px var(--wp-admin-theme-color, #007cba);
+			}
+
+			> .components-flex {
+				width: 100%;
+			}
+
+			.kubio-nested-sidebar-label__arrow {
+				color: $gray-700;
+			}
+
+			&:hover .kubio-nested-sidebar-label__arrow {
+				color: var(--wp-admin-theme-color, #007cba);
+			}
+		}
+	}
+
+	// a nested sidebar link next to the panel cards ( e.g. Typography Presets in Typography ): a card like a closed panel,
+	// its title text, height, shadow and hover ( the panel title one: a light tint over the card ), the arrow where
+	// the panel chevron is. Each link is a card of its own, the panel stack gap between them
+	.kubio-nested-sidebar-panel > .kubio-nested-sidebar-label {
+		width: auto;
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		// the side margins are the screen ones, the base -1px overlap of consecutive links is off
+		margin-top: 0;
+		margin-bottom: 0;
+		// the panel title text starts 15px in ( a 12px padding after the advanced-panel 3px transparent border )
+		padding: 0 17px 0 15px;
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+		color: $gray-900;
+		font-size: 14px;
+		font-weight: 500;
+
+		&:hover {
+			background: linear-gradient(rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0.03)), var(--kubio-soft-fill);
+			color: $gray-900;
+		}
+
+		// like the panel titles: no focus ring, the keyboard focus is a light fill
+		&:focus,
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--kubio-soft-shadow);
+		}
+
+		&:focus-visible {
+			background: var(--kubio-soft-fill-hover);
+		}
+
+		> .components-flex {
+			width: 100%;
+		}
+
+		// the panel chevron box ( advanced-panel: 30px with a 5px padding ), so the two chevrons are the same size
+		.kubio-nested-sidebar-label__arrow {
+			display: block;
+			width: 30px;
+			height: 30px;
+			padding: 5px;
+			color: $gray-900;
+		}
+	}
+
+	// --- a menu ( General settings > Menus > a menu ): the items are rounded rows like the nested sidebar group ones,
+	// the children hang from tree branches ( a line down from the parent drag handle, a rounded elbow into each child,
+	// the line ends at the last child ) instead of the circles and lines connectors ---
+	.kubio-inspector-menu-tree {
+		.nestable-item {
+			margin: 0;
+
+			+ .nestable-item {
+				margin-top: 2px;
+			}
+
+			// the connectors ( forced visible by the sortable tree styles, so hidden, not removed )
+			&.has-next-items::after {
+				background: transparent;
+			}
+		}
+
+		.nestable-item-name--children-linkage,
+		.nestable-item-name--leaf-link {
+			visibility: hidden;
+		}
+
+		// the children: indented, the branch lines ( a bit darker than the soft lines, they are thin ) under the middle
+		// of the parent drag handle ( 16px in )
+		.nestable-item .nestable-list {
+			margin: 2px 0 0 16px;
+			padding-left: 12px;
+
+			> .nestable-item {
+				// the elbow: from the item above ( the 2px gap included ) to the middle of the row, up to the drag handle
+				&::before {
+					content: "";
+					position: absolute;
+					top: -2px;
+					left: -12px;
+					width: 16px;
+					height: 20px;
+					border-left: 1px solid $gray-300;
+					border-bottom: 1px solid $gray-300;
+					border-bottom-left-radius: 6px;
+					pointer-events: none;
+				}
+
+				// the line on to the next child ( the sortable tree connector of the items that have a next one )
+				&.has-next-items::after {
+					top: -2px;
+					left: -12px;
+					width: 1px;
+					height: calc(100% + 4px);
+					background: $gray-300;
+					z-index: 0;
+					pointer-events: none;
+				}
+			}
+		}
+
+		.nestable-item-container {
+			min-height: 36px;
+			padding: 0 6px 0 2px;
+			background: transparent;
+			border: none;
+			border-radius: var(--kubio-soft-inner-radius);
+			color: $gray-900;
+
+			&:hover {
+				background: var(--kubio-soft-fill-hover);
+				border: none;
+			}
+
+			// the item whose settings are open
+			&--active,
+			&--active:hover {
+				background: var(--kubio-soft-active);
+				border: none;
+			}
+		}
+
+		// the drag handle: 20px ( the sortable tree draws it at 14px )
+		.nestable-item-handler {
+			margin: 0;
+			padding: 0 4px;
+			color: $gray-700;
+
+			svg {
+				width: 20px;
+				height: 20px;
+			}
+		}
+
+		// the trash ( on hover ) and the cog: gray icons, the theme color on hover
+		.nestable-item .kubio-inspector-menu-items-settings {
+			margin: 0;
+
+			.components-button.has-icon {
+				background: transparent;
+				color: $gray-700;
+
+				&:hover:not(:disabled) {
+					background: transparent;
+					color: var(--wp-admin-theme-color);
+				}
+			}
+		}
+
+		// the place of the dragged item ( a gray slot ) and the item that follows the mouse ( a lifted white row )
+		.nestable-is-dragging {
+			border-radius: var(--kubio-soft-inner-radius);
+		}
+
+		.nestable-drag-layer .nestable-item-container {
+			background: $white;
+			box-shadow: var(--kubio-soft-popover-shadow);
+		}
+	}
+
+	// Menus: the Create menu button as wide as the cards, like the Add menu item one of a menu
+	.kubio-create-menu-button {
+		padding: 0;
+	}
+
+	// a message card among the nested sidebar links ( Menus: loading, no menus yet ): the link card shape, gray text
+	.kubio-nested-sidebar-message {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 0 15px;
+		background: var(--kubio-soft-fill);
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+		color: $gray-700;
+
+		.components-spinner {
+			margin: 0;
+		}
+	}
+
+	// --- tabs ( kubio and core blocks inspector ): a filled pill, the active tab is white ---
+	.kubio-inspector-tabs,
+	.block-editor-block-inspector__tabs [role="tablist"] {
+		width: auto;
+		margin: 4px var(--kubio-soft-gap) 0;
+		padding: 3px;
+		gap: 2px;
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: 10px;
+
+		// the tabs share the width, so they never get out of the card
+		[role="tab"] {
+			flex: 1 1 0;
+			min-width: 0;
+			padding-left: 4px;
+			padding-right: 4px;
+		}
+
+		[role="tab"],
+		[role="tab"]:focus,
+		[role="tab"].is-active,
+		[role="tab"].is-active:focus,
+		[role="tab"][aria-selected="true"] {
+			border: none;
+			outline: none;
+			border-radius: var(--kubio-soft-inner-radius);
+			background: transparent;
+			color: $gray-700;
+			box-shadow: none;
+		}
+
+		[role="tab"].is-active,
+		[role="tab"].is-active:focus,
+		[role="tab"][aria-selected="true"] {
+			background: #e9e9ef;
+			color: $gray-900;
+			box-shadow: none;
+
+			&::after {
+				display: none;
+			}
+		}
+
+		[role="tab"]:not(.is-active, [aria-selected="true"]):hover,
+		[role="tab"]:focus-visible {
+			// lighter than the selected tab, so a hovered tab never looks selected
+			background: #f3f3f6;
+			color: $gray-900;
+		}
+
+		// wp 7.2's components fill a hovered tab's ::before too ( a box 12px inside it, #ededed ): the soft tab is one
+		// fill, the whole tab ( its focus ring, the ::before's shadow, stays )
+		[role="tab"]:not(:disabled, [aria-disabled="true"]):is(:hover, :active, :focus-visible)::before {
+			background-color: transparent;
+		}
+	}
+
+	// --- blocks list view: a block with rounded rows, the selected row is filled ( not the theme color ) ---
+	// a deep tree scrolls sideways ( 62537 ): the rows keep their names, no "Co…" at the deepest levels
+	div:has(> .block-editor-list-view-tree) {
+		overflow-x: auto;
+		padding: 6px;
+		background: var(--kubio-soft-fill);
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+	}
+
+	.block-editor-list-view-tree {
+		width: max-content;
+		min-width: 100%;
+
+		// the name takes its width ( core places it absolutely, so the tree never grows ); a long one still ends in "…"
+		.block-editor-list-view-block-select-button__title {
+			max-width: 200px;
+
+			.components-truncate {
+				position: static;
+				transform: none;
+			}
+		}
+
+		.block-editor-list-view-leaf {
+			td {
+				background: transparent;
+			}
+
+			td:first-child {
+				border-radius: var(--kubio-soft-inner-radius) 0 0 var(--kubio-soft-inner-radius);
+			}
+
+			td:last-child {
+				border-radius: 0 var(--kubio-soft-inner-radius) var(--kubio-soft-inner-radius) 0;
+			}
+
+			&:hover td {
+				background: var(--kubio-soft-fill-hover);
+			}
+
+			&.is-branch-selected:not(.is-selected) td {
+				background: #fafafc;
+			}
+
+			&.is-selected td,
+			&.is-selected:hover td {
+				background: var(--kubio-soft-active);
+			}
+
+			&.is-selected .block-editor-list-view-block-contents,
+			&.is-selected .block-editor-list-view-block__menu,
+			&.is-selected .block-editor-list-view-block-select-button__lock {
+				color: $gray-900;
+			}
+
+			.block-editor-list-view-block-contents {
+				color: $gray-900;
+				font-weight: 400;
+			}
+
+			// no focus ring around the row, the keyboard focus is the hover fill
+			.block-editor-list-view-block-contents:focus,
+			.block-editor-list-view-block__menu:focus {
+				box-shadow: none;
+
+				&::after {
+					box-shadow: none;
+				}
+			}
+
+			&:has(.block-editor-list-view-block-contents:focus-visible) td {
+				background: var(--kubio-soft-fill-hover);
+			}
+		}
+
+		.block-editor-list-view-block-select-button__anchor {
+			padding: 1px 6px;
+			background: #f0f0f3;
+			border-radius: 4px;
+			color: $gray-700;
+			font-size: 11px;
+		}
+
+		.is-selected .block-editor-list-view-block-select-button__anchor {
+			background: $white;
+		}
+
+		// the block icons at 20px ( the block icon draws them between 20px and 24px )
+		.block-editor-list-view-block-select-button .block-editor-block-icon {
+			flex-basis: 20px;
+			width: 20px;
+			height: 20px;
+			min-width: 20px;
+
+			svg {
+				width: 20px;
+				height: 20px;
+				max-width: 20px;
+				max-height: 20px;
+			}
+		}
+	}
+
+	// --- the upgrade to pro box is a block with a theme tinted button ---
+	.kubio-feature-upgrade-to-pro {
+		width: auto;
+		margin: var(--kubio-soft-gap) var(--kubio-soft-gap) 0;
+		padding: 16px 12px;
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-shadow);
+
+		.label-title {
+			color: $gray-900;
+			font-size: 13px;
+		}
+
+		@include kubio-soft-upgrade-buttons;
+	}
+
+	// --- add blocks: white sticky search, the categories are filled blocks ---
+	.edit-site-editor__inserter-panel {
+		background: transparent;
+		height: auto;
+	}
+
+	.block-editor-inserter__menu,
+	.block-editor-inserter__main-area,
+	.block-editor-inserter__tabs,
+	.block-editor-inserter__block-list {
+		background: transparent;
+	}
+
+	// the search stays on top while scrolling, on the panel gray so the blocks do not show under it
+	.block-editor-inserter__search {
+		z-index: 2;
+		background: var(--kubio-panel-frame-bg);
+		padding: var(--kubio-soft-gap);
+	}
+
+	.block-editor-inserter__search-input,
+	.block-editor-inserter__search-input:not(:focus) {
+		background: $white;
+		box-shadow: inset 0 0 0 1px var(--kubio-soft-line);
+	}
+
+	// search results: the wrapper of the result groups is not a block ( only the groups are )
+	.block-editor-inserter__panel-header:has(+ .block-editor-inserter__panel-content .block-editor-inserter__panel-header),
+	.block-editor-inserter__panel-content:has(.block-editor-inserter__panel-header) {
+		margin: 0;
+		padding: 0;
+		background: transparent;
+		border-radius: 0;
+	}
+
+	.block-editor-inserter__panel-content:has(.block-editor-inserter__panel-header) > div {
+		margin-bottom: var(--kubio-soft-gap);
+	}
+
+	.block-editor-inserter__panel-header {
+		display: flex;
+		width: auto;
+		margin: 0 var(--kubio-soft-gap);
+		padding: 14px 16px 4px;
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: var(--kubio-soft-radius) var(--kubio-soft-radius) 0 0;
+	}
+
+	.block-editor-inserter__panel-content {
+		margin: 0 var(--kubio-soft-gap) var(--kubio-soft-gap);
+		padding: 8px;
+		background: var(--kubio-soft-fill);
+		border: none;
+		border-radius: 0 0 var(--kubio-soft-radius) var(--kubio-soft-radius);
+	}
+
+	.block-editor-block-types-list__item:hover {
+		background: var(--kubio-soft-fill-hover);
+	}
+
+	// focused: a 1px ring in the theme color ( core's is --wp-admin-border-width-focus, heavy on the soft tiles )
+	.components-button.block-editor-block-types-list__item:not(:disabled):focus {
+		box-shadow: inset 0 0 0 1px var(--wp-admin-theme-color, #007cba);
+	}
+
+	// --- styles: the presets fill the space between the title and the edit all settings button ---
+	.kubio-style-preset-panel__container {
+		flex: 1;
+		min-height: 0;
+		height: auto;
+		padding: var(--kubio-soft-gap) var(--kubio-soft-gap) 0;
+	}
+
+	// --- pages ( the Site panel ): the lists are Site settings groups, the rows like the nested sidebar links ---
+	.edit-site-navigation-panel__inner {
+		background: transparent;
+	}
+
+	.kubio-site-panel-list__item {
+		> .components-button {
+			padding: 0 8px 0 12px;
+			border-radius: var(--kubio-soft-inner-radius);
+			color: $gray-900;
+			font-weight: 400;
+
+			&:hover {
+				background: var(--kubio-soft-fill-hover);
+				color: $gray-900;
+			}
+		}
+
+		// the current page or template: a filled row
+		&.kubio-navigation-item-active > .components-button {
+			background: var(--kubio-soft-active);
+			box-shadow: none;
+
+			svg {
+				fill: currentColor;
+			}
+		}
+	}
+}

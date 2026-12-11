@@ -1,6 +1,10 @@
 import { useEffectAsync } from '@kubio/core-hooks';
 import apiFetch from '@wordpress/api-fetch';
-import { __experimentalSanitizeBlockAttributes } from '@wordpress/blocks';
+import {
+	sanitizeBlockAttributes as stableSanitizeBlockAttributes,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalSanitizeBlockAttributes,
+} from '@wordpress/blocks';
 import { Placeholder, Spinner } from '@wordpress/components';
 import { useDebounce, usePrevious } from '@wordpress/compose';
 import {
@@ -17,6 +21,10 @@ import fastDeepEqual from 'react-fast-compare';
 import { useDeepCallback } from '../../hooks';
 
 const EMPTY_OBJECT = {};
+
+// sanitizeBlockAttributes is in wp.blocks from WP 7.1; 7.0 has only the experimental name
+const sanitizeBlockAttributes =
+	stableSanitizeBlockAttributes ?? __experimentalSanitizeBlockAttributes;
 
 export function rendererPath( block, attributes = null, urlQueryArgs = {} ) {
 	return addQueryArgs( `/wp/v2/block-renderer/${ block }`, {
@@ -95,8 +103,7 @@ const baseFetchData = async ( {
 	urlQueryArgs,
 } ) => {
 	let sanitizedAttributes =
-		attributes &&
-		__experimentalSanitizeBlockAttributes( block, attributes );
+		attributes && sanitizeBlockAttributes( block, attributes );
 
 	if ( skipBlockSupportAttributes ) {
 		sanitizedAttributes =
@@ -172,34 +179,31 @@ export default function ServerSideRender( props ) {
 		};
 	}, [] );
 
-	const fetchData = useDeepCallback(
-		async ( isMounted ) => {
-			if ( ! isMountedRef.current ) {
-				return;
-			}
+	const fetchData = useDeepCallback( async () => {
+		if ( ! isMountedRef.current ) {
+			return;
+		}
 
-			setIsLoading( true );
-			const responseData = await baseFetchData( {
-				attributes,
-				block,
-				httpMethod,
-				skipBlockSupportAttributes,
-				urlQueryArgs,
-			} );
-
-			setResponse( responseData );
-			setUpdateOn( Date.now() );
-			setIsLoading( false );
-		},
-		[
+		setIsLoading( true );
+		const responseData = await baseFetchData( {
 			attributes,
 			block,
 			httpMethod,
-			onChange,
 			skipBlockSupportAttributes,
 			urlQueryArgs,
-		]
-	);
+		} );
+
+		setResponse( responseData );
+		setUpdateOn( Date.now() );
+		setIsLoading( false );
+	}, [
+		attributes,
+		block,
+		httpMethod,
+		onChange,
+		skipBlockSupportAttributes,
+		urlQueryArgs,
+	] );
 
 	const debouncedFetchData = useDebounce( fetchData, 500 );
 

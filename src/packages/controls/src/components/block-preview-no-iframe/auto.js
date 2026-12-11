@@ -2,7 +2,8 @@
  * WordPress dependencies
  */
 import { Disabled } from '@wordpress/components';
-import { useResizeObserver, pure } from '@wordpress/compose';
+import { useResizeObserver } from '@wordpress/compose';
+import { memo } from '@wordpress/element';
 import { BlockList } from '@wordpress/block-editor';
 /**
  * Internal dependencies
@@ -18,7 +19,7 @@ function AutoBlockPreview( { viewportWidth, __experimentalPadding } ) {
 		useResizeObserver();
 
 	// Initialize on render instead of module top level, to avoid circular dependency issues.
-	MemoizedBlockList = MemoizedBlockList || pure( BlockList );
+	MemoizedBlockList = MemoizedBlockList || memo( BlockList );
 
 	const scale =
 		( containerWidth - 2 * __experimentalPadding ) / viewportWidth;

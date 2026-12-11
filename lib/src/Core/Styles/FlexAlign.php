@@ -4,6 +4,10 @@ namespace Kubio\Core\Styles;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Styles\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class FlexAlign {
 	public static function getVAlignClasses( $alignByMedia, $options = array() ) {
 		$self        = LodashBasic::get( $options, 'self', false );

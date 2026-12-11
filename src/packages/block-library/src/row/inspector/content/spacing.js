@@ -1,20 +1,21 @@
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
 import {
 	HorizontalAlignControlWithPath,
 	SeparatorHorizontalLine,
 	SpacingWithPath,
 	VerticalAlignControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData } from '@kubio/core';
 
-const SpacingSection_ = ( { computed, supportsHorizontalPosition = true } ) => {
+const SpacingSection_ = ( {
+	computed,
+	supportsHorizontalPosition = true,
+	withPanel = true,
+} ) => {
 	const { equalHeight } = computed;
-	return (
-		<PanelBody
-			initialOpen={ false }
-			title={ __( 'Spacing and alignment', 'kubio' ) }
-		>
+	const content = (
+		<>
 			<SpacingWithPath
 				path="layout.horizontalGap"
 				type="prop"
@@ -62,7 +63,20 @@ const SpacingSection_ = ( { computed, supportsHorizontalPosition = true } ) => {
 					label={ __( 'Columns horizontal position', 'kubio' ) }
 				/>
 			) }
-		</PanelBody>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			initialOpen={ false }
+			title={ __( 'Spacing and alignment', 'kubio' ) }
+		>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 const SpacingSection = withComputedData( ( dataHelper ) => {

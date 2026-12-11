@@ -1,8 +1,15 @@
+// the canvas loader fills the canvas area until the canvas is ready
+.kubio-loading-logo-iframe {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
 .kubio-iframe-holder--show .kubio-loading-logo-iframe {
-  display: none;
-  position: absolute;
-  z-index: 0;
-  background: transparent;
+	display: none;
 }
 .kubio-loading-logo {
   position: absolute;

@@ -1,0 +1,98 @@
+@import './featured-image/style';
+
+.kubio-page-settings {
+	.components-panel__body:first-of-type {
+		//margin-top: 8px;
+	}
+
+	h3.edit-post-post-link__preview-label {
+		margin-bottom: 8px;
+	}
+
+	.editor-post-link,
+	.edit-post-post-link__preview-link-container {
+		a.components-external-link {
+			display: block;
+		}
+	}
+
+	// the categories and tags use the soft controls of the kubio editor ( no forced square borders )
+	.editor-post-taxonomies__hierarchical-terms-filter {
+		margin-top: 10px;
+		margin-bottom: 10px;
+	}
+
+	.components-checkbox-control {
+		margin-top: 0 !important;
+	}
+
+	// core lays the categories in an "expanded column" flex ( height: 100% ): in the soft panels column it resolved
+	// shorter than the content and the add category form went out of the card. Its own gap spaces the items
+	.components-panel__body > .components-flex {
+		height: auto;
+		gap: 12px;
+	}
+
+	.editor-post-taxonomies__hierarchical-terms-list {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.editor-post-taxonomies__hierarchical-terms-form {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+
+		> * {
+			width: 100%;
+			margin: 0;
+		}
+
+		.editor-post-taxonomies__hierarchical-terms-submit {
+			width: auto;
+		}
+
+		// the form fields: one gap between them ( the controls bottom margin added to it )
+		.components-flex {
+			gap: 12px;
+		}
+
+		.components-base-control,
+		.components-base-control__field {
+			margin-bottom: 0;
+		}
+	}
+
+	// the tags field and the featured image button: the controls border and radius ( core draws them square )
+	.components-form-token-field__input-container,
+	.editor-post-featured-image__toggle,
+	.editor-post-featured-image__preview {
+		border-radius: var(--kubio-control-radius, #{$radius-small});
+	}
+
+	.components-form-token-field__input-container {
+		border-color: var(--kubio-control-border-color, #{$gray-600});
+	}
+
+	// the tags label like the other labels ( core still writes it uppercase )
+	.components-form-token-field__label {
+		text-transform: none;
+		font-size: 13px;
+		font-weight: 400;
+	}
+
+	// the whole width of the panel, like the featured image button ( the PRO badge sits in its top right corner )
+	.edit-post-template__actions {
+		.components-button {
+			width: 100%;
+			justify-content: center;
+		}
+	}
+
+	// the link to PRO under the template select: a little room from the select ( its own top margin pulls it up )
+	.edit-post-template__pro-link {
+		margin-top: 12px;
+	}
+}

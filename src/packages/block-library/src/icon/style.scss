@@ -3,4 +3,10 @@
 		line-height: 1px;
 		display: block;
 	}
+
+	// the icon stays in the middle of its background: the alignment is a text-align on the block, the icon box would
+	// inherit it and push a narrower svg ( its aspect ratio ) to one side ( 0062556 )
+	&__inner {
+		text-align: center;
+	}
 }

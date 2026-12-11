@@ -1,11 +1,6 @@
 import classnames from 'classnames';
 import { partial, noop, find } from 'lodash';
-import {
-	useEffect,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useEffect, useRef, useState } from '@wordpress/element';
 import { useInstanceId } from '@wordpress/compose';
 import { NavigableMenu, Button } from '@wordpress/components';
 
@@ -55,7 +50,7 @@ const TabPanel = ( {
 
 	let selectedTab = find( tabs, { name: selected } );
 
-	//for when the advanced tab is removed https://mantis.iconvert.pro/view.php?id=50516
+	//for when the advanced tab is removed
 	if ( ! selectedTab ) {
 		selectedTab = find( tabs, { name: 'content' } );
 		setSelected( 'content' );
@@ -63,19 +58,6 @@ const TabPanel = ( {
 	const selectedId = `${ instanceId }-${ selectedTab.name }`;
 
 	const ref = useRef();
-
-	// useLayoutEffect(() => {
-	// 	const sidebar = ref.current?.closest?.('#kubio-main-sidebar');
-
-	// 	if (sidebar) {
-	// 		const scrollListener = () => {
-	// 			ref.current.style.top = sidebar.scrollTop + 'px';
-	// 		};
-	// 		sidebar.addEventListener('scroll', scrollListener);
-
-	// 		return () => sidebar.removeEventListener('scroll', scrollListener);
-	// 	}
-	// }, []);
 
 	return (
 		<div className={ className }>

@@ -17,3 +17,9 @@
 		}
 	}
 }
+
+// the gradient tab in the small color popover: the gradient control takes the popover's width, not the 260px it keeps
+// in the popovers sized by their content ( gradient-control-with-presets/style.scss ), which went past the edge
+.kubio-color-popover .kubio-gradient-picker-wrapper {
+	min-width: 0;
+}

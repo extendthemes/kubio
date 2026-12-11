@@ -71,6 +71,7 @@ const useOnSave = ( {
 			}
 		} catch ( e ) {
 			createErrorNotice( __( 'Could not save generated site', 'kubio' ) );
+			// eslint-disable-next-line no-console
 			console.error( e );
 		} finally {
 			isSaving = false;

@@ -1,11 +1,8 @@
-import { ElementsEnum } from './elements';
 import { compose } from '@wordpress/compose';
 import {
 	ServerSideRender,
-	withColibriData,
 	withColibriDataAutoSave,
 	withContainerBase,
-	withEdit,
 	withStyledElements,
 } from '@kubio/core';
 import { useKubioInnerBlockProps } from '../common/hooks/use-kubio-inner-block-props';
@@ -37,11 +34,11 @@ const Component = ( props ) => {
 		</StyledElements.Container>
 	);
 };
-const stylesMapper = ( { computed } = {} ) => {
+const stylesMapper = () => {
 	return {};
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper ) => {
 	const id = dataHelper.getAttribute( 'id', '' );
 
 	const setWidgetAreaId = useCallback(

@@ -1,7 +1,7 @@
-$btn-upgrade-color: rgba(0, 124, 186);
-$btn-upgrade-color-hover: rgba(0, 124, 186);
-$btn-upgrade-bg-color: rgba(0, 124, 186, 0.09);
-$btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
+$btn-upgrade-color: var(--wp-admin-theme-color);
+$btn-upgrade-color-hover: var(--wp-admin-theme-color);
+$btn-upgrade-bg-color: rgba(var(--wp-admin-theme-color--rgb), 0.09);
+$btn-upgrade-bg-color-hover: rgba(var(--wp-admin-theme-color--rgb), 0.2);
 
 .kubio-ai-image-editor {
     min-width: 1100px;
@@ -12,20 +12,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
 
     .components-modal__header-heading {
         width: 100%;
-    }
-    
-    .kubio-ai-image-generator-modal__title {
-        display: flex; 
-        width: 100%;
-
-        .kubio-ai-image-generator-title {
-            display: flex;
-            gap: 10px;
-        }
-
-        .kubio-ai-image-generator-close-button{
-            margin-left: auto;
-        }
     }
 
     .kubio-ai-image-editor-wrapper {
@@ -48,9 +34,15 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             display: flex;
             flex-direction: column;
             height: calc(100% - 37px);
-            overflow-y: auto; 
+            overflow-y: auto;
             margin: 0 -30px 0 -10px;
             padding: 0 30px 30px 10px;
+
+            // the column scrolls, its items keep their height ( a longer sidebar, the Generate one, squeezed its
+            // button to a thin line )
+            > * {
+                flex-shrink: 0;
+            }
         }
 
         .kubio-ai-info {            
@@ -91,7 +83,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             &.kubio-ai-range-with-help {
                 position: relative;
                 label {
-                    padding-bottom: 25px;
+                    padding-bottom: 24px;
                 }
 
                 .components-base-control__help {                    
@@ -143,7 +135,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             }
             .kubio-ai-icon-holder {                
                 .dashicon {
-                    color: #007cba;
+                    color: var(--wp-admin-theme-color);
                     font-size: 30px;
                     height: auto;
                     width: auto;    
@@ -164,7 +156,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             transition: all 0.3s ease-in;
             
             .dashicon {
-                color: rgba(0, 124, 186, 1);
+                color: var(--wp-admin-theme-color);
                 font-size: 30px;
             }
 
@@ -182,7 +174,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
                     color: rgba(21, 25, 43, 1);                        
                     font-size: 14px;
                     font-weight: 600;
-                        
                 }
 
                 p {
@@ -195,7 +186,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
 
             &:hover {
                 border-radius: 4px;
-                border: 1px solid rgba(0, 124, 186, 1);
+                border: 1px solid var(--wp-admin-theme-color);
             }
         }
     }
@@ -301,7 +292,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             }
 
             .kubio-ai-button:not(#extra-1) {
-                background-color: #007CBA;                
+                background-color: var(--wp-admin-theme-color);                
             }
         }
 
@@ -384,8 +375,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             }
         }
 
-        
-
         .kubio-ai-button-action {
             margin: 0 4px;
         }        
@@ -420,7 +409,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
         margin-bottom: 20px;
 
         .kubio-ai-button-action-back {
-            margin-right: auto
+            margin-right: auto;
         }
     }
 
@@ -478,20 +467,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
         }
     }
 
-    .canvas-expand {
-        border: 1px solid black;
-        background-image: linear-gradient(45deg, #808080 25%, transparent 25%), linear-gradient(-45deg, #808080 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #808080 75%), linear-gradient(-45deg, transparent 75%, #808080 75%);
-        background-size: 20px 20px;
-        background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
-        position: relative;
-        cursor: grab;
-    }
-
-    .canvas-expand-wrapper {
-        display: inline-block;
-        background-color: #000;        
-    }
-
     .kubio-image-editor-mask-editor-toolbar {
         margin-top: 20px;
 
@@ -504,17 +479,42 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
             padding: 0 6px;
 
             .dashicon {
-                color: #1E1E1E 
+                color: #1E1E1E; 
             }
 
-            .components-custom-select-control {
-                margin: 0 5px 0 0;
+            // the brush sizes: a dot per size, the selected one in the theme color
+            .kubio-ai-stroke-sizes {
+                display: flex;
+                align-items: center;
+                gap: 2px;
+                margin: 0 4px;
+            }
 
-                button, li {
-                    font-weight: 600;
+            .components-button.kubio-ai-stroke-size {
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                padding: 0;
+                color: #1E1E1E;
+                background: transparent;
+                box-shadow: none;
+
+                &:hover:not(:disabled) {
+                    color: var(--wp-admin-theme-color);
+                }
+
+                &.is-selected {
+                    color: var(--wp-admin-theme-color);
+                    background: rgba(var(--wp-admin-theme-color--rgb), 0.1);
                 }
             }
-            
+
+            .kubio-ai-stroke-size__dot {
+                display: block;
+                border-radius: 50%;
+                background: currentColor;
+            }
+
             button.kubio-ai-button-action {
                 background-color: transparent;
                 height: 50px;
@@ -530,7 +530,7 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
 
                 &.kubio-ai-img-button {
                     border-radius: 2px;                    
-                    background-color: rgba(0, 124, 186, 1);                    
+                    background-color: var(--wp-admin-theme-color);                    
                     color: rgba(244, 244, 247, 1);                    
                     
                     font-weight: 600;
@@ -543,89 +543,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
                 height: 50px;
                 width: 1px;
                 border-left: 1px solid rgba(30, 30, 30, 1);
-            }
-        }
-
-        .kubio-editor-stroke-size {
-            margin-left: auto;
-            width: 200px;
-        }
-
-        .components-custom-select-control__menu {
-            top: -223px;
-            width: 74px;
-            left: -24px;
-            border-radius: 2px;
-            border: 1px solid rgba(220, 220, 222, 1);            
-            background-color: rgba(255, 255, 255, 1);
-        }
-
-        .components-input-control__suffix {
-            display: none;
-        }
-
-        .components-custom-select-control__button {
-            padding: 0 0 0 25px !important;
-            &:before {
-                content: "";
-                position: absolute;
-                width: 15px;
-                height: 15px;
-                background-color: #007CBA;
-                border-radius: 50%;
-                left: 2px;
-                margin-top: 2px;
-            }
-        }
-
-        .components-input-control__container {
-            div {
-                border: 0 !important;
-                box-shadow: none !important;
-            }
-        }
-
-        .kubio-ai-stroke-option {
-            padding-left: 35px;
-            cursor: pointer;
-
-            svg {
-                display: none;
-            }
-
-            &:before {
-                content: "";
-                position: absolute;
-                width: 10px;
-                height: 10px;
-                background-color: #007CBA;
-                border-radius: 50%;
-                left: 12px;
-            }
-
-            &.kubio-ai-stroke-30 {
-                &:before {
-                    width: 15px;
-                    height: 15px;
-                    left: 10px;
-                }
-            }
-
-            &.kubio-ai-stroke-40 {
-                &:before {
-                    width: 20px;
-                    height: 20px;
-                    left: 8px;
-                }
-            }
-
-            &.kubio-ai-stroke-50 {
-                &:before {
-                    width: 25px;
-                    height: 25px;
-
-                    left: 6px;
-                }
             }
         }
     }
@@ -702,12 +619,34 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
     }
 
     .kubio-ai-button-action {
-        background-color: #EB7442;
+        background-color: $kubio-special;
         color: #fff;        
         
-        &:hover {
+        &:hover:not(:disabled) {
             background-color: #e25418;
             border-color: #e25418;
+        }
+    }
+
+    // the image's Edit / Save for later, next to Use this image: white on its orange when hovered too ( a default
+    // button's hover is the theme color, purple on orange ); while it works ( saving ) its busy stripes in its own
+    // orange, as a primary button's are in the theme color ( the default ones are white and grey: a white button with
+    // white text )
+    .kubio-ai-image-overlay .components-button.kubio-ai-button-action {
+        &:hover:not(:disabled) {
+            color: #fff;
+        }
+
+        &.is-busy,
+        &.is-busy:hover:not(:disabled) {
+            color: #fff;
+            background-image: linear-gradient(
+                -45deg,
+                $kubio-special 33%,
+                #e25418 33%,
+                #e25418 70%,
+                $kubio-special 70%
+            );
         }
     }
 
@@ -788,8 +727,8 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
 
             .btn-upgrade {
                 width: 100%;
-                background-color: rgba(0, 124, 186, 0.09);
-                color: #007cba;
+                background-color: rgba(var(--wp-admin-theme-color--rgb), 0.09);
+                color: var(--wp-admin-theme-color);
                 margin-top: 10px;
                 font-weight: 600;
                 font-size: 12px;
@@ -855,8 +794,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
         }
 
         .kubio-ai-pro-popup-background {
-            
-
             .kubio-ai-generated-images {
                 &:before {
                     content: "";
@@ -877,8 +814,6 @@ $btn-upgrade-bg-color-hover: rgba(0, 124, 186, 0.2);
                 }
             }
         }
-
-        
     }
 }
 

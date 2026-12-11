@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * REST API: WP_REST_Menus_Controller class
  *
@@ -206,6 +211,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$response->add_links( $this->prepare_links( $term ) );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		return apply_filters( "rest_prepare_{$this->taxonomy}", $response, $term, $request );
 	}
 
@@ -306,6 +312,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		 * @param WP_REST_Request $request  Request object.
 		 * @param bool            $creating True when creating a term, false when updating.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		do_action( "rest_insert_{$this->taxonomy}", $term, $request, true );
 
 		$schema = $this->get_item_schema();
@@ -344,6 +351,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		 *
 		 * @since 5.0.0
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		do_action( "rest_after_insert_{$this->taxonomy}", $term, $request, true );
 
 		$response = $this->prepare_item_for_response( $term, $request );
@@ -394,6 +402,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$term = get_term( $term->term_id, $this->taxonomy );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		do_action( "rest_insert_{$this->taxonomy}", $term, $request, false );
 
 		$schema = $this->get_item_schema();
@@ -422,6 +431,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$request->set_param( 'context', 'view' );
 
 		/** This action is documented in wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		do_action( "rest_after_insert_{$this->taxonomy}", $term, $request, false );
 
 		$response = $this->prepare_item_for_response( $term, $request );
@@ -477,6 +487,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		 * @param WP_REST_Response $response The response data.
 		 * @param WP_REST_Request  $request  The request sent to the API.
 		 */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		do_action( "rest_delete_{$this->taxonomy}", $term, $response, $request );
 
 		return $response;
@@ -528,6 +539,7 @@ class WP_REST_Menus_Controller extends WP_REST_Terms_Controller {
 		$update = update_option( 'nav_menu_options', $nav_menu_option );
 
 		/** This action is documented in wp-includes/nav-menu.php */
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core hook, as core's controller fires it
 		do_action( 'wp_update_nav_menu', $menu_id );
 
 		return $update;

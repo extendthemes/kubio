@@ -31,8 +31,8 @@ const getUpdatedSocialIconsWithAi = ( { block, siteContext } ) => {
 	//only get the social blocks that have url set in the ai wizard
 	const socialBlocks = block.innerBlocks;
 
-	const filteredSocialBlocks = socialBlocks.filter( ( block ) => {
-		const blockIconName = _.get( block, iconNamePath );
+	const filteredSocialBlocks = socialBlocks.filter( ( socialBlock ) => {
+		const blockIconName = _.get( socialBlock, iconNamePath );
 		return socialsWithLinks.find( ( { type } ) =>
 			blockIconName.includes( type )
 		);
@@ -43,10 +43,12 @@ const getUpdatedSocialIconsWithAi = ( { block, siteContext } ) => {
 	//we get one icon used in the block so we know what new icons we should add that look similar
 	let iconUsedInBlock = null;
 	socialsWithLinks.forEach( ( { type, url } ) => {
-		const blockForCurrentType = filteredSocialBlocks.find( ( block ) => {
-			const iconName = _.get( block, iconNamePath );
-			return iconName.includes( type );
-		} );
+		const blockForCurrentType = filteredSocialBlocks.find(
+			( socialBlock ) => {
+				const iconName = _.get( socialBlock, iconNamePath );
+				return iconName.includes( type );
+			}
+		);
 		if ( blockForCurrentType ) {
 			_.set( blockForCurrentType, 'attributes.link.value', url );
 			iconUsedInBlock = _.get(

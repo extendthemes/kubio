@@ -37,46 +37,45 @@ const PresetModalContextWrapper = memo( ( { clientId, onClose, children } ) => {
 			select( 'core' );
 
 		const settings = getSettings();
-		const sectionPresets = settings?.__experimentalBlockPatterns?.filter(
-			( pattern ) => {
+		const presetsFromSettings =
+			settings?.__experimentalBlockPatterns?.filter( ( pattern ) => {
 				return pattern.isGutentagPattern; //pattern.cloudPresetId;
-			}
-		);
+			} );
 
-		const blockPresets = settings?.kubioBlockPresets || [];
+		const blockPresetsFromSettings = settings?.kubioBlockPresets || [];
 
 		const block = getBlock( clientId );
-		let templatePartEntity;
+		let partEntity;
 
 		const templatePartsBlocks = [ 'kubio/header', 'kubio/footer' ];
-		const isTemplatePart = templatePartsBlocks.includes( block?.name );
-		if ( isTemplatePart ) {
+		const blockIsTemplatePart = templatePartsBlocks.includes( block?.name );
+		if ( blockIsTemplatePart ) {
 			const currentTheme = getCurrentTheme()?.stylesheet;
 			const templatePartSlug = _.get( block, 'attributes.slug' );
 			const templatePartId = `${ currentTheme }//${ templatePartSlug }`;
-			templatePartEntity = getEditedEntityRecord(
+			partEntity = getEditedEntityRecord(
 				'postType',
 				'wp_template_part',
 				templatePartId
 			);
-			if ( _.isEmpty( templatePartEntity?.blocks ) ) {
+			if ( _.isEmpty( partEntity?.blocks ) ) {
 				const entity = getEntityRecord(
 					'postType',
 					'wp_template_part',
 					templatePartId
 				);
 				const blocks = parse( entity?.content?.raw );
-				templatePartEntity.blocks = blocks;
+				partEntity.blocks = blocks;
 			}
 		}
 
 		return {
-			sectionPresets,
+			sectionPresets: presetsFromSettings,
 			patternCategories: settings.__experimentalBlockPatternCategories,
 			currentBlockPreview: block,
-			isTemplatePart,
-			templatePartEntity,
-			blockPresets,
+			isTemplatePart: blockIsTemplatePart,
+			templatePartEntity: partEntity,
+			blockPresets: blockPresetsFromSettings,
 		};
 	}, [] );
 	const { globalData } = useKubioGlobalDataContext()?.global || {};

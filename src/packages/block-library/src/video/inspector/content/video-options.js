@@ -6,9 +6,11 @@ import {
 	PopoverOptionsButton,
 	SeparatorHorizontalLine,
 	ToggleGroupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
-import { Button, Flex, PanelBody } from '@wordpress/components';
+import { ProMoreOptions, withCurrentOption } from '@kubio/pro';
+import { Button, Flex } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { filter, get, map, pick } from 'lodash';
@@ -16,6 +18,26 @@ import { DEFAULT_SIZE_SLUG } from '../../../image/edit/constants';
 import { properties } from '../../config';
 import PlayerControlsOptions from './player-options';
 import PosterImageOptions from './poster-image';
+
+// the display types, and the one the video already has
+export const DisplayAsControl = ( { displayAs } ) => (
+	<>
+		<GutentagSelectControl
+			label={ __( 'Display as', 'kubio' ) }
+			options={ withCurrentOption(
+				properties.videoDisplayAs.options,
+				displayAs.value
+			) }
+			{ ...displayAs }
+			footer={
+				<ProMoreOptions
+					label={ __( 'More video types in PRO', 'kubio' ) }
+					urlArgs={ { source: 'video', content: 'display-as' } }
+				/>
+			}
+		/>
+	</>
+);
 
 const Panel = ( { computed } ) => {
 	const {
@@ -31,15 +53,11 @@ const Panel = ( { computed } ) => {
 
 	return (
 		<>
-			<PanelBody
+			<KubioPanelBody
 				title={ __( 'Video options', 'kubio' ) }
 				className={ 'video-options-panel' }
 			>
-				<GutentagSelectControl
-					label={ __( 'Display as', 'kubio' ) }
-					options={ properties.videoDisplayAs.options }
-					{ ...displayAs }
-				/>
+				<DisplayAsControl displayAs={ displayAs } />
 
 				<ToggleGroupWithPath
 					label={ __( 'Video type', 'kubio' ) }
@@ -68,7 +86,10 @@ const Panel = ( { computed } ) => {
 							/>
 							{ imageSizeOptions.length > 0 && (
 								<GutentagSelectControl
-									label={ __( 'Dimension', 'kubio' ) }
+									label={
+										// translators: the size of the poster image ( thumbnail, medium, full... ), an image size option, not a measurement
+										__( 'Dimension', 'kubio' )
+									}
 									options={ imageSizeOptions }
 									{ ...posterSlugOptions }
 								/>
@@ -92,22 +113,27 @@ const Panel = ( { computed } ) => {
 					properties.videoDisplayValues.POSTER_IMAGE ||
 					displayAs.value ===
 						properties.videoDisplayValues.ICON_WITH_LIGHTBOX ) && (
-					<div className="video-options-customize-play__container">
-						<Button
-							isPrimary
-							onClick={ selectInner }
-							className={ 'kubio-button-100 inner-block-button ' }
-						>
-							{ playAction ===
-								properties.posterPlayActionValues.BUTTON &&
-							displayAs.value ===
-								properties.videoDisplayValues.POSTER_IMAGE
-								? __( 'Customize play button', 'kubio' )
-								: __( 'Customize play icon', 'kubio' ) }
-						</Button>
-					</div>
+					<>
+						<SeparatorHorizontalLine />
+						<div className="video-options-customize-play__container">
+							<Button
+								isPrimary
+								onClick={ selectInner }
+								className={
+									'kubio-button-100 inner-block-button '
+								}
+							>
+								{ playAction ===
+									properties.posterPlayActionValues.BUTTON &&
+								displayAs.value ===
+									properties.videoDisplayValues.POSTER_IMAGE
+									? __( 'Customize play button', 'kubio' )
+									: __( 'Customize play icon', 'kubio' ) }
+							</Button>
+						</div>
+					</>
 				) }
-			</PanelBody>
+			</KubioPanelBody>
 		</>
 	);
 };
@@ -139,7 +165,7 @@ const YoutubeVideoPicker = () => {
 		<Flex align={ 'end' } style={ { marginBottom: 10 } }>
 			<div className={ 'kubio-video-input-container' }>
 				<InputControlWithPath
-					label={ __( 'Youtube link', 'kubio' ) }
+					label={ __( 'YouTube link', 'kubio' ) }
 					type={ WithDataPathTypes.ATTRIBUTE }
 					path="youtubeUrl"
 				/>
@@ -151,7 +177,7 @@ const YoutubeVideoPicker = () => {
 
 const VimeoVideoPicker = () => {
 	return (
-		<Flex align={ 'bottom' } style={ { marginBottom: 10 } }>
+		<Flex align={ 'end' } style={ { marginBottom: 10 } }>
 			<div className={ 'kubio-video-input-container' }>
 				<InputControlWithPath
 					label={ __( 'Vimeo link', 'kubio' ) }
@@ -171,7 +197,7 @@ const videoPickerMapper = {
 	[ videoCategoryValues.VIMEO ]: VimeoVideoPicker,
 };
 
-const useComputed = ( dataHelper ) => {
+export const useComputed = ( dataHelper ) => {
 	const { replaceInnerBlocks, selectBlock } =
 		useDispatch( 'core/block-editor' );
 
@@ -242,8 +268,10 @@ const useComputed = ( dataHelper ) => {
 	const posterImageId = dataHelper.getAttribute( 'posterImage.id' );
 	const imageFile = useSelect(
 		( select ) => {
-			const { getMedia } = select( 'core' );
-			return posterImageId ? getMedia( posterImageId ) : null;
+			const { getEntityRecord } = select( 'core' );
+			return posterImageId
+				? getEntityRecord( 'postType', 'attachment', posterImageId )
+				: null;
 		},
 		[ posterImageId ]
 	);

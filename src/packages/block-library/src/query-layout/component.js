@@ -2,7 +2,7 @@ import { SectionFactory } from '../section/component';
 
 const { Section: QueryLayout } = SectionFactory( {
 	templateLock: 'insert',
-	showSectionOptions: false,
+	showSectionCog: false,
 } );
 
 export { QueryLayout };

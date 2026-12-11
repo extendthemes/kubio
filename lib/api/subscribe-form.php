@@ -1,5 +1,8 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_subscribe_forms_by_type( WP_REST_Request $data ) {
 
@@ -13,7 +16,8 @@ function kubio_subscribe_forms_by_type( WP_REST_Request $data ) {
 		);
 		$data            = get_posts( $args );
 
-		if ( count( $data ) === 0 ) {
+		// the list is read by anyone who can add the block; only a site manager gets the sample form created
+		if ( count( $data ) === 0 && current_user_can( 'edit_theme_options' ) ) {
 			kubio_mailchimp_create_sample_form();
 			$data = get_posts( $args );
 		}

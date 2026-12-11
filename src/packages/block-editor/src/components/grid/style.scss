@@ -2,7 +2,7 @@
 .block-editor-grid-visualizer {
 	// Specificity to override the z-index and pointer-events set by .components-popover.
 	&.block-editor-grid-visualizer.block-editor-grid-visualizer {
-		z-index: z-index(".block-editor-grid-visualizer");
+		z-index: 30; // z-index(".block-editor-grid-visualizer")
 
 		.components-popover__content * {
 			pointer-events: none;
@@ -79,7 +79,7 @@
 .block-editor-grid-item-resizer {
 	// Specificity to override the z-index and pointer-events set by .components-popover.
 	&.block-editor-grid-item-resizer.block-editor-grid-item-resizer {
-		z-index: z-index(".block-editor-grid-visualizer");
+		z-index: 30; // z-index(".block-editor-grid-visualizer")
 
 		.components-popover__content * {
 			pointer-events: none;
@@ -134,17 +134,7 @@
 			}
 		}
 
-		// Don't show the focus inherited by the Button component.
-		&:focus,
-		&:focus:enabled,
-		&:focus::before {
-			box-shadow: none;
-			outline: none;
-		}
 
-		&:focus-visible::before {
-			@include block-toolbar-button-style__focus();
-		}
 	}
 }
 

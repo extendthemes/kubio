@@ -1,4 +1,4 @@
-import { addFilter, applyFilters } from '@wordpress/hooks';
+import { addFilter } from '@wordpress/hooks';
 import { withPexelsMediaPicker } from './pexels-media-picker';
 import { withPexelsGalleryPicker } from './pexels-gallery-picker';
 

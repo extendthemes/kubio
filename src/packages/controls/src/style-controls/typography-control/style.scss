@@ -1,12 +1,3 @@
-.kubio-typography-popover {
-	padding: 15px;
-	width: 600px;
-	.components-tab-panel__tab-content {
-		width: 400px;
-		//height: 475px;
-		max-height: 475px;
-	}
-}
 .kubio-typography-control-container {
 	width: 100%;
 	> .components-base-control__field {
@@ -44,6 +35,11 @@
 
 	.kubio-font-picker-container {
 		position: relative;
+		min-width: 0;
+	}
+
+	// the font's name shortens ( … ), so the reset stays in the row: a long name pushed it to the popover's edge
+	.kubio-font-picker-dropdown-container {
 		min-width: 0;
 	}
 

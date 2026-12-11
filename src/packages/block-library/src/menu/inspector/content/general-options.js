@@ -1,3 +1,4 @@
+import { STORE_KEY } from '@kubio/constants';
 import {
 	GutentagSelectControl,
 	HorizontalAlignControlWithPath,
@@ -6,37 +7,35 @@ import {
 	UIUtils,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
-import { useMenusLocations } from '@kubio/menu-data';
-import { STORE_KEY } from '@kubio/constants';
-import { BaseControl, Button, PanelBody } from '@wordpress/components';
+import { BaseControl, Button } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useMemo, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { isFunction, isEmpty } from 'lodash';
 import NamesOfBlocks from '../../../blocks-list';
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import { ElementsEnum } from '../../menu-items-elements';
-import { getOffcanvasMenuItemsClientId } from '../../menu-items/component';
-import { useGroupDispatch } from '@kubio/core';
-import _ from 'lodash';
+import { useAssignMenu } from '../../menu-items/menu-assignment';
 const { horizontalAlignFlexOptions } = UIUtils;
+
+// the offscreen ( mobile ) menu of a dropdown menu can use the dropdown menu
+const SAME_AS_MAIN_MENU = 'same-as-main-menu';
 
 const GeneralOptions_ = ( {
 	menuId,
 	location,
-	computed,
 	menuClientId,
+	menuItemsClientId,
 	menuName,
+	isOffcanvasMenuItems = false,
+	inheritsDropdownMenu = false,
+	withPanel = true,
 } ) => {
-	const { menuItemsDataHelper } = computed;
-	const { menus, getBlock, getBlockParents } = useSelect( ( select ) => {
+	const { menus } = useSelect( ( select ) => {
 		const { getMenus, isResolving, hasFinishedResolution } =
 			select( 'core' );
-		const { getBlock, getBlockParents } = select( 'core/block-editor' );
 		const menusParameters = [ { per_page: -1 } ];
 
 		return {
-			getBlock,
-			getBlockParents,
 			menus: getMenus( ...menusParameters ),
 			isResolvingMenus: isResolving( 'getMenus', menusParameters ),
 			hasResolvedMenus: hasFinishedResolution(
@@ -45,84 +44,47 @@ const GeneralOptions_ = ( {
 			),
 		};
 	} );
+	const assignMenu = useAssignMenu();
 	const { updateBlockAttributes } = useDispatch( 'core/block-editor' );
-	const { updateLocationMenu } = useMenusLocations();
 	const { selectBlock } = useDispatch( 'core/block-editor' );
 	const [ newMenuName, setNewMenuName ] = useState( '' );
-	const applyGroupDispatch = useGroupDispatch();
 	const onMenuIdChange = ( nextMenuId ) => {
-		nextMenuId = parseInt( nextMenuId );
-		if ( ! isEmpty( location ) ) {
-			updateLocationMenu( location, nextMenuId );
-		} else {
-			const menuClientBlock = getBlock( menuClientId );
-			//also update the menu items from the offcanvas accordion menu
-			if ( menuClientBlock?.name === NamesOfBlocks.DROPDOWN_MENU ) {
-				const offcanvasMenuItemsClientId =
-					getOffcanvasMenuItemsClientId( menuClientBlock );
-				applyGroupDispatch( () => {
-					menuItemsDataHelper.setAttribute( 'id', nextMenuId );
-					if ( offcanvasMenuItemsClientId ) {
-						updateBlockAttributes( offcanvasMenuItemsClientId, {
-							id: nextMenuId,
-						} );
-					}
-				} );
-
-				//we check if the accordion menu from offcanvas inside the dropdown is changed to also update the dropdown parent
-			} else {
-				const blockParents = getBlockParents( menuClientId ).map(
-					( id ) => getBlock( id )
-				);
-				const dropdownMenuParentBlock = blockParents.find(
-					( block ) => block.name === NamesOfBlocks.DROPDOWN_MENU
-				);
-				if ( dropdownMenuParentBlock ) {
-					//also update the dropdown menu id if this menu items is inside the offcanvas accordion item
-					const dropdownMenuItemsClientId = _.get(
-						dropdownMenuParentBlock,
-						[ 'innerBlocks', '0', 'clientId' ]
-					);
-					applyGroupDispatch( () => {
-						menuItemsDataHelper.setAttribute( 'id', nextMenuId );
-						if ( dropdownMenuItemsClientId ) {
-							updateBlockAttributes( dropdownMenuItemsClientId, {
-								id: nextMenuId,
-							} );
-						}
-					} );
-
-					//if the accordion does not have dropdown menu just update the id. FOr example if you insert the accordion
-					//menu inside a column directly in the section not inside the offcanvas
-				} else {
-					menuItemsDataHelper.setAttribute( 'id', nextMenuId );
-				}
-			}
+		if ( nextMenuId === SAME_AS_MAIN_MENU ) {
+			updateBlockAttributes( menuItemsClientId, { id: 0, location: '' } );
+			selectBlock( menuClientId );
+			return;
 		}
+
+		assignMenu( {
+			menuItemsClientId,
+			menuId: nextMenuId,
+			location,
+		} );
 		selectBlock( menuClientId );
 	};
 
 	const { saveMenu } = useDispatch( 'core' );
-	const { openSidebar } = useDispatch( STORE_KEY ) || {};
-	const { clearSelectedBlock } = useDispatch( 'core/block-editor' );
+	const { openNestedSidebar } = useDispatch( STORE_KEY ) || {};
 
 	const openMenuStructure = () => {
-		clearSelectedBlock();
-		setTimeout( () => {
-			if ( isFunction( openSidebar ) ) {
-				openSidebar( `document/menus-settings/menu-${ menuId }` );
-			}
-		}, 500 );
+		if ( ! openNestedSidebar ) {
+			return;
+		}
+		openNestedSidebar( 'site-settings', `menus/${ menuId }` );
 	};
 
 	const createMenu = async () => {
 		const menu = await saveMenu( { name: newMenuName } );
-		menuItemsDataHelper.setAttribute( 'id', parseInt( menu.id ) );
-
-		// add our new menu to this menu location.
-		if ( ! isEmpty( location ) ) {
-			updateLocationMenu( location, parseInt( menu.id ) );
+		if ( ! menu ) {
+			return;
 		}
+
+		// the new menu is also added to the location if the location has no menu
+		assignMenu( {
+			menuItemsClientId,
+			menuId: menu.id,
+			location,
+		} );
 	};
 
 	let menuOptions = useMemo(
@@ -140,21 +102,34 @@ const GeneralOptions_ = ( {
 		hasMenus = false;
 	}
 
-	if ( ! menuId ) {
+	if ( isOffcanvasMenuItems ) {
+		menuOptions = [
+			{
+				value: SAME_AS_MAIN_MENU,
+				label: __( 'Same as main menu', 'kubio' ),
+			},
+			...menuOptions,
+		];
+	} else if ( ! menuId ) {
 		menuOptions = [
 			{ value: 0, label: __( 'Select Menu', 'kubio' ) },
 			...menuOptions,
 		];
 	}
 
+	const selectedMenu = inheritsDropdownMenu ? SAME_AS_MAIN_MENU : menuId;
+
 	return (
-		<PanelBody title={ __( 'General Options', 'kubio' ) }>
+		<PanelWrapper
+			withPanel={ withPanel }
+			title={ __( 'General Options', 'kubio' ) }
+		>
 			<BaseControl>
 				{ hasMenus && (
 					<GutentagSelectControl
 						label={ __( 'Menu', 'kubio' ) }
 						options={ menuOptions }
-						value={ menuId }
+						value={ selectedMenu }
 						onChange={ onMenuIdChange }
 					/>
 				) }
@@ -168,7 +143,7 @@ const GeneralOptions_ = ( {
 				) }
 			</BaseControl>
 
-			{ openSidebar && (
+			{ openNestedSidebar && (
 				<BaseControl>
 					{ hasMenus && (
 						<Button
@@ -207,18 +182,10 @@ const GeneralOptions_ = ( {
 				label={ __( 'Show only first level', 'kubio' ) }
 				type={ WithDataPathTypes.ATTRIBUTE }
 			/>
-		</PanelBody>
+		</PanelWrapper>
 	);
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
-	const menuItemsDataHelper = dataHelper.withClientId(
-		ownProps.menuItemsClientId
-	);
-
-	return { menuItemsDataHelper };
-};
-
-const GeneralOptions = withComputedData( useComputed )( GeneralOptions_ );
+const GeneralOptions = withComputedData()( GeneralOptions_ );
 
 export { GeneralOptions };

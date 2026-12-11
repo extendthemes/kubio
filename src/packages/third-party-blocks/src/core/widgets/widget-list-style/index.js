@@ -1,12 +1,12 @@
 import { WithDataPathTypes, withComputedData } from '@kubio/core';
 import {
 	BordersAndRadiusWithPath,
-	GutentagRangeControlWithPath,
 	InlineLabeledControl,
 	RangeWithUnitWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
-import { FormToggle, PanelBody } from '@wordpress/components';
+import { FormToggle } from '@wordpress/components';
 
 const WidgetListPanel = ( { computed, styledElement } ) => {
 	const { toggleBullets, listStyle } = computed;
@@ -16,7 +16,7 @@ const WidgetListPanel = ( { computed, styledElement } ) => {
 		style: styledElement,
 	};
 	return (
-		<PanelBody title={ __( 'Widget List', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Widget List', 'kubio' ) }>
 			<InlineLabeledControl label={ __( 'Show bullets', 'kubio' ) }>
 				<FormToggle
 					label={ __( 'Show bullets', 'kubio' ) }
@@ -36,7 +36,7 @@ const WidgetListPanel = ( { computed, styledElement } ) => {
 				path={ 'border' }
 				{ ...widgetItemOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

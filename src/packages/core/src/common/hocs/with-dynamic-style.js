@@ -36,7 +36,31 @@ const renderBlockStyle = (
 
 	const styleManager = styleManagerInstance( document );
 	if ( worker ) {
-		worker( 'EXPORT_CSS', {
+		// skip the render when the same input was already rendered in this document ( e.g. the block was remounted )
+		const useParentPrefix = get(
+			data.blockType,
+			'supports.kubio.useParentPrefix',
+			false
+		);
+		const renderKey = JSON.stringify( [
+			'dynamic',
+			get( data.blockData, 'attributes.kubio', {} ),
+			dynamicStyle,
+			useParentPrefix
+				? get( parentDetails, 'block.attributes.kubio.styleRef' )
+				: '',
+			canUseHtml,
+		] );
+		const rendersCache = styleManager.getRendersCache();
+
+		if ( rendersCache.has( renderKey ) ) {
+			// the block may be remounted after a move, keep its rules in the new block order
+			styleManager.scheduleOrderUpdate();
+			return;
+		}
+
+		// only the dynamic rules are needed here, the main style is rendered by the block css hook
+		const request = worker( 'EXPORT_DYNAMIC_CSS', {
 			data: { ...data, dynamicStyle },
 			parentDetails,
 			canUseHtml,
@@ -48,10 +72,12 @@ const renderBlockStyle = (
 						responseStyleRef,
 						dynamicRules
 					);
-					styleManager.updateRules();
+					styleManager.scheduleUpdateRules();
 				}
 			} )
 			.catch( ( error ) => {
+				rendersCache.delete( renderKey );
+
 				if ( error === 'WORKER_FAILED' ) {
 					// eslint-disable-next-line no-console
 					console.warn(
@@ -68,6 +94,8 @@ const renderBlockStyle = (
 					console.error( error );
 				}
 			} );
+
+		rendersCache.set( renderKey, request );
 	} else {
 		new BlockStyleRender(
 			data,
@@ -81,7 +109,7 @@ const renderBlockStyle = (
 /**
  *
  * @param {function({dataHelper}) : Object} dynamicStylesMapper
- * @return {*}
+ * @return {*} The higher order component.
  */
 const withDynamicStyles = ( dynamicStylesMapper ) => {
 	return compose( [

@@ -1,0 +1,241 @@
+// The section design switcher ( Kubio editor ): one pair of handles on the page edges, over the canvas gutter
+.kubio-section-switcher {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 30;
+
+	&__handle {
+		position: fixed;
+		z-index: 1;
+		top: var(--kubio-section-switcher-middle);
+		width: 26px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: $white;
+		color: #1f1f25;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		pointer-events: auto;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.25);
+		opacity: 0;
+		// no grow: they only fade ( user, 2026-12-02 )
+		transform: translate(-50%, -50%);
+		// index.js FADE_DURATION: they fade out on a section before they fade in on the next one
+		transition: opacity 0.15s ease, background 0.15s, color 0.15s;
+
+		&.is-previous {
+			left: var(--kubio-section-switcher-left);
+		}
+
+		&.is-next {
+			left: var(--kubio-section-switcher-right);
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: var(--wp-admin-theme-color);
+			color: $white;
+			outline: none;
+		}
+	}
+
+	// after a switch: back to the section's original design, a smaller tab tucked under the next handle, on its left
+	// ( the user's sketch, 2026-11-20 )
+	&__reset {
+		position: fixed;
+		z-index: 0;
+		top: var(--kubio-section-switcher-middle);
+
+		// the handles are 26px wide, centered on the section edges: 3px of the tab under its handle
+		&.is-next {
+			left: calc(var(--kubio-section-switcher-right) - 32px);
+		}
+
+		&.is-previous {
+			left: calc(var(--kubio-section-switcher-left) + 10px);
+		}
+		width: 22px;
+		height: 34px;
+		padding: 0;
+		border: 0;
+		border-radius: 6px;
+		background: $white;
+		color: #1f1f25;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		pointer-events: auto;
+		box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.25);
+		opacity: 0;
+		transform: translate(0, -50%);
+		transition: opacity 0.15s ease, background 0.15s, color 0.15s;
+
+		svg {
+			fill: currentColor;
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: var(--wp-admin-theme-color);
+			color: $white;
+			outline: none;
+		}
+	}
+
+	&.is-visible &__handle,
+	&.is-visible &__reset {
+		opacity: 1;
+	}
+
+	// fading out: not clickable any more
+	&:not(.is-visible) &__handle,
+	&:not(.is-visible) &__reset {
+		pointer-events: none;
+	}
+
+	&__preview {
+		position: fixed;
+		width: 260px;
+		padding: 8px;
+		border-radius: 10px;
+		background: $white;
+		// softer, and under the handles and the revert tab: its shadow doesn't fall on them ( user, 2026-12-02 )
+		z-index: -1;
+		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 8px 24px rgba(0, 0, 0, 0.18);
+		// placed by index.js ( next to its handle, inside the window ); it stays while the pointer is on it
+		pointer-events: auto;
+
+		// a bridge over the gap to the handle ( index.js PREVIEW_OFFSET ): moving onto the card doesn't leave it
+		&::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			right: 100%;
+			width: 8px;
+		}
+
+		&.is-next::before {
+			right: auto;
+			left: 100%;
+		}
+	}
+
+	// the revert tab's card drawn ahead, out of sight until its tab is hovered ( index.js )
+	&__preview.is-hidden {
+		visibility: hidden;
+		pointer-events: none;
+		top: 0;
+		left: -10000px;
+	}
+
+	// the screenshot at the card width, its own proportions: a wide short one ( a footer ) stays sharp, a tall one shows
+	// its top
+	&__preview-image {
+		max-height: 170px;
+		border-radius: 6px;
+		overflow: hidden;
+		background: #f5f5f8;
+
+		img {
+			display: block;
+			width: 100%;
+			height: auto;
+		}
+	}
+
+	&__preview-caption {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 7px 2px 1px;
+		font-size: 11px;
+		color: $gray-700;
+
+		b {
+			color: $gray-900;
+		}
+	}
+
+	&__preview-label {
+		display: flex;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	&__preview-index {
+		font-variant-numeric: tabular-nums;
+	}
+
+	&__preview-all {
+		flex-shrink: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		font: inherit;
+		font-weight: 500;
+		color: var(--wp-admin-theme-color);
+		cursor: pointer;
+
+		&:hover,
+		&:focus-visible {
+			text-decoration: underline;
+		}
+	}
+
+	// a navigation's preview: the header design's picture cut to its top, the navigation ( the designs hold no picture
+	// of the navigation alone; the Kubio Library crops them the same way )
+	&__preview.is-navigation &__preview-image img {
+		aspect-ratio: 5 / 1;
+		object-fit: cover;
+		object-position: top;
+	}
+
+	&__preview-note {
+		margin: 0;
+		padding: 2px 2px 1px;
+		font-size: 11px;
+		line-height: 1.4;
+		color: $gray-700;
+	}
+}
+
+// the desktop canvas is scaled ( use-canvas-scale.js ): a small note in the gap above it
+.kubio-canvas-scale-notice {
+	position: absolute;
+	top: calc((var(--kubio-canvas-gap-top) - 20px) / 2);
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 20px;
+	padding: 0 10px;
+	border-radius: 10px;
+	background: $white;
+	box-shadow: 0 0 0 1px rgba(20, 20, 50, 0.08);
+	color: $gray-700;
+	font-size: 11px;
+	line-height: 20px;
+	white-space: nowrap;
+	// hoverable for the zoom tooltip
+	cursor: default;
+
+	svg {
+		fill: currentColor;
+		flex-shrink: 0;
+	}
+
+	// too narrow for the desktop view: the page shows its tablet / mobile styles
+	&.is-warning {
+		background: #fff8e1;
+		box-shadow: 0 0 0 1px #f2d48a;
+		color: #6b4e00;
+	}
+}

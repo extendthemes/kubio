@@ -15,7 +15,7 @@ const settings = extendBlockMeta( metadata, {
 	icon: BlockIcons.Link,
 	keywords: [],
 	parent: [ LINK_GROUP ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,
@@ -26,6 +26,12 @@ const settings = extendBlockMeta( metadata, {
 	edit,
 
 	save: ( { attributes } ) => <RichText.Content value={ attributes.text } />,
+
+	kubioTypographyPath: () => {
+		return {
+			nodeType: 'a',
+		};
+	},
 } );
 
 export { metadata, settings };

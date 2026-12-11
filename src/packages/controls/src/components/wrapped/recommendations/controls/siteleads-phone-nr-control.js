@@ -3,7 +3,7 @@ import { getBackendData } from '@kubio/utils';
 import apiFetch from '@wordpress/api-fetch';
 import { Button } from '@wordpress/components';
 import { compose } from '@wordpress/compose';
-import { useSelect } from '@wordpress/data';
+import { useDispatch, useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
 import { InputControlWithPath } from '../../../../style-controls';
@@ -12,8 +12,6 @@ import { useSetGlobalSessionProp } from '@kubio/editor-data';
 import { ToggleControl } from '../../../toggle-control/toggle-control';
 import { useState } from '@wordpress/element';
 import _ from 'lodash';
-import { useDispatch } from '@wordpress/data';
-import { BasePluginControlWrapper } from './base-plugin-control-wrapper';
 import { GenericLoader, InstallingLoader } from '../components';
 const SiteleadsControls = ( {
 	computed,
@@ -88,6 +86,7 @@ const SiteleadsControls = ( {
 		} );
 
 		setTimeout( () => {
+			// eslint-disable-next-line no-restricted-syntax -- not an id, a new value that refreshes the preview
 			setRefreshSiteLeadsPreview( Math.random() );
 		}, 100 );
 	};

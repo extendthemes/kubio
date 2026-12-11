@@ -1,6 +1,10 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 if ( ! defined( 'KUBIO_3RD_PARTY_THEME_EDITOR_QUERY_PARAM' ) ) {
 	define( 'KUBIO_3RD_PARTY_THEME_EDITOR_QUERY_PARAM', '__kubio-site-edit-iframe-preview' );

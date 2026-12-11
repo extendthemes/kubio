@@ -47,12 +47,11 @@ const ImgWithLoading = ( {
 			const outerNodeHeight = parseInt( outerNode.clientHeight );
 			const outerNodeWidth = parseInt( outerNode.clientWidth );
 			const outerNodeAspectRatio = outerNodeHeight / outerNodeWidth;
+			// eslint-disable-next-line no-unused-vars -- kept for the disabled data-type attribute below
 			isLandscape = outerNodeAspectRatio > imageAspectRatio;
 		}
 
-		const typeLabel = isLandscape ? 'landscape' : 'portrait';
-
-		//outerNode.setAttribute('data-type', typeLabel);
+		//outerNode.setAttribute( 'data-type', isLandscape ? 'landscape' : 'portrait' );
 	}, [ imgRef, imgObjectRef ] );
 
 	const onImgLoadLogic = useCallback( () => {
@@ -82,7 +81,7 @@ const ImgWithLoading = ( {
 
 		imgHasLoadedRef.current = false;
 		timeoutHasRanRef.current = false;
-		const img = new Image();
+		const img = new window.Image();
 		imgObjectRef.current = img;
 		//sometimes the image loads after 10-20ms. The experience is very bad. So if the image is not loaded instantly
 		//we set a minimul time before the image should be shown. This way you will see the loader for a few hundred ms
@@ -96,8 +95,7 @@ const ImgWithLoading = ( {
 			}
 
 			//check again if the image has loaded in case it loaded in a few miliseconds
-			const imgIsCached = img.complete;
-			if ( imgIsCached ) {
+			if ( img.complete ) {
 				onImgLoadLogic();
 			}
 		}, 350 );
@@ -110,8 +108,7 @@ const ImgWithLoading = ( {
 		};
 
 		img.src = src;
-		const imgIsCached = img.complete;
-		return imgIsCached;
+		return img.complete;
 	}, [ src ] );
 
 	useEffect( () => {
@@ -147,6 +144,7 @@ const ImgWithLoading = ( {
 				} ) }
 				ref={ imgRef }
 				src={ src }
+				alt=""
 				onLoad={ onImageLoadedCallback }
 			/>
 			{ ! imgIsCached && showPlaceholder && <ImgPlaceholder /> }

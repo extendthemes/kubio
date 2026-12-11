@@ -17,7 +17,8 @@ const TypographyControlPopup = ( props ) => {
 		<>
 			<PopoverOptionsButton
 				label={ label }
-				popoverWidth={ 250 }
+				// the medium popover: the font name, the weight and the selects get room
+				popoverWidth={ 300 }
 				showReset
 				onReset={ onLocalReset }
 				popupContent={ <TypographyControl hideReset { ...props } /> }

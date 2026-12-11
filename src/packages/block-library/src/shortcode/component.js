@@ -17,13 +17,13 @@ const Component = ( props ) => {
 	);
 };
 
-const stylesMapper = ( { computed } = {} ) => {
+const stylesMapper = () => {
 	return {
 		[ ElementsEnum.OUTER ]: {},
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	const onChange = ( event ) => {
 		dataHelper.setAttribute( 'shortcode', event );
 	};

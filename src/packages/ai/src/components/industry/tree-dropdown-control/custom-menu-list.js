@@ -1,28 +1,12 @@
-import Select, { components } from 'react-select';
-import {
-	__experimentalInputControl as InputControl,
-	Icon,
-} from '@wordpress/components';
-import {
-	useEffect,
-	useState,
-	useMemo,
-	useRef,
-	createPortal,
-	useCallback,
-	createContext,
-	useContext,
-} from '@wordpress/element';
-import {
-	List,
-	AutoSizer,
-	CellMeasurer,
-	CellMeasurerCache,
-} from 'react-virtualized';
+import { Icon } from '@wordpress/components';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
+// each component from its own file: the package index pulls in Table / WindowScroller, which call react-dom APIs removed in React 19
+import List from 'react-virtualized/dist/es/List';
+import AutoSizer from 'react-virtualized/dist/es/AutoSizer';
+import CellMeasurerCache from 'react-virtualized/dist/es/CellMeasurer/CellMeasurerCache';
+import { CellMeasurer } from './cell-measurer';
 
-import _ from 'lodash';
 import classnames from 'classnames';
-import { dropdownHeight } from './utils';
 import { __ } from '@wordpress/i18n';
 
 // Custom MenuList component with search input and virtualization
@@ -31,7 +15,6 @@ const CustomMenuList = ( props ) => {
 	const rows = children;
 	const {
 		onInputChange,
-		inputValue,
 		onMenuInputFocus,
 		searchString,
 		menuClassName,
@@ -54,9 +37,12 @@ const CustomMenuList = ( props ) => {
 			rowIndex={ index }
 			parent={ parent }
 		>
-			<div key={ key } style={ style }>
-				{ rows[ index ] }
-			</div>
+			{ /* the row hands its node to CellMeasurer through registerChild */ }
+			{ ( { registerChild } ) => (
+				<div ref={ registerChild } style={ style }>
+					{ rows[ index ] }
+				</div>
+			) }
 		</CellMeasurer>
 	);
 
@@ -78,7 +64,8 @@ const CustomMenuList = ( props ) => {
 			return;
 		}
 		setTimeout( () => {
-			const isFocused = document.activeElement === inputNode;
+			const isFocused =
+				inputNode.ownerDocument.activeElement === inputNode;
 			if ( ! isFocused ) {
 				inputNode?.focus?.();
 			}

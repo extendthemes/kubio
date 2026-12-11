@@ -9,14 +9,14 @@ import {
 	ToggleGroup,
 	TypographyControlPopupWithPath,
 } from '@kubio/controls';
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { useGetFormDataWithInherited } from '@kubio/global-data';
 import { __ } from '@wordpress/i18n';
 import { properties } from '../../config';
 import { ElementsEnum } from '../../elements';
-import _ from 'lodash';
 
-const Panel_ = ( { computed } ) => {
+const Panel_ = ( { computed, withPanel = true, colorsAndAlign = false } ) => {
 	const { currentState, getFormData, getFormDataWithState, buttonAlign } =
 		computed;
 	const commonOptions = {
@@ -25,7 +25,9 @@ const Panel_ = ( { computed } ) => {
 	};
 
 	return (
-		<KubioPanelBody
+		<PanelWrapper
+			as={ KubioPanelBody }
+			withPanel={ withPanel }
 			title={ __( 'Submit button', 'kubio' ) }
 			initialOpen={ false }
 		>
@@ -73,40 +75,43 @@ const Panel_ = ( { computed } ) => {
 				{ ...getFormData( 'typography' ) }
 			/>
 
-			<SeparatorHorizontalLine />
+			{ ! colorsAndAlign && (
+				<>
+					<SeparatorHorizontalLine />
 
-			<BoxUnitValueControlWithPath
-				label={ __( 'Padding', 'kubio' ) }
-				path={ 'padding' }
-				capMin={ true }
-				min={ 0 }
-				{ ...commonOptions }
-				{ ...getFormData( 'padding' ) }
-			/>
+					<BoxUnitValueControlWithPath
+						label={ __( 'Padding', 'kubio' ) }
+						path={ 'padding' }
+						capMin={ true }
+						min={ 0 }
+						{ ...commonOptions }
+						{ ...getFormData( 'padding' ) }
+					/>
 
-			<BordersAndRadiusWithPath
-				path={ 'border' }
-				withColor={ false }
-				{ ...commonOptions }
-				{ ...getFormData( 'border' ) }
-			/>
+					<BordersAndRadiusWithPath
+						path={ 'border' }
+						withColor={ false }
+						{ ...commonOptions }
+						{ ...getFormData( 'border' ) }
+					/>
 
-			<SeparatorHorizontalLine />
+					<SeparatorHorizontalLine />
 
-			<BoxShadowWithPath
-				path={ 'boxShadow' }
-				showReset={ true }
-				{ ...commonOptions }
-				{ ...getFormData( 'boxShadow' ) }
-			/>
-
+					<BoxShadowWithPath
+						path={ 'boxShadow' }
+						showReset={ true }
+						{ ...commonOptions }
+						{ ...getFormData( 'boxShadow' ) }
+					/>
+				</>
+			) }
 			<SeparatorHorizontalLine />
 
 			<HorizontalTextAlign
 				label={ __( 'Button align', 'kubio' ) }
 				{ ...buttonAlign }
 			/>
-		</KubioPanelBody>
+		</PanelWrapper>
 	);
 };
 

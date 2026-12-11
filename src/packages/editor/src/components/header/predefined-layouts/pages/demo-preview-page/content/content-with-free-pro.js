@@ -1,14 +1,9 @@
 import { useDemoSitesData } from '../../../contexts';
 import { useDemoPartsList } from '../use-demo-parts-list';
-import { memo, useCallback, useMemo, useState } from '@wordpress/element';
-import {
-	FreeProSeparator,
-	FreeProToggle,
-	freeProValues,
-} from '../../../common';
+import { memo, useCallback, useMemo } from '@wordpress/element';
+import { FreeProSeparator } from '../../../common';
 import { __ } from '@wordpress/i18n';
 import { PagesList } from '../pages-list';
-import _ from 'lodash';
 import { useScrollToSelectedDemoPart } from './use-scroll-to-selected-demo-part';
 
 const ContentWithFreePro = memo( () => {

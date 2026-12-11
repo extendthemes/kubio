@@ -2,12 +2,9 @@ import { LayoutTypes } from '../../row/utils';
 import { ColumnFactory } from '../generators/default';
 import { getPreviewElementByModelId, toFixedNoRounding } from '@kubio/utils';
 import { columnWidth as columnWidthType } from '@kubio/style-manager';
-import {
-	getFitToContentColumn,
-	applyColumnWidth,
-	getPercentageColumn,
-} from '../utils';
+import { getFitToContentColumn, getPercentageColumn } from '../utils';
 import { __ } from '@wordpress/i18n';
+import _ from 'lodash';
 
 const ColumnWidthTypes = columnWidthType.ColumnWidthTypes;
 const baseColumnStyledComponent = {
@@ -40,7 +37,6 @@ function getNewColumnBlockData(
 			columnStyle = getPercentageColumn( 50 );
 		}
 	}
-	const options = {};
 	const blockData = ColumnFactory(
 		! _.isEmpty( columnStyle )
 			? {
@@ -228,7 +224,7 @@ function getColumnMultiRow( rowDataHelper, insertAtPosition, ownerDocument ) {
 		ownerDocument
 	);
 	let widthStyle;
-	if ( widthPercentage == 100 ) {
+	if ( widthPercentage === 100 ) {
 		widthStyle = getFirstColumnWidth( rowDataHelper );
 	} else {
 		widthStyle = getPercentageColumn( widthPercentage );

@@ -2,6 +2,10 @@ import { withHooks } from '@kubio/core';
 import { useMemo } from '@wordpress/element';
 import _, { filter, find, last } from 'lodash';
 import NamesOfBlocks from '../../blocks-list';
+import {
+	getMenuItemsSource,
+	getOffcanvasDropdownMenuItems,
+} from '../menu-items/menu-assignment';
 import { useMenusLocations } from './menu-provider/menu-hooks';
 
 const { DROPDOWN_MENU, ACCORDION_MENU } = NamesOfBlocks;
@@ -40,14 +44,30 @@ const inspectorMenuIdentifier = withHooks( ( ownProps, select ) => {
 
 	const { menuLocations } = useMenusLocations();
 
-	const location = menuItems?.attributes?.location;
+	// the offscreen menu items of a dropdown menu use the dropdown menu while they have no menu of their own
+	const dropdownMenuItems = menuItems?.clientId
+		? getOffcanvasDropdownMenuItems(
+				menuItems.clientId,
+				select( 'core/block-editor' )
+		  )
+		: null;
+	const { location, id: menuItemsId } = getMenuItemsSource(
+		menuItems?.attributes,
+		dropdownMenuItems?.attributes
+	);
+	const isOffcanvasMenuItems = !! dropdownMenuItems;
+	// the offscreen menu items have no menu of their own, so they use the dropdown menu
+	const inheritsDropdownMenu =
+		isOffcanvasMenuItems &&
+		! menuItems?.attributes?.id &&
+		! menuItems?.attributes?.location;
 	const menuId = location
 		? menuLocations
 				.filter(
 					( { name: locationName } ) => locationName === location
 				)
 				.map( ( { menu: locationMenu } ) => locationMenu )[ 0 ]
-		: menuItems?.attributes?.id;
+		: menuItemsId;
 	const hideSubmenu = _.get( menu, [ 'attributes', 'hideSubmenu' ] );
 	return useMemo(
 		() => ( {
@@ -59,6 +79,8 @@ const inspectorMenuIdentifier = withHooks( ( ownProps, select ) => {
 			offscreenClientId: offscreen?.clientId,
 			displayPseudoSelectorsDiv: menu?.name === DROPDOWN_MENU,
 			hideSubmenu,
+			isOffcanvasMenuItems,
+			inheritsDropdownMenu,
 		} ),
 		[
 			menu?.clientId,
@@ -68,6 +90,8 @@ const inspectorMenuIdentifier = withHooks( ( ownProps, select ) => {
 			menuItems?.clientId,
 			offscreen?.clientId,
 			hideSubmenu,
+			isOffcanvasMenuItems,
+			inheritsDropdownMenu,
 		]
 	);
 } );

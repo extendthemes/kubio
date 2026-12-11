@@ -48,7 +48,7 @@ const ExportedServerSideRender = withSelect( ( select ) => {
 } );
 
 window.wp = window.wp || {};
-window.wp.serverSideRender = ExportedServerSideRender;
+window.wp.serverSideRenderComponent = ExportedServerSideRender;
 if ( window?.wp?.components ) {
 	window.wp.components.ServerSideRender = forwardRef( ( props, ref ) => {
 		deprecated( 'wp.components.ServerSideRender', {

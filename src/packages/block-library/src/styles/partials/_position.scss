@@ -1,0 +1,35 @@
+// A block's position (its `position` prop: Advanced → Layout → Position), one class a device on the element the block
+// places — its wrapper, or the element its elementsByName marks `position: true` — as `kubio-hide-on-*` hides it:
+// `kubio-position-sticky-on-desktop`… (Utils.mapPositionClassesByMedia, Utils::mapPositionClassesByMedia). The offsets
+// are that element's style, from the same prop (StyleRender::normalizeData); the z-index stays the element's own style
+// (Misc → Z Index). Above every other rule
+// (`!important`): each element carries `position-relative`, and a style's rules (`#kubio .style-…`) outrank a class.
+$kubio-position-medias: (
+	mobile: '(max-width: 767px)',
+	tablet: '(min-width: 768px) and (max-width: 1023px)',
+	desktop: '(min-width: 1024px)',
+);
+
+@each $media, $query in $kubio-position-medias {
+	@media #{$query} {
+		@each $type in (static, relative, absolute, sticky, fixed) {
+			.kubio-position-#{$type}-on-#{$media} {
+				position: $type !important;
+			}
+		}
+	}
+}
+
+// The screen's height for Container height → Screen below navigation (CustomHeight, types.json): the screen as seen — a
+// phone's small viewport, its browser bars shown (svh) — where the browser knows svh, else 100vh. Less a navigation
+// standing above the hero (`--kubio-navigation-above`, the navigation's own: 0 when it lies over the hero) and
+// WordPress's admin bar for a signed-in user (`--wp-admin--admin-bar--height`, core's own).
+:root {
+	--kubio-screen-height: 100vh;
+}
+
+@supports (height: 100svh) {
+	:root {
+		--kubio-screen-height: 100svh;
+	}
+}

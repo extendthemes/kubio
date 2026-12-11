@@ -1,12 +1,16 @@
 <?php
 
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
-use Kubio\Core\Utils;
+use Kubio\Core\MediaUtils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_apply_block_support_import_mapper_import_asset( $block, $url_attr, $id_attr = null ) {
-	if ( $url_attr  ) {
+	if ( $url_attr ) {
 		$url_value = Arr::get( $block->attrs, $url_attr );
 
 		if ( Importer::isValidURLORHasKubioPlaceholder( $url_value ) ) {
@@ -15,8 +19,17 @@ function kubio_apply_block_support_import_mapper_import_asset( $block, $url_attr
 			if ( $imported ) {
 				Arr::set( $block->attrs, $url_attr, $imported['url'] );
 
-				if ( $id_attr && $imported['id'] ) {
-					Arr::set( $block->attrs, $id_attr, $imported['id'] );
+				if ( $id_attr ) {
+					$id = $imported['id'];
+
+					// when the asset is not imported ( skipped, disabled, failed ) keep the current id only if it is an attachment
+					// on this site. Ids from the source site point to missing posts and trigger uncached queries on every render.
+					if ( ! $id ) {
+						$current_id = Arr::get( $block->attrs, $id_attr, 0 );
+						$id         = MediaUtils::getAttachmentDetails( $current_id ) ? $current_id : 0;
+					}
+
+					Arr::set( $block->attrs, $id_attr, $id );
 				}
 			}
 		}

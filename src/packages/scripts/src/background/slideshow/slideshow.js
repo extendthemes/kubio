@@ -65,6 +65,14 @@ export default class Slideshow extends ColibriFrontComponent {
 			return;
 		}
 
+		// a block preview shows the first slide, still
+		if ( this.isBlockPreview() ) {
+			this.$images.each( ( index, image ) => {
+				this.$( image ).css( 'zIndex', this.$images.length - index );
+			} );
+			return;
+		}
+
 		this.$images.eq( 0 ).addClass( 'current' );
 		this.currentIndex = 0;
 

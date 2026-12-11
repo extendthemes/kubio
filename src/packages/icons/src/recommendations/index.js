@@ -1,15 +1,4 @@
-// eslint-disable-next-line eslint-comments/disable-enable-pair
-/* eslint-disable no-restricted-syntax */
-import {
-	Path,
-	Polygon,
-	Rect,
-	SVG,
-	G,
-	Circle,
-	Defs,
-} from '@wordpress/primitives';
-import Contact from '../block-icons/contact';
+import { Path, SVG } from '@wordpress/primitives';
 
 export const Appointment = (
 	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -84,4 +73,11 @@ export const Whatsapp = (
 	</SVG>
 );
 
-export { Contact };
+// the contact form block icon in one color ( the block icon has a gradient and a background part ), like the other
+// button action icons
+export const Contact = (
+	<SVG xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+		<Path d="M256,277.08A89.47,89.47,0,0,0,310.24,259a12.56,12.56,0,0,0-15.11-20.07A64.53,64.53,0,0,1,256,252a65.11,65.11,0,1,1,65.11-65.11c0,6.43-3,11.54-7.73,13S303.15,199,298,193.36a43.52,43.52,0,0,0,.49-6.5,42.55,42.55,0,1,0-12.19,29.76,44.54,44.54,0,0,0,9.75,5.76A35.43,35.43,0,0,0,321,223.83c15.1-4.78,25.25-19.64,25.25-37A90.22,90.22,0,1,0,256,277.08Zm0-72.83a17.39,17.39,0,1,1,17.39-17.39A17.41,17.41,0,0,1,256,204.25Z" />
+		<Path d="M474.85,188.09l-68.13-43.15V67.35a35,35,0,0,0-35-35H140.26a35,35,0,0,0-35,35v77.59L37.15,188.09a15,15,0,0,0-7,12.73V444.65a35,35,0,0,0,35,35H432.9c6.57,0,15.61-1.94,24.13-5.68a14.94,14.94,0,0,0,8.77-4.67c9.11-5.86,16.06-14.14,16.06-24.63V200.82A15,15,0,0,0,474.85,188.09Zm-25.5,19.52-42.63,32.12V180.62ZM140.26,62.51H371.74a4.84,4.84,0,0,1,4.84,4.84V262.43l-68.23,51.41H203.65l-68.23-51.41V67.35A4.84,4.84,0,0,1,140.26,62.51ZM210.18,344h91.64L421.13,449.49H90.87ZM105.28,239.73,62.65,207.61l42.63-27Zm-45,3.83L178,332.23,60.28,436.31V243.56ZM451.72,436.31,334,332.23l117.69-88.67V436.31Z" />
+	</SVG>
+);

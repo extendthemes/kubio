@@ -1,7 +1,11 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_action(
 	'rest_api_init',
@@ -15,7 +19,7 @@ add_action(
 				'methods'             => 'POST',
 				'callback'            => 'kubio_api_prepare_newsletter_plugin',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
 			)
@@ -28,7 +32,7 @@ add_action(
 				'methods'             => 'GET',
 				'callback'            => 'kubio_api_get_newsletters',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
 			)

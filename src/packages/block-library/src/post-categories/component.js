@@ -103,7 +103,7 @@ const stylesMapper = () => {
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	const separator = dataHelper.getAttribute( 'separator' );
 	const placeholder = dataHelper.getAttribute( 'placeholder' );
 	return { separator, placeholder };

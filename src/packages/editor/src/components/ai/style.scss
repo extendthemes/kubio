@@ -4,27 +4,6 @@
 @import "./filters/image-controls-ai-options/image-editor/style";
 @import "./components/style";
 @import "./zero-credits-modal/style";
-@import './commercial-flow-modal/style';
-
-.kubio-nav-menu-heading--page h2.components-navigation__menu-title-heading {
-	margin-top: 50px;
-	position: relative;
-}
-
-.kubio-ai-generator {
-	position: fixed;
-	z-index: 10000000;
-	background: rgba(255, 255, 255, 0.8);
-	top: 0;
-	bottom: 0;
-	left: 0;
-	right: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	text-align: center;
-}
 
 [data-block].kubio-ai-is-generating {
 	pointer-events: none;
@@ -99,49 +78,22 @@
 	}
 }
 
-.kubio-toolbar-ai-button {
-	.components-button svg {
-		width: 18px;
-		height: 18px;
-	}
+// the .kubio-ai-button classes ( the special button ) are in controls/src/style.scss, loaded in both editors
+
+.kubio-ai-toolbar-button {
+	@include kubio-ai-base-toolbar-button();
 }
 
-.kubio-ai-button:not(#extra-1) {
-	@include kubio-ai-button();
-}
-
-.kubio-ai-button-secondary:not(#extra-1) {
-	@include kubio-ai-button-secondary();
-}
-
-.kubio-ai-button-tertiary:not(#extra-1) {
-	@include kubio-ai-button-tertiary();
-}
-
-.kubio-ai-button-link:not(#extra-1) {
-	@include kubio-ai-button-link();
-
-	&.is-small {
-		height: auto;
-	}
+// in the soft dark block toolbar its hover stays the AI color ( the toolbar's quiet hover, a white shade, matched it and
+// left a grey square ): the toolbar's rule ( block-tools/style.scss, in the block popover ) plus the AI button's class
+.components-popover.block-editor-block-list__block-popover
+	.block-editor-block-toolbar
+	.components-button.kubio-ai-toolbar-button:hover:not(:disabled):not([aria-disabled="true"]):before {
+	background-color: $kubio-special-darker;
+	border-color: $kubio-special-darker;
 }
 
 .kubio-navigation-new-page {
-	&__button:not(#extra-1) {
-		@include kubio-ai-button();
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: -50px;
-		text-align: center;
-		align-items: center;
-		justify-content: center;
-
-		svg {
-			margin-top: 2px;
-		}
-	}
-
 	&__modal {
 		width: 1030px;
 		color: #15192b;
@@ -229,17 +181,15 @@
 
 			&:first-child {
 				svg {
-					fill: #5246f1;
+					fill: var(--wp-admin-theme-color);
 				}
 			}
 		}
 	}
-
 }
 
 body.kubio-ai-is-page-generating {
 	&:not(#extra-1):not(#extra-2) {
-
 		.interface-interface-skeleton__secondary-sidebar,
 		.interface-interface-skeleton__sidebar {
 			display: none;
@@ -247,7 +197,6 @@ body.kubio-ai-is-page-generating {
 
 		.edit-site-header,
 		.interface-interface-skeleton__drawer,
-		.edit-site-navigation-toggle,
 		.edit-site-header_start,
 		.edit-site-header_end {
 			display: none;

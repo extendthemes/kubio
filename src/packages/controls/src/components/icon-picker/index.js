@@ -6,6 +6,22 @@ import { CanvasIcon } from '../canvas-icon';
 import { PreviewBoxControl } from '../preview-box-control';
 import { IconsList } from './icons/icons-list';
 
+export const IconListPopupContent = ( {
+	value,
+	onChange,
+	list = svgIcons,
+	listHeight = 450,
+} ) => {
+	return (
+		<IconsList
+			list={ list }
+			onChange={ onChange }
+			value={ value }
+			listHeight={ listHeight }
+		/>
+	);
+};
+
 const IconPickerList = ( props ) => {
 	const { value, label = __( 'Icon', 'kubio' ) } = props;
 	const ref = useRef();
@@ -33,7 +49,7 @@ const IconPickerList = ( props ) => {
 
 	const packAndIcon = iconName.split( '/' );
 	const popupContent = (
-		<IconsList
+		<IconListPopupContent
 			list={ props.list }
 			onChange={ onIconChange }
 			value={ props.value }

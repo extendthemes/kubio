@@ -12,13 +12,14 @@ const metadataWithDefaults = _.cloneDeep( metadata );
 _.set(
 	metadataWithDefaults,
 	'attributes.internalUrl.default',
-	'https://static-assets.kubiobuilder.com/defaults/kubio-intro-video.mp4'
+	// the demo video bundled with the plugin ( static/default-assets )
+	defaultAssetURL( 'demo-video.mp4' )
 );
 
 const settings = extendBlockMeta( metadataWithDefaults, {
 	title: __( 'Video', 'kubio' ),
 	description: __(
-		'Add self-hosted, Youtube, or Vimeo videos. Adjust their background, spacing, aspect ratios, and shadows.',
+		'Add self-hosted, YouTube, or Vimeo videos. Adjust their background, spacing, aspect ratios, and shadows.',
 		'kubio'
 	),
 	icon: BlockIcons.Video,
@@ -28,7 +29,7 @@ const settings = extendBlockMeta( metadataWithDefaults, {
 		__( 'vimeo', 'kubio' ),
 		__( 'youtube', 'kubio' ),
 	],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -6,8 +6,7 @@ const useSiteUrl = () => {
 	const { siteUrl } = useSelect( ( select ) => {
 		const { getSettings = _.noop } = select( 'kubio/edit-site' );
 
-		const { siteUrl } = getSettings() || {};
-		return { siteUrl };
+		return { siteUrl: getSettings()?.siteUrl };
 	}, [] );
 
 	return siteUrl;

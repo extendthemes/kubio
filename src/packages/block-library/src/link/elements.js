@@ -11,7 +11,7 @@ const ElementsEnum = metadata.supports.kubio.elementsEnum;
 const dynamicPropsFilter = {
 	filters: {
 		typography: {
-			getDynamicProps: ( dataHelper, activeStyledComponent ) => {
+			getDynamicProps: () => {
 				return {
 					nodeType: 'a',
 				};

@@ -3,12 +3,12 @@ import { ElementsEnum } from '../../elements';
 import { RangeWithUnitWithPath, KubioPanelBody } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
 
-const Panel = () => {
-	const commonOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.CONTAINER,
-	};
+const commonOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.CONTAINER,
+};
 
+const Panel = () => {
 	return (
 		<>
 			<KubioPanelBody title={ __( 'Spacer Properties', 'kubio' ) }>

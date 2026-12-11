@@ -3,7 +3,11 @@
 namespace Kubio\Blocks;
 
 use Kubio\Core\Registry;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ReadMorebuttonBlock extends ButtonBlock {
 

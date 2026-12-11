@@ -11,9 +11,10 @@ import { RichText } from '@wordpress/block-editor';
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Home Button', 'kubio' ),
+	// translators: search keyword for the Home button block: "home" as the front page of the site, not a house
 	keywords: [ __( 'home', 'kubio' ) ],
 	icon: BlockIcons.HomeButton,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

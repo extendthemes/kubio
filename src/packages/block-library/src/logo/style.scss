@@ -79,11 +79,4 @@
 			gap: 0px !important;
 		}
 	}
-
-	&.is-selected:after {
-		left: 2px !important;
-		top: 2px !important;
-		width: calc(100% - 4px) !important;
-		height: calc(100% - 4px) !important;
-	}
 }

@@ -12,26 +12,32 @@
 		height: 100%;
 	}
 }
+
 .kubio-template-controls-popover {
 	.components-popover__content {
 		padding: 15px !important;
 		overflow: hidden;
+		max-height: unset !important;
 	}
 }
+
 .kubio-template-controls-canvas-popover {
 	.components-popover__content {
 		border: none !important;
 	}
 }
-.template-lock-modal__outer > * {
+
+.template-lock-modal__outer>* {
 	margin: -15px;
 	padding: 15px;
 	//border: 1px solid #dddddd;
 }
+
 .kubio-template-controls-canvas-popover {
 	opacity: 0 !important;
 	transition: opacity 0.4s ease;
 	pointer-events: none;
+
 	&--hovered {
 		pointer-events: initial;
 		opacity: 1 !important;
@@ -42,6 +48,7 @@
 	&.is-from-top .components-popover__content {
 		transform: translateX(-50%) translateY(calc(-50% - 10px));
 	}
+
 	&.is-from-bottom .components-popover__content {
 		transform: translateX(-50%) translateY(calc(50% + 10px));
 	}

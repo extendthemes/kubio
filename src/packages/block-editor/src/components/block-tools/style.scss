@@ -1,9 +1,8 @@
-
+// kubio: removed the @use of base-styles ( the build imports them in every stylesheet )
 
 /**
  * Insertion Point.
  */
-
 .block-editor-block-list__insertion-point {
 	position: absolute;
 	top: 0;
@@ -59,23 +58,23 @@
 	}
 }
 
+// The black plus that shows up on the right side of an empty paragraph block.
+.block-editor-block-list__empty-block-inserter.block-editor-block-list__empty-block-inserter {
+	position: absolute;
+	top: 0;
+	right: 0;
+	line-height: 0;
+
+	&:disabled {
+		display: none;
+	}
+}
+
 // Sibling inserter / "inbetweenserter".
 .block-editor-block-list__empty-block-inserter,
 .block-editor-block-list__insertion-point-inserter {
 	.block-editor-inserter__toggle.components-button.has-icon {
-		// Basic look
-		background: $gray-900;
-		color: $white;
-		padding: 0;
-
-		// Special dimensions for this button.
-		min-width: $button-size-small;
-		height: $button-size-small;
-
-		&:hover {
-			color: $white;
-			background: var(--wp-admin-theme-color);
-		}
+		@include inserter-toggle;
 	}
 }
 
@@ -86,6 +85,7 @@
 	}
 }
 
+// kubio start: the navigation mode breadcrumb ( block-toolbar-breadcrumb.js )
 /**
  * Block Label for Navigation/Selection Mode
  */
@@ -93,7 +93,7 @@
 .block-editor-block-list__block-selection-button {
 	display: inline-flex;
 	padding: 0 $grid-unit-15;
-	z-index: 22;// z-index(".block-editor-block-list__block-selection-button");
+	z-index: 22; // z-index(".block-editor-block-list__block-selection-button");
 
 	// Dark block UI appearance.
 	border-radius: $radius-small;
@@ -107,10 +107,11 @@
 		display: inline-flex;
 		align-items: center;
 
-		> .components-flex__item {
+		>.components-flex__item {
 			margin-right: $grid-unit-15 * 0.5;
 		}
 	}
+
 	.components-button.has-icon.block-selection-button_drag-handle {
 		cursor: grab;
 		padding: 0;
@@ -154,6 +155,7 @@
 
 		display: flex;
 	}
+
 	.block-selection-button_select-button.components-button {
 		padding: 0;
 	}
@@ -163,6 +165,7 @@
 		border: none;
 	}
 }
+// kubio end
 
 // Hide the popover block editor list while dragging.
 // Using a hacky animation to delay hiding the element.
@@ -180,6 +183,7 @@
 .components-popover.block-editor-block-list__block-popover {
 
 	// Position the block toolbar.
+	// kubio: the navigation mode breadcrumb too
 	.block-editor-block-list__block-selection-button,
 	.block-editor-block-contextual-toolbar {
 		pointer-events: all;
@@ -187,13 +191,27 @@
 		margin-bottom: $grid-unit-10;
 	}
 
+	// kubio start: the gap between the toolbar and the block is the popover offset ( block-toolbar-popover.jsx ), not
+	// margins: the margins made the popover 16px taller than the toolbar, so it flipped under the block while the toolbar
+	// itself fit above ( e.g. the header menu in a scaled down canvas )
 	.block-editor-block-contextual-toolbar {
-		border: $border-width solid $gray-900;
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+	// kubio end
+
+	.block-editor-block-contextual-toolbar {
+		// kubio start: no border ( the soft dark toolbar draws its own edge )
+		background: transparent;
+		border: none;
+		// kubio end
 		border-radius: $radius-small;
 		overflow: visible; // allow the parent selector to be visible
 		position: static;
 		width: auto;
 
+		// kubio: core's room for the parent selector ( without the 7.2 one for the inserter, Kubio's has none ), so the
+		// popover keeps the detached box inside the canvas too
 		&.has-parent {
 			margin-left: calc(#{$grid-unit-60} + #{$grid-unit-10});
 			.show-icon-labels & {
@@ -202,14 +220,101 @@
 		}
 	}
 
+	// kubio start: the toolbar fades in
+	@keyframes block-editor-block-toolbar {
+		from {
+			opacity: 0;
+			transform: scale(0.8);
+		}
+
+		to {
+			opacity: 1;
+			transform: scale(1);
+		}
+	}
+	// kubio end
+
+	// kubio start: soft dark: a flat dark bar with the shapes of the soft panels ( rounded, soft shadow ), a quiet hover
+	// and the accent only on the pressed button ( e.g. the open popover )
 	.block-editor-block-toolbar {
 		overflow: visible;
-	}
+		background-color: #1f1f25;
+		background-image: none;
+		border-radius: 10px;
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+		animation: block-editor-block-toolbar 100ms ease-in forwards;
+		// the selected item actions ( .kubio-toolbar-item-group )
+		--kubio-toolbar-item-group-background: rgba(255, 255, 255, 0.2);
 
-	.block-editor-block-toolbar .components-toolbar-group,
-	.block-editor-block-toolbar .components-toolbar {
-		border-right-color: $gray-900;
+		.components-button,
+		.components-button:hover {
+			color: rgba(255, 255, 255, 1);
+			fill: currentColor;
+
+			&:disabled,
+			&[aria-disabled="true"] {
+				color: rgba(255, 255, 255, 0.5);
+			}
+		}
+
+		.components-button svg {
+			fill: currentColor;
+		}
+
+		.components-button::before {
+			border-radius: 6px;
+		}
+
+		.components-button:hover:not(:disabled):not([aria-disabled="true"]):before {
+			background-color: rgba(255, 255, 255, 0.1);
+		}
+
+		.components-button.is-pressed:not(:disabled):not([aria-disabled="true"]):before {
+			background-color: var(--wp-admin-theme-color);
+		}
+
+		// the focus ring only for the keyboard ( Tab ), not after a mouse click ( e.g. the button that takes the
+		// parent selector's place once the parent is selected )
+		.components-button:focus:not(:focus-visible),
+		.components-button:focus:not(:focus-visible)::before {
+			box-shadow: none;
+			outline: none;
+		}
+
+		.components-toolbar-group,
+		.components-toolbar {
+			border-right-color: rgba(255, 255, 255, 0.2);
+		}
+
+		// the parent selector ( ↖ ): a soft dark box of its own, left of the bar ( core's place )
+		.block-editor-block-parent-selector {
+			top: 0;
+			bottom: 0;
+			left: calc(-#{$grid-unit-60} - #{$grid-unit-10});
+			margin: 0;
+			border-radius: 10px;
+			background-color: #1f1f25;
+			box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+
+			&::before,
+			&::after {
+				display: none;
+			}
+		}
+
+		.block-editor-block-parent-selector .block-editor-block-parent-selector__button {
+			height: 100%;
+			border: none;
+			border-radius: 10px;
+			background: transparent;
+
+			// a stroke icon: the toolbar's svg fill would fill its shape
+			svg {
+				fill: none;
+			}
+		}
 	}
+	// kubio end
 
 	// Hide the block toolbar if the insertion point is shown.
 	&.is-insertion-point-visible {
@@ -218,17 +323,111 @@
 
 	.is-dragging-components-draggable & {
 		opacity: 0;
-		// Use a minimal duration to delay hiding the element, see hide-during-dragging animation for more details.
-		// It's essential to hide the toolbar/popover so that `dragEnter` events can pass through them to the underlying elements.
-		animation: hide-during-dragging 1ms linear forwards;
+		@media not ( prefers-reduced-motion ) {
+
+			// Use a minimal duration to delay hiding the element, see hide-during-dragging animation for more details.
+			// It's essential to hide the toolbar/popover so that `dragEnter` events can pass through them to the underlying elements.
+			animation: hide-during-dragging 1ms linear forwards;
+		}
 	}
 
 	.block-editor-block-parent-selector {
 		position: absolute;
 		left: calc(-#{$grid-unit-60} - #{$grid-unit-10} - #{$border-width});
 
+		// With the inserter next to the parent button, the border moves to
+		// the shared container so the pair reads as one toolbar segment.
+		// The toolbar group sizing comes from the components-toolbar-group
+		// class the container carries when the inserter is in it; only the
+		// detached position and the full border are its own.
+		&:has(.block-editor-block-parent-selector__inserter) {
+			left: calc(-#{$grid-unit-60} - #{$grid-unit-30} - #{$grid-unit-15} - #{$grid-unit-10} - 3 * #{$border-width});
+			border: $border-width solid $gray-900;
+			border-radius: $radius-small;
+			// The box paints the background, like the toolbar box does for
+			// its groups.
+			background-color: $white;
+
+			// The same rule the Toolbar container has for its last group;
+			// this box stands in for it here.
+			> .components-toolbar-group:last-child {
+				border-right: none;
+			}
+
+			.block-editor-block-parent-selector__button {
+				// Buttons in a toolbar are transparent; the box paints the
+				// background and border behind them.
+				border: none;
+				background: none;
+			}
+		}
+
+		.block-editor-block-parent-selector__inserter.components-button.has-icon {
+			color: $white;
+			background: transparent;
+
+			// The black square every other inserter has, drawn under the
+			// icon in the middle of the target.
+			&::after {
+				content: "";
+				position: absolute;
+				z-index: -1;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				width: $button-size-small;
+				height: $button-size-small;
+				border-radius: $radius-small;
+				background: $gray-900;
+			}
+
+			&:hover {
+				color: $white;
+
+				&::after {
+					background: var(--wp-admin-theme-color);
+				}
+			}
+
+			// With the text labels preference, the button shows its label
+			// like every other toolbar button, not the black square.
+			.show-icon-labels & {
+				width: auto;
+				padding: 0 $grid-unit-15;
+				color: inherit;
+
+				svg {
+					display: none;
+				}
+
+				&::after {
+					content: attr(aria-label);
+					position: static;
+					transform: none;
+					width: auto;
+					height: auto;
+					border-radius: 0;
+					background: none;
+					white-space: nowrap;
+				}
+
+				&:hover {
+					color: var(--wp-admin-theme-color);
+
+					&::after {
+						background: none;
+					}
+				}
+			}
+		}
+
 		&::before {
 			content: "";
+		}
+
+		// Hide the dot divider since the parent selector is visually separated.
+		&::after {
+			display: none;
 		}
 
 		.block-editor-block-parent-selector__button {
@@ -246,6 +445,11 @@
 
 	// Show Icon Label Styles
 	.show-icon-labels & {
+		// The popover content is sized to max-content, so cap it at the canvas
+		// width (the viewport of the iframe) to let the toolbar wrap.
+		.components-popover__content {
+			max-width: fit-content;
+		}
 
 		.block-editor-block-parent-selector {
 			position: relative;
@@ -272,6 +476,12 @@
 	left: 50%;
 }
 
+.block-editor-block-tools--is-dragging > .popover-slot {
+	display: none;
+}
+
+// kubio start: the zoom out toolbar ( zoom-out-toolbar.js ) and the zoom out inserter buttons, hidden until visible
+// ( zoom-out-mode-inserter-button.jsx )
 .zoom-out-toolbar {
 
 	.block-editor-block-mover-button.block-editor-block-mover-button:focus-visible::before,
@@ -294,3 +504,4 @@
 		visibility: visible;
 	}
 }
+// kubio end

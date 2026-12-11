@@ -10,7 +10,6 @@ export * from './use-debounce';
 export * from './use-deep-memo';
 export * from './use-dragging';
 export * from './use-get-refresh-key-before-render';
-export * from './use-gutentag-is-hovered';
 export * from './use-image-size';
 export * from './use-instant-state';
 export * from './use-js-component';
@@ -24,5 +23,8 @@ export * from './use-templates';
 export * from './use-transform-style';
 export * from './use-page-title';
 export * from './use-add-wp-action';
+export * from './use-is-block-preview';
+export * from './use-is-hovered';
+export * from './use-is-in-button-action-page';
 
 export { useRootElementContext };

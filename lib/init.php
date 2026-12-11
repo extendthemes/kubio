@@ -1,5 +1,33 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The Kubio logo SVG ( static/kubio-logo.svg ), through wp_kses_post() ( the SVG tags: filters/svg-kses.php ).
+ *
+ * @return string
+ */
+function kubio_get_logo_svg() {
+	return wp_kses_post( KUBIO_LOGO_SVG );
+}
+
+/**
+ * Prints the Kubio logo SVG, escaped.
+ */
+function kubio_print_logo_svg() {
+	echo wp_kses_post( KUBIO_LOGO_SVG );
+}
+
+/**
+ * The JavaScript of a buffered <script>…</script> ( written as a tag only for the editors' syntax highlighting ), for
+ * wp_add_inline_script() / wp_print_inline_script_tag().
+ */
+function kubio_script_from_buffer( $buffer ) {
+	return trim( preg_replace( '#^\s*<script[^>]*>|</script>\s*$#', '', (string) $buffer ) );
+}
+
 function kubio_plugin_activated() {
 	$experimental_options = get_option( 'gutenberg-experiments', array() );
 	if ( ! is_array( $experimental_options ) ) {
@@ -14,7 +42,8 @@ function kubio_plugin_activated() {
 
 function kubio_plugin_deactivated() {
 
-	$run_deactivation = apply_filters( 'kubio/run_deactivation_hooks', false );
+	// When another Kubio plugin stays active ( free and PRO ), Deactivation::deactivate() skips the backup and cleanup.
+	$run_deactivation = apply_filters( 'kubio/run_deactivation_hooks', true );
 
 	if ( ! $run_deactivation ) {
 		return;

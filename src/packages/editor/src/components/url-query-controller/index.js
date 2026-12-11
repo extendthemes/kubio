@@ -1,8 +1,9 @@
+import { getSafeUrl } from '@kubio/utils';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useRef } from '@wordpress/element';
 import { doAction } from '@wordpress/hooks';
 import { addQueryArgs, getQueryArg, removeQueryArgs } from '@wordpress/url';
-import _, { isNumber } from 'lodash';
+import _ from 'lodash';
 import isEqual from 'react-fast-compare';
 import { STORE_KEY } from '../../store/constants';
 
@@ -19,7 +20,10 @@ export default function URLQueryController() {
 
 		postId = ! isNaN( parseInt( postId ) ) ? parseInt( postId ) : postId;
 
-		const pageURL = getQueryArg( url, 'pageURL' );
+		// the canvas iframe loads it, a `javascript:` url would run in the admin page
+		const pageURL = getSafeUrl( getQueryArg( url, 'pageURL' ), {
+			allowedOrigins: [ siteUrl ],
+		} );
 
 		if ( ! postId && ! pageURL ) {
 			showHomepage();
@@ -38,10 +42,13 @@ export default function URLQueryController() {
 		} else if ( 'wp_template_part' === postType ) {
 			setTemplatePart( postId );
 		} else if ( postType ) {
+			// without a path setPage takes the record's link ( the record is preloaded ); a `?p=` url redirects to the
+			// permalink, one more request before the template is found. ( initialize() moves `state` into the store, so
+			// it is usually not here any more )
 			const path =
 				state?.entity?.context?.postId === postId
 					? state?.entity?.path
-					: `${ siteUrl }?p=${ postId }`;
+					: undefined;
 			setPage( {
 				context: {
 					postType,
@@ -61,16 +68,16 @@ export default function URLQueryController() {
 	// Update page URL when context changes.
 	const pageContext = useCurrentPageContext();
 	useEffect( () => {
+		const { page, ...restContext } = pageContext || {};
+		if ( _.isEmpty( page?.context ) ) {
+			return;
+		}
 		const baseURL = removeQueryArgs(
 			window.location.href,
 			'postType',
 			'postId',
 			'pageURL'
 		);
-		const { page, ...restContext } = pageContext || {};
-		if ( _.isEmpty( page?.context ) ) {
-			return;
-		}
 		const newUrl = pageContext
 			? addQueryArgs( baseURL, restContext )
 			: baseURL;

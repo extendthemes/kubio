@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../blocks/icon-list/elements';
 import { WithDataPathTypes } from '@kubio/core';
@@ -9,9 +8,9 @@ import {
 	KubioPanelBody,
 } from '@kubio/controls';
 
-const TextPanel = () => {
+const TextStyleControls = () => {
 	return (
-		<KubioPanelBody title={ __( 'Text', 'kubio' ) } initialOpen={ false }>
+		<>
 			<TypographyControlPopupWithPath
 				path={ 'typography' }
 				type={ WithDataPathTypes.STYLE }
@@ -48,8 +47,16 @@ const TextPanel = () => {
 				style={ ElementsEnum.LINK }
 				state={ 'hover' }
 			/>
+		</>
+	);
+};
+
+const TextPanel = () => {
+	return (
+		<KubioPanelBody title={ __( 'Text', 'kubio' ) } initialOpen={ false }>
+			<TextStyleControls />
 		</KubioPanelBody>
 	);
 };
 
-export { TextPanel };
+export { TextPanel, TextStyleControls };

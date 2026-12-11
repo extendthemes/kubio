@@ -1,12 +1,8 @@
-import { useSelect } from '@wordpress/data';
-import { STORE_KEY } from '@kubio/constants';
 import {
 	createPortal,
-	useLayoutEffect,
 	useMemo,
 	useState,
 	useCallback,
-	memo,
 	createContext,
 	useContext,
 } from '@wordpress/element';
@@ -20,10 +16,6 @@ const BlackWizardSkeleton = ( { children } ) => {
 	const [ showBlackWizard, setLocalShowBlackWizard ] = useState( false );
 	const [ overlayClicked, setOverlayClicked ] = useState( false );
 	const [ showSidebar, setShowSidebar ] = useState( true );
-
-	const onHideSidebar = () => {
-		setShowBlackWizard( false );
-	};
 
 	const setShowBlackWizard = useCallback( ( newValue ) => {
 		setLocalShowBlackWizard( newValue );

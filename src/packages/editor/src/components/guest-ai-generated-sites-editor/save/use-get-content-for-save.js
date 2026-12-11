@@ -26,7 +26,7 @@ const useGetContentForSave = ( {
 		const isCurrentTemplateFSE = currentPageHasFSETemplate?.();
 
 		let postContentClientId = null;
-		let contentSectionsBlocks = [];
+		let sectionsBlocks = [];
 		if ( isCurrentTemplateFSE ) {
 			postContentClientId = getClientIdsWithDescendants().find(
 				( clientId ) =>
@@ -34,12 +34,12 @@ const useGetContentForSave = ( {
 			);
 
 			if ( postContentClientId ) {
-				contentSectionsBlocks = getBlocks( postContentClientId );
+				sectionsBlocks = getBlocks( postContentClientId );
 			}
 		}
 
 		return {
-			contentSectionsBlocks,
+			contentSectionsBlocks: sectionsBlocks,
 		};
 	}, [] );
 	const frontHeaderBlocks = useSelect( ( select ) => {
@@ -62,10 +62,7 @@ const useGetContentForSave = ( {
 			return null;
 		}
 
-		const frontHeaderBlocks =
-			getBlockOrder( headerClientId ).map( getBlock );
-
-		return frontHeaderBlocks;
+		return getBlockOrder( headerClientId ).map( getBlock );
 	}, [] );
 
 	const { getContentIsValidAndNotifyUserIfNot } =

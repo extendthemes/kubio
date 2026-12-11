@@ -1,8 +1,7 @@
-import { withPropsChecker } from '@kubio/core';
-
-import { Content } from './inspector/content';
 import { Button } from './component';
+import { Content } from './inspector/content';
 import { Style } from './inspector/style';
+import { Toolbar } from './toolbar';
 
 const getButtonWithRecommendations = ( withRecommendationsControl = false ) => {
 	return function BlockEdit( props ) {
@@ -13,6 +12,7 @@ const getButtonWithRecommendations = ( withRecommendationsControl = false ) => {
 		} = props;
 		return (
 			<>
+				<Toolbar />
 				<Content
 					buttonPropsBefore={ buttonPropsBefore }
 					buttonPropsAfter={ buttonPropsAfter }
@@ -27,9 +27,7 @@ const getButtonWithRecommendations = ( withRecommendationsControl = false ) => {
 };
 
 const BlockEdit = getButtonWithRecommendations();
-const BlockEditWithRecommendations = withPropsChecker(
-	getButtonWithRecommendations( true )
-);
+const BlockEditWithRecommendations = getButtonWithRecommendations( true );
 
 export { BlockEditWithRecommendations };
-export default withPropsChecker( BlockEdit );
+export default BlockEdit;

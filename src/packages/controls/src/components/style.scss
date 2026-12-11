@@ -2,7 +2,7 @@
 @import "./sortable-collapse/style";
 @import "./gradient-control-with-presets/style";
 @import "./sortable-accordion/style";
-@import "./mixins";
+@import "./fold-section/style";
 @import "./color/style";
 @import "./font-picker/style";
 @import "./canvas-icon/style";
@@ -31,18 +31,17 @@
 @import "./react-easy-crop/style";
 @import "./select-control/style";
 @import "./dropdown-with-hover/style";
-@import "./tinymce-control/style";
 @import "./codemirror-control/style";
 @import "./canvas-resize-control/style";
-@import "./pro-checkbox-control/style";
-@import "./pro-radio-control/style";
 @import "./modal-tooltip/style";
 @import "./suggestions-input/style.scss";
 @import "./unit-control/style";
 @import "./alert/style";
 @import "./kubio-popup/style.scss";
+@import "./kubio-popover/style.scss";
 @import "./wizard/style.scss";
 @import './wrapped/recommendations/editor';
+@import './inline-rich-text/style.scss';
 
 .c-components-units-list {
 	float: right;
@@ -58,18 +57,12 @@
 		&.is-selected {
 			font-weight: 500;
 			text-decoration: underline;
-			color: $ui-menu-active;
+			color: var(--wp-admin-theme-color);
 		}
 
 		&:hover {
-			color: $ui-menu-active;
+			color: var(--wp-admin-theme-color);
 		}
-	}
-}
-
-.kubio-row-controls {
-	.components-base-control {
-		margin-bottom: 0 !important;
 	}
 }
 
@@ -97,10 +90,10 @@
 	position: relative;
 	padding-top: 56.25%;
 	//background: #ffffff;
-	border: 1px solid #cccccc;
+	border: 1px solid $gray-400;
 	cursor: auto;
 
-	> * {
+	>* {
 		position: absolute;
 		top: 50%;
 		left: 50%;
@@ -137,6 +130,7 @@
 			justify-content: flex-end;
 		}
 	}
+
 	.kubio-popover-options-button__options-button {
 		display: flex;
 	}
@@ -178,15 +172,27 @@
 	}
 }
 
+// core's small uppercase section label
+.kubio-controls-group-title {
+	color: $gray-900;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
 .kubio-options-popover {
+	// a KubioPopover: the padding is the shared one ( --kubio-popover-padding )
 	.components-popover__content {
-		padding: 10px;
-		min-width: 200px;
 		overflow-x: hidden !important;
 
+		.kubio-popover__content {
+			min-width: 200px;
+		}
+
 		.kubio-separator-line {
-			margin-left: -10px;
-			margin-right: -10px;
+			margin-left: calc(-1 * var(--kubio-popover-padding, 10px));
+			margin-right: calc(-1 * var(--kubio-popover-padding, 10px));
 		}
 
 		.components-range-control__wrapper {
@@ -200,7 +206,7 @@
 		flex-direction: column;
 		gap: 10px;
 
-		> * {
+		>* {
 			margin-top: 0;
 			margin-bottom: 0;
 		}
@@ -208,26 +214,6 @@
 		.kubio-toggle-control {
 			padding-top: 5px;
 			padding-bottom: 5px;
-		}
-	}
-}
-
-#kubio-editor {
-	$components-popover-z-index: 10000000;
-
-	.block-editor-block-lock-modal {
-		z-index: $components-popover-z-index + 1;
-	}
-
-	.reusable-blocks-menu-items__convert-modal {
-		z-index: $components-popover-z-index + 1;
-	}
-
-	.components-popover {
-		z-index: $components-popover-z-index;
-
-		> .components-popover__content {
-			overflow: hidden;
 		}
 	}
 }
@@ -246,6 +232,25 @@
 	-moz-appearance: textfield;
 }
 
+// every number field of the kubio controls ( number controls, input controls, the range values, the box shadow and
+// text shadow values ): no browser spinner ( in firefox it covers the value ); the arrow keys still change it
+.kubio-control,
+.kubio-popover,
+.kubio-popup,
+.kubio-toolbar-popover-content,
+.kubio-sidebar {
+	input[type="number"] {
+		-moz-appearance: textfield;
+		appearance: textfield;
+
+		&::-webkit-outer-spin-button,
+		&::-webkit-inner-spin-button {
+			margin: 0;
+			-webkit-appearance: none;
+		}
+	}
+}
+
 .kubio-inlined-label-control {
 	.components-base-control__label {
 		margin-bottom: 0;
@@ -253,11 +258,11 @@
 }
 
 .kubio-streched-radio-group:not(.extra-1) {
-	border: 1px solid $interface-colors-light-gray-border;
+	border: 1px solid var(--kubio-control-border-color, #{$gray-600});
 	padding: 2px;
 	width: 100%;
 	height: 30px;
-	border-radius: 2px;
+	border-radius: var(--kubio-control-radius, #{$radius-small});
 	margin-top: 10px;
 
 	.components-button {
@@ -265,7 +270,7 @@
 
 		justify-content: center;
 		border-radius: 2px;
-		box-shadow: none !important;
+		box-shadow: none;
 		color: $ui-medium-gray;
 		padding-left: 4px;
 		padding-right: 4px;
@@ -279,8 +284,8 @@
 				background: none;
 			}
 
-			&.radio-disabled:hover > svg {
-				fill: #cccccc;
+			&.radio-disabled:hover>svg {
+				fill: $gray-400;
 			}
 		}
 
@@ -289,9 +294,9 @@
 
 			&:hover {
 				border: unset;
-				color: white !important;
+				color: white;
 				background-color: $theme-controls-primary-color;
-				box-shadow: none !important;
+				box-shadow: none;
 			}
 		}
 
@@ -300,9 +305,8 @@
 		}
 
 		&:hover {
-			color: #454545 !important;
-			box-shadow: 0 0 0 1px inset $ui-menu-item-light !important;
-			//box-shadow: unset !important;
+			color: #454545;
+			box-shadow: 0 0 0 1px inset $ui-menu-item-light;
 		}
 
 		&:last-child {
@@ -313,39 +317,49 @@
 
 // @TODO: Vlad - move this inside the color control
 .components-button.kubio-popover-options-icon.is-small.has-icon:not(.extra-1) {
-	border: 1px solid $ui-menu-item-light;
+	border: 1px solid var(--kubio-control-border-color, #{$gray-600});
+	border-radius: var(--kubio-control-radius, #{$radius-small});
 	min-width: 30px;
 	height: 30px;
 	padding: 7px;
 	bottom: 58px;
 	//margin: 0;
 
+	// the icon fits the button in any control: core's `flex-shrink: 0` kept the 24px icon in a control without
+	// `.kubio-control` ( the background color / gradient reset in the toolbar pop-ups, default editor, 62374 )
+	svg {
+		flex-shrink: initial;
+	}
+
 	&:hover {
-		border: 1px solid $ui-menu-active;
-		background-color: rgba(0, 122, 184, 0.1);
+		border: 1px solid var(--wp-admin-theme-color);
+		background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+	}
+
+	// focused: the border takes the theme color, no ring around it ( an outline outside the border made the focused
+	// button look bigger than the ones next to it )
+	&:focus,
+	&:focus-visible {
+		outline: none;
+		box-shadow: none;
+		border-color: var(--wp-admin-theme-color);
 	}
 
 	&.disabled-icon {
-		color: #cccccc;
+		color: $gray-400;
 		opacity: 1;
-		border: 1px solid #cccccc;
+		border: 1px solid $gray-400;
 
 		&:hover {
-			background-color: #ffffff;
-			color: #cccccc;
-			border: 1px solid #cccccc;
+			background-color: $white;
+			color: $gray-400;
+			border: 1px solid $gray-400;
 		}
 	}
 }
 
-.components-select-control__input,
-.components-input-control__input {
-	color: #454545 !important;
-	line-height: inherit !important;
-}
-
 .kubio-sortable-accordion .accordion__panel {
-	> .components-flex.components-input-control {
+	>.components-flex.components-input-control {
 		margin-bottom: 10px;
 
 		&:last-child {
@@ -353,34 +367,8 @@
 		}
 	}
 
-	> .icon-preview {
+	>.icon-preview {
 		margin-bottom: 0;
-	}
-}
-
-.components-textarea-control__input {
-	border-color: #cccccc !important;
-}
-
-.interface-complementary-area {
-	&.edit-post-sidebar {
-		.kubio-inspector {
-			.components-base-control {
-				margin-bottom: 10px;
-
-				&:last-of-type {
-					margin-top: auto;
-				}
-			}
-
-			.editor-post-taxonomies__hierarchical-terms-input {
-				margin-bottom: 12px;
-			}
-
-			form .components-select-control .components-input-control__label {
-				padding-bottom: 8px;
-			}
-		}
 	}
 }
 
@@ -388,14 +376,15 @@
 	margin-top: 10px;
 	padding: 5px 12px;
 	border-left-width: 2px;
-	border-color: rgb(204, 24, 24);
 
 	.components-notice__content {
 		margin: 0;
 		font-weight: 500;
 	}
 
+	// only the errors are red ( it was on every notice: with the WP 7.1 notice border all around, a red frame )
 	&.is-error {
+		border-color: rgb(204, 24, 24);
 		margin-left: 0;
 		margin-right: 0;
 		// background-color: rgba(204, 24, 24, 0.1);
@@ -407,45 +396,97 @@
 .kubio-box-control-unlinked,
 .kubio-spacing-box-container,
 .kubio-input-control-container {
-	.components-input-control__backdrop {
-		border-color: #ccc !important;
-	}
-
 	.components-input-control {
 		gap: 0;
 	}
 }
 
-.kubio-is-default-editor .components-base-control {
-	&:not(.kubio-url-control-container) {
-		margin-bottom: 10px;
+// the controls of the kubio panels ( both editors; the kubio sidebar's own spacing is in editor-style ): one column, one
+// gap between them, the soft gap ( 12px ). A control's own margins are dropped; the controls nested in a part ( a
+// wrapper of several ) keep the same space as a margin, so the spacing is one size everywhere
+.kubio-panel-body {
+	.components-base-control {
+		&:not(.kubio-url-control-container) {
+			margin-bottom: var(--kubio-soft-gap, 12px);
+		}
+
+		&:last-child {
+			margin-bottom: 0px;
+		}
 	}
 
-	&:last-child {
-		margin-bottom: 0px;
+	.components-base-control__field {
+		margin-bottom: 0;
+	}
+
+	&.is-opened {
+		display: flex;
+		flex-direction: column;
+		gap: var(--kubio-soft-gap, 12px);
+
+		> .components-panel__body-title {
+			margin-bottom: 0;
+		}
+
+		> :not(.components-panel__body-title) {
+			margin-top: 0;
+			margin-bottom: 0;
+		}
+
+		// a line between the parts: the gap above and below it
+		> .components-base-control > .components-base-control__field > .kubio-separator-line,
+		> .components-base-control > .kubio-separator-line {
+			margin-top: 0;
+			margin-bottom: 0;
+		}
 	}
 }
 
 .kubio-inspector,
 .block-editor-block-inspector {
-	.components-panel__body {
+	// core's panels; the kubio ones are spaced by their gap ( above )
+	.components-panel__body:not(.kubio-panel-body) {
 		&.is-opened {
 			.components-panel__body-title {
 				margin-bottom: 10px;
 			}
 		}
 
-		> .components-base-control {
+		>.components-base-control {
 			margin-bottom: 10px;
 
 			&:last-child {
 				margin-bottom: 0px;
 			}
-
-			// .components-base-control,
-			// .kubio-control {
-			// 	margin-bottom: unset;
-			// }
 		}
 	}
+}
+
+// the box control's sides linked ( padding, margin, radius ): a slider, then the value's input as wide as an unlinked
+// one. The slider's base control on the input's line: no bottom margin ( the panels' rule above, same weight, after it )
+.kubio-box-control-all {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+
+	> .components-base-control {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	> :last-child {
+		flex: 0 0 72px;
+	}
+
+	.components-base-control:not(.kubio-url-control-container) {
+		margin-bottom: 0;
+	}
+}
+
+// the slider value tooltip above the slider, not under it: core's RangeControl always places it at the bottom, where
+// it covers the control below ( or falls out of a popover, e.g. the image crop zoom )
+.components-range-control .components-simple-tooltip {
+	top: auto;
+	bottom: calc(100% + #{$grid-unit-05});
 }

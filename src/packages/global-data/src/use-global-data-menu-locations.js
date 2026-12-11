@@ -1,6 +1,5 @@
 import { deepmergeAll } from '@kubio/utils';
 import { useSelect } from '@wordpress/data';
-import { useMemo } from '@wordpress/element';
 import { find, omit } from 'lodash';
 import useGlobalDataEntity from './use-global-data-entity';
 import { useDeepMemo } from '@kubio/core';

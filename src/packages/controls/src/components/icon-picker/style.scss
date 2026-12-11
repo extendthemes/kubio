@@ -20,7 +20,9 @@
 
 		svg {
 			max-height: 60px;
-			fill: #007cba;
+			// color: the @wordpress/icons 19 stroke icons draw in currentColor
+			color: var(--wp-admin-theme-color);
+			fill: var(--wp-admin-theme-color);
 		}
 	}
 }
@@ -33,7 +35,7 @@
 	.title-container {
 		height: 40px;
 		width: 100%;
-		background-color: #008ec2;
+		background-color: var(--wp-admin-theme-color);
 		display: flex;
 		align-items: center;
 		padding-left: 20px;
@@ -70,23 +72,13 @@
 }
 
 #icons-list {
-	.icons-packages-header {
-		height: 40px;
-		background-color: #fff;
-		padding: 12px;
-		display: inline-block;
-		font-size: 14px;
-		font-weight: 500;
-		color: #008ec2;
-	}
-
 	.icon-container.is-selected {
-		background-color: rgba(0, 124, 186, 0.1);
-		border: 1px solid $ui-menu-active;
-		color: $ui-menu-active;
+		background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+		border: 1px solid var(--wp-admin-theme-color);
+		color: var(--wp-admin-theme-color);
 		z-index: 5;
 		svg {
-			fill: $ui-menu-active;
+			fill: var(--wp-admin-theme-color);
 		}
 	}
 
@@ -118,11 +110,11 @@
 }
 
 .icon-container {
-	background-color: #f0f0f0;
-	border: 1px solid #dddddd;
+	background-color: $gray-100;
+	border: 1px solid $gray-300;
 	display: flex;
 	&:hover {
-		background-color: #ffffff;
+		background-color: $white;
 	}
 }
 
@@ -154,7 +146,7 @@
 
 	.package-filter {
 		flex: 25%;
-		border-left: solid 1px #dddddd;
+		border-left: solid 1px $gray-300;
 		h3 {
 			text-transform: uppercase;
 			margin: 15px 37px 15px 15px;
@@ -164,8 +156,8 @@
 		}
 		.package-filter-name {
 			&.is-selected {
-				background-color: rgba(0, 124, 186, 0.1);
-				border: 1px solid $ui-menu-active;
+				background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+				border: 1px solid var(--wp-admin-theme-color);
 				z-index: 5;
 			}
 			padding: 5px;
@@ -173,21 +165,57 @@
 			font-size: 12px;
 			cursor: pointer;
 			&:hover {
-				background-color: #f0f0f0;
+				background-color: $gray-100;
+			}
+
+			// the name and, at the row's end, a small badge ( the list's text is 12px ): a long name wraps beside it
+			&.kubio-pro-item {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 4px;
 			}
 
 			.kubio-pro-item__badge {
-				display: inline-block;
+				flex: none;
 				position: relative;
-				padding: 1px;
-				margin-left: 2px;
-				font-size: 10px;
-				float: right;
+				top: auto;
+				right: auto;
+				height: 14px;
+				padding: 0 4px;
+				font-size: 8px;
+				font-weight: 600;
+				line-height: 14px;
 			}
 		}
 	}
 }
 
-.fontpack-modal-popover {
-	display: none;
+// in a toolbar popover that doesn't scroll ( ToolbarPopover scrollable={ false } ) the icons grid shrinks to the
+// height left and is the only scroll ( the virtualized grid renders the rows for its height prop, a smaller box only
+// shows less of them ); the libraries column scrolls on its own when it is taller
+.kubio-toolbar-popover-content--fill .iconsWrapper {
+	min-height: 0;
+
+	.icon-filter-list-container {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	#icons-list {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+
+		> .icon-grid-container {
+			flex: 0 1 auto;
+			min-height: 0;
+		}
+	}
+
+	.package-filter {
+		overflow-y: auto;
+	}
 }

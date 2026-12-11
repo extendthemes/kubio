@@ -13,8 +13,9 @@ export const stringSimilarityAlt = (
 		str2 = str2.toLowerCase();
 	}
 
-	if ( str1.length < substringLength || str2.length < substringLength )
+	if ( str1.length < substringLength || str2.length < substringLength ) {
 		return 0;
+	}
 
 	const map = new Map();
 	for ( let i = 0; i < str1.length - ( substringLength - 1 ); i++ ) {
@@ -46,20 +47,24 @@ const editDistance = ( s1, s2 ) => {
 	for ( let i = 0; i <= s1.length; i++ ) {
 		let lastValue = i;
 		for ( let j = 0; j <= s2.length; j++ ) {
-			if ( i === 0 ) costs[ j ] = j;
-			else if ( j > 0 ) {
+			if ( i === 0 ) {
+				costs[ j ] = j;
+			} else if ( j > 0 ) {
 				let newValue = costs[ j - 1 ];
-				if ( s1.charAt( i - 1 ) !== s2.charAt( j - 1 ) )
+				if ( s1.charAt( i - 1 ) !== s2.charAt( j - 1 ) ) {
 					newValue =
 						Math.min(
 							Math.min( newValue, lastValue ),
 							costs[ j ]
 						) + 1;
+				}
 				costs[ j - 1 ] = lastValue;
 				lastValue = newValue;
 			}
 		}
-		if ( i > 0 ) costs[ s2.length ] = lastValue;
+		if ( i > 0 ) {
+			costs[ s2.length ] = lastValue;
+		}
 	}
 	return costs[ s2.length ];
 };
@@ -194,13 +199,7 @@ const defaultIcon = ( iconPackString, skipIcons ) => {
 	iconPackString = iconPackString.replace( '/', '' );
 	const icons = {
 		'font-awesome': [ 'check', 'star', 'compass', 'bell', 'cog' ],
-		ionicons: [ 'checkmark', 'star', 'compass', 'ios-bell', 'ios-cog' ],
 		'icons8-line-awesome': [ 'check', 'star', 'compass', 'bell', 'cog' ],
-		'foundation-icons': [ 'check', 'star', 'compass' ],
-		'material-icons': [ 'check', 'star' ],
-		'simple-line-icons': [ 'check', 'star', 'compass', 'bell' ],
-		typicons: [ 'input-checked-outline', 'star', 'compass', 'bell', 'cog' ],
-		linea: [ 'arrows_check', 'basic_star', 'basic_compass', 'music_bell' ],
 	};
 
 	if ( icons.hasOwnProperty( iconPackString ) ) {
@@ -217,7 +216,7 @@ const defaultIcon = ( iconPackString, skipIcons ) => {
 	}
 
 	// return the font awesome as default
-	return icons.fa[ 0 ];
+	return icons[ 'font-awesome' ][ 0 ];
 };
 
 const transformToIconName = ( iconPackString, icon ) => {

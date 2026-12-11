@@ -73,7 +73,7 @@ const View = ( { remainingCredits, email } ) => {
 					<p
 						dangerouslySetInnerHTML={ {
 							__html: sprintf(
-								// translators: placeholders are for email and number of credits
+								// translators: %1$s: account email, %2$s: number of AI credits
 								__(
 									'You are currently connected as %1$s, and the current account has %2$s AI credits available',
 									'kubio'

@@ -3,8 +3,12 @@
 namespace Kubio\Blocks;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class PostExcerptBlock extends BlockBase {
 	const TEXT = 'text';
@@ -41,7 +45,6 @@ class PostExcerptBlock extends BlockBase {
 		$post_id   = Arr::get( $this->block_context, 'postId', 0 );
 		$post_type = Arr::get( $this->block_context, 'postType', 0 );
 
-		//workaround for http://mantis.extendstudio.net/view.php?id=39609
 		if ( $post_type === 'page' && is_single( $post_id ) ) {
 			$content = '';
 

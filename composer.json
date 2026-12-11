@@ -1,28 +1,23 @@
 {
 	"name": "extendthemes/kubio",
 	"require": {
-		"pragmarx/ia-arr": "^7.3",
-		"lodash-php/lodash-php": "0.0.9",
-		"pragmarx/ia-str": "^7.3",
-		"wolfcast/browser-detection": "2.9.7",
 		"proteusthemes/wp-content-importer-v2": "^2.1",
 		"ext-mbstring": "*",
-		"ext-ctype": "*",
-		"fzaninotto/faker": "1.9.2"
+		"ext-ctype": "*"
 	},
 	"replace": {
 		"symfony/polyfill-ctype": "*",
 		"symfony/polyfill-mbstring": "*"
 	},
 	"require-dev": {
-		"dealerdirect/phpcodesniffer-composer-installer": "1.0.0",
-		"squizlabs/php_codesniffer": "^3.11.3",
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+		"squizlabs/php_codesniffer": "^3.13",
 		"phpcompatibility/php-compatibility": "^9.3",
-		"wp-coding-standards/wpcs": "3.1.0",
-		"sirbrillig/phpcs-variable-analysis": "^2.8",
-		"phpcompatibility/phpcompatibility-wp": "*",
-		"slevomat/coding-standard": "^8.1.15",
-		"wp-cli/wp-cli": "^2.7",
+		"wp-coding-standards/wpcs": "^3.3",
+		"sirbrillig/phpcs-variable-analysis": "^2.13",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"slevomat/coding-standard": "^8.22",
+		"wp-cli/wp-cli": "^2.12",
 		"automattic/vipwpcs": "^3.0"
 	},
 	"autoload": {
@@ -34,7 +29,7 @@
 	"scripts": {
 		"format": "\"vendor/bin/phpcbf\" --standard=phpcs.xml ",
 		"lint": "\"vendor/bin/phpcs\" --standard=phpcs.xml --runtime-set ignore_warnings_on_exit 1",
-		"compatibility-check": "\"vendor/bin/phpcs\" -d memory_limit=1024M -p ./ --extensions=php  --ignore=\"./build/*,*/node_modules/*,*/vendor/*,*/.history/*\" --standard=PHPCompatibility --runtime-set testVersion 7.1"
+		"compatibility-check": "\"vendor/bin/phpcs\" -d memory_limit=1024M -p ./ --extensions=php  --ignore=\"./build/*,*/node_modules/*,*/vendor/*,*/.history/*\" --standard=PHPCompatibility --runtime-set testVersion 7.4-"
 	},
 	"config": {
 		"platform-check": false,

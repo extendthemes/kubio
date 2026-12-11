@@ -5,14 +5,14 @@ const axisPaths = [ 'translate', 'scale', 'rotate', 'skew' ];
 //can easily tell translate.x path and don't care the x axis index.
 const useTransformStyle = ( dataHelper ) => {
 	const getter = ( path, defaultValue, options = {} ) => {
-		const transform = dataHelper.getStyle( 'transform', {}, options );
-
 		const pathParts = path.split( '.' );
 		const property = _.get( pathParts, '[1]' );
 		const axis = _.get( pathParts, '[2]' );
 		if ( ! axisPaths.includes( property ) || ! axis ) {
 			return dataHelper.getStyle( path, defaultValue, options );
 		}
+
+		const transform = dataHelper.getStyle( 'transform', {}, options );
 
 		//the remaining path also contains the axis because we'll make an object by axis like in colibri
 		const remainingProperties = pathParts.slice( 2 );
@@ -26,7 +26,6 @@ const useTransformStyle = ( dataHelper ) => {
 	};
 
 	const setter = ( path, value, options = {} ) => {
-		const transform = dataHelper.getStyle( 'transform', {}, options );
 		const { unset, unsetValue } = options;
 		const pathParts = path.split( '.' );
 		const property = _.get( pathParts, '[1]' );
@@ -34,6 +33,7 @@ const useTransformStyle = ( dataHelper ) => {
 		if ( ! axisPaths.includes( property ) || ! axis ) {
 			return null;
 		}
+		const transform = dataHelper.getStyle( 'transform', {}, options );
 		const propertyValue = _.get( transform, property, [] );
 		const index = _.findIndex( propertyValue, ( item ) => {
 			return item.axis === axis;

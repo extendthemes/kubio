@@ -3,7 +3,6 @@ import { composeBlockWithStyle, getBlockDefaultVariation } from '@kubio/core';
 import { style as commonButtonStyle } from './buttons';
 import _ from 'lodash';
 import { ElementsEnum } from '../../../../button/elements';
-import shortid from 'shortid';
 import { __ } from '@wordpress/i18n';
 
 const style = {};
@@ -23,7 +22,7 @@ const newData = {
 	},
 };
 
-const getButtonDefaultGenerator = ( newData ) => {
+const getButtonDefaultGenerator = ( buttonData ) => {
 	const getButtonDefault = () => {
 		const buttonDefaultVariation =
 			getBlockDefaultVariation( NamesOfBlocks.BUTTON ) || {};
@@ -31,17 +30,23 @@ const getButtonDefaultGenerator = ( newData ) => {
 		const { attributes: defaultAttributes = {}, innerBlocks = [] } =
 			buttonDefaultVariation;
 
-		const { style, props, _props, _style, attributes } = newData;
+		const {
+			style: buttonStyle,
+			props,
+			_props,
+			_style,
+			attributes: buttonAttributes,
+		} = buttonData;
 
 		const newKubioData = {
-			// styleRef: shortid.generate(),
-			style,
+			// styleRef: generateId(),
+			style: buttonStyle,
 			props,
 			_props,
 			_style,
 		};
 		const newAttributes = {
-			...attributes,
+			...buttonAttributes,
 			kubio: newKubioData,
 		};
 		const mergedData = _.merge(

@@ -1,6 +1,5 @@
 import { ToggleGroup } from '../../components/toggle-group/toggle-group';
 import { __ } from '@wordpress/i18n';
-import _ from 'lodash';
 import { horizontalAlignOptions } from '../ui-utils';
 
 const HorizontalAlignBase = ( props ) => {

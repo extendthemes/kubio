@@ -1,11 +1,9 @@
 import { __ } from '@wordpress/i18n';
 import { blogPostTemplatesSlugs } from '../../../../../config';
-import { NoticeActionComponent } from './notice-action-component';
 import { NoticeText } from '../../../disabled-notice';
-import { memo, useMemo } from '@wordpress/element';
+import { memo } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import _ from 'lodash';
-import { useThirdPartyUrl } from './utils';
 import { SingleNoticeActionComponent } from './single/single-notice-action-component';
 
 const useDisableSinglePostTemplate = ( {
@@ -36,19 +34,17 @@ const SingleNoticeText = memo( ( props ) => {
 		const { getEntityRecords } = select( 'core' );
 
 		const posts = getEntityRecords( 'postType', 'post', { per_page: 1 } );
-		const firstPost = _.get( posts, '0' );
 		return {
-			firstPost,
+			firstPost: _.get( posts, '0' ),
 		};
 	}, [] );
 	return (
 		<NoticeText
 			description={ __(
-				'This content can be imported only on the singe post template',
-				'kubio',
+				'This content can be imported only on the single post template',
 				'kubio'
 			) }
-			actionLabel={ __( 'Switch to the singe post template', 'kubio' ) }
+			actionLabel={ __( 'Switch to the single post template', 'kubio' ) }
 			firstPost={ firstPost }
 			NoticeActionComponent={ SingleNoticeActionComponent }
 			{ ...props }

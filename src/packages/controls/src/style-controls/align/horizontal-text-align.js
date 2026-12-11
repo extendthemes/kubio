@@ -6,11 +6,7 @@ import {
 import { HorizontalAlignBase } from './horizontal-align-base';
 
 import { HorizontalTextAlignValues } from '@kubio/style-manager';
-import {
-	HorizontalAlignCenter,
-	HorizontalAlignLeft,
-	HorizontalAlignRight,
-} from '@kubio/icons';
+import { justifyCenter, justifyLeft, justifyRight } from '@wordpress/icons';
 import { useMemo } from '@wordpress/element';
 
 const textAlignWithHorizontalAlignIcons = horizontalTextAlignOptionsSimple.map(
@@ -18,13 +14,13 @@ const textAlignWithHorizontalAlignIcons = horizontalTextAlignOptionsSimple.map(
 		let icon = alignOption.icon;
 		switch ( alignOption.value ) {
 			case HorizontalTextAlignValues.LEFT:
-				icon = HorizontalAlignLeft;
+				icon = justifyLeft;
 				break;
 			case HorizontalTextAlignValues.CENTER:
-				icon = HorizontalAlignCenter;
+				icon = justifyCenter;
 				break;
 			case HorizontalTextAlignValues.RIGHT:
-				icon = HorizontalAlignRight;
+				icon = justifyRight;
 		}
 		return {
 			...alignOption,
@@ -55,7 +51,7 @@ const HorizontalTextAlign = ( props = {} ) => {
 		}
 
 		return nextOptions;
-	}, [ useContentAlignIcons, useHorizontalAlignFlexOptions ] );
+	}, [ useContentAlignIcons, useHorizontalAlignFlexOptions, skipJustify ] );
 
 	return <HorizontalAlignBase options={ options } { ...rest } />;
 };

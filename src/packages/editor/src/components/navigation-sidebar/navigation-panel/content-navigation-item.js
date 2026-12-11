@@ -1,18 +1,16 @@
-// eslint-disable-next-line eslint-comments/disable-enable-pair
-/* eslint-disable camelcase */
 /**
  * WordPress dependencies
  */
 import {
 	Button,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalNavigationItem as NavigationItem,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	Icon,
 	DropdownMenu,
 	MenuGroup,
 	MenuItem,
 } from '@wordpress/components';
+
+import { SitePanelItem } from './site-panel-list';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -58,16 +56,17 @@ export default function ContentNavigationItem( { item, entity } ) {
 	const { setPage, setIsNavigationPanelOpened } = useDispatch( STORE_NAME );
 
 	const {
-		page_for_posts: pageForPosts,
-		page_on_front: pageOnFront,
-		show_on_front: showOnFront,
+		pageForPosts,
+		pageOnFront,
+		showOnFront,
 		wooCommercePagesIds,
 		isActive,
 	} = useSelect(
 		( select ) => {
-			const { page_for_posts, page_on_front, show_on_front } = select(
-				'core'
-			).getEditedEntityRecord( 'root', 'site' );
+			const siteRecord = select( 'core' ).getEditedEntityRecord(
+				'root',
+				'site'
+			);
 
 			const wcPages =
 				select( 'core/block-editor' ).getSettings()
@@ -90,9 +89,9 @@ export default function ContentNavigationItem( { item, entity } ) {
 			);
 
 			return {
-				page_for_posts,
-				page_on_front,
-				show_on_front,
+				pageForPosts: siteRecord.page_for_posts,
+				pageOnFront: siteRecord.page_on_front,
+				showOnFront: siteRecord.show_on_front,
 				wooCommercePagesIds: Object.values( wcPages || {} ),
 				isActive: itemIsActive,
 			};
@@ -287,23 +286,19 @@ export default function ContentNavigationItem( { item, entity } ) {
 
 	return (
 		<>
-			<NavigationItem
-				className={ className }
-				item={ `${ item.taxonomy || item.type }-${ item.id }` }
-				title={ title }
-			>
+			<SitePanelItem className={ className }>
 				<Button onClick={ onNavigationItemClick }>
 					{ badge && (
-						<span className="components-navigation__item-badge">
+						<span className="kubio-site-panel-list__item-icon">
 							{ badge }
 						</span>
 					) }
-					<span className="components-truncate components-text components-navigation__item-title">
+					<span className="kubio-site-panel-list__item-title">
 						{ title }
 					</span>
 				</Button>
 				{ dropdownMenu }
-			</NavigationItem>
+			</SitePanelItem>
 			{ displayEntityModal && (
 				<ChangeEntityModal
 					onComplete={ onActivateItem }

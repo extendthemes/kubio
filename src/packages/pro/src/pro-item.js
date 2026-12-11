@@ -5,7 +5,13 @@ import { ProBadge, proItemOnFree, proItemOnFreeClass } from './badge';
 import { useProModal } from './index';
 
 const ProItem = forwardRef( ( props, ref ) => {
-	const { tag: TagName = 'div', isProItem = true, children, ...rest } = props;
+	const {
+		tag: TagName = 'div',
+		isProItem = true,
+		children,
+		proBadgeOnly = false,
+		...rest
+	} = props;
 
 	if ( ! isProItem ) {
 		return (
@@ -16,7 +22,12 @@ const ProItem = forwardRef( ( props, ref ) => {
 	}
 
 	return (
-		<InnerProItem tag={ TagName } ref={ ref } { ...rest }>
+		<InnerProItem
+			tag={ TagName }
+			ref={ ref }
+			proBadgeOnly={ proBadgeOnly }
+			{ ...rest }
+		>
 			{ children }
 		</InnerProItem>
 	);
@@ -31,6 +42,7 @@ const InnerProItem = forwardRef( ( props, ref ) => {
 		children,
 		urlArgs,
 		propPopoverClass = '',
+		proBadgeOnly = false,
 		...rest
 	} = props;
 	const [ ProModal, showModal ] = useProModal();
@@ -40,6 +52,11 @@ const InnerProItem = forwardRef( ( props, ref ) => {
 
 	const onClickHandler = ( event ) => {
 		if ( proItemOnFree( item ) ) {
+			if ( proBadgeOnly ) {
+				onClick( event );
+				return;
+			}
+
 			event.preventDefault();
 			event.stopPropagation();
 			showModal( true );

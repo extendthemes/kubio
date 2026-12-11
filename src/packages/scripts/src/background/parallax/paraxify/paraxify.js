@@ -5,32 +5,30 @@
  @author Jaime Caballero
  MIT license
  */
-( function ( document, window, index ) {
+( function ( document, window ) {
 	'use strict';
-	let paraxify;
-	paraxify = function ( el, options ) {
-		let Paraxify, contador, i, opt, pho, posY, screenY;
+	const paraxify = function ( el, options ) {
+		let i, opt, pho, posY, screenY;
 		posY = 0;
 		screenY = 0;
 		i = 0;
 		opt = {};
 		pho = [];
-		contador = 0;
-		Paraxify = function ( el, options ) {
+		const Paraxify = function ( photosEl, photosOptions ) {
 			this.options = {
 				speed: 1,
 				boost: 0,
 			};
-			for ( i in options ) {
-				this.options[ i ] = options[ i ];
+			for ( i in photosOptions ) {
+				this.options[ i ] = photosOptions[ i ];
 			}
 			if ( this.options.speed < 0 || this.options.speed > 1 ) {
 				this.options.speed = 1;
 			}
-			if ( ! el ) {
-				el = 'paraxify';
+			if ( ! photosEl ) {
+				photosEl = 'paraxify';
 			}
-			this.photos = el;
+			this.photos = photosEl;
 
 			opt = this.options;
 			pho = [ this.photos ];
@@ -41,7 +39,8 @@
 				screenY = window.innerHeight;
 				i = 0;
 				while ( i < pho.length ) {
-					pho[ i ].style.backgroundPosition = 'center center';
+					// kubio: no background position set before reading the computed style ( _animate sets it for all
+					// the photos below ): the write made the read recalculate the styles of the page
 					pho[ i ].url = window
 						.getComputedStyle( pho[ i ], false )
 						.backgroundImage.replace(
@@ -50,7 +49,7 @@
 						)
 						.split( ',' )[ 0 ];
 					if ( ! pho[ i ].img ) {
-						pho[ i ].img = new Image();
+						pho[ i ].img = new window.Image();
 					}
 					if ( pho[ i ].url !== pho[ i ].img.src ) {
 						this._check( i );
@@ -61,6 +60,7 @@
 				this._animate();
 			},
 			destroy() {
+				window.clearTimeout( this.resizeTimer );
 				window.removeEventListener( 'resize', this.onResizeFunction );
 				const scrollWrapper = this._getScrollWrapper();
 				if ( scrollWrapper ) {
@@ -72,10 +72,28 @@
 			},
 			_bindEventListenerFunctions() {
 				if ( ! this.onScrollFunction ) {
-					this.onScrollFunction = this._animate.bind( this );
+					// kubio: once per frame, not on every scroll event
+					let frame = null;
+					this.onScrollFunction = () => {
+						if ( frame !== null ) {
+							return;
+						}
+						frame = window.requestAnimationFrame( () => {
+							frame = null;
+							this._animate();
+						} );
+					};
 				}
 				if ( ! this.onResizeFunction ) {
-					this.onResizeFunction = this.update.bind( this );
+					// kubio: once the resize ends, not on every resize event: each update reads the computed styles,
+					// a style recalc of the page on every frame of a resize ( e.g. the editor device switch )
+					this.onResizeFunction = () => {
+						window.clearTimeout( this.resizeTimer );
+						this.resizeTimer = window.setTimeout(
+							() => this.update(),
+							100
+						);
+					};
 				}
 			},
 			_init() {
@@ -109,10 +127,12 @@
 				return document.querySelector( '.edit-site-visual-editor' );
 			},
 			_initPhotos() {
-				for ( let i = 0; i < pho.length; i++ ) {
-					setTimeout( () => {
-						this._initImageData( i );
-					}, 0 );
+				for ( let index = 0; index < pho.length; index++ ) {
+					// kubio: before the next frame, when the browser updates the styles anyway ( in a timeout the
+					// computed style read recalculated them mid-task, the page still changing on load )
+					window.requestAnimationFrame( () => {
+						this._initImageData( index );
+					} );
 				}
 			},
 			_initImage( main, actualHeight ) {
@@ -132,8 +152,6 @@
 						main.ok = false;
 					}
 				} else {
-					window.getComputedStyle( main, false ).backgroundSize ===
-						'cover';
 					this._check( i );
 				}
 				main.diff = -( actualHeight - main.offsetHeight ) * opt.speed;
@@ -144,9 +162,9 @@
 					actualHeight,
 				};
 			},
-			_initImageData( i ) {
+			_initImageData( index ) {
 				let actualHeight, main;
-				main = pho[ i ];
+				main = pho[ index ];
 				const self = this;
 				main.ok = true;
 				main.bgSize = window.getComputedStyle(
@@ -154,39 +172,39 @@
 					false
 				).backgroundSize;
 				actualHeight = screenY;
-				if ( pho[ i ].img.complete ) {
+				if ( pho[ index ].img.complete ) {
 					const result = this._initImage( main, actualHeight );
 					main = result.main;
 					actualHeight = result.actualHeight;
 					self.onScrollFunction();
 				}
-				pho[ i ].img.onload = () => {
+				pho[ index ].img.onload = () => {
 					const result = this._initImage( main, actualHeight );
 					main = result.main;
 					actualHeight = result.actualHeight;
 					self.onScrollFunction();
 				};
 			},
-			_check( i ) {
+			_check( index ) {
 				let actualHeight, main;
-				main = pho[ i ];
+				main = pho[ index ];
 				main.ok = true;
 				main.bgSize = window.getComputedStyle(
 					main,
 					false
 				).backgroundSize;
 				actualHeight = screenY;
-				pho[ i ].img.onload = () => {
+				pho[ index ].img.onload = () => {
 					const result = this._initImage( main, actualHeight );
 					main = result.main;
 					actualHeight = result.actualHeight;
 				};
 			},
-			_visible( i ) {
-				const offsetTop = this._getOffsetTop( pho[ i ] );
+			_visible( index ) {
+				const offsetTop = this._getOffsetTop( pho[ index ] );
 				if (
 					posY + screenY > offsetTop &&
-					posY < offsetTop + pho[ i ].offsetHeight
+					posY < offsetTop + pho[ index ].offsetHeight
 				) {
 					return true;
 				}
@@ -206,6 +224,9 @@
 						document.body
 					).scrollTop;
 				}
+				// kubio: the positions of all the photos first ( style and layout reads ), then set them: a position set
+				// between two photos made the next read recalculate the styles and the layout of the page
+				const positions = [];
 				i = 0;
 				while ( i < pho.length ) {
 					this._check( i );
@@ -232,12 +253,15 @@
 					} else {
 						position = 'center';
 					}
-					pho[ i ].style.backgroundPosition = 'center ' + position;
+					positions.push( 'center ' + position );
 					i++;
 				}
+				positions.forEach( ( value, photoIndex ) => {
+					pho[ photoIndex ].style.backgroundPosition = value;
+				} );
 			},
 		};
 		return new Paraxify( el, options );
 	};
 	window.paraxify = paraxify;
-} )( document, window, 0 );
+} )( document, window );

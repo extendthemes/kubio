@@ -1,5 +1,3 @@
-@import './bootstrap-dependecies';
-
 @mixin tabs-horizontal-nav-item-selector {
 	&.h-tabs-horizontal > .h-tabs-navigation > * {
 		@content;

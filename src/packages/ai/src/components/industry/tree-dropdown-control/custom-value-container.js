@@ -1,6 +1,4 @@
-import Select, { components } from 'react-select';
-
-import _ from 'lodash';
+import { components } from 'react-select';
 
 const { ValueContainer, SingleValue, Placeholder } = components;
 
@@ -24,17 +22,24 @@ const CustomValueContainer = ( { children, selectProps, ...props } ) => {
 	return (
 		<ValueContainer { ...props } selectProps={ selectProps }>
 			{ children.map( ( child ) => {
-				return child ? (
-					child
-				) : props.hasValue ? (
-					<SingleValue
-						{ ...commonProps }
-						isFocused={ selectProps.isFocused }
-						isDisabled={ selectProps.isDisabled }
-					>
-						{ selectProps.getOptionLabel( props.getValue()[ 0 ] ) }
-					</SingleValue>
-				) : (
+				if ( child ) {
+					return child;
+				}
+				if ( props.hasValue ) {
+					return (
+						<SingleValue
+							{ ...commonProps }
+							key="single-value"
+							isFocused={ selectProps.isFocused }
+							isDisabled={ selectProps.isDisabled }
+						>
+							{ selectProps.getOptionLabel(
+								props.getValue()[ 0 ]
+							) }
+						</SingleValue>
+					);
+				}
+				return (
 					<Placeholder
 						{ ...commonProps }
 						key="placeholder"

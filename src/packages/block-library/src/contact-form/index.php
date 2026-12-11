@@ -6,6 +6,10 @@ use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ContactFormBlock extends BlockBase {
 
 	const FORM_CONTAINER = 'formContainer';

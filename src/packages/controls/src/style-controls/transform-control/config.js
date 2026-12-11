@@ -1,5 +1,5 @@
 import { types } from '@kubio/style-manager';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import { Perspective, Rotate, Scale, Skew, Translate } from '@kubio/icons';
 import _ from 'lodash';
 
@@ -38,18 +38,21 @@ function getTransformValueWithPerspectiveScaled( transformValue ) {
 
 const transformTypesOptions = [
 	{
-		label: __( 'Translate', 'kubio' ),
+		// translators: CSS transform "translate": move the element along the X / Y axis, not translating a language
+		label: _x( 'Translate', 'CSS transform: move the element', 'kubio' ),
 		value: transformTypes.TRANSLATE,
 		icon: Translate,
-		tooltip: __( 'Translate', 'kubio' ),
+		tooltip: _x( 'Translate', 'CSS transform: move the element', 'kubio' ),
 	},
 	{
+		// translators: scaling ( making bigger or smaller ): the CSS transform scale and a typing animation effect; not a measuring or music scale
 		label: __( 'Scale', 'kubio' ),
 		value: transformTypes.SCALE,
 		icon: Scale,
 		tooltip: __( 'Scale', 'kubio' ),
 	},
 	{
+		// translators: CSS transform "skew": slant the element along an axis
 		label: __( 'Skew', 'kubio' ),
 		value: transformTypes.SKEW,
 		icon: Skew,

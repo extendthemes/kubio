@@ -1,7 +1,5 @@
 import { ImageGalleryItem } from './component';
 
-import { withPropsChecker } from '@kubio/core';
-
 function ImageGalleryItemEdit( props ) {
 	return (
 		<>
@@ -10,4 +8,4 @@ function ImageGalleryItemEdit( props ) {
 	);
 }
 
-export default withPropsChecker( ImageGalleryItemEdit );
+export default ImageGalleryItemEdit;

@@ -1,16 +1,17 @@
+import { EMPTY_ARRAY } from '@kubio/constants';
 import {
 	HorizontalTextAlignControlWithPath,
 	IconPickerWithPath,
+	InlineRichTextWithPath,
 	KubioPanelBody,
 	LinkRecommendationsControlWithData,
 	SeparatorHorizontalLine,
-	TinymceControlWithPath,
 	ToggleControlWithPath,
 } from '@kubio/controls';
 import { WithDataPathTypes, withComputedData } from '@kubio/core';
 import { AddItemIcon } from '@kubio/icons';
 import { DataHelperContextFromClientId } from '@kubio/inspectors';
-import { InspectorControls } from '@wordpress/block-editor';
+
 import { Button } from '@wordpress/components';
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
@@ -19,10 +20,6 @@ import NamesOfBlocks from '../../../blocks-list';
 import { ElementsEnum } from '../../../button-group/elements';
 import LinkGroupProperties from '../../../link-group/inspector/content/group-propeties';
 import { ButtonSize } from './button-size/component';
-
-const editorSettings = {
-	toolbar1: 'bold,italic',
-};
 
 const Component_ = ( props ) => {
 	const {
@@ -38,7 +35,7 @@ const Component_ = ( props ) => {
 
 	if ( withInspector ) {
 		return (
-			<InspectorControls>
+			<>
 				{ withPanel ? (
 					<>
 						{ showButtonActionPicker && (
@@ -77,7 +74,7 @@ const Component_ = ( props ) => {
 						/>
 					</DataHelperContextFromClientId>
 				) }
-			</InspectorControls>
+			</>
 		);
 	}
 
@@ -114,10 +111,10 @@ const Component_ = ( props ) => {
 const ButtonControls = ( {
 	computed,
 	withAlign,
-
 	buttonPropsBefore,
 	buttonPropsAfter,
 	dataHelper,
+	alignClientId: specificAlignId = null,
 } ) => {
 	const {
 		showIcon,
@@ -128,7 +125,15 @@ const ButtonControls = ( {
 		groupTextAlign,
 	} = computed;
 
-	const onTextChange = ( value ) => {
+	let alignClientId = null;
+
+	if ( specificAlignId ) {
+		alignClientId = specificAlignId;
+	} else {
+		alignClientId = groupClientId ? groupClientId : dataHelper.clientId;
+	}
+
+	const onTextChange = () => {
 		const iconSpacingStoreOptions = {
 			styledComponent: ElementsEnum.ICON,
 		};
@@ -163,11 +168,10 @@ const ButtonControls = ( {
 		<>
 			{ buttonPropsBefore }
 
-			<TinymceControlWithPath
+			<InlineRichTextWithPath
 				label={ __( 'Button text', 'kubio' ) }
 				path={ 'text' }
 				type={ WithDataPathTypes.ATTRIBUTE }
-				editorSettings={ editorSettings }
 				onTextChange={ onTextChange }
 			/>
 
@@ -179,8 +183,6 @@ const ButtonControls = ( {
 				label={ __( 'Display icon', 'kubio' ) }
 				type={ WithDataPathTypes.PROP }
 				path="showIcon"
-				isProOnly={ true }
-				upgradeUrlArgs={ { source: 'button', content: 'icon' } }
 			/>
 
 			{ showIcon && (
@@ -191,7 +193,7 @@ const ButtonControls = ( {
 			) }
 
 			{ ! showGroup && withAlign && (
-				<DataHelperContextFromClientId clientId={ groupClientId }>
+				<DataHelperContextFromClientId clientId={ alignClientId }>
 					<SeparatorHorizontalLine />
 
 					<HorizontalTextAlignControlWithPath
@@ -229,22 +231,33 @@ const ButtonControls = ( {
 
 const useComputed = ( dataHelper ) => {
 	const groupColibriData = dataHelper.withParent();
-	// some buttons are outside the group ( e.g. read more button )
-	const groupClientId =
-		groupColibriData.blockName === NamesOfBlocks.BUTTON_GROUP
-			? groupColibriData?.clientId
-			: false;
+	let groupClientId = null;
+	let groupTextAlign = null;
+	let isOutsideOfGroup = true;
 
-	const groupSpacingStoreOptions = {
-		styledComponent: ElementsEnum.SPACING,
-	};
+	if ( groupColibriData ) {
+		const groupSpacingStoreOptions = {
+			styledComponent: ElementsEnum.SPACING,
+		};
 
-	const groupTextAlign = groupColibriData.useStylePath(
-		'textAlign',
-		groupSpacingStoreOptions
-	);
+		groupClientId =
+			groupColibriData.blockName === NamesOfBlocks.BUTTON_GROUP
+				? groupColibriData?.clientId
+				: false;
+
+		groupTextAlign = groupColibriData.useStylePath(
+			'textAlign',
+			groupSpacingStoreOptions
+		);
+
+		isOutsideOfGroup =
+			groupColibriData.blockName !== NamesOfBlocks.BUTTON_GROUP;
+	}
 
 	const { childrenIds } = useSelect( ( select ) => {
+		if ( ! groupClientId ) {
+			return { childrenIds: EMPTY_ARRAY };
+		}
 		const { getBlockOrder } = select( 'core/block-editor' );
 
 		return {
@@ -252,16 +265,13 @@ const useComputed = ( dataHelper ) => {
 		};
 	} );
 
-	const showGroup = childrenIds?.length > 1;
+	const showGroup = groupClientId && childrenIds?.length > 1;
 	const onAdd = () => {
 		dataHelper.duplicate( {
 			unlink: true,
 			selectDuplicate: false,
 		} );
 	};
-
-	const isOutsideOfGroup =
-		groupColibriData.blockName !== NamesOfBlocks.BUTTON_GROUP;
 
 	return {
 		showIcon: dataHelper.getProp( 'showIcon' ),
@@ -279,7 +289,7 @@ const Component = compose( [
 		( WrappedComponent ) => ( ownProps ) => {
 			const { dataHelper } = ownProps;
 			const hasVideoParent =
-				dataHelper.withParent().blockName === NamesOfBlocks.VIDEO;
+				dataHelper.getParentBlockName() === NamesOfBlocks.VIDEO;
 
 			const withAlign = hasVideoParent ? false : ownProps.withAlign;
 			return (

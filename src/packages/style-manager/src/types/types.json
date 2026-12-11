@@ -198,10 +198,10 @@
 				},
 				"form-button": {
 					"selector": {
-						"normal": "input[type='button'], button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle))",
-						"hover": "input[type='button']:hover, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle)):hover",
-						"focus": "input[type='button']:focus, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle)):focus",
-						"disabled": "input[type='button']:disabled, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle)):disabled, input[type='button'][disabled], button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle))[disabled]"
+						"normal": "input[type='button'], button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle):not(.wp-block-tab-list > button))",
+						"hover": "input[type='button']:hover, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle):not(.wp-block-tab-list > button)):hover",
+						"focus": "input[type='button']:focus, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle):not(.wp-block-tab-list > button)):focus",
+						"disabled": "input[type='button']:disabled, button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle):not(.wp-block-tab-list > button)):disabled, input[type='button'][disabled], button:where(:not(.wp-block-accordion-heading__toggle):not(.wp-block-navigation-submenu__toggle):not(.wc-block-mini-cart__button):not(.wp-block-woocommerce-accordion-header .accordion-item__toggle))[disabled]"
 					},
 					"withKubioBlockPrefix": true
 				},
@@ -455,6 +455,7 @@
 				"types": {
 					"FIT_TO_CONTENT": "fit-to-content",
 					"FULL_SCREEN": "full-screen",
+					"SCREEN_BELOW_NAVIGATION": "screen-below-navigation",
 					"MIN_HEIGHT": "min-height"
 				}
 			},
@@ -463,6 +464,10 @@
 					"FULL_SCREEN": {
 						"value": 100,
 						"unit": "vh"
+					},
+					"SCREEN_BELOW_NAVIGATION": {
+						"value": "calc(var(--kubio-screen-height, 100vh) - var(--kubio-navigation-above, 0px) - var(--wp-admin--admin-bar--height, 0px))",
+						"unit": ""
 					},
 					"FIT_TO_CONTENT": "unset"
 				},
@@ -718,6 +723,7 @@
 				"transform": "",
 				"style": "",
 				"decoration": "",
+				"wrap": "",
 				"lineHeight": {
 					"value": "",
 					"unit": ""
@@ -828,6 +834,7 @@
 					"letterSpacing": "letterSpacing",
 					"decoration": "textDecoration",
 					"transform": "textTransform",
+					"wrap": "textWrap",
 					"color": "color",
 					"textAlign": "textAlign"
 				}
@@ -837,6 +844,11 @@
 			"default": {
 				"value": "",
 				"unit": "px"
+			}
+		},
+		"aspectRatio": {
+			"default": {
+				"value": ""
 			}
 		},
 		"frameImage": {
@@ -910,6 +922,33 @@
 						}
 					}
 				}
+			}
+		},
+		"filter": {
+			"default": {}
+		},
+		"backdropFilter": {
+			"default": {}
+		},
+		"position": {
+			"default": {
+				"value": ""
+			},
+			"enums": {
+				"types": [ "static", "relative", "absolute", "fixed", "sticky" ]
+			}
+		},
+		"zIndex": {
+			"default": {
+				"value": ""
+			}
+		},
+		"mask": {
+			"default": {
+				"type": "",
+				"direction": "to bottom",
+				"start": 75,
+				"image": ""
 			}
 		}
 	},

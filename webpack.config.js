@@ -12,28 +12,23 @@ const kubioEnv = require( './bin/packages/env' );
 const DependencyExtractionWebpackPlugin = require( './bin/dependency-extraction-webpack-plugin' );
 const json2php = require( 'json2php' );
 
-const LiveReloadPlugin = require( 'webpack-livereload-plugin' );
 const {
 	camelCaseDash,
 } = require( './bin/dependency-extraction-webpack-plugin/util' );
 
 const { dependencies } = require( './package' );
-const { logMessage, logWarning, logInfo } = require( './bin/packages/logging' );
+const {
+	logMessage,
+	logWarning,
+	logError,
+} = require( './bin/packages/logging' );
 const { PRO_BLOCKS } = require( './bin/pro-blocks' );
-
-logMessage( 'Compiling ' + ( kubioEnv.free ? 'FREE' : 'PRO' + ' version' ) );
-logMessage( 'Compiling internals: ' + ( kubioEnv.internal ? 'YES' : 'NO' ) );
-logMessage( 'Compiling dev: ' + ( kubioEnv.dev ? 'YES' : 'NO' ) );
 
 const {
 	NODE_ENV: mode = process.argv.indexOf( '--production' ) !== -1
 		? 'production'
 		: 'development',
 	WP_DEVTOOL: devtool = mode === 'development' ? 'source-map' : false,
-	LIVE_RELOAD,
-	LIVE_RELOAD_SSL,
-	LIVE_RELOAD_PORT,
-	LIVE_RELOAD_HOSTNAME,
 } = process.env;
 
 const KUBIO_NAMESPACE = '@kubio/';
@@ -49,6 +44,29 @@ const gutenbergPackages = Object.keys( dependencies )
 			! packageName.startsWith( KUBIO_NAMESPACE + 'react-native' )
 	)
 	.map( ( packageName ) => packageName.replace( KUBIO_NAMESPACE, '' ) );
+
+// copy-webpack-plugin watches the build-style folder of every pattern, and on the first watch scan webpack reports a
+// missing folder as removed, which runs a second compile right after the first one. Only the packages with a
+// stylesheet entry ( src/*.scss, not a partial, like bin/packages/build.js ) get a css copy pattern; a package that
+// gets its first one needs a restart of `npm start`
+const hasStyleEntry = ( packageName ) => {
+	const srcDir = path.resolve(
+		__dirname,
+		'src/packages',
+		packageName,
+		'src'
+	);
+	return (
+		fs.existsSync( srcDir ) &&
+		fs
+			.readdirSync( srcDir )
+			.some(
+				( file ) => file.endsWith( '.scss' ) && ! file.startsWith( '_' )
+			)
+	);
+};
+
+const styledPackages = gutenbergPackages.filter( hasStyleEntry );
 
 const cssCopyMap = ( packageName ) => ( {
 	from: `./src/packages/${ packageName }/build-style/*.css`,
@@ -114,7 +132,8 @@ let entry = gutenbergPackages
 	}, {} );
 
 const extraEntryPoints = {
-	frontend: './src/packages/block-library/src/frontend',
+	// the compiled file, with the conditional compilation blocks resolved.
+	frontend: './src/packages/block-library/build-module/frontend',
 };
 
 entry = Object.assign( {}, entry, extraEntryPoints );
@@ -176,7 +195,7 @@ const plugins = [
 	new webpack.DefinePlugin( KUBIO_ENV ),
 	new CopyWebpackPlugin( {
 		patterns: [
-			...gutenbergPackages.map( cssCopyMap ),
+			...styledPackages.map( cssCopyMap ),
 			{
 				from: './src/packages/block-library/src/**/*/index.php',
 				to: 'build/block-library/blocks/[1]',
@@ -313,22 +332,32 @@ const plugins = [
 				);
 			} );
 
-			compiler.hooks.afterEmit.tap( 'compile', () => {
-				logMessage( 'Webpack compilation started...' );
-			} );
-
-			compiler.hooks.done.tap( 'done', () => {
-				setTimeout( () => {
-					const date = new Date();
-					const hour =
-						date.getHours().toString().padStart( 2, '0' ) +
-						':' +
-						date.getMinutes().toString().padStart( 2, '0' ) +
-						':' +
-						date.getSeconds().toString().padStart( 2, '0' );
-					logMessage( 'Webpack compilation done.' );
-					logInfo( hour );
-				}, 0 );
+			// npm start prints one line per compile ( stats are off while watching ): the errors and warnings, when
+			// there are any, then the duration in seconds and the time
+			compiler.hooks.done.tap( 'done', ( stats ) => {
+				if ( ! IS_WATCHING ) {
+					return;
+				}
+				const hasErrors = stats.hasErrors();
+				if ( hasErrors || stats.hasWarnings() ) {
+					// eslint-disable-next-line no-console
+					console.log(
+						stats.toString( {
+							preset: 'errors-warnings',
+							colors: true,
+						} )
+					);
+				}
+				const seconds = (
+					( stats.endTime - stats.startTime ) /
+					1000
+				).toFixed( 2 );
+				const time = new Date().toTimeString().slice( 0, 8 );
+				( hasErrors ? logError : logMessage )(
+					`Webpack ${
+						hasErrors ? 'failed' : 'compiled'
+					} in ${ seconds }s · ${ time }`
+				);
 			} );
 		},
 	},
@@ -348,14 +377,6 @@ const plugins = [
 			} );
 		},
 	},
-	JSON.parse( LIVE_RELOAD || 'false' )
-		? new LiveReloadPlugin( {
-				protocol: JSON.parse( LIVE_RELOAD_SSL ) ? 'https' : 'http',
-				port: parseInt( LIVE_RELOAD_PORT || 9000 ),
-				hostname: LIVE_RELOAD_HOSTNAME || 'localhost',
-				useSourceHash: true,
-		  } )
-		: false,
 ].filter( Boolean );
 
 module.exports = {
@@ -437,14 +458,30 @@ module.exports = {
 	plugins,
 
 	watchOptions: {
-		ignored: [
-			'node_modules',
-			'src/packages/*/build-module/**',
-			'src/packages/*/build-types/**',
-		],
+		// webpack reads the packages from build-module, so a saved source file must not start a compile of its own ( the
+		// watcher's build-module write starts it ), or every change compiles twice. Glob strings match absolute paths
+		// here, so it is a regexp. Not ignored: build-module, build-style css and the src json / php the copy plugin uses
+		ignored:
+			/\/node_modules\/|\/src\/packages\/[^/]+\/(src\/.*\.(js|jsx|ts|tsx|scss)|build-types\/.*|build-style\/.*\.deps\.json)$/,
 		aggregateTimeout: 500,
 	},
-	stats: IS_WATCHING ? 'minimal' : undefined,
+	// while watching, the done hook above prints the errors, the warnings and the compile time
+	stats: IS_WATCHING ? 'none' : undefined,
+	// dev builds keep a filesystem cache ( node_modules/.cache/webpack ), one per free / pro / internal setup, so a restart
+	// of `npm start` does not compile every package again. `npm run start:clean` ( or clean:cache ) drops it
+	cache: IS_PRODUCTION
+		? false
+		: {
+				type: 'filesystem',
+				name: [
+					mode,
+					kubioEnv.free ? 'free' : 'pro',
+					kubioEnv.internal ? 'internal' : 'public',
+				].join( '-' ),
+				buildDependencies: {
+					config: [ __filename ],
+				},
+		  },
 	devtool,
 	performance: {
 		hints: false,

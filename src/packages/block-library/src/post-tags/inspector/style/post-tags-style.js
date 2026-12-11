@@ -1,23 +1,19 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
-	BoxShadowWithPath,
-	BordersAndRadiusWithPath,
 	ColorWithPath,
-	InputControlWithPath,
 	TypographyControlPopupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
-import _ from 'lodash';
 
-const Panel = ( { computed } ) => {
-	const commonOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.LINK,
-	};
+const commonOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.LINK,
+};
+export const TagsStyleControls = ( { showTypographyControl = true } ) => {
 	return (
-		<PanelBody title={ __( 'Link', 'kubio' ) }>
+		<>
 			<ColorWithPath
 				label={ __( 'Link color', 'kubio' ) }
 				path={ 'typography.color' }
@@ -29,16 +25,26 @@ const Panel = ( { computed } ) => {
 				state={ 'hover' }
 				{ ...commonOptions }
 			/>
-			<TypographyControlPopupWithPath
-				path={ 'typography' }
-				withColor={ false }
-				{ ...commonOptions }
-			/>
-		</PanelBody>
+			{ showTypographyControl && (
+				<TypographyControlPopupWithPath
+					path={ 'typography' }
+					withColor={ false }
+					{ ...commonOptions }
+				/>
+			) }
+		</>
 	);
 };
 
-const useComputed = ( dataHelper ) => {};
+const Panel = () => {
+	return (
+		<KubioPanelBody title={ __( 'Link', 'kubio' ) }>
+			<TagsStyleControls />
+		</KubioPanelBody>
+	);
+};
+
+const useComputed = () => {};
 
 const PanelWithData = withColibriDataAutoSave( useComputed )( Panel );
 

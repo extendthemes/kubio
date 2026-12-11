@@ -13,6 +13,7 @@ import { MenuInspector } from '../inspector';
 import { SHOW_OFFSCREEN_MENU_ON_VALUES } from './config';
 import { ElementsEnum } from './elements';
 import { OffScreenMenuContextProvider } from './offscreen-menu-context';
+import { Toolbar } from '../toolbar';
 
 const ComponentEdit = ( props ) => {
 	const { clientId: menuClientId, StyledElements, attributes } = props;
@@ -62,6 +63,7 @@ const ComponentEdit = ( props ) => {
 	return (
 		<OffScreenMenuContextProvider>
 			<MenuInspector { ...props } />
+			<Toolbar />
 			<StyledElements.Outer { ...innerBlocksProps } ref={ ref } />
 		</OffScreenMenuContextProvider>
 	);

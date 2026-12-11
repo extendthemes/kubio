@@ -5,10 +5,12 @@ import { MediaPickerWithPath } from './wrappers/media-picker';
 import { AppearanceControl } from './appearance-control';
 import { ResponsiveControl } from './responsive-control';
 import * as TypographyConfig from './typography-control/config';
+export { TypographyControlWithPath } from './typography-control';
 import { RangeWithPath } from './wrappers/range-control-wrapper/range-control';
 import { GutentagRangeControlWithPath } from './wrappers/gutentag-range-control-with-path';
 import { CustomHeightControl } from './custom-height/custom-height';
 import { VerticalAlignControlWithPath } from './wrappers/vertical-align-control';
+import TextColorWithPath from './wrappers/text-color-with-path';
 import DividersControlWithPath from './wrappers/dividers-with-path';
 import { HorizontalTextAlignControlWithPath } from './wrappers/hortizontal-text-align';
 import { HorizontalFlexAlignControlWithPath } from './wrappers/horizontal-flex-align';
@@ -26,6 +28,8 @@ import {
 	BackgroundControl,
 	OverlayControl,
 	BackgroundUiUtils,
+	MediaThumbnail,
+	fileNameOf,
 } from './background-control';
 import { BorderAndShadowControl } from './wrappers/border-and-shadow';
 import { BackgroundControlWithPath } from './wrappers/background-control-with-wrapper';
@@ -59,12 +63,15 @@ import {
 	InnerSpacingSelect,
 } from './wrappers/spacing';
 import { TransformControl } from './transform-control';
-import { MiscControl } from './misc-control';
+import { MiscControl, LayoutControl } from './misc-control';
+import { EffectsControl, GlassControl, FiltersControl } from './effects';
+import { CustomCssControl } from './custom-css-control';
 export * from './wrappers/typography-for-container-advanced';
 export * from './wrappers/input-with-preserve-white-space';
 export * from './wrappers/box-shadow-popup-with-wrapper';
 
 export {
+	TextColorWithPath,
 	InputControlWithPath,
 	ToggleControlWithPath,
 	ToggleGroupWithPath,
@@ -91,6 +98,8 @@ export {
 	BackgroundControl,
 	OverlayControl,
 	BackgroundUiUtils,
+	MediaThumbnail,
+	fileNameOf,
 	BordersAndRadiusControl,
 	BorderAndShadowControl,
 	SeparatorsControl,
@@ -121,5 +130,10 @@ export {
 	TransformControl,
 	BackgroundControlWithPath,
 	MiscControl,
+	LayoutControl,
+	EffectsControl,
+	GlassControl,
+	FiltersControl,
+	CustomCssControl,
 };
 export * from './align';

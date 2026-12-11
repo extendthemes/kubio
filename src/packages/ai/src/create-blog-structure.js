@@ -6,10 +6,8 @@ import {
 } from './api';
 import _ from 'lodash';
 import { BLOG_INNER_PAGES, BLOG_MENU_PAGE_TITLE } from './blog-site-structure';
-import shortid from 'shortid';
 import { dispatch as rootDispatch } from '@wordpress/data';
-import { __, sprintf } from '@wordpress/i18n';
-import { getNewPageTemplate } from '@kubio/utils';
+import { generateId, getNewPageTemplate } from '@kubio/utils';
 
 const saveTemporaryCategories = async ( { blogStructure, blogPageEntity } ) => {
 	const savedCategories = [];
@@ -30,7 +28,7 @@ const saveTemporaryCategories = async ( { blogStructure, blogPageEntity } ) => {
 				currentCategoryIndex++;
 
 				savedCategories.push( {
-					id: shortid.generate(),
+					id: generateId(),
 					title: categoryTitle,
 					parent: blogPageEntity?.id || 0,
 					summary: blogStructure[ categoryTitle ],
@@ -253,7 +251,7 @@ const getTemporaryInnerPages = async () => {
 	const innerPagesGenerated = [];
 
 	innerPagesGenerated.push( {
-		id: shortid.generate(),
+		id: generateId(),
 		title: articlesMenu,
 		selected: true,
 		isBlogMenu: true,
@@ -261,7 +259,7 @@ const getTemporaryInnerPages = async () => {
 
 	innerPages.forEach( ( innerPage ) => {
 		innerPagesGenerated.push( {
-			id: shortid.generate(),
+			id: generateId(),
 			title: innerPage.title,
 			description: innerPage.description,
 			purpose: innerPage.purpose,

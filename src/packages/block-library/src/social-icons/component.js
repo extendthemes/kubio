@@ -22,7 +22,8 @@ const ComponentEdit = ( props ) => {
 		{},
 		{
 			allowedBlocks: ALLOWED_BLOCKS,
-			orientation: 'vertical',
+			// the icons sit in a row: the block mover shows left / right arrows ( user, 2026-11-20 )
+			orientation: 'horizontal',
 			renderAppender: false,
 		}
 	);

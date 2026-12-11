@@ -1,4 +1,5 @@
-import { PanelBody, RangeControl } from '@wordpress/components';
+import { KubioPanelBody } from '../../../components/kubio-panel-body';
+import { RangeControl } from '@wordpress/components';
 
 import { __ } from '@wordpress/i18n';
 
@@ -10,6 +11,7 @@ const Labels = {
 	spread: __( 'Spread', 'kubio' ),
 	blur: __( 'Blur', 'kubio' ),
 	color: __( 'Color', 'kubio' ),
+	// translators: where something is placed: the background image inside the element ( CSS background-position ), the slider dots, a box shadow outside or inside the element
 	position: __( 'Position', 'kubio' ),
 };
 
@@ -25,6 +27,7 @@ const rangeDefaults = {
 };
 
 export const positionOptions = [
+	// translators: box shadow type: a shadow drawn outside the element ( the usual drop shadow ), as opposed to an inset shadow drawn inside; not the CSS outline
 	{ label: __( 'Outline', 'kubio' ), value: 'outline' },
 	{ label: __( 'Inset', 'kubio' ), value: 'inset' },
 ];
@@ -72,7 +75,7 @@ const BoxShadowCustomControl = ( props ) => {
 	};
 
 	return (
-		<PanelBody>
+		<KubioPanelBody>
 			<ColorIndicatorPopover
 				{ ...getData( 'color' ) }
 				label={ Labels.color }
@@ -108,7 +111,7 @@ const BoxShadowCustomControl = ( props ) => {
 			/>
 
 			<ToggleGroup { ...insetData } options={ positionOptions } />
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

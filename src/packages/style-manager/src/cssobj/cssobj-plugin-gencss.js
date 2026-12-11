@@ -63,7 +63,7 @@ function dashifyWithVendor( prop ) {
 	return dashify( prop );
 }
 
-function cssobj_plugin_gencss( option ) {
+function cssobjPluginGencss( option ) {
 	option = defaults( option, {
 		indent: '  ',
 		initIndent: '',
@@ -84,17 +84,18 @@ function cssobj_plugin_gencss( option ) {
 
 				// cssobj generate vanilla Array, it's safe to use constructor, fast
 				if ( node.constructor === Array ) {
-					return node.map( function ( v ) {
+					node.forEach( function ( v ) {
 						walk( v, indent );
 					} );
+					return;
 				}
 
-				if ( node.key && node.key.charAt( 0 ) == '$' ) {
+				if ( node.key && node.key.charAt( 0 ) === '$' ) {
 					return '';
 				}
 
 				// nested media rule will pending proceed
-				if ( node.at == 'media' && node.selParent && ! node.pending ) {
+				if ( node.at === 'media' && node.selParent && ! node.pending ) {
 					node.pending = true;
 					return node.selParent.postArr.push( node );
 				}
@@ -114,13 +115,13 @@ function cssobj_plugin_gencss( option ) {
 				}
 
 				// media node will reset indent
-				if ( node.at == 'media' ) {
+				if ( node.at === 'media' ) {
 					indent = initIndent;
 				}
 
 				node.postArr = [];
 				const children = node.children;
-				const isGroup = node.type == 'group';
+				const isGroup = node.type === 'group';
 
 				// groupNode if have selText, add indent
 				const indent2 =
@@ -133,12 +134,13 @@ function cssobj_plugin_gencss( option ) {
 				// get cssText from prop
 				const cssText = Object.keys( prop )
 					.map( function ( k ) {
-						if ( k.charAt( 0 ) == '$' ) {
+						if ( k.charAt( 0 ) === '$' ) {
 							return '';
 						}
-						for ( var v, str = '', i = prop[ k ].length; i--;  ) {
-							v = prop[ k ][ i ];
-							str +=
+						let propStr = '';
+						for ( let i = prop[ k ].length; i--;  ) {
+							const v = prop[ k ][ i ];
+							propStr +=
 								indent3 +
 								( node.inline
 									? node.selText + ' ' + k + ';'
@@ -148,7 +150,7 @@ function cssobj_plugin_gencss( option ) {
 									  ';' ) +
 								newLine;
 						}
-						return str;
+						return propStr;
 					} )
 					.join( '' );
 
@@ -187,7 +189,7 @@ function cssobj_plugin_gencss( option ) {
 				}
 
 				// media rules need a stand alone block
-				node.postArr.map( function ( v ) {
+				node.postArr.forEach( function ( v ) {
 					walk( v, indent );
 				} );
 				delete node.postArr;
@@ -205,4 +207,4 @@ function cssobj_plugin_gencss( option ) {
 	};
 }
 
-export default cssobj_plugin_gencss;
+export default cssobjPluginGencss;

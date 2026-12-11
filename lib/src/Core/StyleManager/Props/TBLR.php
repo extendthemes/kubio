@@ -5,6 +5,10 @@ namespace Kubio\Core\StyleManager\Props;
 use Kubio\Core\StyleManager\ParserUtils;
 use function join;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class TBLR extends PropertyBase {
 	public function computeTBLRCss( $prefix, $style, $obj ) {
 		foreach ( $obj as $name => $value ) {

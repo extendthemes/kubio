@@ -7,6 +7,10 @@ use Kubio\Core\ElementBase;
 use Kubio\Core\Utils;
 use function floatval;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BackgroundVideo extends ElementBase {
 	const YOUTUBE_MIME = 'video/x-youtube';
 	function __construct( $value ) {
@@ -15,7 +19,7 @@ class BackgroundVideo extends ElementBase {
 
 	function wrapperComputedStyle() {
 		$url   = $this->get( 'poster.url' );
-		$url   = kubio_wpml_get_translated_media_url( $url );
+		$url   = esc_url( (string) kubio_wpml_get_translated_media_url( $url ) );
 		$style = array(
 			'backgroundImage' => "url(\"$url\")",
 		);

@@ -154,9 +154,9 @@ const iconsByPackage = {
 
 const iconGroupByIconName = ( () => {
 	const finalIcons = {};
-	_.each( iconsByPackage, ( icons, packageName ) => {
+	_.each( iconsByPackage, ( icons ) => {
 		icons.forEach( ( { items } ) => {
-			_.each( items, ( iconName, iconType ) => {
+			_.each( items, ( iconName ) => {
 				_.set( finalIcons, iconName, items );
 			} );
 		} );

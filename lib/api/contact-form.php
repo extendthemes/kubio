@@ -1,5 +1,8 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_wpform_get_forms() {
 	$wp_forms = wpforms()->form->get( '', array( 'order' => 'DESC' ) );

@@ -1,10 +1,8 @@
-import { memo, useCallback, useMemo, useState } from '@wordpress/element';
+import { memo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { CanvasIcon, ToggleControl } from '@kubio/controls';
-import classnames from 'classnames';
+import { ToggleControl } from '@kubio/controls';
 import { createSlotFill } from '@wordpress/components';
 import { SettingsControl } from './settings-control';
-import { useDemoSitesData } from '../../../contexts';
 import { useDemoPartsImport } from '../demo-part-importer';
 
 const PredefinedLayoutsAdvancedSettings = createSlotFill(

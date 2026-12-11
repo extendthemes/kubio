@@ -55,10 +55,11 @@ class Cropper extends Component {
 	componentDidMount() {
 		window.addEventListener( 'resize', this.computeSizes );
 		if ( this.containerRef ) {
-			this.props.zoomWithScroll &&
+			if ( this.props.zoomWithScroll ) {
 				this.containerRef.addEventListener( 'wheel', this.onWheel, {
 					passive: false,
 				} );
+			}
 			this.containerRef.addEventListener(
 				'gesturestart',
 				this.preventZoomSafari
@@ -93,7 +94,9 @@ class Cropper extends Component {
 		}
 
 		this.cleanEvents();
-		this.props.zoomWithScroll && this.clearScrollEvent();
+		if ( this.props.zoomWithScroll ) {
+			this.clearScrollEvent();
+		}
 	}
 
 	componentDidUpdate( prevProps ) {
@@ -119,11 +122,13 @@ class Cropper extends Component {
 			prevProps.zoomWithScroll !== this.props.zoomWithScroll &&
 			this.containerRef
 		) {
-			this.props.zoomWithScroll
-				? this.containerRef.addEventListener( 'wheel', this.onWheel, {
-						passive: false,
-				  } )
-				: this.clearScrollEvent();
+			if ( this.props.zoomWithScroll ) {
+				this.containerRef.addEventListener( 'wheel', this.onWheel, {
+					passive: false,
+				} );
+			} else {
+				this.clearScrollEvent();
+			}
 		}
 		if ( prevProps.video !== this.props.video ) {
 			this.videoRef?.load();
@@ -153,8 +158,9 @@ class Cropper extends Component {
 	};
 
 	clearScrollEvent = () => {
-		if ( this.containerRef )
+		if ( this.containerRef ) {
 			this.containerRef.removeEventListener( 'wheel', this.onWheel );
+		}
 		if ( this.wheelTimer ) {
 			clearTimeout( this.wheelTimer );
 		}
@@ -183,7 +189,9 @@ class Cropper extends Component {
 			cropSize
 		);
 		this.props.onCropChange( crop );
-		this.props.onZoomChange && this.props.onZoomChange( zoom );
+		if ( this.props.onZoomChange ) {
+			this.props.onZoomChange( zoom );
+		}
 	};
 
 	getAspect() {
@@ -226,8 +234,9 @@ class Cropper extends Component {
 				this.state.cropSize?.height !== cropSize.height ||
 				this.state.cropSize?.width !== cropSize.width
 			) {
-				this.props.onCropSizeChange &&
+				if ( this.props.onCropSizeChange ) {
 					this.props.onCropSizeChange( cropSize );
+				}
 			}
 			this.setState( { cropSize }, this.recomputeCropPosition );
 		}
@@ -295,12 +304,17 @@ class Cropper extends Component {
 	};
 
 	onDrag = ( { x, y } ) => {
-		if ( this.rafDragTimeout )
+		if ( this.rafDragTimeout ) {
 			window.cancelAnimationFrame( this.rafDragTimeout );
+		}
 
 		this.rafDragTimeout = window.requestAnimationFrame( () => {
-			if ( ! this.state.cropSize ) return;
-			if ( x === undefined || y === undefined ) return;
+			if ( ! this.state.cropSize ) {
+				return;
+			}
+			if ( x === undefined || y === undefined ) {
+				return;
+			}
 			const offsetX = x - this.dragStartPosition.x;
 			const offsetY = y - this.dragStartPosition.y;
 			const requestedPosition = {
@@ -341,8 +355,9 @@ class Cropper extends Component {
 		const center = getCenter( pointA, pointB );
 		this.onDrag( center );
 
-		if ( this.rafPinchTimeout )
+		if ( this.rafPinchTimeout ) {
 			window.cancelAnimationFrame( this.rafPinchTimeout );
+		}
 		this.rafPinchTimeout = window.requestAnimationFrame( () => {
 			const distance = getDistanceBetweenPoints( pointA, pointB );
 			const newZoom =
@@ -353,8 +368,9 @@ class Cropper extends Component {
 			const rotation = getRotationBetweenPoints( pointA, pointB );
 			const newRotation =
 				this.props.rotation + ( rotation - this.lastPinchRotation );
-			this.props.onRotationChange &&
+			if ( this.props.onRotationChange ) {
 				this.props.onRotationChange( newRotation );
+			}
 			this.lastPinchRotation = rotation;
 		} );
 	}
@@ -404,7 +420,9 @@ class Cropper extends Component {
 	};
 
 	setNewZoom = ( zoom, point ) => {
-		if ( ! this.state.cropSize || ! this.props.onZoomChange ) return;
+		if ( ! this.state.cropSize || ! this.props.onZoomChange ) {
+			return;
+		}
 
 		const zoomPoint = this.getPointOnContainer( point );
 		const zoomTarget = this.getPointOnMedia( zoomPoint );
@@ -458,7 +476,9 @@ class Cropper extends Component {
 
 	emitCropData = () => {
 		const cropData = this.getCropData();
-		if ( ! cropData ) return;
+		if ( ! cropData ) {
+			return;
+		}
 
 		const { croppedAreaPercentages, croppedAreaPixels } = cropData;
 		if ( this.props.onCropComplete ) {
@@ -478,7 +498,9 @@ class Cropper extends Component {
 
 	emitCropAreaChange = () => {
 		const cropData = this.getCropData();
-		if ( ! cropData ) return;
+		if ( ! cropData ) {
+			return;
+		}
 
 		const { croppedAreaPercentages, croppedAreaPixels } = cropData;
 		if ( this.props.onCropAreaChange ) {
@@ -490,7 +512,9 @@ class Cropper extends Component {
 	};
 
 	recomputeCropPosition = () => {
-		if ( ! this.state.cropSize ) return;
+		if ( ! this.state.cropSize ) {
+			return;
+		}
 
 		const newPosition = this.props.restrictPosition
 			? restrictPosition(
@@ -522,6 +546,7 @@ class Cropper extends Component {
 		} = this.props;
 
 		return (
+			// eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the crop area is dragged with the mouse or touch
 			<div
 				onMouseDown={ this.onMouseDown }
 				onTouchStart={ this.onTouchStart }

@@ -2,10 +2,10 @@ import {
 	HorizontalTextAlignControlWithPath,
 	IconPickerWithPath,
 	LinkControlWithData,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { useKubioBlockContext, WithDataPathTypes } from '@kubio/core';
 import { useInheritedTextAlign } from '@kubio/global-data';
-import { PanelBody } from '@wordpress/components';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import NamesOfBlocks from '../../../blocks-list';
@@ -20,7 +20,7 @@ const Panel = ( {
 	const defaultTextAlign = useInheritedTextAlign();
 
 	return (
-		<PanelBody title={ __( 'Icon Properties', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Icon Properties', 'kubio' ) }>
 			<IconPickerWithPath
 				path={ path }
 				type={ WithDataPathTypes.ATTRIBUTE }
@@ -36,7 +36,7 @@ const Panel = ( {
 			{ withLinkControl && (
 				<LinkControlWithData label={ __( 'Icon link', 'kubio' ) } />
 			) }
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 
@@ -44,7 +44,7 @@ const checkParent = createHigherOrderComponent(
 	( WrappedComponent ) => ( ownProps ) => {
 		const { dataHelper } = useKubioBlockContext();
 		const hasVideoParent =
-			dataHelper.withParent().blockName === NamesOfBlocks.VIDEO;
+			dataHelper.getParentBlockName() === NamesOfBlocks.VIDEO;
 
 		return (
 			<WrappedComponent

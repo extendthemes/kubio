@@ -1,9 +1,6 @@
 import { get, find, isEmpty } from 'lodash';
 
-import {
-	__experimentalRadio as Radio,
-	__experimentalRadioGroup as RadioGroup,
-} from '@wordpress/components';
+import { Radio, RadioGroup } from '@kubio/controls';
 import { statesById } from '@kubio/style-manager';
 
 const getAvailableElementStates = ( { selectedElement } ) => {

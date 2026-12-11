@@ -4,6 +4,10 @@ namespace Kubio\Core\StyleManager\Props;
 use Kubio\Core\LodashBasic;
 use function is_string;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Property {
 	public $properties = array();
 	public $default;

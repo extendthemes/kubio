@@ -12,9 +12,13 @@ const contextPropsDefault = getContextPropDefaultValue( properties );
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Contact Form', 'kubio' ),
-	keywords: [ __( 'form', 'kubio' ), __( 'contact', 'kubio' ) ],
+	keywords: [
+		__( 'form', 'kubio' ),
+		// translators: search keyword for the contact form block: "contact" as a noun ( contact form ), not the verb
+		__( 'contact', 'kubio' ),
+	],
 	icon: BlockIcons.Contact,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

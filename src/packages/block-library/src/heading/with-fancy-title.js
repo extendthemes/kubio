@@ -1,100 +1,115 @@
-import { createHigherOrderComponent, useDebounce } from '@wordpress/compose';
+import { EMPTY_OBJECT } from '@kubio/constants';
+import { createHigherOrderComponent } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import { useEffect, useState, useCallback, useMemo } from '@wordpress/element';
-import _, { find } from 'lodash';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
+import { find, get } from 'lodash';
+import isEqual from 'react-fast-compare';
+import { useEffectsToolbarPanelState } from './contexts';
 
 const FancyWrapper = ( { WrapperComponent, ...props } ) => {
-	const { isSelected } = props;
+	const { isSelected, fancy } = props;
 
 	const [ isEditing, setIsEditing ] = useState( isSelected );
-	const [ isHovered, setIsHovered ] = useState( false );
 
 	const { clientId } = props;
 
-	const onSidebarClick = ( event ) => {
-		const node = event.target;
-		const toolbar = node.closest(
-			'.block-editor-block-contextual-toolbar'
-		);
-		const popover = node.closest( '.components-popover' );
+	const fancyRef = useRef( fancy );
 
-		//sometiems the popovers are closed the function is called and the node is not on page anymore.
-		const isInPage = document.body.contains( node );
-
-		//if the user clicked the toolbar continue
-		if ( toolbar || popover || ! isInPage ) {
+	useEffect( () => {
+		if ( isEqual( fancyRef.current, fancy ) ) {
 			return;
 		}
+		fancyRef.current = fancy;
+		setIsEditing( false );
+	}, [ fancy, setIsEditing ] );
 
-		if ( isEditing ) {
+	const { state: toolbarPanelIsOpen } = useEffectsToolbarPanelState();
+
+	useEffect( () => {
+		const onSidebarClick = ( event ) => {
+			// a canvas click copied on the iframe ( WP 7.2 bubbling ) is not a sidebar click
+			if ( ! isSelected || event.iframeEvent ) {
+				return;
+			}
+
+			const node = event.target;
+			let isPopover = !! node.closest( '.components-popover' );
+
+			let isToolbar = node.closest(
+				'.block-editor-block-contextual-toolbar'
+			);
+
+			// when the user clicks the effects button we should close the richText to display the effects
+			if (
+				isToolbar &&
+				node.closest( '.kubio-effects-popover-button' )
+			) {
+				isToolbar = false;
+				// because the toolbar is a popover we should mark the popover flag too
+				isPopover = false;
+			}
+
+			// if we are in the effects popover we should close the rich text to display the effects
+			if (
+				isPopover &&
+				node.closest( '.kubio-effects-popover-popover' )
+			) {
+				isPopover = false;
+			}
+
+			//sometimes the popovers are closed the function is called and the node is not on page anymore.
+			const isMissingNode = ! document.body.contains( node );
+
+			//if the user clicked the toolbar continue
+			if ( isToolbar || isPopover || isMissingNode ) {
+				return;
+			}
+
 			setIsEditing( false );
-		}
-	};
-	const shouldShowEditor = isSelected || isHovered;
-	useEffect( () => {
-		if ( shouldShowEditor !== isEditing ) {
-			setIsEditing( shouldShowEditor );
-		}
-	}, [ shouldShowEditor ] );
+		};
 
-	//when the block is selected we don't track the isHovered state, because of this when the block is not selected anymore
-	//we reset the is hovered state.
-	useEffect( () => {
-		if ( ! isSelected && isHovered ) {
-			setIsHovered( false );
-		}
-	}, [ isSelected ] );
-	useEffect( () => {
-		//use document instead of owner document because we need to see when the user clicks the sidebar
-		document.removeEventListener( 'click', onSidebarClick );
-		if ( isSelected ) {
-			document.addEventListener( 'click', onSidebarClick );
-		}
+		document.addEventListener( 'click', onSidebarClick );
+
 		return () => {
 			document.removeEventListener( 'click', onSidebarClick );
 		};
-	}, [ isSelected, isEditing ] );
+	}, [ isSelected, setIsEditing ] );
 
-	const onMouseLeave = useCallback( () => {
-		setIsHovered( false );
-	}, [] );
-
-	const debounceMouseLeave = useDebounce( onMouseLeave );
-	//you need to click two times on the heading to start editing, because of this if the block is not selected we
-	//track if the block is hovered so the richText is rendered when the mouse is over the block. Because of this the next
-	//click can start editing the block
-	const onMouseEnter = useCallback( () => {
-		debounceMouseLeave.cancel();
-		if ( ! isHovered ) {
-			setIsHovered( true );
-			if ( ! isEditing ) {
-				setIsEditing( true );
-			}
-		}
-	}, [] );
+	const onMouseMove = useCallback( () => {
+		setIsEditing( true );
+	}, [ setIsEditing ] );
 
 	// hasMultiSelection was added to fix: Block toolbar dissapeared after text from different blocks is selected at the same time.
-	// issue: http://mantis.extendstudio.net/view.php?id=36224
-	const hasMultipleSelectionThatIncludesBlock = useSelect( ( select ) => {
-		const { hasMultiSelection, getMultiSelectedBlocks } =
-			select( 'core/block-editor' );
-		const multipleSelectionIncludesBlock = !! find(
-			getMultiSelectedBlocks(),
-			{ clientId }
-		);
+	const multipleSelectionIncludesBlock = useSelect(
+		( select ) => {
+			const { hasMultiSelection, getMultiSelectedBlocks } =
+				select( 'core/block-editor' );
+			const includesBlock = !! find( getMultiSelectedBlocks(), {
+				clientId,
+			} );
 
-		return hasMultiSelection() && multipleSelectionIncludesBlock;
-	}, [] );
+			return hasMultiSelection() && includesBlock;
+		},
+		[ clientId ]
+	);
 
-	const showRichText =
-		( shouldShowEditor && isEditing ) ||
-		hasMultipleSelectionThatIncludesBlock;
+	let showRichText =
+		( isSelected && isEditing ) || multipleSelectionIncludesBlock;
+
+	if ( showRichText && toolbarPanelIsOpen ) {
+		showRichText = false;
+	}
 
 	return (
 		<WrapperComponent
 			showRichText={ showRichText }
-			fancyOnMouseEnter={ onMouseEnter }
-			fancyOnMouseLeave={ debounceMouseLeave }
+			fancyOnMouseMove={ onMouseMove }
 			{ ...props }
 		/>
 	);
@@ -102,10 +117,18 @@ const FancyWrapper = ( { WrapperComponent, ...props } ) => {
 
 const withFancyTitle = createHigherOrderComponent(
 	( WrapperComponent ) => ( props ) => {
-		const hasEffect = useMemo( () => {
-			const effectStyle = props.dataHelper.getProp( 'fancy.typeStyle' );
+		const { fancy, hasEffect } = useMemo( () => {
+			const fancyValue = props.dataHelper.getProp(
+				'fancy',
+				EMPTY_OBJECT
+			);
+			// const effectStyle = props.dataHelper.getProp( 'fancy.typeStyle' );
+			const effectStyle = get( fancyValue, 'typeStyle', 'none' );
 
-			return effectStyle && effectStyle !== 'none';
+			return {
+				fancy: fancyValue,
+				hasEffect: effectStyle && effectStyle !== 'none',
+			};
 		}, [ props.dataHelper ] );
 
 		if ( ! hasEffect ) {
@@ -113,7 +136,11 @@ const withFancyTitle = createHigherOrderComponent(
 		}
 
 		return (
-			<FancyWrapper { ...props } WrapperComponent={ WrapperComponent } />
+			<FancyWrapper
+				{ ...props }
+				fancy={ fancy }
+				WrapperComponent={ WrapperComponent }
+			/>
 		);
 	},
 	'withFancyTitle'

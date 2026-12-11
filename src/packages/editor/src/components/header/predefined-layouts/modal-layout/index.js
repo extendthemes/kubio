@@ -1,10 +1,9 @@
-import { Button, Icon } from '@wordpress/components';
+import { Button } from '@wordpress/components';
 import { close } from '@wordpress/icons';
 import { __ } from '@wordpress/i18n';
 import { useModalPages } from '../pages/page-renderer';
 import { memo } from '@wordpress/element';
 import classnames from 'classnames';
-import { KubioLoader } from '@kubio/icons';
 import { ModalSidebar, PredefinedLayoutsSidebarTop } from './modal-sidebar';
 import { ModalPage } from './modal-page';
 import { ModalPagesSwitcher } from './modal-pages-switcher';

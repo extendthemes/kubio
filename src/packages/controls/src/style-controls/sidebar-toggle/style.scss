@@ -15,7 +15,7 @@
 	margin: 0 5px;
 
 	&:hover {
-		border: 1px solid $ui-menu-active;
+		border: 1px solid var(--wp-admin-theme-color);
 		background-color: rgba(0, 122, 184, 0.1);
 	}
 
@@ -27,7 +27,7 @@
 .components-button.kubio-sidebar-toggle-wrapper-icon.is-small.has-icon.disabled-icon {
 	&:hover {
 		border: 1px solid $ui-menu-item;
-		background-color: #ffffff;
+		background-color: $white;
 
 		svg {
 			color: $ui-menu-item;

@@ -2,7 +2,7 @@
  * WordPress dependencies
  */
 import { store as coreStore } from '@wordpress/core-data';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useDispatch, useRegistry } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
@@ -10,24 +10,19 @@ import {
 	useShortcut,
 } from '@wordpress/keyboard-shortcuts';
 
-function KeyboardShortcuts( { openEntitiesSavedStates } ) {
-	const { __experimentalGetDirtyEntityRecords, isSavingEntityRecord } =
-		useSelect( coreStore );
+/**
+ * Internal dependencies
+ */
+import { saveAllEntities } from '../navigation-sidebar/navigation-save/save-all-entities';
 
+function KeyboardShortcuts() {
+	const registry = useRegistry();
 	const { redo, undo } = useDispatch( coreStore );
 
+	// saves straight away, as the Save button does ( user, 2026-12-02 )
 	useShortcut( 'kubio/edit-site/save', ( event ) => {
 		event.preventDefault();
-
-		const dirtyEntityRecords = __experimentalGetDirtyEntityRecords();
-		const isDirty = !! dirtyEntityRecords.length;
-		const isSaving = dirtyEntityRecords.some( ( record ) =>
-			isSavingEntityRecord( record.kind, record.name, record.key )
-		);
-
-		if ( ! isSaving && isDirty ) {
-			openEntitiesSavedStates();
-		}
+		saveAllEntities( registry );
 	} );
 
 	useShortcut( 'kubio/edit-site/undo', ( event ) => {

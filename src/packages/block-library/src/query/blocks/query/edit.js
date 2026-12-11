@@ -1,63 +1,25 @@
 import { withRemoveOnEmptyInnerBlocks } from '@kubio/core';
-import {
-	InnerBlocks,
-	InspectorControls,
-	useBlockProps,
-} from '@wordpress/block-editor';
-import { compose, useInstanceId } from '@wordpress/compose';
-import { useSelect } from '@wordpress/data';
-import { useEffect } from '@wordpress/element';
+import { InnerBlocks, useBlockProps } from '@wordpress/block-editor';
+import { ContentInspectorControls } from '@kubio/inspectors';
+import { compose } from '@wordpress/compose';
 import { PostsFiltering } from '../../inspector/content';
-import { DEFAULTS_POSTS_PER_PAGE } from './constants';
 
 const QueryEditComponent = ( props ) => {
-	const {
-		attributes: { queryId, query, useMainQuery },
-		context: { postId },
-		setAttributes,
-	} = props;
+	// the block's styleRef on its element ( like the WrapperStyledElement blocks ): the style manager orders the shared
+	// rules by the document order of data-kubio-style-ref
+	const blockProps = useBlockProps( {
+		'data-kubio-style-ref': props.attributes?.kubio?.styleRef,
+	} );
 
-	const instanceId = useInstanceId( QueryEditComponent );
-	const { postsPerPage } = useSelect( ( select ) => {
-		const { getSettings } = select( 'core/block-editor' );
-		return {
-			postsPerPage:
-				+getSettings().postsPerPage || DEFAULTS_POSTS_PER_PAGE,
-		};
-	}, [] );
-
-	const blockProps = useBlockProps();
-	// Changes in query property (which is an object) need to be in the same callback,
-	// because updates are batched after the render and changes in different query properties
-	// would cause to overide previous wanted changes.
-	useEffect( () => {
-		const newQuery = {};
-		if ( postId && ! query.exclude?.length ) {
-			newQuery.exclude = [ postId ];
-		}
-		if ( ! query.perPage && postsPerPage ) {
-			newQuery.perPage = postsPerPage;
-		}
-		if ( !! Object.keys( newQuery ).length ) {
-			updateQuery( newQuery );
-		}
-	}, [ query.perPage, query.exclude, postId ] );
-	// We need this for multi-query block pagination.
-	// Query parameters for each block are scoped to their ID.
-	useEffect( () => {
-		if ( ! queryId && ! useMainQuery ) {
-			setAttributes( { queryId: instanceId } );
-		}
-	}, [ queryId, instanceId ] );
-	const updateQuery = ( newQuery ) => {
-		setAttributes( { query: { ...query, ...newQuery } } );
-	};
+	// nothing is written on mount ( it opened the page as edited ): an empty exclude means the current post and an
+	// empty perPage the site's posts per page, where the query is read ( use-kubio-loop.js, QueryLoopBase.php ); a
+	// block without a queryId paginates with ?query-page ( the pagination blocks )
 
 	return (
 		<>
-			<InspectorControls>
+			<ContentInspectorControls>
 				<PostsFiltering { ...props } />
-			</InspectorControls>
+			</ContentInspectorControls>
 			<div { ...blockProps }>
 				<InnerBlocks renderAppender={ false } />
 			</div>

@@ -1,4 +1,4 @@
-import { PanelBody } from '@wordpress/components';
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import { __ } from '@wordpress/i18n';
 
 import {
@@ -10,14 +10,18 @@ import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
 import { useInheritedTextAlign } from '@kubio/global-data';
 
-const Panel_ = ( { computed } ) => {
+const Panel_ = ( { computed, withPanel = true } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.LABELS,
 	};
 	const { defaultTextAlign } = computed;
 	return (
-		<PanelBody title={ __( 'Labels', 'kubio' ) } initialOpen={ false }>
+		<PanelWrapper
+			withPanel={ withPanel }
+			title={ __( 'Labels', 'kubio' ) }
+			initialOpen={ false }
+		>
 			<ColorWithPath
 				label={ __( 'Text color', 'kubio' ) }
 				path={ 'typography.color' }
@@ -36,7 +40,7 @@ const Panel_ = ( { computed } ) => {
 				path="textAlign"
 				{ ...commonOptions }
 			/>
-		</PanelBody>
+		</PanelWrapper>
 	);
 };
 

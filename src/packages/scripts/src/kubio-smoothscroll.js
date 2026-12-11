@@ -86,8 +86,9 @@ const linksDefineSamePage = (
 
 	function changeUrlHash( hash, timeout ) {
 		if (
-			hash === location.hash.replace( '#', '' ) ||
-			( hash === 'page-top' && '' === location.hash.replace( '#', '' ) )
+			hash === window.location.hash.replace( '#', '' ) ||
+			( hash === 'page-top' &&
+				'' === window.location.hash.replace( '#', '' ) )
 		) {
 			return;
 		}
@@ -102,8 +103,8 @@ const linksDefineSamePage = (
 			} else {
 				hash = ' ';
 			}
-			if ( history && history.replaceState ) {
-				history.replaceState( {}, '', hash );
+			if ( window.history && window.history.replaceState ) {
+				window.history.replaceState( {}, '', hash );
 			}
 		}, timeout || 100 );
 		/* safari issue fixed by throtteling the event */
@@ -123,9 +124,9 @@ const linksDefineSamePage = (
 				easing: 'linear',
 				complete() {
 					// check for any updates
-					const scrollToValue = getScrollToValue( elData );
+					const updatedScrollToValue = getScrollToValue( elData );
 					$( 'html, body' ).animate(
-						{ scrollTop: scrollToValue },
+						{ scrollTop: updatedScrollToValue },
 						{
 							easing: 'linear',
 							duration: 100,
@@ -142,10 +143,10 @@ const linksDefineSamePage = (
 
 	function getPageBaseUrl() {
 		return [
-			location.protocol,
+			window.location.protocol,
 			'//',
-			location.host,
-			location.pathname,
+			window.location.host,
+			window.location.pathname,
 		].join( '' );
 	}
 
@@ -168,14 +169,15 @@ const linksDefineSamePage = (
 	}
 
 	function getTargetForEl( element ) {
-		let targetId = ( element.attr( 'href' ) || '' ).split( '#' ).pop(),
-			hrefBase = getABaseUrl( element ),
-			target = null,
+		const hrefBase = getABaseUrl( element ),
 			pageURL = getPageBaseUrl();
 
 		if ( hrefBase.length && hrefBase !== pageURL ) {
-			return target;
+			return null;
 		}
+
+		const targetId = ( element.attr( 'href' ) || '' ).split( '#' ).pop();
+		let target = null;
 
 		if ( targetId.trim().length ) {
 			try {
@@ -212,8 +214,6 @@ const linksDefineSamePage = (
 		);
 
 		elements.each( function () {
-			const element = $( this );
-
 			//if the target options is not set or the href is not for the same page don't add smoothscroll
 			if (
 				! options.target &&
@@ -221,6 +221,8 @@ const linksDefineSamePage = (
 			) {
 				return;
 			}
+
+			const element = $( this );
 
 			const target = options.target || getTargetForEl( element );
 			if (
@@ -279,6 +281,7 @@ const linksDefineSamePage = (
 		}
 
 		const elements = $( this );
+		// eslint-disable-next-line no-restricted-syntax -- jQuery runtime, no React instance id here
 		const id = 'spy-' + parseInt( Date.now() * Math.random() );
 
 		elements.each( function () {

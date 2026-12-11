@@ -1,7 +1,7 @@
 ( function ( $, Colibri ) {
 	const className = 'accordion-menu';
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.defaults = {
 			menuSelector: '.kubio-menu',

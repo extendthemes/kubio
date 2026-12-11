@@ -1,3 +1,5 @@
+import { findBySelector } from '../find-by-selector';
+
 function ColibriBase() {
 	const $ = jQuery;
 	if ( typeof jQuery === 'undefined' ) {
@@ -57,11 +59,20 @@ function ColibriBase() {
 				this.settings,
 				options
 			);
-			this.$target =
-				typeof this.opts.target === 'string'
-					? $( this.opts.target )
-					: null;
+			// `target` is merged in from the element's own data attributes --
+			// `data-target` and the `target` key of `data-kubio-settings` --
+			// so it carries whatever was stored in the markup: look it up with
+			// findBySelector(), never `$( string )`. An unparsable selector
+			// leaves the component without a target.
+			this.$target = null;
+
+			if ( typeof this.opts.target === 'string' ) {
+				this.$target = findBySelector( this.opts.target, null );
+			}
 		};
+
+		// for theme code and scripts that can't import @kubio/scripts
+		Colibri.findBySelector = findBySelector;
 
 		Colibri.getScrollingElement = function () {
 			let element = window;
@@ -79,12 +90,20 @@ function ColibriBase() {
 		};
 
 		Colibri.isBlockEditor = function () {
-			//the block library is added because of this https://mantis.iconvert.pro/view.php?id=54821. Some hosting providers add the blockEditor package in the frontend
+			//the block library is checked too: some hosting providers add the blockEditor package in the frontend
 			return !! top?.wp?.blockEditor && top?.kubio?.blockLibrary;
 		};
 
+		// Block previews ( the structure panel, the Kubio Library, the inserter, patterns ) render in an iframe whose
+		// <html> the block editor marks, or inline ( useBlockPreview ). Slideshows, videos and autoplay stay still there.
+		Colibri.isBlockPreview = function ( element ) {
+			return !! element?.closest?.(
+				'.block-editor-block-preview__content-iframe, .block-editor-block-preview__live-content'
+			);
+		};
+
 		// Core Functionality
-		Colibri.prototype = {
+		const ColibriPrototype = {
 			updateOpts( updatedData ) {
 				const newSetting = this.$element.attr( 'data-' + settingsAttr );
 				if ( newSetting ) {
@@ -110,6 +129,9 @@ function ColibriBase() {
 			},
 			hasTarget() {
 				return ! ( this.$target === null );
+			},
+			isBlockPreview() {
+				return Colibri.isBlockPreview( this.$element?.[ 0 ] );
 			},
 			callback( type ) {
 				let args = [].slice.call( arguments ).splice( 1 );
@@ -163,6 +185,17 @@ function ColibriBase() {
 
 				return typeof value === 'undefined' ? args : value;
 			},
+		};
+
+		Colibri.prototype = ColibriPrototype;
+
+		Colibri.extendClassInstance = function ( thisObj ) {
+			for ( const method in ColibriPrototype ) {
+				if ( ColibriPrototype.hasOwnProperty( method ) ) {
+					thisObj[ method ] =
+						ColibriPrototype[ method ].bind( thisObj );
+				}
+			}
 		};
 	} )();
 
@@ -546,9 +579,7 @@ function ColibriBase() {
 				return $( window ).width() <= 768;
 			},
 			isTabletScreen() {
-				return (
-					$( window ).width() >= 768 && $( window ).width() <= 1024
-				);
+				return $( window ).width() > 768 && $( window ).width() <= 1024;
 			},
 			isDesktopScreen() {
 				return $( window ).width() > 1024;

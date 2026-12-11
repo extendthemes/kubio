@@ -8,7 +8,7 @@ import { normalizeVariation, queueCall } from '@kubio/utils';
 import { dispatch, select, subscribe } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
 import { applyFilters, doAction } from '@wordpress/hooks';
-import _, { flatten, isArray, isEmpty, isObject, isString } from 'lodash';
+import _, { flatten } from 'lodash';
 import { initFirebaseData } from './firebase-patterns';
 
 let registerPatternInStore = null;
@@ -128,37 +128,46 @@ const registerPatternTag = ( tag ) => {
 	}
 };
 
-const cleanObject = ( blockName, value, property = null, path = [] ) => {
+/**
+ * Cleans the block attributes of a pattern, in place. It runs for every value of every registered pattern
+ * ( hundreds of thousands of values ), so it avoids allocations and uses plain type checks.
+ *
+ * @param {string}        blockName
+ * @param {*}             value
+ * @param {string|number} property
+ * @param {number}        depth     0 for the attributes object, 1 for the attributes themselves
+ * @return {*} The cleaned value
+ */
+const cleanObject = ( blockName, value, property = null, depth = 0 ) => {
 	if ( ! value ) {
 		return value;
 	}
 
-	if (
-		isEmpty( path ) &&
-		property === 'imagesData' &&
-		blockName === 'kubio/image-gallery'
-	) {
-		return value.map( ( { caption, alt, url } ) => ( {
-			caption,
-			alt,
-			url,
-			id: 0,
-		} ) );
+	if ( depth === 1 ) {
+		if (
+			property === 'imagesData' &&
+			blockName === 'kubio/image-gallery'
+		) {
+			return value.map( ( { caption, alt, url } ) => ( {
+				caption,
+				alt,
+				url,
+				id: 0,
+			} ) );
+		}
+
+		if ( property === 'kubioAI' && value?.meta?.initialValues ) {
+			delete value.meta.initialValues;
+		}
+
+		if ( property === 'id' && blockName === 'kubio/image' ) {
+			return 0;
+		}
 	}
 
-	if (
-		isEmpty( path ) &&
-		property === 'kubioAI' &&
-		value?.meta?.initialValues
-	) {
-		delete value.meta.initialValues;
-	}
+	const type = typeof value;
 
-	if ( isEmpty( path ) && property === 'id' && blockName === 'kubio/image' ) {
-		return 0;
-	}
-
-	if ( isString( value ) ) {
+	if ( type === 'string' ) {
 		// some heading and texts have a weird meta, you remove that. Limit the regex execution to the content property only as they might be expensive on cpu
 		if ( property === 'content' ) {
 			value = value.replaceAll( `<meta charset="utf-8"></meta>`, '' );
@@ -166,27 +175,17 @@ const cleanObject = ( blockName, value, property = null, path = [] ) => {
 		return value;
 	}
 
-	if ( isArray( value ) ) {
+	if ( Array.isArray( value ) ) {
 		for ( let i = 0; i < value.length; i++ ) {
-			value[ i ] = cleanObject(
-				blockName,
-				value[ i ],
-				i,
-				[ ...path, property ].filter( Boolean )
-			);
+			value[ i ] = cleanObject( blockName, value[ i ], i, depth + 1 );
 		}
 
 		return value;
 	}
 
-	if ( isObject( value ) ) {
+	if ( type === 'object' || type === 'function' ) {
 		for ( const i in value ) {
-			value[ i ] = cleanObject(
-				blockName,
-				value[ i ],
-				i,
-				[ ...path, property ].filter( Boolean )
-			);
+			value[ i ] = cleanObject( blockName, value[ i ], i, depth + 1 );
 		}
 
 		return value;
@@ -196,9 +195,71 @@ const cleanObject = ( blockName, value, property = null, path = [] ) => {
 };
 
 const cleanup = ( template ) => {
+	if ( ! template ) {
+		return template;
+	}
+
 	const [ name, attributes = {}, innerBlocks = [] ] = template;
 	const nextInnerBlocks = innerBlocks.map( cleanup );
 	return [ name, cleanObject( name, attributes ), nextInnerBlocks ];
+};
+
+/**
+ * Defines the pattern `content` as a lazy property. Hundreds of patterns are registered on editor load, but only a
+ * few are previewed / inserted, so the content is computed on the first read. After that the getter is replaced by
+ * a plain value, so the next reads ( and copies of the pattern ) have no extra cost.
+ *
+ * @param {Object}   pattern        The pattern object, changed in place.
+ * @param {Function} resolveContent Returns the content.
+ * @return {Object} The pattern.
+ */
+const defineLazyContent = ( pattern, resolveContent ) => {
+	const setContent = ( target, value ) =>
+		Object.defineProperty( target, 'content', {
+			value,
+			writable: true,
+			enumerable: true,
+			configurable: true,
+		} );
+
+	// shared by the copies that keep the getter ( see withLazyCleanContent ), so the content is built only once
+	let resolved = false;
+	let resolvedValue;
+
+	Object.defineProperty( pattern, 'content', {
+		enumerable: true,
+		configurable: true,
+		get() {
+			if ( ! resolved ) {
+				resolvedValue = resolveContent();
+				resolved = true;
+			}
+
+			setContent( this, resolvedValue );
+			return resolvedValue;
+		},
+		set( value ) {
+			setContent( this, value );
+		},
+	} );
+
+	return pattern;
+};
+
+/**
+ * Copies the pattern with a lazy cleaned content, without reading the content of the source pattern.
+ *
+ * @param {Object} pattern
+ * @return {Object} The new pattern.
+ */
+const withLazyCleanContent = ( pattern ) => {
+	const descriptors = Object.getOwnPropertyDescriptors( pattern );
+	delete descriptors.content;
+
+	const nextPattern = Object.defineProperties( {}, descriptors );
+
+	// read through the source pattern so its own lazy content is built only once
+	return defineLazyContent( nextPattern, () => cleanup( pattern.content ) );
 };
 
 const initialize = () => {
@@ -209,10 +270,7 @@ const initialize = () => {
 		const patterns = settings[ PATTERNS_KEY ] || [];
 		const nextPatterns = flatten( flatten( queue ) );
 
-		const cleanedPatterns = nextPatterns.map( ( p ) => ( {
-			...p,
-			content: cleanup( p.content ),
-		} ) );
+		const cleanedPatterns = nextPatterns.map( withLazyCleanContent );
 
 		updateSettings( {
 			...settings,
@@ -317,6 +375,7 @@ const useInitializeCloudPatterns = () => {
 };
 
 export {
+	defineLazyContent,
 	initializeGutentagPatterns,
 	normalizeVariation,
 	registerBlockPreset,

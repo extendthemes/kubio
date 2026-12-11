@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/footer",
 	"title": "Footer",
 	"description": "You can replace the default page footer with a custom one using the footer template part. Various footers can be assigned to various pages.",

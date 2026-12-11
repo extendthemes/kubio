@@ -1,16 +1,15 @@
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
 import { SectionElementsEnum } from '../../../../../section/elements';
-import { RangeWithUnitWithPath } from '@kubio/controls';
+import { RangeWithUnitWithPath, KubioPanelBody } from '@kubio/controls';
 import { withComputedData } from '@kubio/core';
 
-const SpacingSection_ = ( { computed } = {} ) => {
+const SpacingSection_ = ( { withPanel = true } = {} ) => {
 	const defaultValue = {
 		unit: 'px',
 		value: 0,
 	};
-	return (
-		<PanelBody title={ __( 'Spacing', 'kubio' ) } initialOpen={ false }>
+	const content = (
+		<>
 			<RangeWithUnitWithPath
 				label={ __( 'Top spacing', 'kubio' ) }
 				path="padding.top"
@@ -27,11 +26,24 @@ const SpacingSection_ = ( { computed } = {} ) => {
 				style={ SectionElementsEnum.OUTER }
 				type="style"
 			/>
-		</PanelBody>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Spacing', 'kubio' ) }
+			initialOpen={ false }
+		>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 
-const useComputed = ( dataHelper ) => {};
+const useComputed = () => {};
 
 const SpacingSection = withComputedData( useComputed )( SpacingSection_ );
 

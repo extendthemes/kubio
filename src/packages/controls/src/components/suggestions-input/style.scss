@@ -44,11 +44,11 @@
 	padding: 4px 10px;
 
 	&:hover {
-		background-color: #f0f0f0;
+		background-color: $gray-100;
 	}
 
 	&:active {
-		background-color: rgba(0, 124, 186, 0.1);
+		background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
 		color: var(--wp-admin-theme-color);
 	}
 }

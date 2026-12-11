@@ -2,10 +2,15 @@
 
 namespace Kubio;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+use Kubio\Core\ProtectedUploads;
 use Kubio\Core\StyleManager\Utils as StyleManagerUtils;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class GoogleFontsLocalLoader {
 
@@ -15,7 +20,8 @@ class GoogleFontsLocalLoader {
 	private $font_file_action  = 'kubio_get_google_font_file';
 	private $fonts_css_action  = 'kubio_get_google_font_css';
 
-	private $uploads_dir = 'kubio-google-fonts-cache';
+	// under uploads/kubio; public: the browser loads the font files from it
+	private $uploads_dir = 'kubio/google-fonts';
 
 	private $google_css_url  = 'https://fonts.googleapis.com/css';
 	private $google_font_url = 'https://fonts.gstatic.com/s';
@@ -39,15 +45,13 @@ class GoogleFontsLocalLoader {
 
 	public function __construct() {
 
-		$upload_dir  = wp_upload_dir();
-		$upload_path = untrailingslashit( $upload_dir['basedir'] );
+		// only the paths: the folder is created with the first font file ( saveFontContentToLocalFile )
+		$upload_dir  = wp_upload_dir( null, false );
+		$upload_path = untrailingslashit( wp_normalize_path( $upload_dir['basedir'] ) );
+		$upload_url  = untrailingslashit( $upload_dir['baseurl'] );
 
 		$this->local_fonts_dir = "{$upload_path}/{$this->uploads_dir}";
-		$this->local_fonts_url = "{$upload_dir['baseurl']}/{$this->uploads_dir}";
-
-		if ( ! file_exists( $this->local_fonts_dir ) ) {
-			wp_mkdir_p( $this->local_fonts_dir );
-		}
+		$this->local_fonts_url = "{$upload_url}/{$this->uploads_dir}";
 	}
 
 
@@ -84,7 +88,7 @@ class GoogleFontsLocalLoader {
 			$css = "/* {$this->google_css_url}?family={$query} */\n\n{$css}";
 		}
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- a text/css response ( Google Fonts CSS with local URLs ), not HTML
 		die( $css );
 	}
 
@@ -148,8 +152,16 @@ class GoogleFontsLocalLoader {
 	}
 
 	public function saveFontContentToLocalFile( $font_file, $content ) {
-		$path = $this->getLocalFontFilePath( $font_file );
-		return file_put_contents( $path, $content );
+		if ( ! wp_mkdir_p( $this->local_fonts_dir ) ) {
+			return false;
+		}
+
+		$index = "{$this->local_fonts_dir}/index.php";
+		if ( ! file_exists( $index ) ) {
+			ProtectedUploads::putContents( $index, "<?php\n// Silence is golden.\n" );
+		}
+
+		return ProtectedUploads::putContents( $this->getLocalFontFilePath( $font_file ), $content );
 	}
 
 	public function localFontFileExists( $font_file ) {
@@ -410,8 +422,7 @@ class GoogleFontsLocalLoader {
 		$content = $this->resolveFontFileContent( $font_file );
 
 		if ( is_wp_error( $content ) ) {
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			wp_die( $content, 404 );
+			wp_die( esc_html( $content->get_error_message() ), 404 );
 		}
 
 		$this_year = strtotime( gmdate( 'Y' ) . '-01-01' );
@@ -421,7 +432,7 @@ class GoogleFontsLocalLoader {
 		header( 'Expires: ' . gmdate( 'D, d M Y H:i:s', $this_year + YEAR_IN_SECONDS ) . ' GMT' );
 		header( 'Etag: ' . md5( base64_encode( $content ) ) );
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the bytes of a font/woff2 file, not HTML
 		die( $content );
 	}
 
@@ -430,67 +441,34 @@ class GoogleFontsLocalLoader {
 			return file_get_contents( $this->getLocalFontFilePath( $font_file ) );
 		}
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
-		if ( ! is_writable( $this->local_fonts_dir ) ) {
-			return new \WP_Error( 'folder_not_writable' );
-		}
-
 		$google_font_url = "{$this->google_font_url}/{$font_file}";
 
-		$reponse = wp_remote_get( $google_font_url );
-		if ( is_wp_error( $reponse ) ) {
+		$response = wp_remote_get( $google_font_url );
+		if ( is_wp_error( $response ) || 200 !== wp_remote_retrieve_response_code( $response ) ) {
 			return new \WP_Error( 'could_not_retrieve_url' );
 		}
 
-		$content = wp_remote_retrieve_body( $reponse );
+		$content = wp_remote_retrieve_body( $response );
+		if ( '' === $content ) {
+			return new \WP_Error( 'could_not_retrieve_url' );
+		}
 
+		// served even when it can't be saved ( e.g. uploads not writable ): the next request fetches it again
 		$this->saveFontContentToLocalFile( $font_file, $content );
 
 		return $content;
 	}
 
-	private function getSecuritySalt() {
-		if ( defined( 'NONCE_KEY' ) ) {
-			return NONCE_KEY;
-		}
-
-		if ( define( 'SECURE_AUTH_KEY' ) ) {
-			return SECURE_AUTH_KEY;
-		}
-
-		if ( define( 'AUTH_KEY' ) ) {
-			return AUTH_KEY;
-		}
-
-		if ( define( 'SECURE_AUTH_SALT' ) ) {
-			return SECURE_AUTH_SALT;
-		}
-
-		if ( define( 'AUTH_SALT' ) ) {
-			return AUTH_SALT;
-		}
-
-		$pro_activation_time = Flags::get( 'kubio_pro_activation_time' );
-
-		if ( $pro_activation_time ) {
-			return $pro_activation_time;
-		}
-
-		$activation_time = Flags::get( 'kubio_activation_time' );
-
-		if ( $activation_time ) {
-			return $activation_time;
-		}
-
-		return uniqid( time() );
-	}
-
+	/**
+	 * A fixed key per font file, not a nonce: logged-out visitors load the font URLs, and the CSS holding them is
+	 * cached. wp_hash() is an HMAC keyed with the site's secret ( wp-config salts, or the ones WordPress stores ).
+	 */
 	public function createSecurityKey( $action ) {
-		return wp_hash( $this->getSecuritySalt() . '|' . $action );
+		return wp_hash( $action, 'nonce' );
 	}
 
-	public function verifySecurityKey( $nonce, $action ) {
-		return $nonce === $this->createSecurityKey( $action );
+	public function verifySecurityKey( $key, $action ) {
+		return is_string( $key ) && hash_equals( $this->createSecurityKey( $action ), $key );
 	}
 
 

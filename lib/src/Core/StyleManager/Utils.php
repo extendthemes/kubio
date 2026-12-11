@@ -6,6 +6,10 @@ use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use function array_keys;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Utils {
 
 	public static function normalizeProps( $props ) {

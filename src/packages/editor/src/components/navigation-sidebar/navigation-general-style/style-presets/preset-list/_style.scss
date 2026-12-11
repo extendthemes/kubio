@@ -1,0 +1,53 @@
+.kubio-style-preset-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  // a soft card: the selected one has the theme ring and a light fill, the hovered one a light fill
+  &__item {
+	position: relative;
+	width: 100%;
+	border: 1px solid var(--kubio-soft-line, #{$gray-300});
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	cursor: pointer;
+	background-color: var(--kubio-soft-fill, #{$white});
+	transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+	border-radius: var(--kubio-soft-inner-radius, 4px);
+	&__title {
+	  font-size: 11px;
+	  color: $gray-700;
+	  font-weight: 500;
+	}
+	&:hover {
+	  background-color: var(--kubio-soft-fill-hover, #{$gray-100});
+	}
+	&--active,
+	&--active:hover {
+	  border-color: transparent;
+	  @include kubio-option-selected;
+	}
+  }
+  // the selected mark: a small round check badge ( not a corner triangle )
+  &__check {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background-color: var(--wp-admin-theme-color);
+
+	// the check is a stroke icon ( @wordpress/icons 19+, stroke: currentColor ), so the color makes it white, not fill
+	svg {
+	  width: 14px;
+	  height: 14px;
+	  color: $white;
+	  stroke-width: 2px;
+	}
+  }
+}

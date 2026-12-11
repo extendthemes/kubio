@@ -11,7 +11,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Accordion', 'kubio' ),
 	keywords: [ __( 'accordion', 'kubio' ) ],
 	icon: BlockIcons.Accordion,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

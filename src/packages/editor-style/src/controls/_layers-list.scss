@@ -1,0 +1,51 @@
+// the lists of items in the Kubio editor ( the sortable accordion: shadow layers, background layers, items lists ):
+// rounded rows with the soft line, the open row joined to its fields
+body.toplevel_page_kubio .kubio-sortable-accordion {
+	.accordion__item {
+		border-color: var(--kubio-soft-line);
+		border-radius: var(--kubio-soft-inner-radius);
+		margin: 6px 0;
+	}
+
+	.accordion__item > .accordion__heading .accordion__button {
+		border-radius: calc(var(--kubio-soft-inner-radius) - 1px);
+	}
+
+	.accordion__item.accordion__item__is_opened > .accordion__heading .accordion__button {
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
+	.accordion__item:hover:not(.accordion__item__is_opened):not(.is-selected) {
+		border-color: var(--kubio-soft-line);
+		color: inherit;
+
+		.accordion__button {
+			background-color: var(--kubio-soft-fill-hover);
+		}
+	}
+}
+
+// the Add layer menu ( background layers ): soft rows and popover ( its layout: background-control/style.scss )
+body.toplevel_page_kubio .components-dropdown__content.kubio-background-layers__menu {
+	.components-popover__content {
+		padding: 6px;
+		border-radius: var(--kubio-soft-radius);
+		box-shadow: var(--kubio-soft-popover-shadow);
+	}
+
+	.components-menu-group > div {
+		display: grid;
+		gap: 2px;
+	}
+
+	.components-menu-item__button {
+		padding: 8px;
+		border-radius: var(--kubio-soft-inner-radius);
+
+		&:hover {
+			background: var(--kubio-soft-fill-hover);
+			color: inherit;
+		}
+	}
+}

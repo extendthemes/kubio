@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { defaultAssetURL } from '@kubio/utils';
 
 const whatToImportValues = {
 	CONTENT: 'content',
@@ -14,7 +15,7 @@ const whatToImportOptions = [
 			'The selected starter site content will be added after your existing sections',
 			'kubio'
 		),
-		image: 'https://s3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com/assets/predesigned-layouts/content.png',
+		image: defaultAssetURL( 'predesigned-layouts/content.webp' ),
 	},
 	{
 		label: __( 'Full page', 'kubio' ),
@@ -23,7 +24,7 @@ const whatToImportOptions = [
 			'Your header, content and footer will be all replaced with the ones from the selected page',
 			'kubio'
 		),
-		image: 'https://s3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com/assets/predesigned-layouts/full+page.png',
+		image: defaultAssetURL( 'predesigned-layouts/full-page.webp' ),
 	},
 	{
 		label: __( 'Full starter site', 'kubio' ),
@@ -32,7 +33,7 @@ const whatToImportOptions = [
 			'All content will be replaced with the selected full starter site',
 			'kubio'
 		),
-		image: 'https://s3.us-west-2.amazonaws.com/static-assets.kubiobuilder.com/assets/predesigned-layouts/full+site.png',
+		image: defaultAssetURL( 'predesigned-layouts/full-site.webp' ),
 	},
 ];
 

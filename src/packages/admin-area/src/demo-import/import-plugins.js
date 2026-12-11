@@ -11,13 +11,13 @@ import {
 	setStepUIStatus,
 } from './ui';
 
-const installPlugin = async ( slug ) =>
+export const installPlugin = async ( slug ) =>
 	await ajaxCall( {
 		action: 'kubio-demo-site-install-plugin',
 		slug,
 	} );
 
-const activatePlugin = async ( slug ) =>
+export const activatePlugin = async ( slug ) =>
 	await ajaxCall( {
 		action: 'kubio-demo-site-activate-plugin',
 		slug,

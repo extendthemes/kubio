@@ -2,8 +2,13 @@
 
 namespace Kubio\Blocks;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+use Kubio\Core\Blocks\Query\QueryPagination;
 use Kubio\Core\Registry;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class QueryPaginationBlock extends RowBlock {
 
@@ -53,7 +58,7 @@ class QueryPaginationBlock extends RowBlock {
 
 		}
 
-		return Arr::get( $this->block_context, 'query.pages', 1 ) > 1;
+		return QueryPagination::totalPages( $this->block_context ) > 1;
 	}
 }
 

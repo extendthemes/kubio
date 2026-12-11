@@ -10,13 +10,11 @@ import { extendBlockMeta } from '@kubio/colibri';
 import { NamesOfBlocks } from '../navigation/blocks';
 import { get, set } from 'lodash';
 
-import './right-click-menu-items';
-
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Column', 'kubio' ),
 	icon: BlockIcons.Columns,
 	keywords: [],
-	apiVersion: 2,
+	apiVersion: 3,
 	parent: [ NamesOfBlocks.ROW ],
 	supports: {
 		kubio: {

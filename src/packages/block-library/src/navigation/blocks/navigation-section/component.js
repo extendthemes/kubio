@@ -1,9 +1,9 @@
-import { TemplatePartOverlay } from '@kubio/controls';
 import {
 	composeBlockWithStyle,
 	refreshOnParentChange,
 	useAncestorContext,
 	useDeepCallback,
+	useIsBlockPreview,
 	useOwnerDocumentContext,
 	withColibriDataAutoSave,
 	withContainerBase,
@@ -11,22 +11,27 @@ import {
 	withStyledElements,
 } from '@kubio/core';
 import {
+	FIXED_ON_SCREEN_ATTRIBUTE,
+	setBlockFixedOnScreen,
+} from '@kubio/core-hooks';
+import {
 	compose,
 	createHigherOrderComponent,
 	useDebounce,
 } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import { useLayoutEffect, useMemo, useRef } from '@wordpress/element';
+import {
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+} from '@wordpress/element';
+import classnames from 'classnames';
 import { isFunction } from 'lodash';
 import NamesOfBlocks from '../../../blocks-list';
 import { useKubioInnerBlockProps } from '../../../common/hooks/use-kubio-inner-block-props';
 import {
-	SectionOptions,
-	useSectionsOptionsProps,
-} from '../../../section/components/section-options';
-import {
 	animationConfig,
-	navMenuItems,
 	StickyStartAtValues,
 	WidthTypesClasses,
 	WidthTypesEnum,
@@ -35,7 +40,6 @@ import { NavigationContext } from '../../hooks';
 import { NavigationElementsEnum } from '../navigation/elements';
 import { useNavigationResize } from '../navigation/resize-hook';
 import { SectionElementsEnum } from './elements';
-import classnames from 'classnames';
 
 const ALLOWED_BLOCKS = [
 	NamesOfBlocks.NAVIGATION_ITEMS,
@@ -117,7 +121,9 @@ const useStickyDetection = ( sticky, { ancestor, setAncestor } ) => {
 				container?.scrollTop || container?.defaultView?.scrollY;
 
 			if ( scrollTop > scrollOffset ) {
-				if ( ancestor !== 'sticky' ) setAncestor( 'sticky' );
+				if ( ancestor !== 'sticky' ) {
+					setAncestor( 'sticky' );
+				}
 			} else if ( ancestor !== '' ) {
 				setAncestor( '' );
 			}
@@ -160,17 +166,15 @@ const useStickyDetection = ( sticky, { ancestor, setAncestor } ) => {
 };
 
 const Component = ( props ) => {
-	const { StyledElements, Separators, Background, computed, dataHelper } =
+	const { StyledElements, Separators, Background, computed, clientId } =
 		props;
 	const {
 		enableAnimation,
 		animationName,
 		duration,
 		overlap,
-		stickyPadding,
 		isStickyEnabled,
 	} = computed;
-	const navigationDataHelper = dataHelper.withParent();
 	const innerBlockProps = useKubioInnerBlockProps(
 		{},
 		{
@@ -181,23 +185,11 @@ const Component = ( props ) => {
 		}
 	);
 
-	const { rootClientId } = useSelect( ( select ) => {
-		const { getBlockRootClientId } = select( 'core/block-editor' );
-		return {
-			rootClientId: getBlockRootClientId( dataHelper?.clientId ),
-		};
-	} );
-
 	const navRef = useRef();
-	useNavigationResize( navRef, overlap );
-
-	const { sectionOptionsProps, containerProps } = useSectionsOptionsProps( {
-		menuItems: navMenuItems,
-	} );
-
 	const { ancestor, setAncestor } = useAncestorContext();
 
 	const showSticky = isStickyEnabled && ancestor === 'sticky';
+	useNavigationResize( navRef, overlap, showSticky );
 	const sticky = useMemo(
 		() =>
 			isStickyEnabled
@@ -211,6 +203,18 @@ const Component = ( props ) => {
 	);
 
 	useStickyDetection( sticky, { ancestor, setAncestor } );
+
+	// the sticky nav is fixed on the screen: the selection does not scroll the canvas back to the nav's place ( which
+	// would end the sticky state ), and the canvas marks it ( the sticky indicator )
+	const isBlockPreview = useIsBlockPreview();
+	const isFixedOnScreen = showSticky && ! isBlockPreview;
+	useEffect( () => {
+		if ( ! isFixedOnScreen ) {
+			return;
+		}
+		setBlockFixedOnScreen( clientId, true );
+		return () => setBlockFixedOnScreen( clientId, false );
+	}, [ clientId, isFixedOnScreen ] );
 
 	let classes = [];
 	if ( showSticky ) {
@@ -228,26 +232,14 @@ const Component = ( props ) => {
 		<>
 			<StyledElements.Nav
 				ref={ navRef }
-				{ ...containerProps }
 				className={ classnames( classes ) }
+				{ ...( isFixedOnScreen && {
+					[ FIXED_ON_SCREEN_ATTRIBUTE ]: clientId,
+				} ) }
 			>
-				<SectionOptions
-					{ ...sectionOptionsProps }
-					dataHelper={ navigationDataHelper }
-				/>
-				<TemplatePartOverlay
-					templatePart="header"
-					clientId={ rootClientId }
-					from="navigation"
-					isNavigation={ true }
-					initialLockOverlay={ false }
-					isStickyNav={ showSticky }
-					stickyPadding={ stickyPadding }
-				>
-					<Background />
-					<Separators />
-					<StyledElements.NavSection { ...innerBlockProps } />
-				</TemplatePartOverlay>
+				{ Background }
+				<Separators />
+				<StyledElements.NavSection { ...innerBlockProps } />
 			</StyledElements.Nav>
 			<div className={ 'h-navigation-placeholder' } />
 		</>
@@ -289,7 +281,7 @@ const stickyExport = ( {
 	};
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper ) => {
 	const navigationHelper = dataHelper.withParent();
 
 	const noAncestor = {

@@ -66,7 +66,10 @@ const Panel = ( { computed } ) => {
 				path="playerOptions.mute"
 			/>
 			<ToggleControlWithPath
-				label={ __( 'Loop', 'kubio' ) }
+				label={
+					// translators: a toggle: the video starts again when it ends ( repeat playback ), not a posts loop
+					__( 'Loop', 'kubio' )
+				}
 				type={ WithDataPathTypes.ATTRIBUTE }
 				path="playerOptions.loop"
 			/>
@@ -120,17 +123,26 @@ const VimeoVideoControls = () => {
 				path="playerOptions.introTitle"
 			/>
 			<ToggleControlWithPath
-				label={ __( 'Intro portrait', 'kubio' ) }
+				label={
+					// translators: Vimeo player option: show the author portrait ( profile picture ) in the video intro; a toggle label
+					__( 'Intro portrait', 'kubio' )
+				}
 				type={ WithDataPathTypes.ATTRIBUTE }
 				path="playerOptions.introPortrait"
 			/>
 			<ToggleControlWithPath
-				label={ __( 'Intro byline', 'kubio' ) }
+				label={
+					// translators: Vimeo player option: show the author line ( byline ) in the video intro; a toggle label
+					__( 'Intro byline', 'kubio' )
+				}
 				type={ WithDataPathTypes.ATTRIBUTE }
 				path="playerOptions.introByLine"
 			/>
 			<ColorWithPath
-				label={ __( 'Controls color', 'kubio' ) }
+				label={
+					// translators: the colour of the video player controls ( play button, progress bar ), "controls" is a noun
+					__( 'Controls color', 'kubio' )
+				}
 				type={ WithDataPathTypes.ATTRIBUTE }
 				path="playerOptions.controlsColor"
 				returnRawValue

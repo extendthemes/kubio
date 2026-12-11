@@ -26,12 +26,11 @@ const textWrapperEnum = {
 	styledComponent: ElementsEnum.TEXTWRAPPER,
 };
 
-const Component_ = ( { computed, clientId } ) => {
-	const { iconGetter, horizontalAlignProps, verticalAlignProps, listLayout } =
-		computed;
+const IconListLayoutControls_ = ( { computed } ) => {
+	const { verticalAlignProps, listLayout } = computed;
 
 	return (
-		<KubioPanelBody title={ __( 'Icon List Properties', 'kubio' ) }>
+		<>
 			<ToggleGroup
 				label={ __( 'Icon align', 'kubio' ) }
 				{ ...verticalAlignProps }
@@ -44,6 +43,16 @@ const Component_ = ( { computed, clientId } ) => {
 				options={ listLayoutOptions }
 				{ ...listLayout }
 			/>
+		</>
+	);
+};
+
+const Component_ = ( { computed, clientId } ) => {
+	const { iconGetter, horizontalAlignProps } = computed;
+
+	return (
+		<KubioPanelBody title={ __( 'Icon List Properties', 'kubio' ) }>
+			<IconListLayoutControls />
 
 			<ToggleGroup
 				label={ __( 'Horizontal Align', 'kubio' ) }
@@ -197,4 +206,12 @@ const IconListProperties = compose( withComputedData( useComputed ) )(
 	Component_
 );
 
-export { IconListProperties };
+const IconListLayoutControls = withComputedData( useComputed )(
+	IconListLayoutControls_
+);
+
+export {
+	IconListProperties,
+	IconListLayoutControls,
+	useComputed as useIconListPropertiesComputed,
+};

@@ -6,7 +6,7 @@
 
   .components-resizable-box__handle {
 	&::after {
-	  background: #007cba !important;
+	  background: var(--wp-admin-theme-color) !important;
 	  width: 15px !important;
 	  display: block !important;
 	}

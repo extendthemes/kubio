@@ -15,10 +15,6 @@ import _ from 'lodash';
 import { getPluginLabelBySlug, linkTypeValues } from '../config';
 import { usePluginData } from './utils';
 import domReady from '@wordpress/dom-ready';
-import { sleep } from '@kubio/utils';
-
-export const defaultSettingsBaseURL =
-	'kubio/v1/get-recommendation-default-settings';
 
 const fetchedByPath = {};
 const initedByPath = {};
@@ -98,24 +94,8 @@ const useGenericPlugin = ( {
 				)
 			);
 
-			try {
-				const defaultData = await apiFetch( {
-					path: addQueryArgs( defaultSettingsBaseURL, {
-						plugin: pluginSlug,
-					} ),
-				} );
-
-				if ( ! defaultData.ok ) {
-					throw new Error(
-						`Failed to fetch default data for plugin: ${ pluginSlug }`
-					);
-				}
-
-				const defaultDataJson = await defaultData.json();
-				onSetPluginDefaultData( defaultDataJson );
-			} catch ( e ) {
-				onSetPluginDefaultData( {} );
-			}
+			// no remote defaults: the plugin starts with its own settings
+			onSetPluginDefaultData( {} );
 		} else {
 			createErrorNotice(
 				sprintf(

@@ -17,7 +17,7 @@ export default function ResponsiveBlockControlLabel( {
 			/* translators: 1: property name. 2: viewport name. */
 			_x(
 				'Controls the %1$s property for %2$s viewports.',
-				'Text labelling a interface as controlling a given layout property (eg: margin) for a given screen size.'
+				'Text labelling a interface as controlling a given layout property (eg: margin) for a given screen size.', 'kubio'
 			),
 			property,
 			viewport.label
@@ -27,7 +27,10 @@ export default function ResponsiveBlockControlLabel( {
 			<span aria-describedby={ `rbc-desc-${ instanceId }` }>
 				{ viewport.label }
 			</span>
-			<VisuallyHidden as="span" id={ `rbc-desc-${ instanceId }` }>
+			<VisuallyHidden
+				id={ `rbc-desc-${ instanceId }` }
+				render={ <span /> }
+			>
 				{ accessibleLabel }
 			</VisuallyHidden>
 		</>

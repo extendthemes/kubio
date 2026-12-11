@@ -1,23 +1,20 @@
 import { STORE_KEY } from '@kubio/constants';
 import { GutentagSelectControl, SelectWithIconControl } from '@kubio/controls';
-import {
-	useActiveMedia,
-	useGroupDispatch,
-	withComputedData,
-} from '@kubio/core';
+import { ProMoreOptions, withCurrentOption } from '@kubio/pro';
+import { useActiveMedia, withComputedData } from '@kubio/core';
 import { columnWidth as columnWidthType } from '@kubio/style-manager';
 import {
-	refreshBlockStyleRefs,
 	findBlockByName,
-	transformTemplateToBlock,
 	findParentWithChildBlockName,
+	refreshBlockStyleRefs,
+	transformTemplateToBlock,
 } from '@kubio/utils';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import _, { find } from 'lodash';
 import NamesOfBlocks from '../../../../../blocks-list';
-import { columnTypePath, COLUMN_TYPE_VALUES } from '../../../../config';
+import { COLUMN_TYPE_VALUES, columnTypePath } from '../../../../config';
 import { HeroVariations } from '../../../../variations';
 import { insertDummyItems, layoutDefaults, properties } from './config';
 
@@ -28,14 +25,31 @@ const HeroLayout_ = ( { computed } ) => {
 		<>
 			<SelectWithIconControl
 				label={ __( 'Hero layout', 'kubio' ) }
-				utmSource={ 'hero-layout' }
 				{ ...heroLayout }
 			/>
+			<ProMoreOptions
+				label={ __( 'More layouts in PRO', 'kubio' ) }
+				urlArgs={ { source: 'hero-layout', content: 'layouts' } }
+			/>
 			{ mediaColumnHelperExists && (
-				<GutentagSelectControl
-					label={ 'Media Type' }
-					{ ...mediaType }
-				/>
+				<>
+					<GutentagSelectControl
+						label={ 'Media Type' }
+						{ ...mediaType }
+						footer={
+							<ProMoreOptions
+								label={ __(
+									'More media types in PRO',
+									'kubio'
+								) }
+								urlArgs={ {
+									source: 'hero-layout',
+									content: 'media-types',
+								} }
+							/>
+						}
+					/>
+				</>
 			) }
 		</>
 	);
@@ -87,10 +101,6 @@ const getMediaColumnByLayout = ( layout ) => {
 		case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_LEFT:
 			column = getMediaColumnLeftRight();
 			break;
-		case LAYOUT_VALUES.TEXT_WITH_MEDIA_BELOW:
-		case LAYOUT_VALUES.TEXT_WITH_MEDIA_ABOVE:
-			column = getMediaColumnTopBottom();
-			break;
 	}
 	return column;
 };
@@ -103,15 +113,19 @@ const useComputed = ( heroDataHelper ) => {
 		replaceBlock,
 		replaceInnerBlocks,
 	} = useDispatch( 'core/block-editor' );
-	const { getBlock, isFrontPage, getBlocks } = useSelect( ( select ) => {
-		// eslint-disable-next-line no-shadow
-		const { getBlock, getBlocks } = select( 'core/block-editor' );
-		return {
-			getBlock,
-			getBlocks,
-			isFrontPage: select( STORE_KEY )?.getIsFrontPage?.() || false,
-		};
-	} );
+	const { getBlock, isFrontPage, getBlockRootClientId } = useSelect(
+		( select ) => {
+			// eslint-disable-next-line no-shadow
+			const { getBlock, getBlocks, getBlockRootClientId } =
+				select( 'core/block-editor' );
+			return {
+				getBlock,
+				getBlocks,
+				getBlockRootClientId,
+				isFrontPage: select( STORE_KEY )?.getIsFrontPage?.() || false,
+			};
+		}
+	);
 
 	const defaultDataHelperOptions = {
 		autoSave: false,
@@ -128,6 +142,59 @@ const useComputed = ( heroDataHelper ) => {
 		);
 	const rowDataHelper = _.get( rows, 0, null );
 
+	// What the hero's layouts hold: in its words' column headings, texts and buttons (a row or a column holding only
+	// them, as one narrowing a lead, is words still), in its media column one picture, video or collage. A column
+	// holding more — an icon, a list, a form, a badge among the words, a card over the picture — makes the hero its
+	// own layout: choosing one places its columns, the parts stay in them.
+	const WORD_PARTS = [
+		NamesOfBlocks.HEADING,
+		NamesOfBlocks.TEXT,
+		NamesOfBlocks.BUTTON_GROUP,
+		NamesOfBlocks.SPACER,
+	];
+	const WORD_HOLDERS = [ NamesOfBlocks.ROW, NamesOfBlocks.COLUMN ];
+	const MEDIA_PARTS = [
+		NamesOfBlocks.IMAGE,
+		NamesOfBlocks.VIDEO,
+		NamesOfBlocks.MULTIPLE_IMAGES,
+	];
+	const onlyWords = ( dataHelper ) =>
+		dataHelper
+			.withChildren()
+			.every(
+				( part ) =>
+					WORD_PARTS.includes( part.blockName ) ||
+					( WORD_HOLDERS.includes( part.blockName ) &&
+						part.withChildren().length > 0 &&
+						onlyWords( part ) )
+			);
+	const hasExtraParts = ( column ) => {
+		switch ( column.getProp( columnTypePath ) ) {
+			case COLUMN_TYPE_VALUES.TEXT:
+				return ! onlyWords( column );
+			case COLUMN_TYPE_VALUES.MEDIA: {
+				const parts = column.withChildren();
+				return (
+					parts.length !== 1 ||
+					! MEDIA_PARTS.includes( parts[ 0 ].blockName )
+				);
+			}
+		}
+		return false;
+	};
+	/**
+	 * Whether a block holds one of `names` among its parts, however deep.
+	 * @param dataHelper
+	 * @param names
+	 */
+	const holds = ( dataHelper, names ) =>
+		dataHelper
+			.withChildren()
+			.some(
+				( part ) =>
+					names.includes( part.blockName ) || holds( part, names )
+			);
+
 	const getIsCustomLayout = () => {
 		if ( rows.length > 1 ) {
 			return true;
@@ -137,7 +204,10 @@ const useComputed = ( heroDataHelper ) => {
 		if ( rowDataHelper ) {
 			const columnsDataHelper = rowDataHelper.withChildren();
 			columnsDataHelper.forEach( ( column ) => {
-				if ( ! column.getProp( columnTypePath ) ) {
+				if (
+					! column.getProp( columnTypePath ) ||
+					hasExtraParts( column )
+				) {
 					extraColumns = true;
 				}
 			} );
@@ -197,9 +267,10 @@ const useComputed = ( heroDataHelper ) => {
 		return row;
 	};
 
-	const activeRow = getActiveRow();
-	const activeRowClientId = activeRow?.clientId;
-	const activeRowColumns = activeRow ? activeRow.withChildren() : [];
+	// (`let`: a layout chosen from "Custom" may make another row the active one, changeLayoutFromCustom)
+	let activeRow = getActiveRow();
+	let activeRowClientId = activeRow?.clientId;
+	let activeRowColumns = activeRow ? activeRow.withChildren() : [];
 	const updatingLayout = useRef( false );
 	const getColumnWidth = ( columnHelper ) => {
 		const options = {
@@ -273,9 +344,9 @@ const useComputed = ( heroDataHelper ) => {
 	);
 
 	const updateLayoutBasedOnStructure = () => {
-		const layoutTypeBasedOnStructure = getLayoutType();
-		if ( layoutType !== layoutTypeBasedOnStructure ) {
-			setLayoutType( layoutTypeBasedOnStructure );
+		const currentLayoutType = getLayoutType();
+		if ( layoutType !== currentLayoutType ) {
+			setLayoutType( currentLayoutType );
 		}
 	};
 
@@ -294,7 +365,7 @@ const useComputed = ( heroDataHelper ) => {
 		timeoutRef.current = setTimeout( updateLayoutBasedOnStructure, 100 );
 	}, [ layoutTypeBasedOnStructure, selectedMedia ] );
 
-	const setColumnWidth = async ( widthByMedia, dataHelper ) => {
+	const setColumnWidth = ( widthByMedia, dataHelper ) => {
 		if ( ! dataHelper ) {
 			return;
 		}
@@ -312,29 +383,24 @@ const useComputed = ( heroDataHelper ) => {
 		} );
 	};
 
-	const setOneColumnPerRowWidth = async ( dataHelper ) => {
-		await setColumnWidth( COLUMN_SIZES_BY_MEDIA.ONE_PER_ROW, dataHelper );
+	const setOneColumnPerRowWidth = ( dataHelper ) => {
+		setColumnWidth( COLUMN_SIZES_BY_MEDIA.ONE_PER_ROW, dataHelper );
 	};
-	const setTwoColumnsPerRowWidth = async ( dataHelper ) => {
-		await setColumnWidth( COLUMN_SIZES_BY_MEDIA.TWO_PER_ROW, dataHelper );
+	const setTwoColumnsPerRowWidth = ( dataHelper ) => {
+		setColumnWidth( COLUMN_SIZES_BY_MEDIA.TWO_PER_ROW, dataHelper );
 	};
 
-	const updateTextAndMediaWidth = async ( newLayout, oldLayout ) => {
+	const updateTextAndMediaWidth = ( newLayout, oldLayout ) => {
 		switch ( newLayout ) {
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ABOVE:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_BELOW:
-				await setOneColumnPerRowWidth( textColumnHelper );
-				await setOneColumnPerRowWidth( mediaColumnHelper );
-				break;
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_LEFT:
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_RIGHT:
 				if ( oldLayout !== newLayout ) {
-					await setTwoColumnsPerRowWidth( textColumnHelper );
-					await setTwoColumnsPerRowWidth( mediaColumnHelper );
+					setTwoColumnsPerRowWidth( textColumnHelper );
+					setTwoColumnsPerRowWidth( mediaColumnHelper );
 				}
 				break;
 			case LAYOUT_VALUES.TEXT_ONLY:
-				await setOneColumnPerRowWidth( textColumnHelper );
+				setOneColumnPerRowWidth( textColumnHelper );
 				break;
 		}
 
@@ -352,42 +418,39 @@ const useComputed = ( heroDataHelper ) => {
 		}
 	};
 
-	const changeLayoutTextToMediaAndText = async ( newLayout, oldLayout ) => {
+	const changeLayoutTextToMediaAndText = ( newLayout, oldLayout ) => {
 		const column = getMediaColumnByLayout( newLayout );
 
 		let index = 0;
 		switch ( newLayout ) {
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_RIGHT:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_BELOW:
 				index = 1;
 				break;
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_LEFT:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ABOVE:
 				index = 0;
 				break;
 		}
-		//this only sets the text style because the column helper is null at this point
-		await updateTextAndMediaWidth( newLayout, oldLayout );
 
-		await insertBlock( column, index, activeRowClientId, false );
-
+		insertBlock( column, index, activeRowClientId, false );
 		const newMediaBlockId = _.get( column, 'clientId' );
 		mediaColumnHelper = activeRow.withClientId( newMediaBlockId );
+
+		//this only sets the text style because the column helper is null at this point
+		updateTextAndMediaWidth( newLayout, oldLayout );
 	};
 
-	const changeLayoutMoveElements = async ( newLayout, oldLayout ) => {
+	const changeLayoutMoveElements = ( newLayout, oldLayout ) => {
 		//if there the text node or mediaColumnHelper was not found exit function
 
 		if ( ! ( textColumnHelper && mediaColumnHelper ) ) {
 			return;
 		}
-		await updateTextAndMediaWidth( newLayout, oldLayout );
+		updateTextAndMediaWidth( newLayout, oldLayout );
 
 		switch ( newLayout ) {
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_RIGHT:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_BELOW:
 				if ( textColumnHelper?.clientId ) {
-					await moveBlocksToPosition(
+					moveBlocksToPosition(
 						[ textColumnHelper?.clientId ],
 						activeRowClientId,
 						activeRowClientId,
@@ -397,9 +460,8 @@ const useComputed = ( heroDataHelper ) => {
 
 				break;
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_LEFT:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ABOVE:
 				if ( mediaColumnHelper?.clientId ) {
-					await moveBlocksToPosition(
+					moveBlocksToPosition(
 						[ mediaColumnHelper?.clientId ],
 						activeRowClientId,
 						activeRowClientId,
@@ -410,30 +472,79 @@ const useComputed = ( heroDataHelper ) => {
 				break;
 		}
 	};
-	const changeLayoutFromCustom = async ( newLayout, oldLayout ) => {
+	const changeLayoutFromCustom = ( newLayout, oldLayout ) => {
 		let textColumn;
 		let mediaColumn;
 
+		// Columns no marker names are the hero's own still: its words the column holding a heading, its media one
+		// holding a picture, a video or a collage (and no heading) — kept and marked, not replaced by the default's
+		// words and picture, which lost what the hero said
+		const columns = rows.flatMap( ( row ) => row.withChildren() );
+		if ( ! textColumnHelper ) {
+			textColumnHelper =
+				columns.find( ( column ) =>
+					holds( column, [ NamesOfBlocks.HEADING ] )
+				) || null;
+			textColumnHelper?.setProp(
+				columnTypePath,
+				COLUMN_TYPE_VALUES.TEXT
+			);
+		}
+		if ( ! mediaColumnHelper && newLayout !== LAYOUT_VALUES.TEXT_ONLY ) {
+			mediaColumnHelper =
+				columns.find(
+					( column ) =>
+						column.clientId !== textColumnHelper?.clientId &&
+						! holds( column, [ NamesOfBlocks.HEADING ] ) &&
+						holds( column, MEDIA_PARTS )
+				) || null;
+			mediaColumnHelper?.setProp(
+				columnTypePath,
+				COLUMN_TYPE_VALUES.MEDIA
+			);
+		}
+		// one row holds them: the media's (as getActiveRow), else the words'; a column in another row moves into it
+		const kept = [ mediaColumnHelper, textColumnHelper ].filter( Boolean );
+		if ( kept.length ) {
+			activeRow = kept[ 0 ].withParent();
+			activeRowClientId = activeRow?.clientId;
+			for ( const column of kept ) {
+				const from = getBlockRootClientId( column.clientId );
+				if ( from && from !== activeRowClientId ) {
+					moveBlocksToPosition(
+						[ column.clientId ],
+						from,
+						activeRowClientId,
+						0
+					);
+				}
+			}
+			activeRowColumns = activeRow.withChildren();
+		}
+		// a text only layout keeps no media column
+		if ( newLayout === LAYOUT_VALUES.TEXT_ONLY ) {
+			mediaColumnHelper = null;
+		}
+
 		if ( ! textColumnHelper ) {
 			textColumn = getTextColumn();
-			await insertBlock( textColumn, 0, activeRowClientId, false );
+			insertBlock( textColumn, 0, activeRowClientId, false );
 			const newTextBlockId = _.get( textColumn, 'clientId' );
 			textColumnHelper = activeRow.withClientId( newTextBlockId );
 		}
 		if ( ! mediaColumnHelper && newLayout !== LAYOUT_VALUES.TEXT_ONLY ) {
 			mediaColumn = getMediaColumnByLayout( newLayout );
-			await insertBlock( mediaColumn, 0, activeRowClientId, false );
+			insertBlock( mediaColumn, 0, activeRowClientId, false );
 			const newMediaBlockId = _.get( mediaColumn, 'clientId' );
 			mediaColumnHelper = activeRow.withClientId( newMediaBlockId );
 		}
 
 		//update the column width
-		await updateTextAndMediaWidth( newLayout, oldLayout );
+		updateTextAndMediaWidth( newLayout, oldLayout );
 
 		//se the row columns, if there are other columns they are deleted
 		switch ( newLayout ) {
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_RIGHT:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_BELOW:
 				moveBlocksToPosition(
 					[ textColumnHelper?.clientId ],
 					activeRowClientId,
@@ -443,7 +554,6 @@ const useComputed = ( heroDataHelper ) => {
 
 				break;
 			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ON_LEFT:
-			case LAYOUT_VALUES.TEXT_WITH_MEDIA_ABOVE:
 				moveBlocksToPosition(
 					[ mediaColumnHelper?.clientId ],
 					activeRowClientId,
@@ -475,16 +585,99 @@ const useComputed = ( heroDataHelper ) => {
 		} );
 	};
 
-	const fromMediaToTextOnly = async () => {
-		await setOneColumnPerRowWidth( textColumnHelper );
+	// A layout chosen draws as Kubio's own of that layout, whatever the hero held before (a row with no space between
+	// its columns, its words set left, a picture with square corners): media above or below, the columns centred one
+	// over the other with the row's space between them and the words centred; media left or right, the columns
+	// centred on each other with the space beside them (and between them where a phone stacks them), the picture's
+	// corners rounded where it had none
+	const MEDIAS = [ 'desktop', 'tablet', 'mobile' ];
+	const ROW_SPACE = 2;
+	const PICTURE_RADIUS = { value: 12, unit: 'px' };
+	const findPart = ( dataHelper, name ) => {
+		for ( const part of dataHelper?.withChildren() || [] ) {
+			if ( part.blockName === name ) {
+				return part;
+			}
+			const found = findPart( part, name );
+			if ( found ) {
+				return found;
+			}
+		}
+		return null;
+	};
+	const tidyLayout = ( newLayout ) => {
+		if ( ! activeRow || ! layoutIsTextWithMedia( newLayout ) ) {
+			return;
+		}
+		let stacked = false;
+		MEDIAS.forEach( ( media ) => {
+			if ( stacked ) {
+				activeRow.setProp( 'layout.horizontalAlign', 'center', {
+					media,
+				} );
+			} else {
+				activeRow.setProp( 'layout.verticalAlign', 'center', {
+					media,
+				} );
+				if (
+					! activeRow.getProp( 'layout.horizontalGap', 0, { media } )
+				) {
+					activeRow.setProp( 'layout.horizontalGap', ROW_SPACE, {
+						media,
+					} );
+				}
+			}
+			if ( ! activeRow.getProp( 'layout.verticalGap', 0, { media } ) ) {
+				activeRow.setProp( 'layout.verticalGap', ROW_SPACE, { media } );
+			}
+			if ( stacked && textColumnHelper ) {
+				textColumnHelper.setStyle( 'textAlign', 'center', {
+					styledComponent: 'inner',
+					media,
+				} );
+			}
+		} );
+		activeRow.save();
+		textColumnHelper?.save();
+		const picture = findPart( mediaColumnHelper, NamesOfBlocks.IMAGE );
+		// (over or under the words, centred in its column as they are: the image's own align, as its panel sets it)
+		if ( stacked && picture ) {
+			picture.setAttribute( 'align', 'center' );
+			picture.setStyle( 'textAlign', 'center', {
+				styledComponent: 'outer',
+			} );
+			picture.save();
+		}
+		if (
+			! stacked &&
+			picture &&
+			! picture.getStyle( 'border.top.radius.left.value', null, {
+				styledComponent: 'image',
+			} )
+		) {
+			for ( const side of [ 'top', 'bottom' ] ) {
+				for ( const corner of [ 'left', 'right' ] ) {
+					picture.setStyle(
+						`border.${ side }.radius.${ corner }`,
+						PICTURE_RADIUS,
+						{ styledComponent: 'image' }
+					);
+				}
+			}
+			picture.save();
+		}
+	};
+
+	const fromMediaToTextOnly = () => {
+		setOneColumnPerRowWidth( textColumnHelper );
 
 		if ( mediaColumnHelper ) {
-			await removeBlock( mediaColumnHelper?.clientId, false );
+			removeBlock( mediaColumnHelper?.clientId, false );
 		}
 
 		textColumnHelper.save();
 	};
-	const handleChangeLayoutType = async ( oldLayoutType, newLayoutType ) => {
+	const handleChangeLayoutType = ( oldLayoutType, newLayoutType ) => {
 		// if section is empty insert one of the variations
 		if ( ! rows.length ) {
 			// console.log('Empty rows');
@@ -512,7 +705,7 @@ const useComputed = ( heroDataHelper ) => {
 		switch ( oldLayoutType ) {
 			case LAYOUT_VALUES.TEXT_ONLY:
 				if ( layoutIsTextWithMedia( newLayoutType ) ) {
-					await changeLayoutTextToMediaAndText(
+					changeLayoutTextToMediaAndText(
 						newLayoutType,
 						oldLayoutType
 					);
@@ -578,63 +771,38 @@ const useComputed = ( heroDataHelper ) => {
 					}
 				}
 
-				// Swap padding in case of hero with above/below media
-				if (
-					[
-						LAYOUT_VALUES.TEXT_WITH_MEDIA_ABOVE,
-						LAYOUT_VALUES.TEXT_WITH_MEDIA_BELOW,
-					].includes( newLayoutType )
-				) {
-					if ( columnHelper ) {
-						pt = columnHelper.getStyle( 'padding.top.value', 0 );
-						pb = columnHelper.getStyle( 'padding.bottom.value', 0 );
-
-						if ( pt !== pb ) {
-							columnHelper.setStyle( 'padding.top.value', pb );
-							columnHelper.setStyle( 'padding.bottom.value', pt );
-						}
-					}
-					if ( imageHelper ) {
-						pt = imageHelper.getStyle( 'padding.top.value', 0 );
-						pb = imageHelper.getStyle( 'padding.bottom.value', 0 );
-						if ( pt !== pb ) {
-							imageHelper.setStyle( 'padding.top.value', pb );
-							imageHelper.setStyle( 'padding.bottom.value', pt );
-						}
-					}
-				}
 
 				if ( layoutIsTextWithMedia( newLayoutType ) ) {
-					await changeLayoutMoveElements(
-						newLayoutType,
-						oldLayoutType
-					);
+					changeLayoutMoveElements( newLayoutType, oldLayoutType );
 				}
 				if ( newLayoutType === LAYOUT_VALUES.TEXT_ONLY ) {
-					await fromMediaToTextOnly();
+					fromMediaToTextOnly();
 				}
 
 				break;
 			case LAYOUT_VALUES.CUSTOM:
-				await changeLayoutFromCustom( newLayoutType, oldLayoutType );
+				changeLayoutFromCustom( newLayoutType, oldLayoutType );
 				break;
 		}
+		tidyLayout( newLayoutType );
 		updatingLayout.current = false;
 	};
 
-	const applyGroupDispatch = useGroupDispatch();
 	const onChangeLayoutType = ( newLayout ) => {
 		heroDataHelper.group( () => {
-			applyGroupDispatch( () => {
-				setLayoutType( newLayout );
-				return handleChangeLayoutType( layoutType, newLayout );
-			} );
+			handleChangeLayoutType( layoutType, newLayout );
+			setLayoutType( newLayout );
 		} );
 	};
 
 	const heroTypeItems = useMemo( () => {
 		const layoutData = properties.layout;
-		let options = layoutData.options;
+		// the layouts offered, and the one the hero already has
+		let options = layoutData.allOptions.filter(
+			( option ) =>
+				layoutData.options.includes( option ) ||
+				option.value === layoutType
+		);
 		const values = layoutData.values;
 
 		if ( layoutType !== values.CUSTOM ) {
@@ -759,6 +927,14 @@ const useComputed = ( heroDataHelper ) => {
 		const mediaType = properties.mediaType;
 		let options = mediaType.options;
 		const values = mediaType.values;
+		// the media type the hero already has
+		if ( mediaValue === values.IMAGE_SET ) {
+			options = withCurrentOption(
+				options,
+				mediaValue,
+				__( 'Image Collage', 'kubio' )
+			);
+		}
 		if ( mediaValue !== values.CUSTOM ) {
 			options = options.filter(
 				( option ) => option.value !== values.CUSTOM

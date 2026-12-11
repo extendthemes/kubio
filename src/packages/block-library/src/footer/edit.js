@@ -1,4 +1,4 @@
-import { isKubioEditor, withPropsChecker } from '@kubio/core';
+import { isKubioEditor } from '@kubio/core';
 import { Footer } from './component';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
@@ -17,4 +17,4 @@ function FooterEdit( props ) {
 	);
 }
 
-export default withPropsChecker( FooterEdit );
+export default FooterEdit;

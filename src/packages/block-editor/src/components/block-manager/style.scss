@@ -1,5 +1,3 @@
-
-
 .block-editor-block-manager__no-results {
 	font-style: italic;
 	padding: $grid-unit-30 0;
@@ -7,6 +5,7 @@
 }
 
 .block-editor-block-manager__category {
+	isolation: isolate;
 	margin: 0 0 $grid-unit-30 0;
 }
 
@@ -15,7 +14,8 @@
 	top: - $grid-unit-05; // Offsets the top padding on the modal content container
 	padding: $grid-unit-20 0;
 	background-color: $white;
-	z-index: z-index(".block-editor-block-manager__category-title");
+	// Make sure sticky category titles appear above the options.
+	z-index: 1;
 
 	.components-checkbox-control__label {
 		font-weight: 600;
@@ -50,9 +50,4 @@
 
 .block-editor-block-manager__results {
 	border-top: $border-width solid $gray-300;
-}
-
-// Remove the top border from results when adjacent to the disabled block count
-.block-editor-block-manager__disabled-blocks-count + .block-editor-block-manager__results {
-	border-top-width: 0;
 }

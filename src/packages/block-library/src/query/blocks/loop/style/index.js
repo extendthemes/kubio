@@ -20,6 +20,7 @@ const NotFoundTextStyle = ( { isPreviewed, toggleIsPreviewed } ) => {
 	const defaultTextAlign = useInheritedTextAlign();
 
 	return (
+		// translators: panel title: the style of the text shown when no posts are found
 		<KubioPanelBody title={ __( 'Not found text style', 'kubio' ) }>
 			<BaseControl>
 				<Button

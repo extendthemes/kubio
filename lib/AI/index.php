@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // if enableAICapabilities is not set, set it to true if the user is pro, get a filtered default value
 add_filter(
 	'kubio/flags/settings',
@@ -31,11 +35,7 @@ require_once __DIR__ . '/utils.php';
 require_once __DIR__ . '/Blog/index.php';
 require_once __DIR__ . '/PostImage.php';
 require_once __DIR__ . '/Shop/ShopContent.php';
-require_once __DIR__ . '/SDApi/KubioImageManager.php';
-require_once __DIR__ . '/SDApi/KubioCloudSDApi.php';
-require_once __DIR__ . '/SDApi/KubioImageGenerate.php';
 require_once __DIR__ . '/SDApi/KubioImageSearch.php';
-require_once __DIR__ . '/SDApi/KubioImagePrompts.php';
 
 require_once __DIR__ . '/api.php';
 require_once __DIR__ . '/SDApi/sd-endpoints.php';

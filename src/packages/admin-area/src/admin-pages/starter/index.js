@@ -1,15 +1,14 @@
 import { AIWizard, saveAiGeneralSettings } from '@kubio/ai';
 import { useInitializeCloudPatterns } from '@kubio/block-patterns';
 import { reactRender } from '@kubio/core';
-import { registerEditSiteStore } from '@kubio/editor';
+// import { registerEditSiteStore } from '@kubio/editor';
 import { KubioLoader } from '@kubio/icons';
 import { getBackendData } from '@kubio/utils';
-import { Icon, Modal } from '@wordpress/components';
+import { Icon } from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { StrictMode, useCallback, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { addQueryArgs } from '@wordpress/url';
 import { importFreshSite } from './utils';
 import { WelcomeStep } from './welcome-step';
 
@@ -88,12 +87,7 @@ const SiteWizard = () => {
 					dirtyEntityRecord.key
 				);
 			}
-			window.location = addQueryArgs(
-				getBackendData( 'kubioEditorURL' ),
-				{
-					'generate-ai-frontpage': true,
-				}
-			);
+			window.location = getBackendData( 'kubioEditorGenerateAIURL' );
 		},
 		[ dirtyEntityRecords, saveEditedEntityRecord ]
 	);
@@ -124,8 +118,8 @@ const SiteWizard = () => {
 	);
 };
 
-export const initSiteWizard = async ( args = {} ) => {
-	registerEditSiteStore( {} );
+export const initSiteWizard = async () => {
+	window.kubio.editor.registerEditSiteStore( {} );
 
 	reactRender(
 		<StrictMode>

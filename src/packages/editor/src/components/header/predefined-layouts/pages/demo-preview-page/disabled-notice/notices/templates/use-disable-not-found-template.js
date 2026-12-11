@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 
 import { NoticeActionComponent } from './notice-action-component';
 import { NoticeText } from '../../../disabled-notice';
-import { memo, useMemo } from '@wordpress/element';
+import { memo } from '@wordpress/element';
 import { useThirdPartyUrl, useSiteUrl } from './utils';
 
 const useDisableNotFoundTemplate = ( {

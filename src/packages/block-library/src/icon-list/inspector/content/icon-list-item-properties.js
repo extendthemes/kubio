@@ -2,16 +2,32 @@ import { withComputedData, WithDataPathTypes } from '@kubio/core';
 
 import {
 	IconPicker,
+	InlineRichTextWithPath,
 	LinkControlWithData,
-	TinymceControlWithPath,
 	ToggleControl,
 } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
 
 import { useMemo } from '@wordpress/element';
 
-const editorSettings = {
-	toolbar1: 'bold,italic',
+const IconListItemIconControls_ = ( { computed } ) => {
+	const { useForAllProps, customDisabledProps, icon } = computed;
+
+	return (
+		<>
+			<IconPicker path="icon" { ...icon } />
+
+			<ToggleControl
+				label={ __( 'Use this icon for all items', 'kubio' ) }
+				{ ...useForAllProps }
+			/>
+
+			<ToggleControl
+				label={ __( 'Disabled', 'kubio' ) }
+				{ ...customDisabledProps }
+			/>
+		</>
+	);
 };
 
 const IconListItemProperties_ = ( props ) => {
@@ -23,10 +39,9 @@ const IconListItemProperties_ = ( props ) => {
 			<IconPicker path="icon" { ...icon } />
 
 			{ isSelected && (
-				<TinymceControlWithPath
+				<InlineRichTextWithPath
 					label={ __( 'Text', 'kubio' ) }
 					{ ...text }
-					editorSettings={ editorSettings }
 				/>
 			) }
 
@@ -114,4 +129,8 @@ const IconListItemProperties = withComputedData( useComputed )(
 	IconListItemProperties_
 );
 
-export { IconListItemProperties };
+const IconListItemIconControls = withComputedData( useComputed )(
+	IconListItemIconControls_
+);
+
+export { IconListItemProperties, IconListItemIconControls };

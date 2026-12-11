@@ -73,29 +73,24 @@ const useProcessGeneralSettings = ( {
 
 	const { getBlocks, pages, templateParts, templates, currentPostId } =
 		useSelect( ( select ) => {
-			const { getBlocks } = select( 'core/block-editor' );
 			const { getEntityRecords } = select( 'core' );
 			const { getPage = _.noop } = select( 'kubio/edit-site' ) || {};
 			const page = getPage();
-			const { postId: currentPostId } = page?.context || {};
 			const postTypeGetter = ( postType ) => {
 				return getEntityRecords( 'postType', postType, {
 					per_page: -1,
 				} );
 			};
-			const pages = postTypeGetter( 'page' );
-			const templateParts = postTypeGetter( 'wp_template_part' );
-			const templates = postTypeGetter( 'wp_template' ).filter(
-				( { slug } ) => {
-					return supportedTemplatesSlugs.includes( slug );
-				}
-			);
 			return {
-				currentPostId,
-				getBlocks,
-				pages,
-				templateParts,
-				templates,
+				currentPostId: page?.context?.postId,
+				getBlocks: select( 'core/block-editor' ).getBlocks,
+				pages: postTypeGetter( 'page' ),
+				templateParts: postTypeGetter( 'wp_template_part' ),
+				templates: postTypeGetter( 'wp_template' ).filter(
+					( { slug } ) => {
+						return supportedTemplatesSlugs.includes( slug );
+					}
+				),
 			};
 		} );
 
@@ -502,7 +497,8 @@ const useProcessGeneralSettings = ( {
 		]
 	);
 
-	const updateCurrentContentWithGlobalDataForAllPages = useCallback(
+	// Not used for now ( see the commented call in updateCurrentContentWithGlobalData ).
+	useCallback(
 		( globalData ) => {
 			const elementsToUpdate = pages.concat( templateParts, templates );
 			elementsToUpdate.forEach( ( post ) => {

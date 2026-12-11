@@ -10,7 +10,7 @@ import { __ } from '@wordpress/i18n';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Navigation Section', 'kubio' ),
 	icon: BlockIcons.Section,
-	apiVersion: 2,
+	apiVersion: 3,
 	keywords: [],
 	supports: {
 		kubio: {

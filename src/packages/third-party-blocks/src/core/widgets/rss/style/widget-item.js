@@ -1,8 +1,7 @@
 import { WithDataPathTypes } from '@kubio/core';
 import { elementsEnum } from '../settings';
-import { BordersAndRadiusWithPath, BoxShadowWithPath } from '@kubio/controls';
+import { BordersAndRadiusWithPath, KubioPanelBody } from '@kubio/controls';
 import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
 
 const WidgetItemPanel = () => {
 	const widgetItemOptions = {
@@ -11,12 +10,12 @@ const WidgetItemPanel = () => {
 	};
 
 	return (
-		<PanelBody title={ __( 'Widget List', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Widget List', 'kubio' ) }>
 			<BordersAndRadiusWithPath
 				path={ 'border' }
 				{ ...widgetItemOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

@@ -9,6 +9,10 @@ use function implode;
 use Kubio\Config;
 use Kubio\Core\Utils as CoreUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Utils {
 
 	public static function composeClassesByMedia( $valuesByMedia, $prefix, $allow_empty = false ) {

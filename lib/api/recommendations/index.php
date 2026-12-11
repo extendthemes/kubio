@@ -1,12 +1,14 @@
 <?php
 
-
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 require_once __DIR__ . '/contact-forms.php';
 require_once __DIR__ . '/newsletter/index.php';
 require_once __DIR__ . '/fluent-booking.php';
 require_once __DIR__ . '/siteleads.php';
-
+require_once __DIR__ . '/iconvert-email-marketer.php';
 
 add_action(
 	'rest_api_init',
@@ -20,21 +22,9 @@ add_action(
 				'methods'             => 'GET',
 				'callback'            => 'kubio_api_get_recommendation_page_content_by_plugin',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 
-			)
-		);
-
-		register_rest_route(
-			$namespace,
-			'/get-recommendation-default-settings',
-			array(
-				'methods'             => 'GET',
-				'callback'            => 'kubio_api_get_recommendation_default_settings',
-				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
-				},
 			)
 		);
 
@@ -45,7 +35,7 @@ add_action(
 				'methods'             => 'GET',
 				'callback'            => 'kubio_api_get_recommendations_settings',
 				'permission_callback' => function () {
-					return current_user_can( 'edit_posts' );
+					return current_user_can( 'edit_theme_options' );
 				},
 			)
 		);
@@ -75,42 +65,6 @@ function kubio_api_get_recommendation_page_content_by_plugin( WP_REST_Request $r
 	}
 	$content = file_get_contents( $page_file_path );
 	wp_send_json_success( $content );
-}
-
-
-function kubio_api_get_recommendation_default_settings( WP_REST_Request $request ) {
-	$plugin_slug = $request->get_param( 'plugin' );
-	if ( empty( $plugin_slug ) ) {
-		wp_send_json_error( __( 'Plugin slug is required', 'kubio' ), 400 );
-	}
-
-	$url = 'https://kubiobuilder.com/wp-json/kubio-recommentation-defaults/' . urlencode( $plugin_slug );
-
-	$response = wp_remote_get(
-		$url
-	);
-
-	if ( is_wp_error( $response ) ) {
-		wp_send_json_error( __( 'Failed to fetch default settings', 'kubio' ), 500 );
-	}
-
-	$body = wp_remote_retrieve_body( $response );
-	$code = wp_remote_retrieve_response_code( $response );
-
-	if ( $code !== 200 ) {
-		wp_send_json_error( __( 'Failed to fetch default settings', 'kubio' ), $code );
-	}
-
-	if ( empty( $body ) ) {
-		wp_send_json_error( __( 'No default settings found for the plugin', 'kubio' ), 404 );
-	}
-	$default_settings = json_decode( $body, true );
-
-	if ( ! is_array( $default_settings ) ) {
-		wp_send_json_error( __( 'Invalid default settings format', 'kubio' ), 500 );
-	}
-
-	wp_send_json_success( $default_settings );
 }
 
 

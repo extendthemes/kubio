@@ -1,0 +1,51 @@
+// the icon tiles ( SelectWithIconControl: the hero layout, the blog layout… ) in one group like the segmented controls
+// ( content position, states ): a light slate group with a light border, the tiles inside without borders, a soft hover, the
+// selected tile filled with the theme color ( globals/_segmented.scss ). The default editor keeps the core like base
+// ( controls/…/select-with-icon-control )
+body.toplevel_page_kubio .h-select-with-icon {
+	display: grid;
+	grid-template-columns: repeat(var(--kubio-select-with-icon-columns, 3), minmax(0, 1fr));
+	gap: 3px;
+	padding: 3px;
+	// a light slate group, like a filled segmented control
+	background: var(--kubio-soft-fill-hover);
+	border-radius: var(--kubio-soft-inner-radius);
+	box-shadow: inset 0 0 0 1px var(--kubio-soft-line);
+
+	.components-button.h-select-with-icon__item {
+		width: auto;
+		height: 64px;
+		margin: 0;
+		border: none;
+		border-radius: 6px;
+		background-color: transparent;
+		box-shadow: none;
+		color: $gray-700;
+
+		&:hover:not(.h-select-with-icon__item--active):not(.h-select-with-icon__item--dummy) {
+			background-color: $white;
+			color: $gray-900;
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 1.5px var(--wp-admin-theme-color, #007cba);
+		}
+
+		&.h-select-with-icon__item--active {
+			background-color: var(--wp-admin-theme-color);
+			box-shadow: none;
+			color: $white;
+		}
+
+		&.h-select-with-icon__item--dummy {
+			background-color: transparent;
+		}
+	}
+}
+
+// the preview tiles ( the glass, the filters, the fade ): lower, the preview fills the tile; the selected tile keeps
+// its preview colors on the purple fill
+body.toplevel_page_kubio .h-select-with-icon.h-select-with-icon--previews .components-button.h-select-with-icon__item {
+	height: 60px;
+	padding: 5px;
+}

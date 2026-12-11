@@ -2,9 +2,13 @@
 
 namespace Kubio;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class WPImportFilters {
 
@@ -53,9 +57,6 @@ class WPImportFilters {
 
 		$template           = get_stylesheet();
 		$is_supported_theme = kubio_theme_has_kubio_block_support();
-
-		kubio_register_wp_theme_taxonomy( true );
-		kubio_register_wp_template_part_area_taxonomy( true );
 
 		wp_insert_term( $template, 'wp_theme', array( 'slug' => $template ) );
 
@@ -136,6 +137,7 @@ class WPImportFilters {
 		if ( $use_kubio_importer ) {
 				$blocks  = parse_blocks( $post['post_content'] );
 				$blocks  = kubio_blocks_update_template_parts_theme( $blocks, $template );
+				$blocks  = Importer::ensureBlockStyleRefs( $blocks );
 				$content = kubio_serialize_blocks( $blocks );
 
 				$this->handled_by_kubio[] = array(
@@ -234,12 +236,9 @@ class WPImportFilters {
 	}
 
 	private function log( $message ) {
-		if ( defined( 'WP_CLI' ) ) {
+		// only on WP-CLI: printed into a page, the log would end up in the import screen or its AJAX responses
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::log( "Kubio Imported -- $message" );
-		} else {
-			if ( defined( 'WP_DEBUG' ) ) {
-				printf( '<script>console.log(%s)</script>', wp_json_encode( "Kubio Log: {$message}" ) );
-			}
 		}
 	}
 }

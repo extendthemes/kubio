@@ -11,3 +11,6 @@ import './multilanguage';
 import './kubio-smoothscroll';
 import './masonry';
 import './recommnedation-page-iframe-in-lightbox';
+import './fancybox-guard';
+
+export { findBySelector } from './find-by-selector';

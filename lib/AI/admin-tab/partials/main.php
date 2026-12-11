@@ -1,4 +1,9 @@
 <?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 $kubio_ai_key = kubio_ai_get_key();
 ?>
 
@@ -11,20 +16,21 @@ $kubio_ai_key = kubio_ai_get_key();
 			<div class="kubio-admin-page-section-content" id="kubio-ai-info-content">
 				<p class="spinner-holder">
 					<?php
-					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-					printf(
-						// translators: %s: spinner icon
-						esc_html__( '%s Retrieving data...', 'kubio' ),
+					echo wp_kses(
 						sprintf(
-							'<span class="loader">%s</span>',
-							// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-							kubio_get_iframe_loader(
-								array(
-									'size'  => '19px',
-									'color' => '#2271B1',
+							// translators: %s: spinner icon
+							esc_html__( '%s Retrieving data...', 'kubio' ),
+							sprintf(
+								'<span class="loader">%s</span>',
+								kubio_get_iframe_loader(
+									array(
+										'size'  => '19px',
+										'color' => '#2271B1',
+									)
 								)
 							)
-						)
+						),
+						kubio_iframe_loader_allowed_html()
 					);
 					?>
 				</p>
@@ -37,7 +43,7 @@ wp_add_inline_script(
 	'kubio-admin-area',
 	sprintf(
 		'window.aiInfoInit(%s)',
-		json_encode(
+		wp_json_encode(
 			array(
 				'connected'     => ! ! $kubio_ai_key,
 				'loader_iframe' => kubio_get_iframe_loader(

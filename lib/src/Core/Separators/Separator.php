@@ -2,15 +2,20 @@
 
 namespace Kubio\Core\Separators;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Element;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\StyleManager\ParserUtils;
+use Kubio\Core\StyleManager\StyleManager;
 use Kubio\Core\Styles\Utils;
 use function file_exists;
 use function file_get_contents;
 use function sanitize_file_name;
 use const KUBIO_ROOT_DIR;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Separator extends Element {
 
@@ -64,7 +69,9 @@ class Separator extends Element {
 		if ( in_array( true, array_values( $enabledByMedia ) ) ) {
 			$medias = $this->getMediaProps( $block );
 
-			$media_style = '<style>';
+			// the tablet / mobile heights go into the page CSS with the blocks' own styles ( StyleManager ), not a <style>
+			// in the block's HTML; the editor draws the separators with its own JS
+			$media_style = '';
 			foreach ( $enabledByMedia as $media => $enabled ) {
 				if ( $media === 'desktop' ) {
 					continue;
@@ -79,8 +86,9 @@ class Separator extends Element {
 					$media_style .= $this->getStyleForMedia( $parent_class, $media, $position, $media_height );
 				}
 			}
-			$media_style .= '</style>';
-			$children[]   = $media_style;
+			if ( $media_style ) {
+				StyleManager::getInstance()->registerCustomCss( array( $media_style ) );
+			}
 		}
 
 		$children[] = $html;

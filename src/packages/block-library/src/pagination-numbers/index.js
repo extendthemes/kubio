@@ -13,7 +13,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'pagination', 'kubio' ), __( 'number', 'kubio' ) ],
 	icon: BlockIcons.BlogPagination,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

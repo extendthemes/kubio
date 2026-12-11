@@ -2,7 +2,7 @@ import { registerStore, useDispatch, useSelect } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
 import { __ } from '@wordpress/i18n';
-import { get, once } from 'lodash';
+import { once } from 'lodash';
 
 const defaultState = {
 	forms: {},
@@ -17,6 +17,11 @@ const generateFormStore = ( {
 	apiPath,
 } ) => {
 	registerStore( storeKey, {
+		initialState: {
+			...defaultState,
+			shortcodeTagByType,
+			labelsByType,
+		},
 		reducer: ( state = defaultState, action ) => {
 			return {
 				...state,
@@ -47,24 +52,9 @@ const generateFormStore = ( {
 			getForms: ( state ) => state.forms,
 			getLoading: ( state ) => state.loading,
 			getErrors: ( state ) => state.errors,
-			getFormOptions: ( state ) => {
-				const formsByType = state.forms;
-				const formTypesOptions = Object.keys( formsByType ).map(
-					( type ) => {
-						const items = get( formsByType, type, [] ).map(
-							( item ) => {
-								return { ...item, value: String( item.value ) };
-							}
-						);
-						return {
-							label: get( labelsByType, type, type ),
-							items,
-							value: get( shortcodeTagByType, type, type ),
-						};
-					}
-				);
-				return formTypesOptions;
-			},
+			getFormOptions: ( state ) => state.forms,
+			getShortcodeTagByType: ( state ) => state.shortcodeTagByType,
+			getLabelsByType: ( state ) => state.labelsByType,
 		},
 	} );
 

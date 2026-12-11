@@ -1,5 +1,5 @@
 import { useCheckDisabledImport } from '../use-check-disabled-import';
-import { memo, useMemo } from '@wordpress/element';
+import { memo } from '@wordpress/element';
 
 import _ from 'lodash';
 const DisabledNotice = memo( ( { onAction = _.noop, ...props } ) => {

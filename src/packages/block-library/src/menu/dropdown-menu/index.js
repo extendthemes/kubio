@@ -14,7 +14,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Dropdown Menu', 'kubio' ),
 	keywords: [ __( 'menu', 'kubio' ), __( 'dropdown', 'kubio' ) ],
 	icon: BlockIcons.DropdownMenu,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -3,6 +3,9 @@ import {
 	refreshBlockStyleRefs,
 	slugify,
 	cleanFontFamilyFromBlocks,
+	rhythmBlocks,
+	rhythmCountSections,
+	rhythmRules,
 } from '@kubio/utils';
 import { createBlock, isUnmodifiedDefaultBlock } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -26,6 +29,10 @@ const focusInsertedPattern = ( ownerDocument, insertedPatternId ) =>
 				behavior: 'smooth',
 			} );
 	} );
+
+// a section rhythm's rules (Utils::getRhythmCss): the colour of a landing section's place written in
+const getRhythmRules = () =>
+	rhythmRules( window.kubioUtilsData?.kubioRhythmCss );
 
 const kubioBlocksByArea = {
 	header: 'kubio/header',
@@ -285,7 +292,8 @@ function useInsertionPoint( {
 			if (
 				! isAppender &&
 				selectedBlock &&
-				isUnmodifiedDefaultBlock( selectedBlock )
+				// kubio: 'content', so an empty kubio/text ( the Kubio editor's default block ) counts as unmodified; its kubio attribute is written on mount
+				isUnmodifiedDefaultBlock( selectedBlock, 'content' )
 			) {
 				replaceBlocks(
 					selectedBlock.clientId,
@@ -359,18 +367,20 @@ function useInsertionPoint( {
 			}
 		},
 		[
-			isAppender,
 			getSelectedBlock,
+			isAppender,
 			replaceBlocks,
-			insertBlocks,
+			shouldFocusBlock,
 			destinationRootClientId,
 			destinationIndex,
-			shouldSelectBlock,
-			shouldFocusBlock,
 			kubioInsertPosition,
-			getBlockOrder,
+			insertBlocks,
+			shouldSelectBlock,
 			canInsertBlockType,
+			getBlockParentId,
 			getBlockIndex,
+			createWarningNotice,
+			getBlockOrder,
 		]
 	);
 
@@ -380,7 +390,8 @@ function useInsertionPoint( {
 			if (
 				! isAppender &&
 				selectedBlock &&
-				isUnmodifiedDefaultBlock( selectedBlock )
+				// kubio: 'content', so an empty kubio/text ( the Kubio editor's default block ) counts as unmodified; its kubio attribute is written on mount
+				isUnmodifiedDefaultBlock( selectedBlock, 'content' )
 			) {
 				replaceBlocks(
 					selectedBlock.clientId,
@@ -417,13 +428,15 @@ function useInsertionPoint( {
 			}
 		},
 		[
-			isAppender,
 			getSelectedBlock,
+			isAppender,
+			onSelect,
 			replaceBlocks,
-			insertBlocks,
-			destinationRootClientId,
-			destinationIndex,
 			shouldFocusBlock,
+			destinationRootClientId,
+			insertBlocks,
+			destinationIndex,
+			createWarningNotice,
 		]
 	);
 	const insertGutentagSectionOrPattern = useCallback(
@@ -435,13 +448,21 @@ function useInsertionPoint( {
 				return;
 			}
 
-			if ( pattern.isProOnFree ) {
+			if ( pattern.isProOnFree && ! pattern.content ) {
 				return;
 			}
 
 			blocks = castArray( blocks );
 			if ( [ 'header', 'footer' ].indexOf( area ) !== -1 ) {
-				const { attributes, innerBlocks } = castArray( blocks )[ 0 ];
+				const { attributes, innerBlocks: partBlocks } =
+					castArray( blocks )[ 0 ];
+				// a part's sections by their places among themselves (a footer's), its hero its own colour
+				const innerBlocks = rhythmBlocks(
+					partBlocks,
+					getRhythmRules(),
+					1,
+					rhythmCountSections( partBlocks )
+				);
 
 				const newInnerBlocks = innerBlocks.map( ( block ) => {
 					let sectionBaseName = __( 'Header Section', 'kubio' );
@@ -568,6 +589,42 @@ function useInsertionPoint( {
 				const { anchor, name } =
 					getNextSectionNameAndId( categoryLabel );
 
+				let patternInsertionIndex =
+					getBlockOrder( patternRootClientId ).length;
+
+				if (
+					pattern.categories.indexOf( HERO_ACCENT_CATEGORY ) !== -1
+				) {
+					patternInsertionIndex = 0;
+				}
+
+				// the landing section's place among the page's sections, the rhythm's colour of it written in
+				const siblings = getBlockOrder( patternRootClientId ).map(
+					( id ) => getBlock( id )
+				);
+				const placeIndex = shouldReplace
+					? getBlockOrder( patternRootClientId ).indexOf(
+							currentClientId.current
+					  )
+					: patternInsertionIndex;
+				const sectionsBefore = rhythmCountSections(
+					siblings.slice( 0, Math.max( 0, placeIndex ) )
+				);
+				const sectionsAfter =
+					rhythmCountSections( siblings ) +
+					rhythmCountSections( blocks ) -
+					( shouldReplace
+						? rhythmCountSections(
+								siblings.slice( placeIndex, placeIndex + 1 )
+						  )
+						: 0 );
+				blocks = rhythmBlocks(
+					blocks,
+					getRhythmRules(),
+					sectionsBefore + 1,
+					sectionsAfter
+				);
+
 				const newBlocks = map( blocks, ( block ) => {
 					if ( block.name === 'kubio/section' ) {
 						block = {
@@ -585,15 +642,6 @@ function useInsertionPoint( {
 
 					return block;
 				} );
-
-				let patternInsertionIndex =
-					getBlockOrder( patternRootClientId ).length;
-
-				if (
-					pattern.categories.indexOf( HERO_ACCENT_CATEGORY ) !== -1
-				) {
-					patternInsertionIndex = 0;
-				}
 
 				if ( shouldReplace ) {
 					replaceBlocks( currentClientId.current, newBlocks );
@@ -625,6 +673,7 @@ function useInsertionPoint( {
 			getBlockOrder,
 			patternCategories,
 			shouldReplace,
+			getBlock,
 		]
 	);
 

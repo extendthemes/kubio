@@ -1,11 +1,14 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../elements';
 import { useInheritedTypographyValue } from '@kubio/global-data';
-import { TypographyControlPopupWithPath, ColorWithPath } from '@kubio/controls';
+import {
+	TypographyControlPopupWithPath,
+	ColorWithPath,
+	KubioPanelBody,
+} from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 
-const Panel_ = () => {
+const Panel_ = ( { withPanel = true } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.LINK,
@@ -17,8 +20,9 @@ const Panel_ = () => {
 		'states.hover.color'
 	);
 
-	return (
-		<PanelBody title={ __( 'Link style', 'kubio' ) }>
+	const content = (
+		<>
+			{ ' ' }
 			<TypographyControlPopupWithPath
 				path={ 'typography' }
 				nodeType={ 'a' }
@@ -37,13 +41,19 @@ const Panel_ = () => {
 				{ ...commonOptions }
 				defaultValue={ textColorHover }
 			/>
-		</PanelBody>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Link style', 'kubio' ) }>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 
-const useComputed = ( dataHelper ) => {
-	return {};
-};
-
-const Panel = withComputedData( useComputed )( Panel_ );
+const Panel = withComputedData()( Panel_ );
 export default Panel;

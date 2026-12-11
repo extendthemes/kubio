@@ -52,7 +52,17 @@
 	//	height: 15px;
 	//}
 
+	display: flex;
+
+	// the states share the width and can shrink below their text, cut with an ellipsis
 	.components-button {
+		flex: 1 1 0;
+		min-width: 0;
+		padding-left: 6px;
+		padding-right: 6px;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
 		height: 24px;
 		margin-right: 4px;
 		justify-content: center;
@@ -95,4 +105,10 @@
 
 .components-panel > .is-opened .kubio-states-control-radio-group {
   margin-bottom: 10px;
+}
+
+// the controls of the state under the toggle ( e.g. Site settings > Form Elements, outside a components panel ):
+// a space between them ( 62317 )
+.kubio-states-control-radio-group:not(:last-child) {
+	margin-bottom: 12px;
 }

@@ -7,6 +7,9 @@ import { addQueryArgs } from '@wordpress/url';
 import { find, isEmpty } from 'lodash';
 import isEqual from 'react-fast-compare';
 
+// a shared empty list, so the entities useSelect returns a stable value when there is no query
+const EMPTY_ENTITIES = [];
+
 const useLoopContent = ( {
 	currentQuery = {},
 	useMainQuery = false,
@@ -39,7 +42,7 @@ const useLoopContent = ( {
 						} );
 					}
 				} )
-				.catch( ( e ) => {
+				.catch( () => {
 					setQuery( memoizedCurrentQuery );
 				} );
 		},
@@ -100,7 +103,7 @@ const useLoopContent = ( {
 		( select ) => {
 			if ( isEmpty( entitiesQuery ) ) {
 				return {
-					entities: [],
+					entities: EMPTY_ENTITIES,
 					isResolving: false,
 				};
 			}

@@ -62,7 +62,7 @@ const EditDesignLink = ( { newsletterId } ) => {
 			href={ editLink }
 			target="_blank"
 			className={ 'kubio-recommendation-control__edit-design-button' }
-			isPrimary
+			variant="secondary"
 		>
 			{ __( 'Edit design', 'kubio' ) }
 		</Button>
@@ -87,7 +87,7 @@ const EditSettingsLink = ( { newsletterId } ) => {
 			href={ editLink }
 			target="_blank"
 			className={ 'w-100  justify-content-center' }
-			isPrimary
+			variant="secondary"
 		>
 			{ __( 'Edit settings', 'kubio' ) }
 		</Button>

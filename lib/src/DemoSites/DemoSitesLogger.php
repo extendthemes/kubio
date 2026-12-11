@@ -4,6 +4,10 @@ namespace Kubio\DemoSites;
 
 use ProteusThemes\WPContentImporter2\WPImporterLoggerCLI;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class DemoSitesLogger extends WPImporterLoggerCLI {
 	/**
 	 * Variable for front-end error display.
@@ -11,8 +15,6 @@ class DemoSitesLogger extends WPImporterLoggerCLI {
 	 * @var string
 	 */
 	public $error_output = '';
-
-	public $logger_file = '';
 
 	/**
 	 * Overwritten log function from WP_Importer_Logger_CLI.
@@ -43,16 +45,9 @@ class DemoSitesLogger extends WPImporterLoggerCLI {
 			return;
 		}
 
-		$content = sprintf(
-			'[%s] %s' . PHP_EOL,
-			strtoupper( $level ),
-			$message
-		);
-
-		DemoSitesHelpers::appendToFile( $content, $this->logger_file );
-
+		// No log file: outside WP-CLI only a critical error is reported, as the AJAX error
 		if ( $level === 'critical' ) {
-			DemoSitesHelpers::sendAjaxError( $content );
+			DemoSitesHelpers::sendAjaxError( sprintf( '[%s] %s', strtoupper( $level ), $message ) );
 		}
 	}
 

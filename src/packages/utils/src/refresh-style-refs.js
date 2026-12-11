@@ -1,5 +1,5 @@
+import { generateId } from './generate-id';
 import { isArray, get, set, unset } from 'lodash';
-import generateShortID from 'shortid';
 import { isGutentagPrefixed } from './is-gutentag-prefixed';
 import { applyFilters } from '@wordpress/hooks';
 
@@ -28,13 +28,13 @@ const walker = ( block, options = {}, linkedRefs ) => {
 	}
 
 	const currentStyleRef = get( attributes, 'kubio.styleRef', null );
-	let nextStyleRef = generateShortID();
+	let nextStyleRef = generateId();
 
 	if ( currentStyleRef && keepLinkedStyleRefs ) {
 		nextStyleRef = get(
 			linkedRefs,
 			`${ currentStyleRef }.value`,
-			generateShortID()
+			generateId()
 		);
 
 		const hits = get( linkedRefs, `${ currentStyleRef }.hits`, 0 );
@@ -50,7 +50,7 @@ const walker = ( block, options = {}, linkedRefs ) => {
 		kubio: {
 			...attributes?.kubio,
 			styleRef: onlyHashes ? currentStyleRef : nextStyleRef,
-			hash: generateShortID(),
+			hash: generateId(),
 		},
 	};
 
@@ -75,6 +75,63 @@ const refreshBlockStyleRefs = (
 ) => {
 	const linkedRefs = {};
 	return walker( block, { keepLinkedStyleRefs, onlyHashes }, linkedRefs );
+};
+
+/**
+ * Gives every Kubio block a `kubio.styleRef` and a `kubio.hash` when it has none. The existing values are kept, so
+ * linked blocks stay linked. Works on blocks ( `{ name, attributes, innerBlocks }` ), templates
+ * ( `[ name, attributes, innerBlocks ]` ) and arrays of either. Returns new objects; the input is not changed.
+ *
+ * @param {Object|Array} blocks
+ * @return {Object|Array} The blocks with the missing refs filled.
+ */
+const ensureBlockStyleRefs = ( blocks ) => {
+	if ( ! blocks ) {
+		return blocks;
+	}
+
+	const isTemplate = isArray( blocks ) && typeof blocks[ 0 ] === 'string';
+
+	if ( isArray( blocks ) && ! isTemplate ) {
+		return blocks.map( ensureBlockStyleRefs );
+	}
+
+	const [ name, attributes, innerBlocks ] = isTemplate
+		? blocks
+		: [ blocks.name, blocks.attributes, blocks.innerBlocks ];
+
+	let nextAttributes = attributes;
+	if ( isGutentagPrefixed( name ) ) {
+		const kubio = attributes?.kubio || {};
+		if ( ! kubio.styleRef || ! kubio.hash ) {
+			nextAttributes = {
+				...attributes,
+				kubio: {
+					...kubio,
+					styleRef: kubio.styleRef || generateId(),
+					hash: kubio.hash || generateId(),
+				},
+			};
+		}
+	}
+
+	const nextInnerBlocks = isArray( innerBlocks )
+		? innerBlocks.map( ensureBlockStyleRefs )
+		: innerBlocks;
+
+	if ( isTemplate ) {
+		const next = [ name, nextAttributes ];
+		if ( blocks.length > 2 ) {
+			next.push( nextInnerBlocks );
+		}
+		return next;
+	}
+
+	return {
+		...blocks,
+		attributes: nextAttributes,
+		innerBlocks: nextInnerBlocks,
+	};
 };
 
 const walkTemplateInnerBlocks = ( blocks, callback ) => {
@@ -112,4 +169,4 @@ const normalizeVariation = ( variation ) => {
 	return _variation;
 };
 
-export { refreshBlockStyleRefs, normalizeVariation };
+export { refreshBlockStyleRefs, ensureBlockStyleRefs, normalizeVariation };

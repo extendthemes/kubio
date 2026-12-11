@@ -42,6 +42,7 @@ const CategoriesList = memo( () => {
 	}, [ selectedCategory ] );
 
 	return (
+		// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops the click from reaching the parent, the items are buttons
 		<div
 			className="kubio-predefined-layouts__category-list"
 			onClick={ ( e ) => e.stopPropagation() }

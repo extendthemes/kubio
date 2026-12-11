@@ -36,6 +36,8 @@ const GutentagRangeControl = ( props ) => {
 		step = 1,
 		decimals = 2,
 		defaultSliderValue,
+		// shown in the field while there is no value: the slider's dot then waits in the middle, with no line before it
+		emptyPlaceholder,
 		...rest
 	} = props;
 
@@ -96,6 +98,7 @@ const GutentagRangeControl = ( props ) => {
 		300
 	);
 
+	const restsAt = defaultSliderValue;
 	defaultSliderValue = ! isEmptyCanBeZero( defaultSliderValue )
 		? defaultSliderValue
 		: min;
@@ -110,9 +113,21 @@ const GutentagRangeControl = ( props ) => {
 		isNaN( Number( sliderValue ) ) || value === ''
 			? ''
 			: Number( sliderValue );
+
+	// an empty value: the dot waits in the middle ( core's RangeControl does that for null ), with no line before it; at
+	// the left end it read as the minimum ( a filter's brightness 0%, the user, 2026-12-03 ). A slider that names where
+	// it rests ( defaultSliderValue ) shows that instead
+	const showsEmpty =
+		inputValue === '' &&
+		( !! emptyPlaceholder || isEmptyCanBeZero( restsAt ) );
+	const rangeValue = showsEmpty
+		? null
+		: parseFloat( clamp( sliderValue, min, max ) );
 	return (
 		<BaseControl
-			className={ classNames( 'kubio-range-with-unit', 'kubio-control' ) }
+			className={ classNames( 'kubio-range-with-unit', 'kubio-control', {
+				'is-empty': showsEmpty,
+			} ) }
 		>
 			{ label?.length && (
 				<BaseControl.VisualLabel>{ label }</BaseControl.VisualLabel>
@@ -125,7 +140,8 @@ const GutentagRangeControl = ( props ) => {
 						min={ min }
 						max={ max }
 						step={ step }
-						value={ parseFloat( clamp( sliderValue, min, max ) ) }
+						value={ rangeValue }
+						trackColor={ showsEmpty ? 'transparent' : undefined }
 						onChange={ onChange }
 						withInputField={ false }
 						decimals={ decimals }
@@ -141,6 +157,7 @@ const GutentagRangeControl = ( props ) => {
 							max={ inputMax }
 							step={ step }
 							{ ...rest }
+							placeholder={ emptyPlaceholder || rest.placeholder }
 							onChange={ onInputChange }
 							value={ inputValue }
 						/>

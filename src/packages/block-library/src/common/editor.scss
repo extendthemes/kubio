@@ -1,6 +1,5 @@
 @import "./template-part/editor";
 @import "./form-block/style";
-@import "./filters/right-click-menu/style";
 @import "./filters/with-save-block-preset/editor";
 
 .components-menu-group .kubio-block-settings-control {
@@ -12,7 +11,7 @@
 		border-bottom: 1px solid #cccccc !important;
 	}
 
-	+ .components-menu-group.kubio-block-settings-control {
+	+.components-menu-group.kubio-block-settings-control {
 		border-top: none;
 	}
 
@@ -39,44 +38,44 @@
 			0 2.3px 3.3px -0.5px rgba(0, 0, 0, 0.1);
 	}
 }
-.is-alternate
-	.components-dropdown-menu__menu
-	.components-menu-group
-	+ .components-menu-group {
+
+.is-alternate .components-dropdown-menu__menu .components-menu-group+.components-menu-group {
 	border-color: #cccccc;
 }
 
+// the kubio block icons: one flat color, the kubio purple ( the Kubio editor sets a darker one, editor-style )
 :root {
-	--kubio-block-icon-color-primary: rgb(0, 124, 186);
-	--kubio-block-icon-color-secondary: rgb(128, 208, 199);
+	--kubio-block-icon-color-primary: #{$kubio-purple};
 }
 
-svg.kubio-block-icon {
+svg.kubio-block-icon:not(#extra) {
 	fill: var(--kubio-block-icon-color-primary);
-	.kubio-block-icon-background-part {
-		fill: #ffffff;
-		display: none; // without drop shadow we don't need this. hiding it increases render time
-	}
 }
+
+.components-autocomplete__result.is-selected,
+.block-editor-block-draggable-chip-wrapper {
+	--kubio-block-icon-color-primary: #fff;
+}
+
 .components-toolbar-group,
 .components-panel__header {
 	svg.kubio-block-icon {
 		filter: unset;
 	}
 }
+
+// the block icons in the block toolbars use the toolbar icons color ( white )
+.block-editor-block-toolbar .components-toolbar-group {
+	--kubio-block-icon-color-primary: currentColor;
+}
+
 .kubio-block-icon--map {
 	height: 21px;
 }
 
 .block-editor-block-draggable-chip {
 	svg.kubio-block-icon {
-		.kubio-block-icon-background-part {
-			fill: transparent !important;
-		}
-
-		.kubio-block-icon-gradient-part {
-			fill: currentColor;
-		}
+		fill: currentColor;
 	}
 }
 
@@ -96,7 +95,7 @@ svg.kubio-block-icon {
 		height: 100%;
 		top: 0;
 		left: 0;
-		background-color: rgba($theme-controls-primary-color-hover, 0);
+		background-color: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0);
 		animation: kubio-focus-animation-blink 1s;
 		animation-iteration-count: 2;
 		pointer-events: none;
@@ -105,7 +104,7 @@ svg.kubio-block-icon {
 
 @keyframes kubio-focus-animation-blink {
 	50% {
-		background-color: rgba($theme-controls-primary-color-hover, 0.4);
+		background-color: rgba(var(--wp-admin-theme-color--rgb, 0, 124, 186), 0.4);
 	}
 }
 
@@ -117,16 +116,26 @@ svg.kubio-block-icon {
 	}
 }
 
+// the space between a block and its selection / hover outline, so the outline does not touch its content ( e.g. the
+// menu items ); none for the blocks that reach the canvas edges, or their outline would be cut by the canvas frame
+// ( the Kubio editor outline, editor/src/style.scss, uses it too ). The defaults, in :where so a block changes them from
+// its own editor.scss with its class: the kubio-selection-at-canvas-edges mixin for the canvas edge blocks ( section,
+// hero, header, footer, navigation ) and the columns ( columnEditorStyleGenerator )
+:where([data-kubio][data-block]) {
+	--kubio-selection-space: 2px;
+	// each block its own ( custom properties inherit: the inner blocks of a section would get its inside outline )
+	--kubio-selection-outline-offset: initial;
+	--kubio-selection-shadow-inset: initial;
+}
+
 // overlay selected items
 [data-kubio][data-block].is-selected::after {
 	position: absolute;
-	top: 0;
-	left: 0;
-	outline: 2px solid #007cba;
+	inset: calc(-1 * var(--kubio-selection-space, 0px));
+	outline: 2px solid var(--wp-admin-theme-color);
+	outline-offset: var(--kubio-selection-outline-offset, 0px);
 	box-shadow: inset 0 0 0 2px white;
 	border-radius: 0;
-	width: 100%;
-	height: 100%;
 	pointer-events: none;
 }
 
@@ -141,12 +150,15 @@ svg.kubio-block-icon {
 	z-index: 1000;
 }
 
-.block-editor-block-icon:has(.kubio-block-icon){
-	color: #007cba;
+
+[data-kubio^="kubio/"] .components-placeholder {
+	.block-editor-block-icon {
+		color: var(--wp-admin-theme-color);
+	}
 }
 
-[data-kubio^="kubio/"] .components-placeholder{
-	.block-editor-block-icon{
-		color: #007cba;
-	}
+// Text wrap ( Advanced › Typography ): the rich text's inline `white-space: pre-wrap` sets the editable's own
+// `text-wrap-mode`, so a block's No wrap wouldn't reach its text; the editable takes its block's.
+[class*="wp-block-kubio-"] .block-editor-rich-text__editable {
+	text-wrap-mode: inherit !important;
 }

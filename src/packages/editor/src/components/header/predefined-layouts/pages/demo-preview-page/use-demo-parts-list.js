@@ -9,7 +9,7 @@ import {
 } from '@wordpress/element';
 import _ from 'lodash';
 
-import { getDemoParts } from '../../utils';
+import '../../utils';
 import { useDemoSitesData } from '../../contexts';
 
 const demoPartsDefaultValue = {
@@ -48,7 +48,7 @@ const DemoPartsContextWrapper = memo( ( { children } ) => {
 		}
 
 		const demoPart = currentDemoParts.find(
-			( demoPart ) => demoPart?.uniqueId === initialDemoPart?.uniqueId
+			( item ) => item?.uniqueId === initialDemoPart?.uniqueId
 		);
 		return demoPart ? demoPart : firstDemoPart;
 	}, [ selectedDemoSlug, initialDemoPart ] );

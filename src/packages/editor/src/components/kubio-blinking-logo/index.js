@@ -1,7 +1,7 @@
-import { reactRender } from '@kubio/core';
 import { KubioLoader } from '@kubio/icons';
 import { Icon } from '@wordpress/components';
-import { memo, useEffect, useRef } from '@wordpress/element';
+import { memo } from '@wordpress/element';
+import { escapeHTML } from '@wordpress/escape-html';
 import iframeContent from './iframe-content.html';
 import { useRefEffect } from '@wordpress/compose';
 
@@ -13,20 +13,22 @@ const KubioBlinkingLogo = () => {
 	);
 };
 
-const KubioBlinkingLogoIframe = memo( () => {
-	const ref = useRefEffect( ( iframe ) => {
-		iframe.contentWindow.document.open();
-		iframe.contentWindow.document.write( iframeContent );
-		iframe.contentWindow.document.close();
+// the canvas loader ( a page switch ): the Kubio mark in a turning ring, like the full screen editor loader
+// ( static/kubio-iframe-loader.html ); an iframe, so it keeps turning while the editor is busy
+const KubioBlinkingLogoIframe = memo( ( { message = '' } ) => {
+	const ref = useRefEffect(
+		( iframe ) => {
+			// an optional text under the ring ( none on a page switch )
+			const content = iframeContent
+				.replace( '{message_class}', message ? '' : 'hide' )
+				.replace( '{message}', escapeHTML( message ) );
 
-		const iframeDocument =
-			iframe.contentDocument || iframe.contentWindow.document;
-		const contentNode = iframeDocument?.querySelector( '#content' );
-		if ( ! contentNode ) {
-			return;
-		}
-		reactRender( <KubioBlinkingLogo />, contentNode );
-	}, [] );
+			iframe.contentWindow.document.open();
+			iframe.contentWindow.document.write( content );
+			iframe.contentWindow.document.close();
+		},
+		[ message ]
+	);
 
 	return (
 		<iframe

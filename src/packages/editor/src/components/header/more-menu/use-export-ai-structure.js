@@ -1,12 +1,10 @@
-import { useSelect, useDispatch, select as rootSelect } from '@wordpress/data';
-import { STORE_KEY } from '@kubio/constants';
+import { useSelect } from '@wordpress/data';
+import { STORE_KEY, INNER_HERO_ANCHOR } from '@kubio/constants';
 import { getBlackWizardSectionCategory } from '../../ai/components/black-wizard-onboarding/wizard/black-wizard-generator';
 import { normalizeSection } from '@kubio/ai';
 import { transformBlockToTemplate } from '@kubio/utils';
 import _ from 'lodash';
-import { parse } from '@wordpress/blocks';
 import { getInnerHeaderBlocks } from '../../ai/hooks/set-inner-header';
-import { INNER_HERO_ANCHOR } from '@kubio/constants';
 
 const useExportAiStructure = () => {
 	const { contentSectionsBlocks } = useSelect( ( select ) => {
@@ -59,10 +57,9 @@ const useExportAiStructure = () => {
 
 		const headerInnerBlocks =
 			getBlockOrder( headerClientId ).map( getBlock );
-		const heroBlock = headerInnerBlocks.find(
+		return headerInnerBlocks.find(
 			( block ) => block.name === 'kubio/hero'
 		);
-		return heroBlock;
 	}, [] );
 
 	const onExportAiStructure = async () => {

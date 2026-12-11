@@ -1,14 +1,12 @@
 import {
 	composeBlockWithStyle,
-	useUndoTrapDispatch,
 	withColibriDataAutoSave,
 	withContainerBase,
-	withDynamicStyles,
 	withStyledElements,
 } from '@kubio/core';
-import { dynamicStylesTransforms } from '@kubio/style-manager';
+
 import { compose } from '@wordpress/compose';
-import { useEffect } from '@wordpress/element';
+
 import NamesOfBlocks from '../../../blocks-list';
 import { useKubioInnerBlockProps } from '../../../common/hooks/use-kubio-inner-block-props';
 import { NavigationElementsEnum } from './elements';
@@ -42,7 +40,7 @@ const Component = ( props ) => {
 
 	return (
 		<StyledElements.Outer>
-			<Background />
+			{ Background }
 			<Separators />
 			<div { ...innerBlockProps } />
 		</StyledElements.Outer>
@@ -69,7 +67,7 @@ const useStylesMapper = ( props = {} ) => {
 	};
 };
 
-const useComputed = ( dataHelper, ownProps ) => {
+const useComputed = ( dataHelper ) => {
 	const noAncestor = {
 		ancestor: '',
 	};

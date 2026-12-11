@@ -7,6 +7,10 @@ use Kubio\Core\Element;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Styles\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Background extends Element {
 
 	private $backgroundByType = array(
@@ -56,6 +60,11 @@ class Background extends Element {
 			if ( $enabled ) {
 				$children[] = new BackgroundOverlay( $value['overlay'] );
 			}
+		}
+
+		// a pattern over the background, under the overlay (BackgroundPattern)
+		if ( isset( $value['pattern'] ) && LodashBasic::get( $value, 'pattern.enabled', false ) ) {
+			$children[] = new BackgroundPattern( $value['pattern'] );
 		}
 
 		$type = LodashBasic::get( $mergedValue, 'type', $types['NONE'] );

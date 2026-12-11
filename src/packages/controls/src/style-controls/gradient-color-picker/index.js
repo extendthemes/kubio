@@ -1,35 +1,24 @@
+import { ResetIcon } from '@kubio/icons';
+import { Styles } from '@kubio/style-manager';
+import { BaseControl, Button } from '@wordpress/components';
+import { useRef } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import _ from 'lodash';
 import {
 	ColorIndicator,
 	GradientControlWithPresets,
+	KubioPopover,
+	PopoverOptionsButton,
 	ToggleGroup,
-	KubioPopup,
 } from '../../components';
-import { picker } from './config';
-import { __ } from '@wordpress/i18n';
-import { Styles } from '@kubio/style-manager';
-import _ from 'lodash';
-import { BaseControl, Button, Popover } from '@wordpress/components';
-import { useRef, useState, useCallback, useEffect } from '@wordpress/element';
 import { GutentagColorPickerWithPalette } from '../../components/color/gutentag-color-picker-with-palette';
-import { ResetIcon } from '@kubio/icons';
-import { useOnClickOutside } from '@kubio/utils';
+import { ThumbnailPopover } from '../background-control/parts';
+import { picker } from './config';
 
 const { background } = Styles;
 
-const triggerColorModalOpened = ( modalEl ) => {
-	const event = new modalEl.ownerDocument.defaultView.CustomEvent(
-		'kubio-color-modal-showed',
-		{
-			detail: {
-				modalEl,
-			},
-		}
-	);
-	modalEl.ownerDocument.defaultView.dispatchEvent( event );
-};
-
 const GradientColorPicker = ( props ) => {
-	const { label, value, onChange, onReset, disabled } = props;
+	const { label, value, onChange, onReset } = props;
 	const backgroundWithDefault = _.merge( {}, background.default, value );
 	const backgroundType = _.get( backgroundWithDefault, 'type' );
 	const backgroundTypeIs = {
@@ -95,7 +84,10 @@ const GradientColorPicker = ( props ) => {
 						}
 						onClick={ onReset }
 					/>
-					<KubioPopup
+					{ /* small, as the other color popovers ( 62375: the medium one looked too wide ), one width for both tabs:
+					the gradient tab fits it ( its presets row, the bar, type and angle; style.scss ) */ }
+					<KubioPopover
+						size="small"
 						className={ 'kubio-color-popover' }
 						buttonRef={ buttonRef }
 						anchorRef={ buttonRef }
@@ -113,15 +105,61 @@ const GradientColorPicker = ( props ) => {
 								onReset={ onReset }
 							/>
 						) }
+						{ /* the gradient as the background's and the text color's: its thumbnail opens the presets ( the
+						composed ones too ), its cog the settings ( the colors, the angle ) in their own popup */ }
 						{ backgroundTypeIs.gradient && (
-							<GradientControlWithPresets
-								label={ __( 'Gradient presets', 'kubio' ) }
-								value={ getValue( gradientPath ) }
-								onChange={ updateValue( gradientPath ) }
-								presetsNumber={ 5 }
+							<PopoverOptionsButton
+								label={ __( 'Gradient', 'kubio' ) }
+								popoverClass={ 'kubio-background-popup' }
+								popoverWidth={ 300 }
+								beforeOptionsButton={
+									<ThumbnailPopover
+										label={ __(
+											'Pick another gradient',
+											'kubio'
+										) }
+										popoverClass="kubio-gradient-popover"
+										style={ {
+											backgroundImage:
+												getValue( gradientPath ),
+										} }
+									>
+										{ ( close ) => (
+											<GradientControlWithPresets
+												view="presets"
+												value={ getValue(
+													gradientPath
+												) }
+												withComposed
+												onChange={ updateValue(
+													gradientPath
+												) }
+												onComposedChange={ updateValue(
+													gradientPath
+												) }
+												onPicked={ close }
+											/>
+										) }
+									</ThumbnailPopover>
+								}
+								popupContent={
+									<div className="kubio-background-popup__body">
+										<GradientControlWithPresets
+											view="settings"
+											value={ getValue( gradientPath ) }
+											withComposed
+											onChange={ updateValue(
+												gradientPath
+											) }
+											onComposedChange={ updateValue(
+												gradientPath
+											) }
+										/>
+									</div>
+								}
 							/>
 						) }
-					</KubioPopup>
+					</KubioPopover>
 				</div>
 			</div>
 		</BaseControl>

@@ -1,8 +1,7 @@
-import { useTypographyData } from '../../../../../../sidebar/areas/style-presets/typography-presets';
+import { useTypographyData } from '../../../../../../navigation-sidebar/navigation-general-style/style-presets/typography-presets';
 import { __ } from '@wordpress/i18n';
-import { useEffect, useMemo } from '@wordpress/element';
+import { useMemo } from '@wordpress/element';
 import { WizardControl } from '../wizard-control';
-import _ from 'lodash';
 import { TypographyList } from './typography-list';
 import { typographyPresets } from './config';
 const Typography = () => {

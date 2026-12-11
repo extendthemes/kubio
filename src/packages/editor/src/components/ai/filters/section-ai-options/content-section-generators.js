@@ -4,12 +4,11 @@ import {
 } from '@kubio/ai';
 import { Log } from '@kubio/log';
 import { transformBlockToTemplate, kubioCloneDeep } from '@kubio/utils';
-import { cloneDeep, isNumber, noop, sample, set } from 'lodash';
+import { isNumber, noop, set, uniq } from 'lodash';
 import {
 	generateSectionBlocks,
 	rephraseSectionBlocks,
 } from '../../utils/generate-ai-blocks';
-import { uniq } from 'lodash';
 
 /**
  * Replace design to an existing section.
@@ -24,11 +23,11 @@ import { uniq } from 'lodash';
  * @param {Function} root0.clearSelectedBlock
  * @param {Function} root0.selectBlock
  * @param {Array}    sectionTemplate
- * @param            root0.summary
- * @param            root0.usedSections
- * @param            root0.replaceBlocks
- * @param            root0.setAIData
- * @param            root0.currentSectionCloudId
+ * @param {string}   root0.summary
+ * @param {Object}   root0.usedSections
+ * @param {Function} root0.replaceBlocks
+ * @param {Function} root0.setAIData
+ * @param {number}   root0.currentSectionCloudId
  */
 const contentSectionReplaceDesign = async (
 	{
@@ -168,6 +167,8 @@ const contentSectionReplaceContent = async ( {
 			sectionParams,
 			pregeneratedStructure,
 			shouldUpdateAnchorAndName,
+			// the user's own section: keep its styling, fonts included
+			keepStyles: true,
 		} );
 		replaceBlocks( clientId, nextBlock );
 

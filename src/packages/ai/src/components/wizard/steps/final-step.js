@@ -9,6 +9,7 @@ import Iframe from 'react-iframe';
 import { withStepWrapper } from '../with-step-wrapper';
 import { useAIServiceInfo, useIsAIConnected } from '../../../hooks/use-ai-data';
 import { getAIInfo, setAIKey } from '../../../api';
+import { EMPTY_OBJECT } from '@kubio/constants';
 
 const tipsMessage = __(
 	'Kubio AI is ready to generate your website.',
@@ -63,7 +64,7 @@ const AIConnectIframe = () => {
 				action = null,
 				value = null,
 				error = null,
-			} = event.data || {};
+			} = event.data || EMPTY_OBJECT;
 
 			if ( action !== 'ai_subscription_key' ) {
 				return;

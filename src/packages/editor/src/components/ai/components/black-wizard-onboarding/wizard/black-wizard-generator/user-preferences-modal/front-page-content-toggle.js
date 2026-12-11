@@ -1,13 +1,5 @@
-import {
-	Modal,
-	Button,
-	CheckboxControl,
-	BaseControl,
-} from '@wordpress/components';
+import { CheckboxControl, BaseControl } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
-import { InlineLabeledControl, ToggleControl } from '@kubio/controls';
-import { useEffect } from '@wordpress/element';
-import _ from 'lodash';
 
 const FrontPageContentToggle = ( {
 	siteContext,
@@ -30,6 +22,7 @@ const FrontPageContentToggle = ( {
 					className="kubio-black-wizard-onboarding__user-preferences-modal__checkbox-description"
 					dangerouslySetInnerHTML={ {
 						__html: sprintf(
+							// translators: %s: the industry name
 							__(
 								'Our AI will create a first draft of home page content specific for the <strong>%s</strong> industry',
 								'kubio'

@@ -1,12 +1,13 @@
 import { useDispatch } from '@wordpress/data';
-import shortid from 'shortid';
+import { generateId } from '@kubio/utils';
 
 const useKubioNotices = () => {
 	const { createErrorNotice, createSuccessNotice, removeNotice } =
 		useDispatch( 'core/notices' );
 
 	const createKubioSuccessNotice = ( content, options ) => {
-		const id = options ?? `kubio-notice-` + shortid.generate();
+		// the id given in the options, or a new one ( it took the whole options object as the id )
+		const id = options?.id ?? `kubio-notice-` + generateId();
 
 		const result = createSuccessNotice( content, {
 			type: 'snackbar',
@@ -23,7 +24,8 @@ const useKubioNotices = () => {
 		return result;
 	};
 	const createKubioErrorNotice = ( content, options ) => {
-		const id = options ?? `kubio-notice-` + shortid.generate();
+		// the id given in the options, or a new one ( it took the whole options object as the id )
+		const id = options?.id ?? `kubio-notice-` + generateId();
 
 		const result = createErrorNotice( content, {
 			type: 'snackbar',

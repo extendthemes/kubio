@@ -1,13 +1,17 @@
 <?php
 
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\StyleManager\GlobalStyleRender;
 use Kubio\Core\StyleManager\StyleManager;
 use Kubio\Core\Utils;
 use Kubio\Flags;
 use Kubio\GoogleFontsLocalLoader;
 use Kubio\Core\LodashBasic;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_global_data_post_type() {
 	return 'kubio-globals';
@@ -128,12 +132,14 @@ function kubio_global_data_post_id( $create_new = true, $skip_cache = false, $th
 					'post_type'    => $post_type,
 					'post_name'    => $post_type,
 					'post_title'   => __( 'Kubio Globals', 'kubio' ),
-					'tax_input'    => array(
-						'wp_theme' => array( $stylesheet ),
-					),
 				),
 				true
 			);
+			// the theme set here, not as tax_input: wp_insert_post() applies tax_input only for a user who can assign
+			// terms ( none on WP-CLI )
+			if ( ! is_wp_error( $id ) && $id ) {
+				wp_set_post_terms( $id, $stylesheet, 'wp_theme' );
+			}
 		} else {
 			return null;
 		}
@@ -297,6 +303,48 @@ function kubio_register_global_style() {
 	StyleManager::getInstance()->registerBlockStyle( $globalStyle );
 }
 
+/**
+ * The background tokens: whole colours, not `r,g,b` triples like the palette's slots. `--kubio-surface` is what cards,
+ * columns and bands sit on (the theme's own, else the page's colour, slot 5); `--kubio-surface-subtle` is the quiet
+ * alternate one (the theme's own, else 5% of the text colour, slot 6, mixed into the surface). Printed always, so a
+ * site that never set them draws as before.
+ *
+ * @param array $backgrounds The global data's `backgrounds`: `surface` / `surfaceSubtle`, each `[r,g,b]` or null.
+ * @return string[] The custom properties, `--name:value`.
+ */
+function kubio_background_color_vars( $backgrounds ) {
+	$rgb = function ( $value ) {
+		return is_array( $value ) && count( $value ) >= 3 ? 'rgb(' . implode( ',', array_map( 'intval', array_slice( $value, 0, 3 ) ) ) . ')' : null;
+	};
+
+	$surface = $rgb( Arr::get( (array) $backgrounds, 'surface' ) );
+	$subtle  = $rgb( Arr::get( (array) $backgrounds, 'surfaceSubtle' ) );
+
+	return array(
+		'--kubio-surface:' . ( $surface ? $surface : 'rgb(var(--kubio-color-5))' ),
+		'--kubio-surface-subtle:' . ( $subtle ? $subtle : 'color-mix(in oklab, rgb(var(--kubio-color-6)) 5%, var(--kubio-surface))' ),
+	);
+}
+
+/**
+ * The alternating backgrounds of a theme with the background colors ( kubio_surface_colors ): a section reading
+ * `var(--uni-rhythm, <its own>)` gets, where it lands, the subtle surface on every second section of the page
+ * ( @kubio/utils rhythm.js, written in by the editor ). First, so the theme's own rules and the site's Additional CSS win
+ * ( the last rule a place matches ).
+ *
+ * @param string $css The rhythm CSS so far.
+ * @return string
+ */
+function kubio_surface_rhythm_css( $css ) {
+	if ( ! current_theme_supports( 'kubio_surface_colors' ) ) {
+		return $css;
+	}
+
+	return '.wp-block-kubio-section:nth-child(even of .wp-block-kubio-section) { --uni-rhythm: var(--kubio-surface-subtle); }' . "\n" . $css;
+}
+
+add_filter( 'kubio/snippets/rhythm-css', 'kubio_surface_rhythm_css', 20 );
+
 function kubio_render_global_colors() {
 	$styles                 = kubio_get_global_data_content();
 	list( $color_palette, ) = (array) get_theme_support( 'editor-color-palette' );
@@ -312,6 +360,8 @@ function kubio_render_global_colors() {
 	foreach ( $color_palette_variants as $index => $value ) {
 		$vars[] = '--' . $value['slug'] . ':' . implode( ',', $value['color'] );
 	}
+
+	$vars = array_merge( $vars, kubio_background_color_vars( Arr::get( $styles, 'backgrounds', array() ) ) );
 
 	$new_line = Utils::isDebug() ? "\n" : '';
 	$css      = array( ':root {' );
@@ -366,48 +416,6 @@ function kubio_enqueue_google_fonts() {
 
 add_action( 'wp_enqueue_scripts', 'kubio_enqueue_google_fonts' );
 
-function kubio_enqueue_typekit_fonts() {
-	$globalData     = kubio_get_global_data_content();
-	$typeKitProject = Arr::get( $globalData, 'fonts.typekit.project', '' );
-
-	if ( ! empty( $typeKitProject ) ) {
-		?>
-		<script>
-			(function (d) {
-				var config = {
-						kitId: '<?php echo esc_js( $typeKitProject ); ?>',
-						scriptTimeout: 3000,
-						async: true
-					},
-					h = d.documentElement,
-					t = setTimeout(function () {
-						h.className = h.className.replace(/\bwf-loading\b/g, "") + " wf-inactive";
-					}, config.scriptTimeout),
-					tk = d.createElement("script"),
-					f = false,
-					s = d.getElementsByTagName("script")[0],
-					a;
-				h.className += " wf-loading";
-				tk.src = 'https://use.typekit.net/' + config.kitId + '.js';
-				tk.async = true;
-				tk.onload = tk.onreadystatechange = function () {
-					a = this.readyState;
-					if (f || a && a != "complete" && a != "loaded") return;
-					f = true;
-					clearTimeout(t);
-					try {
-						Typekit.load(config)
-					} catch (e) {
-					}
-				};
-				s.parentNode.insertBefore(tk, s)
-			})(document);
-		</script>
-		<?php
-	}
-}
-
-add_action( 'wp_head', 'kubio_enqueue_typekit_fonts' );
 
 
 function kubio_get_editor_colors( $as_var = false ) {
@@ -451,24 +459,27 @@ add_action(
 	function () {
 
 		$current_supported_colors = get_theme_support( 'editor-color-palette' );
-		$kubio_colors                   = kubio_get_editor_colors( true );
+		$kubio_colors             = kubio_get_editor_colors( true );
 
 		if ( ! $current_supported_colors ) {
 			add_theme_support( 'editor-color-palette', $kubio_colors );
 		} else {
-			$is_kubio_theme = false;
-			$theme_colors = $current_supported_colors[0];
-			$theme_colors_not_in_kubio = array_filter($theme_colors, function($theme_color) use($kubio_colors, & $is_kubio_theme ) {
-				$in_array = false;
-				foreach ($kubio_colors as $kubio_color) {
-					if(LodashBasic::get($kubio_color, 'slug') === LodashBasic::get($theme_color, 'slug') ) {
-						$in_array = true;
-						$is_kubio_theme = true;
+			$is_kubio_theme            = false;
+			$theme_colors              = $current_supported_colors[0];
+			$theme_colors_not_in_kubio = array_filter(
+				$theme_colors,
+				function ( $theme_color ) use ( $kubio_colors, &$is_kubio_theme ) {
+					$in_array = false;
+					foreach ( $kubio_colors as $kubio_color ) {
+						if ( LodashBasic::get( $kubio_color, 'slug' ) === LodashBasic::get( $theme_color, 'slug' ) ) {
+							$in_array       = true;
+							$is_kubio_theme = true;
+						}
 					}
+					return ! $in_array;
 				}
-				return !$in_array;
-			});
-			if($is_kubio_theme) {
+			);
+			if ( $is_kubio_theme ) {
 				$colors = array_merge( $kubio_colors, $theme_colors_not_in_kubio );
 			} else {
 				$colors = array_merge( $theme_colors_not_in_kubio, $kubio_colors );

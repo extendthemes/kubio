@@ -81,6 +81,14 @@
 		display: block;
 	}
 
+	// what the item links to ( Page, Custom Link … ), faded, as Appearance › Menus
+	.kubio-inspector-menu-item-type {
+		flex-shrink: 0;
+		font-size: 12px;
+		color: $gray-700;
+		white-space: nowrap;
+	}
+
 	.nestable-item {
 		.nestable-item-handler {
 			cursor: move;
@@ -216,5 +224,116 @@
 		&:after {
 			display: none;
 		}
+	}
+}
+
+// Site settings › Menus › Add menu item: the From site / Custom link tabs, the From site list scrolls on its own
+.kubio-menu-add-popover {
+	// the section tabs strip of the toolbar popovers ( toolbar-popover/style.scss ), at the top, edge to edge
+	.kubio-menu-add-popover__tabs {
+		--kubio-toolbar-popover-padding: var(--kubio-popover-padding, 10px);
+
+		> .kubio-streched-tabs:first-child > .components-tab-panel__tabs {
+			margin-top: calc(-1 * var(--kubio-popover-padding, 10px));
+		}
+	}
+
+	// the search and the type on its right
+	.kubio-menu-add-list__filters {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+
+		// no base control margins ( the search's 10px below pushed it up ), both 32px high
+		> .components-search-control {
+			flex: 1 1 auto;
+			min-width: 0;
+			margin: 0;
+		}
+
+		> .kubio-menu-add-list__type {
+			flex: 0 0 120px;
+			margin: 0;
+
+			.h-select-control__button {
+				height: 32px;
+				min-height: 32px;
+			}
+		}
+	}
+
+	.kubio-menu-item-options,
+	.block-editor-link-control {
+		width: 100%;
+	}
+
+	.kubio-menu-add-list__list {
+		display: flex;
+		flex-direction: column;
+		max-height: 220px;
+		margin-top: 8px;
+		overflow-y: auto;
+	}
+
+	// a row: the entry's title, a + on the right ( a check once it is in the menu ); a click adds it
+	.components-button.kubio-menu-add-list__item {
+		flex-shrink: 0;
+		justify-content: space-between;
+		width: 100%;
+		height: 32px;
+		padding: 0 4px 0 8px;
+		text-align: left;
+		color: $gray-900;
+
+		> svg {
+			flex-shrink: 0;
+			fill: $gray-600;
+		}
+
+		.kubio-menu-add-list__label {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		// the + and the × only on hover, the check of an entry in the menu always ( the × takes its place )
+		.kubio-menu-add-list__plus,
+		.kubio-menu-add-list__remove {
+			display: none;
+		}
+
+		.kubio-menu-add-list__check {
+			fill: var(--wp-admin-theme-color);
+		}
+
+		// the button's ring is drawn outside: the list's overflow cut it and the next row covered it ( the user,
+		// 2026-12-03 ); a click shows none, the keyboard an inset one
+		&:focus {
+			box-shadow: none;
+		}
+
+		&:focus-visible {
+			box-shadow: inset 0 0 0 var(--wp-admin-border-width-focus) var(--wp-admin-theme-color);
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: $gray-100;
+
+			.kubio-menu-add-list__plus,
+			.kubio-menu-add-list__remove {
+				display: block;
+			}
+
+			.kubio-menu-add-list__check {
+				display: none;
+			}
+		}
+	}
+
+	.kubio-menu-add-list__empty {
+		margin: 0;
+		padding: 6px 8px;
+		color: $gray-700;
 	}
 }

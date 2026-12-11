@@ -13,8 +13,6 @@ import {
 } from '@kubio/core';
 import { DataHelperContextFromClientId } from '@kubio/inspectors';
 import { generateSlug } from '@kubio/utils';
-import { compose } from '@wordpress/compose';
-import { withSelect } from '@wordpress/data';
 import { useCallback, useMemo } from '@wordpress/element';
 import { sprintf, __ } from '@wordpress/i18n';
 import { properties } from '../../config';
@@ -22,21 +20,10 @@ import { useTabContext } from '../../context';
 import { getTabsBlockInfo } from '../../hooks';
 import { TabItemProperties } from './tab-item-properties';
 
-const Component_ = ( props ) => {
-	const { computed } = props;
-
-	const {
-		tabsItemWidth,
-		layout,
-		afterAddHook,
-		afterDuplicateHook,
-		iconGetter,
-		useIcons,
-	} = computed;
-	const { tabItemsClientId, activeItems, onItemSelect, afterDeleteHook } =
-		useTabData( props );
+const TabLayoutControls_ = ( { computed } ) => {
+	const { tabsItemWidth, layout } = computed;
 	return (
-		<KubioPanelBody title={ __( 'Tab Properties', 'kubio' ) }>
+		<>
 			<SelectControlWithPath
 				className={ 'kubio-tab-layout-select-control' }
 				label={ __( 'Tab layout', 'kubio' ) }
@@ -50,7 +37,36 @@ const Component_ = ( props ) => {
 				label={ __( 'Tab items width', 'kubio' ) }
 				{ ...tabsItemWidth }
 			/>
+		</>
+	);
+};
 
+const useLayoutComputed = ( dataHelper ) => {
+	const layout = dataHelper.getProp( 'layout', 'horizontal' );
+
+	const tabsItemWidth = {
+		value: dataHelper.getPropInMedia( `tabItemsWidth.${ layout }` ),
+		onChange: ( event ) =>
+			dataHelper.setPropInMedia( `tabItemsWidth.${ layout }`, event ),
+	};
+
+	return {
+		layout,
+		tabsItemWidth,
+	};
+};
+
+const TabLayoutControls =
+	withComputedData( useLayoutComputed )( TabLayoutControls_ );
+
+const TabItemsControls_ = ( props ) => {
+	const { computed } = props;
+
+	const { afterAddHook, afterDuplicateHook, iconGetter, useIcons } = computed;
+	const { tabItemsClientId, activeItems, onItemSelect, afterDeleteHook } =
+		useTabData( props );
+	return (
+		<>
 			<ToggleControlWithPath
 				label={ __( 'Use icons', 'kubio' ) }
 				type={ WithDataPathTypes.PROP }
@@ -81,19 +97,12 @@ const Component_ = ( props ) => {
 					} }
 				</SortableCollapseGroupWithData>
 			</DataHelperContextFromClientId>
-		</KubioPanelBody>
+		</>
 	);
 };
 
-const useComputed = ( dataHelper ) => {
-	const layout = dataHelper.getProp( 'layout', 'horizontal' );
+const useTabItemsHooks = ( dataHelper ) => {
 	const { ownerDocument } = useOwnerDocumentContext();
-
-	const tabsItemWidth = {
-		value: dataHelper.getPropInMedia( `tabItemsWidth.${ layout }` ),
-		onChange: ( event ) =>
-			dataHelper.setPropInMedia( `tabItemsWidth.${ layout }`, event ),
-	};
 
 	const useIcons = dataHelper.getProp( 'icons.show' );
 
@@ -127,8 +136,6 @@ const useComputed = ( dataHelper ) => {
 
 	return {
 		useIcons,
-		layout,
-		tabsItemWidth,
 		afterAddHook,
 		afterDuplicateHook,
 		iconGetter,
@@ -178,6 +185,18 @@ const useTabData = ( ownProps ) => {
 		afterDeleteHook,
 	};
 };
-const Component = compose( withComputedData( useComputed ) )( Component_ );
+
+const TabItemsControls =
+	withComputedData( useTabItemsHooks )( TabItemsControls_ );
+
+const Component = ( props ) => {
+	return (
+		<KubioPanelBody title={ __( 'Tab Properties', 'kubio' ) }>
+			<TabLayoutControls />
+			<TabItemsControls clientId={ props.clientId } />
+		</KubioPanelBody>
+	);
+};
 
 export default Component;
+export { TabLayoutControls, TabItemsControls, useTabItemsHooks };

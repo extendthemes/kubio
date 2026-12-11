@@ -1,7 +1,7 @@
-import { getPluginLabelBySlug, linkTypeValues } from '../config';
+import { getPluginLabelBySlug } from '../config';
 import { Icon } from '@wordpress/components';
 import { KubioLoader } from '@kubio/icons';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 
 const InstallingLoader = ( { pluginSlug } ) => {
 	return (

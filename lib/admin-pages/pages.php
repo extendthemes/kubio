@@ -1,15 +1,14 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\StyleManager\Utils;
 use Kubio\Core\Utils as CoreUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_print_admin_page_header( $subtitle = null, $tabs = array(), $options = array() ) {
-
-	global $_wp_admin_css_colors;
-	$color_scheme = get_user_option( 'admin_color', get_current_user_id() );
-
-	$colors = Arr::get( $_wp_admin_css_colors, "{$color_scheme}", array() );
 
 	$action_params = Arr::get( $options, 'action_params', array() );
 
@@ -23,14 +22,6 @@ function kubio_print_admin_page_header( $subtitle = null, $tabs = array(), $opti
 	$base_url = add_query_arg( 'page', 'kubio-get-started', admin_url( 'admin.php' ) );
 
 	?>
-
-	<style>
-		:root{
-			<?php foreach ( Arr::get( (array) $colors, 'colors', array() ) as $index => $color ) : ?>
-				--kubio-admin-page-color-<?php echo esc_html( $index + 1 ); ?>:<?php echo esc_html( Utils::hex2rgba( $color, false, true ) ); ?>;
-			<?php endforeach; ?>
-		}
-	</style>
 	<div class="kubio-admin-page-header">
 		<div class="limited-width">
 
@@ -191,20 +182,36 @@ add_action(
 			return;
 		}
 
+		// the style and the script only on Kubio's own admin pages ( get started, starter sites, AI, demo import ),
+		// never on WordPress' own screens. The script depends on most of the Kubio bundles ( ai, block-library,
+		// controls... ), close to 2 MB. The PRO license notice enqueues the style itself where it shows ( ActivationForm )
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only read to tell Kubio's own admin pages apart
+		$admin_page = sanitize_key( wp_unslash( Arr::get( $_GET, 'page', '' ) ) );
+		if ( ! str_starts_with( $admin_page, 'kubio' ) ) {
+			return;
+		}
+
 		wp_enqueue_style( 'kubio-admin-area' );
 		wp_enqueue_script( 'kubio-admin-area' );
 
-		add_action(
-			'admin_head',
-			function () {
-				?>
-						<style>
-							:root {
-								--kubio-admin-pages-assets-root-url: <?php echo esc_url( kubio_url( '/static/admin-pages' ) ); ?>;
-							}
-						</style>
-						<?php
-			}
+		// what the stylesheet needs from PHP: the user's admin color scheme ( --kubio-admin-page-color-N, as r, g, b ),
+		// the admin pages assets root and the website starter background ( #kubio-website-starter is only on that tab )
+		global $_wp_admin_css_colors;
+		$color_scheme = get_user_option( 'admin_color', get_current_user_id() );
+		$colors       = Arr::get( (array) Arr::get( (array) $_wp_admin_css_colors, (string) $color_scheme, array() ), 'colors', array() );
+		$color_vars   = '';
+		foreach ( (array) $colors as $index => $color ) {
+			$color_vars .= sprintf( '--kubio-admin-page-color-%d: %s;', $index + 1, esc_html( Utils::hex2rgba( $color, false, true ) ) );
+		}
+
+		wp_add_inline_style(
+			'kubio-admin-area',
+			sprintf(
+				':root { %1$s --kubio-admin-pages-assets-root-url: %2$s; } #kubio-website-starter { background-image: url("%3$s"); }',
+				$color_vars,
+				esc_url( kubio_url( '/static/admin-pages' ) ),
+				esc_url( KUBIO_ROOT_URL . '/static/admin-assets/bg-dark.png' )
+			)
 		);
 	},
 	PHP_INT_MAX

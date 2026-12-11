@@ -1,8 +1,8 @@
 import tinycolor from 'tinycolor2';
+import _ from 'lodash';
 
 const nrColorVariants = 5;
 const changeColorHsv = function ( color, filter ) {
-	const nrColorVariants = nrColorVariants;
 	const tinyColorsVariants = getMonochromaticColors( color );
 	const colorVariant = tinyColorsVariants.find(
 		( variantTinyColor, index ) => {

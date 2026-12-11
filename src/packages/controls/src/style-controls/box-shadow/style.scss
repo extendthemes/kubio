@@ -1,44 +1,39 @@
 @import "box-shadow-presets/style";
 @import "box-shadow-custom/style";
 
-.kubio-box-shadow-popover {
-	.kubio-streched-tabs {
-		width: 400px;
-
-		.components-tab-panel__tab-content {
-			max-height: 475px;
-		}
-	}
-
-	.components-popover__content {
-		overflow: hidden;
-		padding: 0;
-	}
-}
-
 .kubio-box-shadow-preview {
 	width: 60px;
 	height: 60px;
-	background-color: #ffffff;
+	background-color: $white;
 }
 
 .kubio-box-shadow-label .kubio-inlined-label-control__control {
 	display: flex;
 	align-items: center;
+
 	.kubio-color-indicator-popover-reset-icon {
 		margin-left: 10px;
 	}
 }
+
 .kubio-box-shadow-values-container {
 	display: flex;
 
-	> .kubio-box-shadow-inputs-container {
+	>.kubio-box-shadow-inputs-container {
 		display: flex;
 		margin-bottom: 16px;
 		flex-wrap: wrap;
 		align-items: flex-start;
+		gap: 4px;
 
-		> .components-base-control {
+		.components-input-control__label {
+			font-size: 11px !important;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+
+		>.components-base-control {
 			flex: 1 0 0;
 			margin-bottom: 10px;
 			min-width: 40px;
@@ -51,7 +46,7 @@
 			}
 
 			input[type="number"] {
-				border: 1px solid #ccc;
+				border: 1px solid $gray-400;
 				border-radius: 2px;
 			}
 		}
@@ -61,10 +56,8 @@
 		display: flex;
 		flex-direction: column !important;
 		border-radius: 2px;
-		margin-right: 8px !important;
-		border-color: #cccccc;
-		//width: 52px !important;
-		//height: 30px !important;
+		border-color: $gray-400;
+		margin: 0px !important;
 
 		.components-input-control__container {
 			margin-left: 0 !important;
@@ -85,9 +78,6 @@
 	}
 
 	.components-base-control__field {
-		margin-right: 5px;
-		//max-width: 56px;
-
 		input {
 			font-size: 12px;
 
@@ -99,25 +89,9 @@
 		.components-base-control__label {
 			margin-bottom: 8px !important;
 		}
-
-		> .kubio-box-shadow-values-input {
-			display: flex;
-			flex-direction: column;
-			flex: 1 0;
-			margin-right: 10px;
-			width: 52px !important;
-			height: 30px !important;
-			font-size: 12px;
-			border-radius: 2px;
-			border-color: #cccccc;
-
-			&:last-child {
-				margin-right: 0;
-			}
-		}
 	}
 
-	> .kubio-color-popover-wrapper {
+	>.kubio-color-popover-wrapper {
 		margin-left: 20px;
 
 		button {
@@ -127,7 +101,7 @@
 }
 
 .kubio-box-shadow-tab {
-	> .components-tab-panel__tabs {
+	>.components-tab-panel__tabs {
 		display: none;
 	}
 }
@@ -135,4 +109,78 @@
 .components-text-control__input[type="number"]::-webkit-outer-spin-button,
 .components-text-control__input[type="number"]::-webkit-inner-spin-button {
 	-webkit-appearance: textfield;
+}
+
+.kubio-box-shadow-control {
+	margin-top: 10px;
+}
+
+.kubio-box-shadow-layers {
+	margin-top: 12px;
+
+	// flex, not inline-flex: an inline box sits on the row title's text baseline, 2px above the drag handle's middle
+	&__name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__swatch {
+		width: 14px;
+		height: 14px;
+		border-radius: 3px;
+		background: #fff;
+		border: 1px solid #ddd;
+		flex: none;
+	}
+}
+
+.kubio-box-shadow-layers + .sortable-collapse__add-button,
+.kubio-box-shadow-values-container + .sortable-collapse__add-button {
+	margin-top: 8px;
+}
+
+// the limit's notice under a disabled Add layer (Kubio's ControlNotice )
+.kubio-box-shadow-layers__cap {
+	margin-top: 12px;
+}
+
+// the layer's offsets and blur after its name, quieter
+.kubio-box-shadow-layers__values {
+	color: $gray-700;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+}
+
+// inside a layer row the four values take the row ( four equal columns ), the color goes under them
+.kubio-box-shadow-layers .kubio-box-shadow-values-container {
+	flex-wrap: wrap;
+	gap: 8px;
+
+	> .kubio-box-shadow-inputs-container {
+		display: grid;
+		flex: 1 1 100%;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin-bottom: 0;
+
+		> .components-base-control {
+			min-width: 0;
+			max-width: none;
+			margin-bottom: 0;
+		}
+
+		// four to a row in the sidebar: a field ~55px wide kept ~29px for its value under the input's own 12px each
+		// side, "-10" cut: a narrower padding and no native spin arrows (the arrow keys still step)
+		.components-input-control__input {
+			padding-left: 6px !important;
+			padding-right: 4px !important;
+			-moz-appearance: textfield;
+
+			&::-webkit-outer-spin-button,
+			&::-webkit-inner-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
+			}
+		}
+	}
 }

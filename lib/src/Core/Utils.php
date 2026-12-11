@@ -3,10 +3,14 @@
 
 namespace Kubio\Core;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Config;
 use Kubio\Flags;
 use WP_Error;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Utils {
 
@@ -18,6 +22,65 @@ class Utils {
 	protected static $currentPageIsWooTemplate = null;
 	public static $kubioShopSupportedThemes    = array( 'elevate-wp', 'pathway', 'pixy', 'ketos', 'consus', 'zeka', 'niveau', 'rainbow' );
 	public static $themeIsSupportedForShop     = null;
+
+	/**
+	 * A block's position prop: its kinds (`position.type`) and its offsets beside it. Not the z-index: Kubio's own
+	 * (Misc → Z Index, since 2021) is the element's style, and stays so.
+	 */
+	public static $positionTypes  = array( 'static', 'relative', 'absolute', 'sticky', 'fixed' );
+	public static $positionFields = array( 'type', 'top', 'right', 'bottom', 'left' );
+
+	/**
+	 * A block's position prop at each device, field by field: a field a device doesn't set is the desktop's (as
+	 * DataHelper::getPathByMedia falls back), so a type set on a phone alone keeps the desktop's offsets. `$props` is
+	 * the block's `props` (or `_props`): `position` the desktop's, `media.<device>.position` the others'.
+	 * Twin of style-manager's `Utils.positionByMedia`.
+	 */
+	public static function positionByMedia( $props ) {
+		$byMedia = array();
+		$props   = is_array( $props ) ? $props : array();
+		$desktop = Arr::get( $props, 'position', array() );
+		$desktop = is_array( $desktop ) ? $desktop : array();
+		foreach ( array_keys( Config::mediasById() ) as $media ) {
+			$own = $media === 'desktop' ? $desktop : Arr::get( $props, "media.{$media}.position", array() );
+			$own = is_array( $own ) ? $own : array();
+			$at  = array();
+			foreach ( static::$positionFields as $field ) {
+				$value = array_key_exists( $field, $own ) && $own[ $field ] !== null && $own[ $field ] !== '' ? $own[ $field ] : Arr::get( $desktop, $field );
+				if ( $value !== null && $value !== '' ) {
+					$at[ $field ] = $value;
+				}
+			}
+			$byMedia[ $media ] = $at;
+		}
+		return $byMedia;
+	}
+
+	/** The classes of a position by device (`kubio-position-sticky-on-desktop`…): _position.scss draws them. */
+	public static function mapPositionClassesByMedia( $positionByMedia ) {
+		$classes = array();
+		foreach ( $positionByMedia as $media => $position ) {
+			$type = Arr::get( $position, 'type' );
+			if ( in_array( $type, static::$positionTypes, true ) ) {
+				$classes[] = "kubio-position-{$type}-on-{$media}";
+			}
+		}
+		return $classes;
+	}
+
+	/** The element a block places: the one its elementsByName marks `position: true`, else its wrapper. */
+	public static function positionElementName( $styledElementsByName ) {
+		$wrapper = null;
+		foreach ( (array) $styledElementsByName as $name => $element ) {
+			if ( Arr::get( $element, 'position', false ) ) {
+				return $name;
+			}
+			if ( ! $wrapper && Arr::get( $element, 'wrapper', false ) ) {
+				$wrapper = $name;
+			}
+		}
+		return $wrapper;
+	}
 
 	public static function mapHideClassesByMedia(
 		$hiddenByMedia,
@@ -164,7 +227,7 @@ class Utils {
 				'	<div class="kubio-frontent-placeholder--logo">%s</div>' .
 				'   <div class="kubio-frontent-placeholder--title">%s</div>' .
 				'</div>',
-				wp_kses_post( KUBIO_LOGO_SVG ),
+				kubio_get_logo_svg(),
 				$options['title']
 			);
 		}
@@ -194,7 +257,7 @@ class Utils {
 		$kubio_cache          = isset( $GLOBALS['__kubio_plugin_cache__'] ) ? $GLOBALS['__kubio_plugin_cache__'] : array();
 		$kubio_cache[ $name ] = $value;
 
-		$GLOBALS['__kubio_plugin_cache__'] = $kubio_cache;
+		$GLOBALS['__kubio_plugin_cache__'] = $kubio_cache; // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- internal cache
 	}
 
 	/**
@@ -285,6 +348,52 @@ class Utils {
 	}
 
 	/**
+	 * Escapes a URL that is about to be emitted as an href or a src, and holds
+	 * it to http/https.
+	 *
+	 * esc_url() alone is not enough for an attribute the browser navigates or
+	 * fetches: the element serializer only applies esc_attr(), which encodes
+	 * quotes and angle brackets and says nothing about the scheme, so anything
+	 * esc_url() lets through reaches the browser as written. Attacker supplied
+	 * values arrive through block attributes rather than as markup, so
+	 * WordPress' own filtering never sees them.
+	 *
+	 * A value with no scheme is left alone -- esc_url() has already resolved
+	 * anything that looks like a bare host, so what is left is a path, a query
+	 * or a fragment, none of which can carry a scheme.
+	 *
+	 * @param mixed $url            URL to escape, from attacker controlled input. Anything but a string is refused.
+	 * @param bool  $allow_relative Keep scheme-less URLs; false returns '' for them.
+	 * @return string The escaped URL, or '' when the scheme is not allowed.
+	 */
+	public static function escapeUrl( $url, $allow_relative = true ) {
+		// Block attributes are not type checked on the server, so a tampered
+		// block can hand over an array here; esc_url() would fatal on it.
+		if ( ! is_string( $url ) ) {
+			return '';
+		}
+
+		$url = esc_url( $url );
+
+		if ( empty( $url ) ) {
+			return '';
+		}
+
+		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
+
+		// false means the URL could not be parsed at all; null means it has no scheme.
+		if ( false === $scheme ) {
+			return '';
+		}
+
+		if ( empty( $scheme ) ) {
+			return $allow_relative ? $url : '';
+		}
+
+		return in_array( strtolower( $scheme ), array( 'http', 'https' ), true ) ? $url : '';
+	}
+
+	/**
 	 * Check if the execution time has enough remaining seconds
 	 *
 	 * @param integer $compare_to_time - necessary time in seconds
@@ -314,7 +423,9 @@ class Utils {
 	 * @return boolean|\WP_Error
 	 */
 	public static function validateRequirements() {
-		include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
 		$plugin_headers = get_plugin_data( KUBIO_ENTRY_FILE );
 		$required_wp    = ! empty( $plugin_headers['RequiresWP'] ) ? $plugin_headers['RequiresWP'] : false;
 		$required_php   = ! empty( $plugin_headers['RequiresPHP'] ) ? $plugin_headers['RequiresPHP'] : false;
@@ -377,7 +488,9 @@ class Utils {
 	}
 
 	public static function getPluginVersions( $skip_current = false ) {
-		include_once ABSPATH . 'wp-admin/includes/plugin.php';
+		if ( ! function_exists( 'get_plugin_data' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
 		$plugin_headers = get_plugin_data( KUBIO_ENTRY_FILE );
 		$version        = ! empty( $plugin_headers['Version'] ) ? $plugin_headers['Version'] : false;
 		$name           = ! empty( $plugin_headers['Name'] ) ? $plugin_headers['Name'] : false;
@@ -395,7 +508,8 @@ class Utils {
 		$response = wp_remote_retrieve_body( $response );
 
 		if ( is_serialized( $response ) ) {
-			$response = maybe_unserialize( $response );
+			// the serialized wordpress.org answer ( info/1.0 without .json ) is made of stdClass objects
+			$response = static::maybeUnserializeSafe( $response );
 		} else {
 			$response = json_decode( $response );
 		}
@@ -430,13 +544,18 @@ class Utils {
 		return $versions;
 	}
 
+	/**
+	 * A Kubio cloud URL. It carries only the Kubio version ( the cloud returns content this version can use ), no build
+	 * number or activation time.
+	 */
 	public static function getCloudURL( $url = '', $cloud_root_url = KUBIO_CLOUD_URL ) {
 		$url = trim( $url, '/' );
 
 		$args = array(
+			// the cloud content ( starter sites, Library sections, patterns ) is Kubio block markup, and the version picks the
+			// content this Kubio can import and display ( the lists also get free=1, addPlanArg ). Listed in the readme's
+			// External services
 			'kubio_version' => KUBIO_VERSION,
-			'kubio_build'   => KUBIO_BUILD_NUMBER,
-			'activated_on'  => Flags::get( 'kubio_activation_time', '' ),
 		);
 
 		$is_skip_cache_flag_on = defined( 'KUBIO_SKIP_CLOUD_CACHE' ) && KUBIO_SKIP_CLOUD_CACHE;
@@ -459,7 +578,7 @@ class Utils {
 		if ( defined( 'KUBIO_INCLUDE_TEST_TEMPLATES' ) && KUBIO_INCLUDE_TEST_TEMPLATES ) {
 			$relative_url = "$relative_url/?testing=true";
 		}
-		return Utils::getCloudURL( $relative_url, $base_url );
+		return self::addPlanArg( Utils::getCloudURL( $relative_url, $base_url ) );
 	}
 
 	public static function getStarterPartsURL() {
@@ -471,7 +590,21 @@ class Utils {
 		if ( defined( 'KUBIO_INCLUDE_TEST_TEMPLATES' ) && KUBIO_INCLUDE_TEST_TEMPLATES ) {
 			$relative_url = "$relative_url/?testing=true";
 		}
-		return self::getCloudURL( $relative_url, $base_url );
+		return self::addPlanArg( self::getCloudURL( $relative_url, $base_url ) );
+	}
+
+	/**
+	 * The cloud list request for the plan this site runs: free=1 unless the kubio/snippets/free-request filter is off.
+	 *
+	 * @param string $url the cloud URL.
+	 * @return string
+	 */
+	private static function addPlanArg( $url ) {
+		if ( apply_filters( 'kubio/snippets/free-request', true ) ) {
+			$url = add_query_arg( 'free', '1', $url );
+		}
+
+		return $url;
 	}
 
 	public static function getSnippetsURL( $path = '' ) {
@@ -486,11 +619,26 @@ class Utils {
 	}
 
 	public static function getGlobalSnippetsURL() {
+		$url = self::getSnippetsURL( '/globals' );
+
 		if ( defined( 'KUBIO_INCLUDE_TEST_SNIPPETS' ) && KUBIO_INCLUDE_TEST_SNIPPETS ) {
-			return self::getSnippetsURL( '/globals?testing=true' );
+			$url = add_query_arg( 'testing', 'true', $url );
 		}
 
-		return self::getSnippetsURL( '/globals' );
+		return self::addPlanArg( $url );
+	}
+
+	/**
+	 * The CSS a section rhythm's rules are read from where a section lands (the editor writes the colour of its place in
+	 * where the section reads `var(--uni-rhythm, <its own>)`, @kubio/utils rhythm.js): Kubio's Additional CSS, and what
+	 * the 'kubio/snippets/rhythm-css' filter adds (a theme's own sections their style's rules).
+	 *
+	 * @return string
+	 */
+	public static function getRhythmCss() {
+		$css = kubio_get_global_data( 'additional_css' );
+
+		return (string) apply_filters( 'kubio/snippets/rhythm-css', is_string( $css ) ? $css : '' );
 	}
 
 	public static function getGlobalSnippetsCategoriesURL() {
@@ -506,13 +654,48 @@ class Utils {
 	}
 
 	public static function getShouldUseAiSitesWithTesting() {
-		$with_tests =  defined( 'KUBIO_INCLUDE_TEST_AI_SITES' ) && \KUBIO_INCLUDE_TEST_AI_SITES;
+		$with_tests        = defined( 'KUBIO_INCLUDE_TEST_AI_SITES' ) && \KUBIO_INCLUDE_TEST_AI_SITES;
 		$is_ai_site_editor = defined( 'KUBIO_IS_AI_SITE_EDITOR' ) && \KUBIO_IS_AI_SITE_EDITOR;
-		$with_tests = $with_tests || $is_ai_site_editor;
+		$with_tests        = $with_tests || $is_ai_site_editor;
 		return $with_tests;
 	}
 	public static function isDebug() {
 		return defined( 'KUBIO_DEBUG' ) && KUBIO_DEBUG;
+	}
+
+	/**
+	 * Check a build time flag constant, see plugin.php
+	 *
+	 * @param string $name - constant name
+	 * @return boolean
+	 */
+	public static function getConstantFlag( $name ) {
+		return defined( $name ) && static::isTrue( constant( $name ) );
+	}
+
+	/**
+	 * PHP version of getShowInternalFeatures() from @kubio/utils
+	 *
+	 * KUBIO_INTERNAL is the counterpart of the `// #if internal` build flag and it is also what
+	 * feeds the `showInternalFeatures` backend data read by the js side. KUBIO_CLOUD_INTERNALS and
+	 * KUBIO_AI_INTERNALS are the counterparts of KUBIO_ENV.CLOUD_INTERNALS / KUBIO_ENV.AI_INTERNALS.
+	 * All of them are baked in at build time in plugin.php and can be overridden from wp-config.php.
+	 *
+	 * @param string|null $feature - optional feature name, 'cloud' or 'ai'
+	 * @return boolean
+	 */
+	public static function getShowInternalFeatures( $feature = null ) {
+		$show_internal_features = static::getConstantFlag( 'KUBIO_INTERNAL' );
+
+		$feature_enabled = false;
+
+		// both features are gated by the same pair of flags, same as on the js side
+		if ( in_array( $feature, array( 'cloud', 'ai' ), true ) ) {
+			$feature_enabled = static::getConstantFlag( 'KUBIO_CLOUD_INTERNALS' ) ||
+				static::getConstantFlag( 'KUBIO_AI_INTERNALS' );
+		}
+
+		return $feature_enabled || $show_internal_features;
 	}
 
 	public static function isCLI() {
@@ -601,13 +784,14 @@ class Utils {
 
 			$theme_is_supported = false;
 		} else {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-			$is_customize_page = ( is_admin() && isset( $_SERVER['PHP_SELF'] ) && 'customize.php' === basename( $_SERVER['PHP_SELF'] ) );
+			global $pagenow;
+			$is_customize_page = is_admin() && 'customize.php' === $pagenow;
 			$theme             = get_template();
+			// the theme previewed in the Customizer ( customize.php?theme=… ), only compared with the supported themes
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( isset( $_GET['theme'] ) && $_GET['theme'] !== get_stylesheet() ) {
-				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.NonceVerification.Recommended
-				$theme = sanitize_text_field( $_GET['theme'] );
+			$previewed_theme = isset( $_GET['theme'] ) ? sanitize_text_field( wp_unslash( $_GET['theme'] ) ) : '';
+			if ( '' !== $previewed_theme && $previewed_theme !== get_stylesheet() ) {
+				$theme = $previewed_theme;
 			}
 
 			//if is theme preview
@@ -798,8 +982,11 @@ class Utils {
 
 		return false;
 	}
-
+	public static function getCurrentUserIsAdmin() {
+		return is_user_logged_in() && current_user_can( 'manage_options' );
+	}
 	public static function getThemeTemplateParts() {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter
 		$default_language = apply_filters( 'wpml_default_language', null );
 		$query            = new \WP_Query(
 			array(
@@ -833,7 +1020,7 @@ class Utils {
 	}
 
 	public static function getIsAISiteEditor() {
-		return defined('KUBIO_IS_AI_SITE_EDITOR') &&  \KUBIO_IS_AI_SITE_EDITOR;
+		return defined( 'KUBIO_IS_AI_SITE_EDITOR' ) && \KUBIO_IS_AI_SITE_EDITOR;
 	}
 	public static function getPageTemplate( $post_id ) {
 		if ( ! $post_id ) {
@@ -856,6 +1043,84 @@ class Utils {
 	}
 
 	public static function getIsImageHubPluginActive() {
-		return defined('IMAGE_HUB_PLUGIN_NAME');
+		return defined( 'IMAGE_HUB_PLUGIN_NAME' );
+	}
+
+	public static function getIsIconvertEmailMarketerActive() {
+		return defined( 'ICONVERTEM_VERSION' );
+	}
+
+	/**
+	 * WordPress's maybe_unserialize(), extended with unserialize()'s options ( none: maybe_unserialize() itself, objects
+	 * allowed ). With allowed_classes, a class the data names but that is not allowed never loads ( no autoload,
+	 * __wakeup or __destruct ): it comes back as __PHP_Incomplete_Class, see hasIncompleteObjects(). For data from outside use maybeUnserializeSafe().
+	 *
+	 * @param mixed      $data    The value, serialized or not.
+	 * @param array|null $options unserialize() options: allowed_classes ( false, true or class names, e.g.
+	 *                            array( 'stdClass' ) ), max_depth ( the deepest nesting allowed, 0 = the
+	 *                            unserialize_max_depth ini value ).
+	 *
+	 * @return mixed The unserialized value ( false when the data is broken ), or $data when it is not serialized.
+	 */
+	public static function maybeUnserialize( $data, $options = null ) {
+		// no options: WordPress's own
+		if ( empty( $options ) || ! is_array( $options ) ) {
+			return maybe_unserialize( $data );
+		}
+
+		// the same as maybe_unserialize(), with the options
+		if ( is_serialized( $data ) ) {
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize, WordPress.PHP.NoSilencedErrors.Discouraged -- the caller limits objects with allowed_classes; @ as in maybe_unserialize()
+			return @unserialize( trim( $data ), $options );
+		}
+
+		return $data;
+	}
+
+	/**
+	 * maybeUnserialize() for data from outside ( files, remote answers, imports ): only stdClass objects are built, any other
+	 * class the data names comes back as __PHP_Incomplete_Class ( see hasIncompleteObjects() ).
+	 *
+	 * @param mixed $data      The value, serialized or not.
+	 * @param int   $max_depth The deepest nesting allowed ( 0 = the unserialize_max_depth ini value ).
+	 *
+	 * @return mixed
+	 */
+	public static function maybeUnserializeSafe( $data, $max_depth = 0 ) {
+		return static::maybeUnserialize(
+			$data,
+			array(
+				'allowed_classes' => array( 'stdClass' ),
+				'max_depth'       => absint( $max_depth ),
+			)
+		);
+	}
+
+	/**
+	 * Whether an unserialized value holds, at any depth, an object of a class that was not allowed ( __PHP_Incomplete_Class ).
+	 * Such a value must not be serialized again and stored: the class name would come back on the next read.
+	 *
+	 * @param mixed $value
+	 *
+	 * @return bool
+	 */
+	public static function hasIncompleteObjects( $value ) {
+		if ( $value instanceof \__PHP_Incomplete_Class ) {
+			return true;
+		}
+
+		if ( is_object( $value ) ) {
+			$value = get_object_vars( $value );
+		}
+
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				if ( static::hasIncompleteObjects( $item ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 }

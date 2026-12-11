@@ -47,12 +47,12 @@ const formTypeCallback = ( {
 	onChangeFormType,
 } ) => {
 	return ( formId ) => {
-		const getFormShortcode = ( formId ) => {
+		const getFormShortcode = ( selectedFormId ) => {
 			let currentFromType = null;
 			options.forEach( ( type ) => {
 				const items = _.get( type, 'items', [] );
 				items.forEach( ( item ) => {
-					if ( item?.value === formId ) {
+					if ( item?.value === selectedFormId ) {
 						currentFromType = type.value;
 					}
 				} );
@@ -61,7 +61,7 @@ const formTypeCallback = ( {
 				tag: currentFromType,
 				attrs: {
 					named: {
-						id: formId,
+						id: selectedFormId,
 					},
 				},
 			};

@@ -7,6 +7,11 @@ use function explode;
 use function is_array;
 use function is_string;
 use function strpos;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 #[\AllowDynamicProperties]
 class Element extends ElementBase {
 
@@ -293,6 +298,7 @@ class Element extends ElementBase {
 
 		if ( ! empty( $this->filters ) ) {
 			foreach ( $this->filters as $filter ) {
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- the element filters from block.json ( wp_filter_content_tags )
 				$output = apply_filters( $filter, $output );
 			}
 		}

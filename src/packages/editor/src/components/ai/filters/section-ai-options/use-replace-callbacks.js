@@ -5,10 +5,14 @@ import { getNamesOfBlocks } from '@kubio/block-library';
 import { AI_READY_TAG, INNER_HEADERS_CATEGORY } from '@kubio/constants';
 import { useGlobalSessionProp } from '@kubio/editor-data';
 import { Log } from '@kubio/log';
-import { onOpenTemplateGalleryWithParams, kubioCloneDeep } from '@kubio/utils';
+import {
+	generateId,
+	kubioCloneDeep,
+	onOpenTemplateGalleryWithParams,
+} from '@kubio/utils';
 import { dispatch, select, useDispatch } from '@wordpress/data';
 import { useCallback, useMemo } from '@wordpress/element';
-import _, { cloneDeep, get, set } from 'lodash';
+import _, { get, set } from 'lodash';
 import { setInnerHeader } from '../../hooks/set-inner-header';
 import {
 	contentSectionReplaceContent,
@@ -17,7 +21,6 @@ import {
 import { footerReplaceContent, footerReplaceDesign } from './footer-generator';
 import { headerReplaceContent, headerReplaceDesign } from './header-generator';
 import { useSectionTransformProps } from './use-section-transform-props';
-import shortid from 'shortid';
 
 const { HEADER, FOOTER } = getNamesOfBlocks();
 
@@ -49,7 +52,7 @@ export const updateOverlappable = ( overlap ) => {
 			overlap ? -170 : 0
 		);
 		set( nextKubioAttr, 'props.overlapSection', overlap );
-		set( nextKubioAttr, 'hash', shortid.generate() );
+		set( nextKubioAttr, 'hash', generateId() );
 
 		__unstableMarkLastChangeAsPersistent();
 		updateBlockAttributes( heroAccent.clientId, {

@@ -11,7 +11,7 @@ const settings = extendBlockMeta( metadata, {
 	icon: BlockIcons.SocialButtons,
 	keywords: [],
 	parent: [ 'kubio/social-icons' ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

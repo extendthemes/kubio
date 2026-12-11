@@ -4,6 +4,8 @@ import { statesById } from './states';
 import { StyleParser } from './style-parser';
 import { types } from './types';
 import { differenceObj } from './utils/difference-object';
+import { keepWholeShadows } from './utils';
+import { cleanCustomCss } from './utils/custom-css';
 
 class ElementStyleStateRender {
 	constructor( name, style ) {
@@ -27,9 +29,19 @@ class ElementStyleMediaRender {
 	style;
 	byState = {};
 
-	constructor( mediaName, mediaStyle ) {
+	constructor( mediaName, mediaStyle, desktopMediaRender = null ) {
 		this.name = mediaName;
 		this.style = mediaStyle;
+
+		// tablet / mobile inherit the desktop style, like the PHP twin ( StyleRender.php ): a device value that is only
+		// part of a style ( a sticky gradient changed on tablet: the image, not the type ) still renders
+		if ( desktopMediaRender?.style && mediaStyle ) {
+			mediaStyle = LodashBasic.mergeSkipSeqArray(
+				{},
+				desktopMediaRender.style,
+				mediaStyle
+			);
+		}
 
 		if ( mediaStyle ) {
 			const defaultStateStyle =
@@ -38,7 +50,14 @@ class ElementStyleMediaRender {
 				if ( Object.keys( stateStyle ) ) {
 					this.byState[ stateName ] = new ElementStyleStateRender(
 						stateName,
-						LodashBasic.merge( {}, defaultStateStyle, stateStyle )
+						keepWholeShadows(
+							LodashBasic.merge(
+								{},
+								defaultStateStyle,
+								stateStyle
+							),
+							[ defaultStateStyle, stateStyle ]
+						)
 					);
 				}
 			} );
@@ -74,12 +93,22 @@ class ElementStyleRender {
 	constructor( name, style ) {
 		this.name = name;
 		this.byMedias = {};
-		LodashBasic.each( style, ( mediaStyle, mediaName ) => {
+		const orderedMedias = LodashBasic.uniq( [
+			'desktop',
+			...Object.keys( style || {} ),
+		] );
+		let desktopMediaRender = null;
+		orderedMedias.forEach( ( mediaName ) => {
+			const mediaStyle = style?.[ mediaName ];
 			if ( mediaStyle ) {
 				this.byMedias[ mediaName ] = new ElementStyleMediaRender(
 					mediaName,
-					mediaStyle
+					mediaStyle,
+					desktopMediaRender
 				);
+				if ( mediaName === 'desktop' ) {
+					desktopMediaRender = this.byMedias[ mediaName ];
+				}
 			}
 		} );
 	}
@@ -88,6 +117,17 @@ class ElementStyleRender {
 		const result = {};
 		LodashBasic.each( this.byMedias, ( mediaStyle, mediaName ) => {
 			result[ mediaName ] = mediaStyle.toCss( options );
+			// only what differs from desktop goes in the device sheet ( the desktop rules apply there too )
+			if ( mediaName !== 'desktop' && result.desktop ) {
+				result[ mediaName ] = LodashBasic.mapValues(
+					result[ mediaName ],
+					( stateCss, stateName ) =>
+						differenceObj(
+							stateCss,
+							result.desktop[ stateName ] || {}
+						)
+				);
+			}
 		} );
 		return result;
 	}
@@ -135,6 +175,53 @@ class AncestorsStyleContext {
 	}
 }
 
+// PHP's LodashBasic::mergeSkipSeqArray as a lodash customizer: a list (a background's layers) the later one's whole,
+// an empty one leaving the earlier's; objects merged key by key
+const mergeSkipSeqArray = ( dest, src ) => {
+	if ( ! Array.isArray( src ) ) {
+		return undefined;
+	}
+	return ! src.length && Array.isArray( dest )
+		? dest
+		: LodashBasic.cloneDeep( src );
+};
+
+// the block's own normal style under an ancestor's normal one, each element the ancestor styles and each device. Only
+// the normal one: the block's other states come merged with its normal style (the editor's merged data), and under the
+// ancestor's states they would bring that back over the ancestor's (its sticky padding lost on a group's hover)
+const withOwnNormal = ( own, ancestor ) => {
+	const merged = LodashBasic.cloneDeep( ancestor );
+	LodashBasic.each( merged, ( byMedia, element ) => {
+		LodashBasic.each( byMedia, ( byState, media ) => {
+			const base = own?.[ element ]?.[ media ]?.normal;
+			if ( ! byState || LodashBasic.isEmpty( base ) ) {
+				return;
+			}
+			byState.normal = LodashBasic.mergeWith(
+				{},
+				LodashBasic.cloneDeep( base ),
+				byState.normal || {},
+				mergeSkipSeqArray
+			);
+		} );
+	} );
+	return merged;
+};
+
+// an ancestor's normal style written as what it changes of the block's own, each element and device (PHP's
+// LodashBasic::diff); its other states are written as their changes of its normal style already
+const ownNormalLeftOut = ( css, own ) => {
+	LodashBasic.each( css, ( byMedia, element ) => {
+		LodashBasic.each( byMedia, ( byState, media ) => {
+			const base = own?.[ element ]?.[ media ]?.normal;
+			if ( byState?.normal && base ) {
+				byState.normal = differenceObj( byState.normal, base );
+			}
+		} );
+	} );
+	return css;
+};
+
 class AncestorsStyleRender {
 	constructor( style, context = {} ) {
 		this.ancestorsByName = {};
@@ -147,23 +234,26 @@ class AncestorsStyleRender {
 		const orderedAncestors = LodashBasic.uniq(
 			[ 'default' ].concat( LodashBasic.keys( ancestors ) )
 		);
-		// let defaultAncestorNormalized = null;
+		let defaultNormalized = null;
 		LodashBasic.each( orderedAncestors, ( ancestorName ) => {
 			const ancestorStyle = ancestors[ ancestorName ];
-			const normalized = Utils.normalizeStyle( ancestorStyle, {
+			let normalized = Utils.normalizeStyle( ancestorStyle, {
 				allowedElements: context.allowedElements,
 			} );
 
-			// this seems to break the sticky navigation merge - not sure why we are merging with the default
-			// if (ancestorName !== 'default') {
-			// 	normalized = mergeNoArrays(
-			// 		{},
-			// 		defaultAncestorNormalized,
-			// 		normalized
-			// 	);
-			// } else {
-			// 	defaultAncestorNormalized = normalized;
-			// }
+			// an ancestor's style (a sticky navigation's) over the block's own, as PHP's AncestorsStyleRender draws it on
+			// the page: its normal style merged over the block's, a list it holds (a background's layers) its whole,
+			// then written as what it changes (toCss). Drawn alone, the sticky's layers came without their type (the
+			// background's, in the normal style: the layers' list is all the panel writes there) and drew nothing — a
+			// layer deleted on the sticky navigation stayed on the canvas, one added there never showed.
+			// The merge was here without the diff until 2021 ("seems to break the sticky navigation merge": the whole
+			// normal style written again under the sticky's selector, which outranks the normal one's tablet and phone
+			// rules)
+			if ( ancestorName === 'default' ) {
+				defaultNormalized = normalized;
+			} else if ( defaultNormalized ) {
+				normalized = withOwnNormal( defaultNormalized, normalized );
+			}
 
 			this.ancestorsByName[ ancestorName ] = new AncestorStyleRender(
 				ancestorName,
@@ -175,12 +265,23 @@ class AncestorsStyleRender {
 	toCss( composeSelector = null ) {
 		const result = {};
 
+		// the block's own first: an ancestor's normal style is written as what it changes of it
+		const own = this.ancestorsByName.default;
+		if ( own ) {
+			result.default = own.toCss( LodashBasic.merge( {}, this.context ) );
+		}
 		LodashBasic.each(
 			this.ancestorsByName,
 			( ancestorStyle, ancestorName ) => {
-				result[ ancestorName ] = ancestorStyle.toCss(
+				if ( ancestorName === 'default' ) {
+					return;
+				}
+				const css = ancestorStyle.toCss(
 					LodashBasic.merge( {}, this.context )
 				);
+				result[ ancestorName ] = result.default
+					? ownNormalLeftOut( css, result.default )
+					: css;
 			}
 		);
 
@@ -404,7 +505,13 @@ class StyleRender {
 		LodashBasic.each( jss, ( value, key ) => {
 			if ( LodashBasic.isString( value ) ) {
 				properties.push(
-					[ LodashBasic.kebabCase( key ), value ].join( ':' )
+					// a vendor-prefixed property written as CSS (`-webkit-background-clip`) keeps its leading dash
+					[
+						/^-[a-z]+-/.test( key )
+							? key
+							: LodashBasic.kebabCase( key ),
+						value,
+					].join( ':' )
 				);
 			} else {
 				nested[ key ] = value;
@@ -664,9 +771,15 @@ class StyleRender {
 	}
 
 	getElementData( elementName ) {
-		const elementConfig = window.structuredClone(
-			this.styledElementsByName[ elementName ] || {}
-		);
+		const source = this.styledElementsByName[ elementName ] || {};
+		let elementConfig;
+		try {
+			elementConfig = window.structuredClone( source );
+		} catch ( e ) {
+			// structuredClone can't copy functions: on the main thread ( the per-element Additional CSS ) the config
+			// still holds them ( the link element's typography getDynamicProps ), the worker only gets plain data
+			elementConfig = LodashBasic.cloneDeep( source );
+		}
 		return new ElementConfig( {
 			statesById: this.statesById,
 			...elementConfig,
@@ -732,6 +845,41 @@ class StyleRender {
 
 	componentLocalInstanceId( type ) {
 		return type + '-' + this.model.id;
+	}
+
+	/**
+	 * The block's own CSS (`kubio.css`: element → rules), each element's rules inside the selector Kubio's own rules for
+	 * it use, with this instance's class (`style-local-<id>-<element>`): as specific as them and printed after them, so it
+	 * wins; nested `&…` and `@media` reach this instance only. What can't be printed is left out. Twin of
+	 * StyleRender::customCss in PHP.
+	 *
+	 * @param {Object<string, string>} cssByElement
+	 * @return {string[]} rules
+	 */
+	customCss( cssByElement ) {
+		const rules = [];
+		if ( ! cssByElement || typeof cssByElement !== 'object' ) {
+			return rules;
+		}
+		const elements = this.getStyledElementsNames();
+		LodashBasic.each( cssByElement, ( value, element ) => {
+			const css = cleanCustomCss( value );
+			if ( ! css || ! elements.includes( element ) ) {
+				return;
+			}
+			const selector = this.composeSelector(
+				StyleRender.prefixSelectorsByType.local,
+				'local',
+				'default',
+				element,
+				'normal'
+			).reduce(
+				( carry, part ) => StyleRender.composeSelectors( carry, part ),
+				''
+			);
+			rules.push( `${ selector }{${ css }}` );
+		} );
+		return rules;
 	}
 
 	ancestorToSelector( name ) {

@@ -1,4 +1,5 @@
-import { useCallback, useMemo } from '@wordpress/element';
+import { EMPTY_OBJECT } from '@kubio/constants';
+import { useCallback } from '@wordpress/element';
 import { get, noop } from 'lodash';
 import { useKubioGlobalDataContext } from './with-global-style/global-data-context';
 
@@ -8,7 +9,7 @@ const useGlobalDataEntity = () => {
 		initialDefaultSettings,
 		globalData,
 		updateValues = noop,
-	} = useKubioGlobalDataContext()?.global || {};
+	} = useKubioGlobalDataContext()?.global || EMPTY_OBJECT;
 
 	const getPathValue = useCallback(
 		( path, fallback ) => {
@@ -36,23 +37,14 @@ const useGlobalDataEntity = () => {
 		'globalStyle'
 	);
 
-	return useMemo( () => {
-		return {
-			defaultGlobalStyle,
-			defaultInitialGlobalStyle,
-			globalData,
-			getPathValue,
-			setPathValue,
-			setMultiplePathsValues: updateValues,
-		};
-	}, [
+	return {
 		defaultGlobalStyle,
 		defaultInitialGlobalStyle,
 		globalData,
 		getPathValue,
 		setPathValue,
-		updateValues,
-	] );
+		setMultiplePathsValues: updateValues,
+	};
 };
 
 export default useGlobalDataEntity;

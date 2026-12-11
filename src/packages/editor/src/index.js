@@ -4,39 +4,33 @@ import {
 	reactRender,
 	registerTemplateStore,
 } from '@kubio/core';
-import { dispatch } from '@wordpress/data';
 import {
-	__experimentalRegisterExperimentalCoreBlocks,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalGetCoreBlocks,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
+	__experimentalRegisterExperimentalCoreBlocks,
 	registerCoreBlocks,
 } from '@wordpress/block-library';
+import { getBlockType, setDefaultBlockName } from '@wordpress/blocks';
+import { dispatch } from '@wordpress/data';
+import { privateApis as editorPrivateApis } from '@wordpress/editor';
 import { StrictMode } from '@wordpress/element';
-import { addAction } from '@wordpress/hooks';
-import './components/third-party-plugins/filters';
+import { addAction, doAction } from '@wordpress/hooks';
 import '@wordpress/notices';
-import { isFunction } from 'lodash';
-import Editor from './components/editor';
-import SidebarArea from './components/sidebar/sidebar-area';
-import {
-	registerSidebarArea,
-	registerSubSidebarArea,
-} from './components/sidebar/sidebars-registry';
-import SubSidebarArea from './components/sidebar/subsidebar-area';
-import './hooks';
-import registerEditSiteStore from './store';
-import {
-	store as editorStore,
-	privateApis as editorPrivateApis,
-} from '@wordpress/editor';
+import { isEmpty, isFunction } from 'lodash';
 import './components/ai/filters';
-import _ from 'lodash';
-import { unlock } from './lock-unlock';
+import Editor from './components/editor';
 
-import { getBackendData, wpVersionCompare } from '@kubio/utils';
+import './components/third-party-plugins/filters';
+import './hooks';
+import { unlock } from './lock-unlock';
+import registerEditSiteStore from './store';
+
 import {
 	registerLegacyWidgetBlock,
 	registerWidgetGroupBlock,
 } from '@wordpress/widgets';
+import { addAdditionalNestedSidebar } from './components/nested-sidebar';
 let registerCoreBlockBindingsSources;
 
 try {
@@ -45,10 +39,9 @@ try {
 	} = unlock?.( editorPrivateApis ) || {};
 	registerCoreBlockBindingsSources = registerCoreBlockBindingsSources_;
 } catch ( e ) {
+	// eslint-disable-next-line no-console
 	console.error( e );
 }
-const isWp67 = wpVersionCompare( '6.7', '>=' );
-const isWp68 = wpVersionCompare( '6.8', '>=' );
 
 /**
  * Initializes the site editor screen.
@@ -63,37 +56,29 @@ export function initialize( id, settings ) {
 
 	const searchParams = new URLSearchParams( window.location.search );
 	settings.isGutentagDebug = !! searchParams.get( 'kubio-debug' );
-
 	const initialState = settings.state;
 	delete settings.state;
 	initialState.settings = settings;
+	window._wpCollaborationEnabled = false;
 	const coreBlocks = __experimentalGetCoreBlocks?.()?.filter?.(
 		( { name } ) => name !== 'core/freeform'
 	);
-	if ( _.isEmpty( coreBlocks ) ) {
+
+	if ( isEmpty( coreBlocks ) ) {
 		registerCoreBlocks?.();
 	} else {
 		registerCoreBlocks?.( coreBlocks );
 	}
 
-	if ( isWp67 ) {
-		// bootstrapBlockBindingsSourcesFromServer?.(
-		// 	settings?.blockBindingsSources
-		// );
+	registerCoreBlockBindingsSources?.();
 
-		registerCoreBlockBindingsSources?.();
-	}
-
-	if ( isWp68 ) {
-		try {
-			dispatch( 'core/blocks' ).setFreeformFallbackBlockName(
-				'core/html'
-			);
-			registerLegacyWidgetBlock( { inserter: false } );
-			registerWidgetGroupBlock( { inserter: false } );
-		} catch ( e ) {
-			console.error( e );
-		}
+	try {
+		dispatch( 'core/blocks' ).setFreeformFallbackBlockName( 'core/html' );
+		registerLegacyWidgetBlock( { inserter: false } );
+		registerWidgetGroupBlock( { inserter: false } );
+	} catch ( e ) {
+		// eslint-disable-next-line no-console
+		console.error( e );
 	}
 	// initializing the firebase data before defining the register functions reduces stress on store
 	// data is queued in preregisteredPatterns and preregisteredCategories
@@ -103,6 +88,12 @@ export function initialize( id, settings ) {
 		__experimentalRegisterExperimentalCoreBlocks( {
 			enableFSEBlocks: true,
 		} );
+	}
+
+	// the Kubio text is the default block in the Kubio editor ( registerCoreBlocks sets core/paragraph ): Add before /
+	// after, the side inserter of an empty block, the / search, the appender at the end ( user, 2026-11-18 )
+	if ( getBlockType( 'kubio/text' ) ) {
+		setDefaultBlockName( 'kubio/text' );
 	}
 
 	const EditorComponent = Editor;
@@ -134,13 +125,9 @@ export function initialize( id, settings ) {
 			top.kubioStartTime = performance.now();
 		}
 	);
+	doAction( 'kubio.editor.initialized' );
 }
 
 export { default as __experimentalFullscreenModeClose } from './components/header/fullscreen-mode-close';
-export {
-	registerEditSiteStore,
-	registerSidebarArea,
-	registerSubSidebarArea,
-	SidebarArea,
-	SubSidebarArea,
-};
+
+export { addAdditionalNestedSidebar, registerEditSiteStore };

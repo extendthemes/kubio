@@ -2,10 +2,10 @@ import {
 	CustomHeightControl,
 	SelectControlWithPath,
 	VerticalAlignControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData } from '@kubio/core';
 import { HeightTypesEnum } from '@kubio/style-manager';
-import { PanelBody } from '@wordpress/components';
 import { compose } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import { widthTypesOptions } from '../../../../../section/config';
@@ -14,7 +14,7 @@ import { SectionElementsEnum } from '../../../../../section/elements';
 const LayoutSection_ = ( { computed } ) => {
 	const { heightProps, showContentPosition } = computed;
 	return (
-		<PanelBody
+		<KubioPanelBody
 			title={ __( 'Layout structure', 'kubio' ) }
 			className={ 'kubio-section-layout-panel' }
 		>
@@ -37,7 +37,7 @@ const LayoutSection_ = ( { computed } ) => {
 					type="prop"
 				/>
 			) }
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

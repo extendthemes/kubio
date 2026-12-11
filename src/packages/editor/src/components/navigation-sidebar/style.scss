@@ -1,0 +1,205 @@
+@import "./navigation-toggle/style";
+@import "./navigation-panel/style";
+
+.edit-site-navigation-buttons {
+	--sidebar-background: #353537;
+	// follows the window width: 56px on a 1280px screen, 60px at 1366, 70px from about 1600 up
+	--sidebar-width: clamp(56px, 4.4vw, 70px);
+	// one size for the icons, the 1.5px line icons picked at it ( user, 2026-10-14 ): a size that follows the window
+	// ( 21.6px at 1440 ) blurred them
+	--sidebar-icon-size: 22px;
+	// shorter items on short windows, so all of them fit a 768px high laptop
+	--sidebar-item-padding: clamp(6px, 1.2vh, 10px);
+	display: flex;
+	flex-direction: column;
+	height: calc(100svh - var(--kubio-breadcrumb-height));
+	width: var(--sidebar-width);
+	max-width: var(--sidebar-width);
+	overflow: visible;
+	position: relative;
+
+	.kubio-navigation-background-container__inner {
+		display: flex;
+		flex-direction: column;
+	}
+
+	hr {
+		height: 0;
+		border: none;
+		border-top: 1px solid rgba(255, 255, 255, .3);
+		margin: 0;
+	}
+
+	.kubio-navigation-button:not(#extra-1) {
+		position: relative;
+
+		color: rgba(255, 255, 255, 0.9);
+
+
+		&:hover:not([disabled]),
+		&.is-active:not([disabled]),
+		&:active:not([disabled]) {
+			background: var(--wp-admin-theme-color);
+			color: $white;
+			box-shadow: none !important;
+		}
+
+
+		&.is-active:not(.skip-active-arrow) {
+			&:after {
+				position: absolute;
+				content: '';
+				width: 0px;
+				height: 0px;
+				border-top: 10px solid transparent;
+				border-bottom: 10px solid transparent;
+				// the color of what is next to it, 1px over the edge so no line shows: the panel color, white by the
+				// first button ( the panel's white top bar, 56px, always covers its middle; set below )
+				border-right: 10px solid var(--kubio-navigation-arrow-color, var(--kubio-panel-frame-bg));
+				right: -1px;
+				top: 50%;
+				transform: translateY(-50%)
+			}
+		}
+
+
+		// no focus ring ( user: ugly ); the keyboard focus gets the hover fill
+		&:focus:not([disabled]) {
+			box-shadow: none;
+			outline: none;
+		}
+
+		&:focus-visible:not([disabled]) {
+			background: var(--wp-admin-theme-color);
+			color: $white;
+		}
+
+
+		&:disabled,
+		&[aria-disabled=true] {
+			color: $gray-600;
+			cursor: default;
+		}
+
+
+		&.icon-button {
+			width: var(--sidebar-width);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			height: var(--sidebar-width);
+
+			svg {
+				--size: calc(var(--sidebar-icon-size) + 4px);
+				height: var(--size);
+				width: var(--size);
+			}
+		}
+
+		&.icon-and-text {
+			height: auto;
+			width: var(--sidebar-width);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-direction: column;
+			gap: 4px;
+			padding: var(--sidebar-item-padding) 3px;
+
+			svg {
+				--size: var(--sidebar-icon-size);
+				height: var(--size);
+				width: var(--size);
+			}
+
+			span {
+				font-size: 10px;
+				line-height: 1.2;
+				text-align: center;
+				display: block;
+				width: 100%;
+				padding: 0;
+				white-space: nowrap;
+				text-overflow: ellipsis;
+				overflow: hidden;
+			}
+		}
+	}
+}
+
+.edit-site-navigation-buttons-top {
+	flex-grow: 1;
+
+	// only the first button's arrow is over the panel's white top bar
+	> .kubio-navigation-button:first-child {
+		--kubio-navigation-arrow-color: #{$white};
+	}
+}
+
+.edit-site-navigation-buttons-bottom {
+	background: rgba(255, 255, 255, 0.03);
+}
+
+.kubio-navigation-background-container:not(#extra-1) {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+
+	&::before {
+		content: '' !important;
+		background-color: #353537;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		position: absolute;
+		display: block !important;
+	}
+
+	.kubio-navigation-background-container__inner {
+		z-index: 10;
+		min-height: 100%;
+		flex-grow: 1;
+	}
+}
+
+.kubio-navigation-preview-button,
+.kubio-navigation-device-button {
+	--wp-components-color-foreground: #ffffff;
+
+	svg {
+		max-height: 24px;
+	}
+
+	&:hover:not([disabled]),
+	&.is-active:not([disabled]),
+	&:active:not([disabled]) {
+		background: var(--wp-admin-theme-color);
+		color: $white;
+		box-shadow: none !important;
+	}
+}
+
+.kubio-navigation-block-settings-button {
+
+	--kubio-block-icon-color-primary: #fff;
+
+	svg.kubio-block-icon {
+		--size: 20px !important;
+		height: var(--size) !important;
+		width: var(--size) !important;
+	}
+}
+
+.kubio-site-navigation-panel {
+	overflow: auto;
+
+	&.kubio-navigation-background-container:not(#extra-1) {
+		overflow: auto;
+	}
+}
+
+@import "./navigation-panel-frame/style.scss";
+@import "./navigation-general-style/panel-style.scss";
+@import "./navigation-block-settings/style.scss";
+@import "./navigation-structure/style.scss";

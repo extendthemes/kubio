@@ -21,14 +21,11 @@ import {
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalInputControl as InputControl,
 	Modal,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalNavigationItem as NavigationItem,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalNavigationMenu as NavigationMenu,
 	SelectControl,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalSpacer as Spacer,
 } from '@wordpress/components';
+
 import {
 	dispatch as storeDispatch,
 	useDispatch,
@@ -36,27 +33,22 @@ import {
 	useSelect,
 } from '@wordpress/data';
 import { useCallback, useState } from '@wordpress/element';
-import { addFilter, removeFilter } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 import { home } from '@wordpress/icons';
 import { getPathAndQueryString } from '@wordpress/url';
-import classNames from 'classnames';
 import _, { find, isArray, uniqBy } from 'lodash';
 import { NewAIPageModal } from '../../../ai/new-ai-page';
 import { NewPageButtonAndModal } from '../../../ai/new-page';
 import { MENU_ROOT } from '../constants';
 import ContentNavigationItem from '../content-navigation-item';
 import { ChangeEntityModal } from '../modals/change-entity-modal';
+import { NestedSidebar } from '../../../nested-sidebar';
 import SearchResults from '../search-results';
+import { SitePanelItem, SitePanelList } from '../site-panel-list';
 import useDebouncedSearch from '../use-debounced-search';
 
-const ContentArea = ( {
-	kind = 'postType',
-	entity,
-	title,
-	hasSearch = true,
-	parentMenu = MENU_ROOT,
-} ) => {
+// the list of a content screen ( loaded only while its screen is open )
+const ContentAreaList = ( { kind, entity, title, hasSearch } ) => {
 	const { search, searchQuery, onSearch, isDebouncing } =
 		useDebouncedSearch();
 
@@ -384,57 +376,41 @@ const ContentArea = ( {
 	} );
 
 	return (
-		<NavigationMenu
-			menu={ `kubio-content-area-${ kind }-${ entity }` }
+		<SitePanelList
 			title={ title }
-			parentMenu={ parentMenu }
-			hasSearch={ hasSearch }
-			onSearch={ onSearch }
+			onSearch={ hasSearch ? onSearch : null }
 			search={ search }
-			isSearchDebouncing={ isDebouncing || ! isResolved }
-			titleAction={
-				<>
-					{ entity === 'page' && (
-						<>
-							<NewPageButtonAndModal
-								onNewKubioPage={ () => setDisplayModal( true ) }
-								onNewAiPage={ () =>
-									setAiModalIsVisible( true )
-								}
+			actions={
+				entity === 'page' && (
+					<>
+						<NewPageButtonAndModal
+							onNewKubioPage={ () => setDisplayModal( true ) }
+							onNewAiPage={ () => setAiModalIsVisible( true ) }
+						/>
+						{ aiModalIsVisible && (
+							<NewAIPageModal
+								setIsModalVisible={ setAiModalIsVisible }
 							/>
-							{ aiModalIsVisible && (
-								<NewAIPageModal
-									setIsModalVisible={ setAiModalIsVisible }
-								/>
-							) }
-						</>
-					) }
-					{ addNewEntity }
-				</>
+						) }
+					</>
+				)
 			}
-			className={ classNames( 'kubio-nav-menu-heading', {
-				'kubio-nav-menu-heading--page': entity === 'page',
-			} ) }
 		>
+			{ addNewEntity }
+
 			{ search && ! isDebouncing && (
-				<SearchResults
-					items={ itemsSorted }
-					search={ search }
-					disableFilter
-				/>
+				<SearchResults items={ itemsSorted } search={ search } />
 			) }
 
 			{ ! search && (
 				<>
 					{ showOnFront === 'posts' && (
-						<NavigationItem
-							item={ 'post-/' }
-							title={ __( 'All Posts', 'kubio' ) }
-							onClick={ () =>
-								setOnActivationFrontChangingEntity( true )
-							}
-						>
-							<Button className="components-button css-1g713f0 ejwewyf3">
+						<SitePanelItem>
+							<Button
+								onClick={ () =>
+									setOnActivationFrontChangingEntity( true )
+								}
+							>
 								<Flex align={ 'center' }>
 									<FlexItem>
 										<Icon icon={ home } size={ 18 } />
@@ -444,18 +420,20 @@ const ContentArea = ( {
 											{ __( 'All Posts', 'kubio' ) }
 										</span>
 									</FlexBlock>
-									{ isOnActivationFrontChangingEntity && (
-										<ChangeEntityModal
-											onComplete={ onActivateFrontItem }
-											closeModal={ () =>
-												setDisplayEntityModal( false )
-											}
-											entityName={ addNewTitle }
-										/>
-									) }
 								</Flex>
 							</Button>
-						</NavigationItem>
+							{ isOnActivationFrontChangingEntity && (
+								<ChangeEntityModal
+									onComplete={ onActivateFrontItem }
+									closeModal={ () =>
+										setOnActivationFrontChangingEntity(
+											false
+										)
+									}
+									entityName={ addNewTitle }
+								/>
+							) }
+						</SitePanelItem>
 					) }
 
 					{ itemsSorted?.map( ( item ) => (
@@ -471,10 +449,32 @@ const ContentArea = ( {
 			) }
 
 			{ showLoading && (
-				<NavigationItem title={ __( 'Loading…', 'kubio' ) } isText />
+				<SitePanelItem text={ __( 'Loading…', 'kubio' ) } />
 			) }
-		</NavigationMenu>
+		</SitePanelList>
 	);
 };
+
+// a content screen of the Site panel ( pages, posts, categories… )
+const ContentArea = ( {
+	kind = 'postType',
+	entity,
+	title,
+	hasSearch = true,
+	parentMenu = MENU_ROOT,
+} ) => (
+	<NestedSidebar
+		name={ `kubio-content-area-${ kind }-${ entity }` }
+		parent={ parentMenu }
+		title={ title }
+	>
+		<ContentAreaList
+			kind={ kind }
+			entity={ entity }
+			title={ title }
+			hasSearch={ hasSearch }
+		/>
+	</NestedSidebar>
+);
 
 export { ContentArea };

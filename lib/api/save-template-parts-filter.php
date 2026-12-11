@@ -2,6 +2,10 @@
 
 use Kubio\Core\Importer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_template_autosave( $post_data, $type = 'preview' ) {
 
 	$id = $post_data->wp_id ? $post_data->wp_id : $post_data->id;

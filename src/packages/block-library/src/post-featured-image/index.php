@@ -8,6 +8,10 @@ use Kubio\Core\Registry;
 use Kubio\Core\Styles\FlexAlign;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class PostFeaturedImageBlock extends Blockbase {
 
 

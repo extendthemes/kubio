@@ -21,6 +21,14 @@ const textShadowPreset = ( { preset, isActive, onSelect, index } ) => {
 		<div className={ getInnerClasses( isActive ) } key={ index }>
 			<div
 				onClick={ () => onSelect( preset ) }
+				onKeyDown={ ( event ) => {
+					if ( event.key === 'Enter' || event.key === ' ' ) {
+						event.preventDefault();
+						onSelect( preset );
+					}
+				} }
+				role="button"
+				tabIndex={ 0 }
 				style={ getInnerPresetStyle( preset ) }
 				className={ 'text-shadow-preset__item__inner' }
 			>

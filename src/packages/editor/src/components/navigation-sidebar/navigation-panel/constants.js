@@ -60,13 +60,10 @@ export const TEMPLATE_OVERRIDES = {
 export const MENU_ROOT = 'root';
 export const MENU_TEMPLATE_PARTS = 'template-parts';
 export const MENU_TEMPLATES = 'templates';
-export const MENU_TEMPLATES_GENERAL = 'templates-general';
 export const MENU_TEMPLATES_PAGES = 'templates-pages';
 export const MENU_TEMPLATES_POSTS = 'templates-posts';
-
-export const CUSTOM_TEMPLATES = 'kubio__custom-templates';
-export const THEME_TEMPLATES = 'kubio__theme-templates';
-export const KUBIO_TEMPLATES = 'kubio__kubio-templates';
+export const MENU_TEMPLATES_ARCHIVES = 'templates-archives';
+export const MENU_TEMPLATES_SPECIAL = 'templates-special';
 
 export const SEARCH_DEBOUNCE_IN_MS = 75;
 

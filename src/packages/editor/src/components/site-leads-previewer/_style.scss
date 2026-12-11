@@ -16,23 +16,24 @@
 
 	.siteleads-fc-widgets {
 		--kubio-overlay-width: 2px;
-		--kubio-overlay-color: 85, 170, 212;
-		--kubio-overlay-hover-color: 85, 170, 212;
+		--kubio-overlay-color: var(--wp-admin-theme-color--rgb);
+		--kubio-overlay-hover-color: var(--wp-admin-theme-color--rgb);
 	}
+	// a ring around the widget ( a round or pill button ), close to it; a light edge like the block outlines
 	.siteleads-fc-widgets:not(#extra-1)::after {
 		inset: -4px !important;
-		border-radius: 0px !important;
+		border-radius: 999px !important;
 		position: absolute !important;
 		opacity: 0;
 		content: "";
 		transition: opacity 0.3s ease-in;
 		z-index: 10000 !important;
 		pointer-events: none !important;
-		outline-offset: 2px;
 	}
 	.siteleads-fc-widgets:not(#extra-1):hover::after {
 		position: absolute;
 		outline: var(--kubio-overlay-width) dotted rgb(var(--kubio-overlay-color)) !important;
+		box-shadow: 0 0 0 var(--kubio-overlay-width) rgba(255, 255, 255, 0.8) !important;
 		width: auto;
 		display: block;
 		opacity: 1 !important;
@@ -42,6 +43,7 @@
 .kubio-site-leads-previewer--general-siteleads-panel-open:not(#extra-1) {
 	.siteleads-fc-widgets:not(#extra-1)::after {
 		outline: var(--kubio-overlay-width) solid rgb(var(--kubio-overlay-hover-color)) !important;
+		box-shadow: 0 0 0 calc(var(--kubio-overlay-width) + 0.5px) rgba(255, 255, 255, 0.3) !important;
 		width: auto !important;
 		display: block !important;
 		opacity: 1 !important;

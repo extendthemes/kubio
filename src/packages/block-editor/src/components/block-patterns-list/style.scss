@@ -1,4 +1,4 @@
-
+// kubio: the styles of Kubio's own patterns list ( see index.jsx ), kept in place of the 7.2 file
 .block-editor-block-patterns-list__list-item {
 	cursor: pointer;
 	margin-top: $grid-unit-20;
@@ -105,7 +105,7 @@
 					margin: -1em -24px 10px;
 					width: unset;
 
-					button:not(#exrta-1) {
+					button {
 						width: unset;
 					}
 
@@ -119,7 +119,7 @@
 					}
 				}
 
-				.kubio-remove-section-popover__button-group:not(#extra-1) {
+				.kubio-remove-section-popover__button-group {
 					display: flex;
 					justify-content: flex-end;
 					width: unset;

@@ -8,9 +8,6 @@
 			margin-bottom: 0px !important;
 		}
 
-		body.toplevel_page_kubio & form {
-			margin-bottom: 1px !important;
-		}
 	}
 
 	.kubio-menu-item-options--label {
@@ -27,7 +24,7 @@
 	.components-button.has-icon.kubio-menu-item-options--edit-toggle {
 		width: 30px;
 		height: 30px;
-		border: 1px solid #ccc;
+		border: 1px solid $gray-400;
 		box-sizing: border-box;
 		min-width: 30px;
 		padding: 0px 6px;
@@ -49,8 +46,8 @@
 		margin: 0;
 	}
 
-	.kubio-menu-item-label-richtext {
-		border: 1px solid #1e1e1e;
-		padding: 2px 4px;
+	// the url field fits the options width: core gives it a 300px min width, wider than the popover content
+	.kubio-url-control.block-editor-url-input {
+		min-width: 0;
 	}
 }

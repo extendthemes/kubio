@@ -1,7 +1,7 @@
-import { STORE_KEY } from '@kubio/constants';
+import { EMPTY_OBJECT, STORE_KEY } from '@kubio/constants';
 import { useWizard } from '@kubio/controls';
 import { InfoIcon } from '@kubio/icons';
-import { usePopupInsideModal } from '@kubio/utils';
+import { generateId, usePopupInsideModal } from '@kubio/utils';
 import { Button, Flex, Popover, Tooltip } from '@wordpress/components';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
@@ -16,7 +16,6 @@ import { __ } from '@wordpress/i18n';
 import { Icon } from '@wordpress/icons';
 import classnames from 'classnames';
 import { findIndex, first, isEmpty, stubFalse, stubTrue } from 'lodash';
-import shortid from 'shortid';
 import { useIsAIConnected } from '../../hooks/use-ai-data';
 import { StepsSidebar } from './steps-sidebar/index';
 
@@ -33,7 +32,7 @@ export const withStepWrapper = createHigherOrderComponent(
 				select( 'core/block-editor' );
 
 			const { currentPageHasFSETemplate = stubFalse } =
-				select( STORE_KEY ) || {};
+				select( STORE_KEY ) || EMPTY_OBJECT;
 
 			const isCurrentTemplateFSE = currentPageHasFSETemplate();
 
@@ -86,10 +85,10 @@ export const withStepWrapper = createHigherOrderComponent(
 
 		const wrappedUpdateData = useCallback(
 			( ...args ) => {
-				setIsModified( shortid.generate() );
+				setIsModified( generateId() );
 				clearTimeout( timeoutRef.current );
 				timeoutRef.current = setTimeout( () => {
-					setIsModified( shortid.generate() );
+					setIsModified( generateId() );
 				}, 500 );
 				return updateData( ...args );
 			},

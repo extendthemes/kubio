@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 // disable notices for iframe preview
 function kubio_iframe_preview_disable_jetpack_notices_scripts() {
 

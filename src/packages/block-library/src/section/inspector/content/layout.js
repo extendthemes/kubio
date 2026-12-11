@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { compose } from '@wordpress/compose';
 import {
@@ -9,6 +8,7 @@ import {
 	VerticalAlignControlWithPath,
 	RangeControl,
 	InputControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { widthTypesOptions } from '../../config';
 import { SectionElementsEnum } from '../../elements';
@@ -31,7 +31,7 @@ const LayoutSection_ = ( { computed } ) => {
 		isOverlapped,
 	} = computed;
 	return (
-		<PanelBody
+		<KubioPanelBody
 			title={ __( 'Layout structure', 'kubio' ) }
 			className={ 'kubio-section-layout-panel' }
 		>
@@ -91,7 +91,7 @@ const LayoutSection_ = ( { computed } ) => {
 					</>
 				}
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

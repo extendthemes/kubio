@@ -47,8 +47,14 @@
 
 			const paddingTop =
 				entries[ 0 ].target.offsetHeight + 'px !important;';
+			// (the height as the editor keeps it too, `--kubio-navigation-padding`: what a part placed in the hero from
+			// the top of its content adds to stand below the navigation as the content does)
 			this.$sheet.innerHTML =
-				'.h-navigation-padding{padding-top:' + paddingTop + '}';
+				'.h-navigation-padding{padding-top:' +
+				paddingTop +
+				'}:root{--kubio-navigation-padding:' +
+				entries[ 0 ].target.offsetHeight +
+				'px}';
 		},
 
 		resizeCallback() {

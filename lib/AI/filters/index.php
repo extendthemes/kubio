@@ -3,6 +3,9 @@
 use Kubio\Core\Utils;
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 require_once __DIR__ . '/meta-fields.php';
 require_once __DIR__ . '/add-block-support.php';
@@ -13,7 +16,7 @@ function kubio_ai_remove_start_with_ai_hash() {
 	}
 }
 function kubio_ai_remove_black_wizard_onboarding_hash() {
-	if( !Utils::isRestRequest()) {
+	if ( ! Utils::isRestRequest() ) {
 		return;
 	}
 	if ( Flags::get( 'black_wizard_onboarding_hash' ) ) {

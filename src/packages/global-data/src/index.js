@@ -2,6 +2,7 @@ import useGlobalDataEntity from './use-global-data-entity';
 import useGlobalDataColors, {
 	generateVariants,
 	normalizePalette,
+	useSurfaceColorsSupport,
 } from './use-global-data-colors';
 import useGlobalDataStyle from './use-global-data-style';
 import useGlobalDataFonts from './use-global-data-fonts';
@@ -42,4 +43,5 @@ export {
 	generateVariants as generateColorVariants,
 	normalizePalette as normalizeColorPalette,
 	useGlobalDataSetting,
+	useSurfaceColorsSupport,
 };

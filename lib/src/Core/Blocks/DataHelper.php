@@ -6,6 +6,10 @@ use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\StyleManager\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class DataHelper {
 
 	protected $_merged_data = null;
@@ -78,7 +82,7 @@ class DataHelper {
 			$options
 		);
 
-		$mergedStyle            = LodashBasic::merge( array(), $defaultStyle, $style );
+		$mergedStyle            = LodashBasic::mergeStyles( array(), $defaultStyle, $style );
 		$styledComponents       = Utils::normalizeStyle( $mergedStyle, array( 'skipClone' => true ) );
 		$mergedStyledComponents = $this->mergeNormalizedComponents( $styledComponents, $mergedOptions );
 
@@ -132,7 +136,7 @@ class DataHelper {
 		$isNormal           = $state === 'normal';
 		$desktopNormalStyle = $isNormal ? array() : LodashBasic::get( $normalizedStyle, 'desktop.normal' );
 		$desktopStateStyle  = LodashBasic::get( $normalizedStyle, 'desktop.' . $state );
-		LodashBasic::set( $merged, 'desktop.' . $state, LodashBasic::merge( array(), $desktopNormalStyle, $desktopStateStyle ) );
+		LodashBasic::set( $merged, 'desktop.' . $state, LodashBasic::mergeStyles( array(), $desktopNormalStyle, $desktopStateStyle ) );
 		foreach ( array_keys( $normalizedStyle ) as $mediaName ) {
 			if ( $mediaName === 'desktop' ) {
 				continue;
@@ -140,7 +144,7 @@ class DataHelper {
 			$deviceNormalMergedStyle = $isNormal ? array() : LodashBasic::get( $merged, $mediaName . '.normal' );
 			$statePath               = $mediaName . '.' . $state;
 			$deviceStateStyle        = LodashBasic::get( $normalizedStyle, $statePath, array() );
-			$tempValue               = LodashBasic::merge( array(), $desktopNormalStyle, $deviceNormalMergedStyle, $desktopStateStyle, $deviceStateStyle );
+			$tempValue               = LodashBasic::mergeStyles( array(), $desktopNormalStyle, $deviceNormalMergedStyle, $desktopStateStyle, $deviceStateStyle );
 			LodashBasic::set( $merged, $statePath, $tempValue );
 		}
 	}

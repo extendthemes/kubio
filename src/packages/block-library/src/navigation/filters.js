@@ -4,15 +4,13 @@ import NamesOfBlocks from '../blocks-list';
 addFilter(
 	'kubio.section-ai-options.showSectionHoverControl',
 	'block-library.navigation',
-	( show, blockName, activeMedia ) => {
-		if ( blockName === NamesOfBlocks.NAVIGATION_TOP_BAR ) {
-			return false;
-		}
-
-		//for the navigation block hide the cog on mobile and tablet
+	( show, blockName ) => {
+		// no section cog on the navigation or its top bar ( user, 2026-11-16 )
 		if (
-			blockName === NamesOfBlocks.NAVIGATION &&
-			activeMedia !== 'desktop'
+			[
+				NamesOfBlocks.NAVIGATION,
+				NamesOfBlocks.NAVIGATION_TOP_BAR,
+			].includes( blockName )
 		) {
 			return false;
 		}

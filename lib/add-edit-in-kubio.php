@@ -2,28 +2,30 @@
 
 use Kubio\Core\Utils;
 
-
-function kubio_edit_post_row_style() {
-	?>
-	<style>
-
-		span.kubio_edit_post * {
-			fill: currentColor;
-		}
-		span.kubio-edit svg {
-			width: 12px;
-			height: 12px;
-			margin-right: 2px;
-			fill: currentColor;
-		}
-
-		span.kubio-edit {
-			display: inline !important;
-			vertical-align: middle;
-		}
-	</style>
-	<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
+
+/**
+ * The "Edit with Kubio" row action's icon. Enqueued while the list renders, so WordPress prints it with the late styles
+ * in the admin footer, only on lists that have the action.
+ */
+function kubio_edit_post_row_style() {
+	if ( wp_style_is( 'kubio-edit-post-row-action' ) ) {
+		return;
+	}
+
+	// no file: a handle only to carry the inline style
+	wp_register_style( 'kubio-edit-post-row-action', false, array(), KUBIO_VERSION );
+	wp_enqueue_style( 'kubio-edit-post-row-action' );
+	wp_add_inline_style(
+		'kubio-edit-post-row-action',
+		'span.kubio_edit_post * { fill: currentColor; }
+		span.kubio-edit svg { width: 12px; height: 12px; margin-right: 2px; fill: currentColor; }
+		span.kubio-edit { display: inline !important; vertical-align: middle; }'
+	);
+}
+
 function kubio_add_edit_post_row_actions( $actions, $post ) {
 
 	if ( ! current_user_can( 'edit_theme_options' ) ) {
@@ -89,7 +91,7 @@ function kubio_add_edit_post_row_actions( $actions, $post ) {
 		$link = sprintf(
 			'<a href="%s"><span style="display:none" class="kubio-edit">%s</span>%s</a>',
 			esc_url( $edit_url ),
-			wp_kses_post( KUBIO_LOGO_SVG ),
+			kubio_get_logo_svg(),
 			esc_html__( 'Edit with Kubio', 'kubio' )
 		);
 
@@ -100,9 +102,7 @@ function kubio_add_edit_post_row_actions( $actions, $post ) {
 			$actions
 		);
 
-		if ( ! has_action( 'admin_footer', 'kubio_edit_post_row_style' ) ) {
-			add_action( 'admin_footer', 'kubio_edit_post_row_style' );
-		}
+		kubio_edit_post_row_style();
 	}
 
 	return $actions;
@@ -160,31 +160,13 @@ function kubio_post_edit_add_button() {
 		admin_url( 'admin.php' )
 	);
 
-	add_action(
-		'admin_head',
-		function () {
-			?>
-			<style>
-				a.components-button.edit-in-kubio.is-primary svg {
-					width: 1em;
-					height: 1em;
-					margin-right: 0.5em;
-					fill: currentColor;
-				}
-			</style>
-			<?php
-
-			if ( Utils::wpVersionCompare( '6.3', '>=' ) ) {
-				?>
-			<style>
-					a.components-button.edit-in-kubio.is-primary {
-
-						margin-right: 30px;
-					}
-				</style>
-				<?php
-			}
-		}
+	// no file: a handle only to carry the inline style of the "Edit with Kubio" button in the editor header
+	wp_register_style( 'kubio-edit-in-kubio-button', false, array(), KUBIO_VERSION );
+	wp_enqueue_style( 'kubio-edit-in-kubio-button' );
+	wp_add_inline_style(
+		'kubio-edit-in-kubio-button',
+		'a.components-button.edit-in-kubio.is-primary svg { width: 1em; height: 1em; margin-right: 0.5em; fill: currentColor; }
+		a.components-button.edit-in-kubio.is-primary { margin-right: 30px; }'
 	);
 
 	ob_start();
@@ -219,6 +201,8 @@ function kubio_post_edit_add_button() {
 								'class',
 								'components-button edit-in-kubio is-primary'
 							);
+							// a toolbar item, else the toolbar logs "Using custom components as toolbar controls is deprecated"
+							link.setAttribute('data-toolbar-item', '');
 							toolbar.appendChild(link);
 							link.addEventListener('click', function (event) {
 								const editorSelect = wp.data.select('core/editor');
@@ -258,8 +242,7 @@ function kubio_post_edit_add_button() {
 
 	$script = str_replace( "\n\t\t", "\n", ob_get_clean() );
 
-	// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags
-	wp_add_inline_script( 'wp-block-editor', strip_tags( $script ), 'after' );
+	wp_add_inline_script( 'wp-block-editor', kubio_script_from_buffer( $script ), 'after' );
 }
 
 
@@ -279,8 +262,15 @@ function kubio_frontend_get_editor_url() {
 	$url = null;
 	if ( ! is_admin() && current_user_can( 'edit_theme_options' ) ) {
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$current_url = ( is_ssl() ? 'https://' : 'http://' ) . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+		// the page being viewed: the site's own scheme and host ( not the request's Host header ), the requested path
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
+		$home_parts  = wp_parse_url( home_url() );
+		$current_url = esc_url_raw(
+			( is_ssl() ? 'https://' : 'http://' ) .
+			( isset( $home_parts['host'] ) ? $home_parts['host'] : '' ) .
+			( isset( $home_parts['port'] ) ? ':' . absint( $home_parts['port'] ) : '' ) .
+			'/' . ltrim( $request_uri, '/' )
+		);
 
 		$args = array();
 		if ( is_singular() || is_single() ) {
@@ -374,7 +364,7 @@ function kubio_frontend_adminbar_items( $wp_admin_bar ) {
 		$wp_admin_bar->add_menu(
 			array(
 				'id'    => 'kubio-site-editor',
-				'title' => sprintf( '<span class="kubio-admin-bar-menu-item">%s<span>%s</span></span>', wp_kses_post( KUBIO_LOGO_SVG ), __( 'Edit with Kubio', 'kubio' ) ),
+				'title' => sprintf( '<span class="kubio-admin-bar-menu-item">%s<span>%s</span></span>', kubio_get_logo_svg(), __( 'Edit with Kubio', 'kubio' ) ),
 				'href'  => $url,
 			)
 		);
@@ -384,36 +374,25 @@ function kubio_frontend_adminbar_items( $wp_admin_bar ) {
 add_action( 'admin_bar_menu', 'kubio_frontend_adminbar_items', 80 );
 
 
+/**
+ * The "Edit with Kubio" admin bar item: an inline style on WordPress' admin-bar style, which loads only where the admin
+ * bar shows.
+ */
 function kubio_frontend_adminbar_items_style() {
-	?>
-		<style>
-		.kubio-admin-bar-menu-item {
-			display: flex;
-			align-items:center;
-		}
+	if ( ! is_admin_bar_showing() ) {
+		return;
+	}
 
-		.kubio-admin-bar-menu-item span {
-			display: block;
-			white-space: nowrap;
-		}
-		.kubio-admin-bar-menu-item svg {
-			max-height: 14px;
-			fill: #09f;
-			flex-grow: 0;
-			min-width: 20px;
-			margin-right: 0.4em !important;
-		}
-
+	wp_add_inline_style(
+		'admin-bar',
+		'.kubio-admin-bar-menu-item { display: flex; align-items: center; }
+		.kubio-admin-bar-menu-item span { display: block; white-space: nowrap; }
+		.kubio-admin-bar-menu-item svg { max-height: 14px; fill: #09f; flex-grow: 0; min-width: 20px; margin-right: 0.4em !important; }
 		a:focus .kubio-admin-tbar-menu-item,
-		a:hover .kubio-admin-tbar-menu-item {
-			background: rgba(0, 153 ,255 , 0.6);
-			color: #fff;
-
-		}
-
-		</style>
-	<?php
+		a:hover .kubio-admin-tbar-menu-item { background: rgba(0, 153, 255, 0.6); color: #fff; }'
+	);
 }
 
-add_action( 'wp_after_admin_bar_render', 'kubio_frontend_adminbar_items_style' );
+add_action( 'wp_enqueue_scripts', 'kubio_frontend_adminbar_items_style' );
+add_action( 'admin_enqueue_scripts', 'kubio_frontend_adminbar_items_style' );
 

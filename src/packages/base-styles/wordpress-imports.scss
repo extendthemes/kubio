@@ -4,9 +4,9 @@
 @import '~@wordpress/base-styles/animations';
 @import '~@wordpress/base-styles/z-index';
 @import '~@wordpress/base-styles/colors';
-@import '~@wordpress/base-styles/default-custom-properties';
+// @import '~@wordpress/base-styles/default-custom-properties';
 
-$sidebar-width:320px;
-
-@import "./libraries/helper-classes";
-@import "./libraries/animate";
+$sidebar-width: 300px;
+// injected into every package stylesheet, so it holds only variables and mixins. The .hide helper is in block-library
+// ( style.scss and editor.scss ), --kubio-system-fonts is in controls/src/style.scss
+// @import "./libraries/animate";

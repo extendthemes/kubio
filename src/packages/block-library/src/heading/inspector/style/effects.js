@@ -7,14 +7,11 @@ import HighlithedControl from './effects/highlighted';
 import RotateControl from './effects/rotate';
 import { stripTags } from '@kubio/utils';
 
-const Panel_ = ( { computed } ) => {
+const Panel_ = ( { computed, withPanel = true } ) => {
 	const { typeStyleIs, typeStyle } = computed;
 
-	return (
-		<KubioPanelBody
-			title={ __( 'Effects', 'kubio' ) }
-			initialOpen={ false }
-		>
+	const content = (
+		<>
 			<GutentagSelectControl
 				label={ __( 'Effect Type', 'kubio' ) }
 				options={ properties.typeStyleOption }
@@ -22,6 +19,19 @@ const Panel_ = ( { computed } ) => {
 			/>
 			{ typeStyleIs.highlighted && <HighlithedControl /> }
 			{ typeStyleIs.rotating && <RotateControl /> }
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Effects', 'kubio' ) }
+			initialOpen={ false }
+		>
+			{ content }
 		</KubioPanelBody>
 	);
 };

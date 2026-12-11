@@ -223,9 +223,10 @@ export const getNodesWithStyles = ( tree, blockSelectors ) => {
 	forEach( tree.styles?.blocks, ( node, blockName ) => {
 		const blockStyles = pickStyleKeys( node );
 		if ( !! blockStyles && !! blockSelectors?.[ blockName ]?.selector ) {
+			let selector = blockSelectors[ blockName ].selector;
 			nodes.push( {
 				styles: blockStyles,
-				selector: blockSelectors[ blockName ].selector,
+				selector ,
 			} );
 		}
 
@@ -245,7 +246,20 @@ export const getNodesWithStyles = ( tree, blockSelectors ) => {
 			}
 		} );
 	} );
+	// nodes.forEach( node => {
+	// 	let selector = node.selector;
+	// 	if(!selector || typeof selector !== 'string') {
+	// 		return;
+	// 	}
+	// 	let skipSelectorWrapper = selector === 'body';
+	// 	selector = skipSelectorWrapper
+	// 		? selector
+	// 		: `:root :where(${ selector })`;
+	// 	node.selector = selector;
+	// });
 
+	//Return nothing as the correct style is already rendered and this just overwrites it with incorect data
+	return [];
 	return nodes;
 };
 
@@ -344,7 +358,7 @@ export const toStyles = ( tree, blockSelectors ) => {
 
 const getBlockSelectors = ( blockTypes ) => {
 	const result = {};
-	blockTypes.forEach( ( blockType ) => {
+	blockTypes?.forEach?.( ( blockType ) => {
 		const name = blockType.name;
 		const selector =
 			blockType?.supports?.__experimentalSelector ??

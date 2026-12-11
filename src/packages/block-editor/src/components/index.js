@@ -11,6 +11,11 @@ export {
 	BlockAlignmentControl,
 	BlockAlignmentToolbar,
 } from './block-alignment-control';
+export {
+	BlockBindingsAttributeControl,
+	BlockBindingsSourceFieldsList,
+	useBlockBindingsUtils,
+} from './block-bindings';
 export { default as __experimentalBlockFullHeightAligmentControl } from './block-full-height-alignment-control';
 export { default as __experimentalBlockAlignmentMatrixControl } from './block-alignment-matrix-control';
 export { default as BlockBreadcrumb } from './block-breadcrumb';
@@ -57,6 +62,7 @@ export { default as __experimentalColorGradientControl } from './colors-gradient
 export { default as __experimentalColorGradientSettingsDropdown } from './colors-gradients/dropdown';
 export { default as __experimentalPanelColorGradientSettings } from './colors-gradients/panel-color-gradient-settings';
 export { default as __experimentalUseMultipleOriginColorsAndGradients } from './colors-gradients/use-multiple-origin-colors-and-gradients';
+export { default as DimensionControl } from './dimension-control';
 export { default as HeightControl } from './height-control';
 export { default as __experimentalImageEditor } from './image-editor';
 export { default as __experimentalImageSizeControl } from './image-size-control';
@@ -89,8 +95,10 @@ export {
 	RichTextShortcut,
 	RichTextToolbarButton,
 	__unstableRichTextInputEvent,
+	// kubio: for a rich text outside a block ( @kubio/controls InlineRichText )
+	__unstableKubioUseRichText,
 } from './rich-text';
-export { default as ToolSelector } from './tool-selector';
+
 export { default as __experimentalUnitControl } from './unit-control';
 export { default as URLInput } from './url-input';
 export { default as URLInputButton } from './url-input/button';
@@ -115,7 +123,7 @@ export { default as __experimentalPreviewOptions } from './preview-options';
 export { default as __experimentalUseResizeCanvas } from './use-resize-canvas';
 export { default as BlockInspector } from './block-inspector';
 export { default as BlockList } from './block-list';
-//modified in kubio
+// kubio: LayoutStyle stays a public export ( upstream has it only in the private APIs )
 export { LayoutStyle as __experimentalLayoutStyle } from './block-list/layout';
 export { useBlockProps } from './block-list/use-block-props';
 export { default as BlockMover } from './block-mover';
@@ -169,8 +177,9 @@ export { default as __experimentalPublishDateTimePicker } from './publish-date-t
 export { default as __experimentalInspectorPopoverHeader } from './inspector-popover-header';
 export { default as BlockPopover } from './block-popover';
 export { useBlockEditingMode } from './block-editing-mode';
-//modified in kubio
-// from wp 6.0
+// kubio: a classic theme page creates a Kubio template for a header / footer design
+export { ClassicThemeCreateTemplateModal as __kubioClassicThemeCreateTemplateModal } from './inserter/classic-theme-create-template-modal';
+// kubio: the WP 6.0 block content overlay stays a public export ( upstream no longer exports it )
 export { default as __experimentalBlockContentOverlay } from './block-content-overlay';
 /*
  * State Related Components
@@ -182,6 +191,11 @@ export { useBlockCommands } from './use-block-commands';
 export * from './tools-panel-context';
 const LinkControl = __experimentalLinkControl;
 export { LinkControl };
+
+// This component is no longer used in Gutenberg,
+// but kept for backwards compatibility.
+export { default as ToolSelector } from './tool-selector';
+
 /*
  * The following rename hint component can be removed in 6.4.
  */

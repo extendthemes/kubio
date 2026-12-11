@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_allow_3rd_party_override_by_theme( $allow ) {
 	$template           = get_template();
 	$skip_for_templates = array( 'twentytwentyfour' );

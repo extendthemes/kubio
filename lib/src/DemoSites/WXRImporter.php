@@ -3,9 +3,14 @@
 namespace Kubio\DemoSites;
 
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
+use Kubio\Core\Utils;
 use ProteusThemes\WPContentImporter2\Importer as ProteusImporter;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class WXRImporter extends ProteusImporter {
 
@@ -130,6 +135,7 @@ class WXRImporter extends ProteusImporter {
 
 		$this->blocksMapping( $postdata['import_id'], $blocks );
 
+		$blocks = Importer::ensureBlockStyleRefs( $blocks );
 		$blocks = Importer::maybeImportBlockAssets( $blocks, array( $this, 'requestNewAjaxCall' ) );
 
 		// WP_REST_Posts_Controller is adding slashes when saving content
@@ -260,8 +266,9 @@ class WXRImporter extends ProteusImporter {
 
 	public function import_content( $import_file ) {
 
-		if ( strpos( ini_get( 'disable_functions' ), 'set_time_limit' ) === false ) {
-			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+		// Only this import request ( a starter site import runs in steps, one AJAX call each ).
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- scoped to this import step
 			set_time_limit( 300 );
 		}
 
@@ -362,6 +369,7 @@ class WXRImporter extends ProteusImporter {
 	 * @return int|WP_Error Number of meta items imported on success, error otherwise.
 	 */
 	protected function process_post_meta( $meta, $post_id, $post ) {
+		$meta = $this->withoutIncompleteObjectMeta( $meta );
 
 		// replace anchors urls
 		if ( Arr::get( $post, 'post_type' ) === 'nav_menu_item' ) {
@@ -380,7 +388,7 @@ class WXRImporter extends ProteusImporter {
 			}
 		} else {
 			foreach ( $meta as $index => $meta_item ) {
-				$meta_item['value'] = maybe_serialize( $this->cleanupEmails( maybe_unserialize( $meta_item['value'] ) ) );
+				$meta_item['value'] = maybe_serialize( $this->cleanupEmails( Utils::maybeUnserializeSafe( $meta_item['value'] ) ) );
 				$meta[ $index ]     = $meta_item;
 			}
 		}
@@ -434,14 +442,14 @@ class WXRImporter extends ProteusImporter {
 
 		foreach ( $post_mapping as $original => $next_value ) {
 
-			$query = $wpdb->prepare(
-				"UPDATE {$wpdb->postmeta} SET meta_value = %d WHERE meta_key='_menu_item_menu_item_parent' AND meta_value= %d",
-				intval( $next_value ),
-				intval( $original )
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- a one-time remap of the imported menu items' parents
+			$wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->postmeta} SET meta_value = %d WHERE meta_key='_menu_item_menu_item_parent' AND meta_value= %d",
+					intval( $next_value ),
+					intval( $original )
+				)
 			);
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-			$wpdb->query( $query );
 		}
 	}
 
@@ -524,6 +532,11 @@ class WXRImporter extends ProteusImporter {
 		// On CLI execute this in one step.
 		if ( $this->options['is_stepped'] && $time > 20 ) {
 			$this->requestNewAjaxCall();
+		}
+
+		// An earlier filter skipped this post ( false ): an array with only the author would be imported as an empty post.
+		if ( ! is_array( $data ) ) {
+			return $data;
 		}
 
 		// Set importing author to the current user.
@@ -623,5 +636,42 @@ class WXRImporter extends ProteusImporter {
 
 	public function getBaseUrl() {
 		return $this->base_url;
+	}
+
+	/**
+	 * Meta values from the import file are unserialized again by the base importer ( maybe_unserialize, objects
+	 * allowed ) and stored: a value that names a class other than stdClass is left out, so no such class is ever built.
+	 *
+	 * @param array $meta Meta items ( key, value ).
+	 *
+	 * @return array
+	 */
+	private function withoutIncompleteObjectMeta( $meta ) {
+		if ( ! is_array( $meta ) ) {
+			return array();
+		}
+
+		return array_values(
+			array_filter(
+				$meta,
+				function ( $meta_item ) {
+					return ! Utils::hasIncompleteObjects( Utils::maybeUnserializeSafe( Arr::get( $meta_item, 'value' ) ) );
+				}
+			)
+		);
+	}
+
+	protected function process_term_meta( $meta, $term_id, $term ) {
+		return parent::process_term_meta( $this->withoutIncompleteObjectMeta( $meta ), $term_id, $term );
+	}
+
+	protected function process_comments( $comments, $post_id, $post, $post_exists = false ) {
+		foreach ( (array) $comments as $index => $comment ) {
+			if ( isset( $comment['commentmeta'] ) ) {
+				$comments[ $index ]['commentmeta'] = $this->withoutIncompleteObjectMeta( $comment['commentmeta'] );
+			}
+		}
+
+		return parent::process_comments( $comments, $post_id, $post, $post_exists );
 	}
 }

@@ -1,6 +1,11 @@
-import { memo, useContext, useMemo, useState } from '@wordpress/element';
+import {
+	memo,
+	useContext,
+	useMemo,
+	useState,
+	createContext,
+} from '@wordpress/element';
 
-import { createContext } from '@wordpress/element';
 import {
 	modalPagesValues,
 	modalPagesOptions,

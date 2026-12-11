@@ -1,0 +1,81 @@
+// The block breadcrumb bar at the bottom of the Kubio editor, the pills ( the team's pick from the breadcrumb designs,
+// 2026-11-17 ): every parent a white rounded pill with a light line, the theme color tint on hover, the current block a
+// filled theme color pill; Document plain, muted. The bar is white like the original.
+
+:root {
+	// the bar's height, its top line included. The sidebars and panels above it are
+	// `100svh - var(--kubio-breadcrumb-height)` tall
+	--kubio-breadcrumb-height: 32px;
+}
+
+.interface-interface-skeleton__footer {
+	background-color: $white;
+	border-top-color: $gray-200;
+}
+
+.interface-interface-skeleton__footer .block-editor-block-breadcrumb {
+	background: $white;
+	padding: 0 12px;
+	gap: 2px;
+
+	// each item ( name, chevron ) on the bar's middle line: the li is inline-flex with stretch by default,
+	// so the 24px chevron sat at the top of the 28px button row
+	li {
+		align-items: center;
+	}
+
+	.block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button,
+	.block-editor-block-breadcrumb__current {
+		display: inline-flex;
+		align-items: center;
+		height: 24px;
+		padding: 0 12px;
+		border-radius: 999px;
+		background: $white;
+		border: 1px solid $gray-200;
+		transition: background-color 0.12s, color 0.12s;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	.block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button {
+		color: $gray-900;
+	}
+
+	// a parent selected with the current block: not clickable
+	.block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button[aria-disabled="true"],
+	.block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button[aria-disabled="true"]:hover {
+		color: $gray-600;
+	}
+
+	.block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button:not([aria-disabled="true"]):hover {
+		background: color-mix(in srgb, var(--wp-admin-theme-color) 18%, #fff);
+		border-color: transparent;
+		color: var(--wp-admin-theme-color);
+		text-decoration: none;
+	}
+
+	.block-editor-block-breadcrumb__current {
+		background: var(--wp-admin-theme-color);
+		border-color: var(--wp-admin-theme-color);
+		color: $white;
+		font-weight: 600;
+	}
+
+	// Document
+	li:first-child .block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button:not(:hover) {
+		background: transparent;
+		border-color: transparent;
+		color: #757575;
+	}
+
+	.block-editor-block-breadcrumb__separator {
+		flex: none;
+		display: block;
+		// the @wordpress/icons stroke chevron draws in currentColor ( its inline fill: none ), fill doesn't reach it
+		color: $gray-600;
+		margin: 0 2px;
+	}
+}

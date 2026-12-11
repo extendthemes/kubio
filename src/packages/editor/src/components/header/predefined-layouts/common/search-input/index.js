@@ -1,6 +1,5 @@
 import { InputControl } from '@kubio/controls';
 import { memo, useState, useEffect, useCallback } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
 import { Icon } from '@wordpress/components';
 import { search } from '@wordpress/icons';
 import { useSearch } from '../../contexts';

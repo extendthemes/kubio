@@ -97,15 +97,6 @@ const computeScale = ( XYZValues = {} ) => {
 const computeRotate = ( rotateValues = {} ) => {
 	return computeXYZ( rotateValues, { key: 'rotate', defaultUnit: 'deg' } );
 };
-const computeRotate2d = ( rotateValues = {} ) => {
-	const rotates = [];
-	const _2dRotate = toValueUnitStringFunction( 'rotate', rotateValues );
-	if ( _2dRotate ) {
-		rotates.push( _2dRotate );
-	}
-
-	return rotates;
-};
 const computeSkew = ( skewValues = {} ) => {
 	const skews = computeXYZ( skewValues, { key: 'skew', defaultUnit: 'deg' } );
 	return skews;
@@ -124,8 +115,7 @@ const getTransformCss = ( style = {}, value ) => {
 			transform: 'none',
 		};
 	}
-	const { origin, translate, scale, rotate, rotate2d, skew, perspective } =
-		value;
+	const { origin, translate, scale, rotate, skew, perspective } = value;
 	const perspective_ = computePerspective( perspective );
 	const translateArr = computeTranslate( translate );
 	const scaleArr = computeScale( scale );

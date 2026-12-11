@@ -1,11 +1,36 @@
-@import "~@kubio/base-styles/_variables";
-@import "~@kubio/base-styles/_bem";
-@import "~@kubio/base-styles/mixins";
+@import '~@wordpress/base-styles/default-custom-properties';
+
+:root {
+	--kubio-system-fonts: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+// the special ( orange ) button: ai actions and plugin installs, in both editors. Core shaped, rounded in the kubio
+// editor ( --kubio-control-radius )
+.kubio-ai-button:not(#extra-1) {
+	@include kubio-ai-button();
+}
+
+.kubio-ai-button-secondary:not(#extra-1) {
+	@include kubio-ai-button-secondary();
+}
+
+.kubio-ai-button-tertiary:not(#extra-1) {
+	@include kubio-ai-button-tertiary();
+}
+
+.kubio-ai-button-link:not(#extra-1) {
+	@include kubio-ai-button-link();
+
+	&.is-small {
+		height: auto;
+	}
+}
 
 //.kubio-inspector {
 @import "components/style";
 @import "style-controls/style";
 @import "notices/style";
+@import "toolbar-controls/styles";
 //}
 
 // The `.kubio-ui-reset` class should be used on elements on canvas which should not be affected by edited styles.
@@ -59,10 +84,11 @@
 }
 
 .kubio-popup-inside-modal {
-  .components-popover__fallback-container,
-  .kubio-popover-slot-container {
-	z-index: 10000000;
-  }
+
+	.components-popover__fallback-container,
+	.kubio-popover-slot-container {
+		z-index: 10000000;
+	}
 }
 
 .kubio-control {

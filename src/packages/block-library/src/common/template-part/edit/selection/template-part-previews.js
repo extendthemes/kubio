@@ -224,7 +224,9 @@ export default function TemplatePartPreviews( {
 
 	if ( blockArea ) {
 		templateParts = templateParts.filter( ( element ) => {
-			if ( element.area === blockArea ) return true;
+			if ( element.area === blockArea ) {
+				return true;
+			}
 			return false;
 		} );
 	}

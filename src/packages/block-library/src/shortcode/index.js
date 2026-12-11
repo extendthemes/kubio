@@ -13,7 +13,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'shortcode', 'kubio' ) ],
 	icon: BlockIcons.Shortcode,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

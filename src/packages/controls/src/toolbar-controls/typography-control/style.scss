@@ -1,0 +1,36 @@
+// the text color popover's top: the label and its reset, the Solid / Gradient / Image switch under them ( ToggleGroup, as
+// the background type ), some room before the colors
+.kubio-typography-toolbar-color__header {
+	margin-bottom: 12px;
+
+	// no label ( the sidebar's popover, its reset is by the swatch ): no top room for one
+	&.is-unlabeled .kubio-streched-radio-group {
+		margin-top: 0;
+	}
+}
+
+.kubio-format-library-text-color-button__indicator {
+	display: block;
+	height: 6px;
+	width: 20px;
+	margin-top: -6px;
+	border: 1px solid rgba(255, 255, 255, .5);
+}
+
+.kubio-format-library-text-color-button {
+	flex-direction: column;
+}
+
+// gradient or image text: a small note that it is the block's background, like a control's help
+.kubio-typography-toolbar-color__notice {
+	margin: 12px 0 0;
+	font-size: 12px;
+	line-height: 1.4;
+	color: $gray-700;
+}
+
+// the gradient tab in the small text color popover: the gradient control takes the popover's width, not the 260px it
+// keeps in the popovers sized by their content ( as in the color popovers, gradient-color-picker/style.scss )
+.kubio-typography-toolbar-color-popover .kubio-gradient-picker-wrapper {
+	min-width: 0;
+}

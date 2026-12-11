@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
 	BoxShadowWithPath,
@@ -7,9 +6,8 @@ import {
 } from '@kubio/controls';
 import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
-import _ from 'lodash';
 
-const Panel = ( { computed } ) => {
+const Panel = () => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.CONTAINER,
@@ -23,7 +21,7 @@ const Panel = ( { computed } ) => {
 	);
 };
 
-const useComputed = ( dataHelper ) => {};
+const useComputed = () => {};
 
 const PanelWithData = withColibriDataAutoSave( useComputed )( Panel );
 

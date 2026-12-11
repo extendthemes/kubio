@@ -7,13 +7,11 @@
 	  gap: 10px;
 	  flex-direction: column;
 	  --gap: 30px;
-	  --number-columns: 5;
+	  // 3 a row on a laptop / desktop screen, 4 only on a very wide one ( user, 2026-12-02: 3 a row, not 4 )
+	  --number-columns: 4;
 	  overflow-x: hidden;
 
 	  @media only screen and (max-width: 1980px) {
-		--number-columns: 4;
-	  }
-	  @media only screen and (max-width: 1400px) {
 		--number-columns: 3;
 	  }
 	  @media only screen and (max-width: 1200px) {

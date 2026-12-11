@@ -2,6 +2,7 @@ node_modules
 
 ## Uncomment line below if you prefer to
 ## keep compiled files out of version control
+.local
 dist
 build
 build-module
@@ -16,9 +17,12 @@ bin/.cache
 **/*.tsbuildinfo
 lerna-debug.log
 local-tasks.todo
+.claude/backlogs/*.todo
 .history
 wp-cli.phar
 /languages
 static/ai-assets/generated/*
 !static/ai-assets/generated/.gitkeep 
 /kubio-plugin-check.log
+/.wp-env.override.json
+.kubio-gdocs-key.json

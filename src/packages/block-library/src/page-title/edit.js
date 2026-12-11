@@ -3,6 +3,7 @@ import { __ } from '@wordpress/i18n';
 import { PageTitle } from './component';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
+import { Toolbar } from './toolbar';
 
 function LogoEdit( props ) {
 	useNoticeOnBlockRemove(
@@ -29,6 +30,7 @@ function LogoEdit( props ) {
 
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style />
 			<PageTitle { ...props } />

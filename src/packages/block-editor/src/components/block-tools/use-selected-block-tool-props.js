@@ -1,11 +1,4 @@
-/**
- * WordPress dependencies
- */
 import { useSelect } from '@wordpress/data';
-
-/**
- * Internal dependencies
- */
 import { store as blockEditorStore } from '../../store';
 
 /**
@@ -46,8 +39,10 @@ export default function useSelectedBlockToolProps( clientId ) {
 			if ( isBlockInsertionPointVisible() ) {
 				const insertionPoint = getBlockInsertionPoint();
 				const order = getBlockOrder( insertionPoint.rootClientId );
+				// the inserter before the block ( it covers the toolbar ); the kubio bottom edge is after it
 				isInsertionPointVisible =
-					order[ insertionPoint.index ] === clientId;
+					order[ insertionPoint.index ] === clientId &&
+					insertionPoint.kubioInsertionEdge !== 'bottom';
 			}
 
 			return {

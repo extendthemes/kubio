@@ -11,33 +11,25 @@ export default class ColibriFrontComponent {
 		this.utils = new Colibri.Utils();
 		this.detect = new Colibri.Detect();
 		this.init();
-		Colibri.apply( this, arguments );
+		Colibri.apply( this, [ element, options ] );
+		Colibri.extendClassInstance( this );
+		this.beforeStart();
 		this.start();
 
-		if ( this.isCustomizerPreview() ) {
-			this.wpCustomize( wp.customize );
-		}
 		return this;
 	}
 
 	init() {}
+	beforeStart() {}
 
 	isCustomizerPreview() {
 		return Colibri.isCustomizerPreview();
 	}
 
-	wpCustomize( api ) {}
-
-	wpSettingBind( setting_id, callback ) {
-		window.wp.customize( setting_id, function ( setting ) {
-			setting.bind( callback );
-		} );
+	isBlockEditor() {
+		return Colibri.isBlockEditor();
 	}
 
-	updateData( data ) {
-		this.opts = jQuery.extend( {}, this.opts, data );
-		this.restart();
-	}
 	restart() {}
 	start() {}
 }

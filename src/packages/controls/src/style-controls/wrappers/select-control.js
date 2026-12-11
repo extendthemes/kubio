@@ -1,4 +1,3 @@
-import { SelectControl } from '@wordpress/components';
 import { withColibriPath } from '@kubio/core';
 import { GutentagSelectControl } from '../../components';
 

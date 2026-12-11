@@ -10,6 +10,10 @@ use function array_push;
 use function is_array;
 use function wp_is_numeric_array;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Transform extends PropertyBase {
 
 

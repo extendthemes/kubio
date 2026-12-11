@@ -7,8 +7,7 @@ const ColumnWidthTypes = columnWidthType.enums.types;
 
 const columnWidthGroup = createGroup( {
 	groupName: 'columnWidth',
-	toStyle: ( style = {}, value, { options = {} } = {} ) => {
-		const { htmlSupport = true } = options;
+	toStyle: ( style = {}, value ) => {
 		const styleByType = columnWidthType.enums.typeToStyle[ value.type ];
 
 		style = LodashBasic.merge( {}, style, styleByType );

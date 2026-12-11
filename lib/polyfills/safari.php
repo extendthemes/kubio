@@ -1,28 +1,20 @@
 <?php
 
-use Wolfcast\BrowserDetection;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
+/**
+ * Feature tests for Safari, in the page head: flex gap ( Safari before 14.1, iOS before 14.5 ) and
+ * background-attachment: fixed ( iOS, iPadOS ). Each adds a class to <html> when the browser lacks the feature
+ * ( kubio-enable-gap-fallback, kubio-attachment-fixed-support-fallback, styles/partials/_polyfills.scss ).
+ *
+ * Printed for every browser: the tests run in the browser, so the HTML is the same for every visitor and a page
+ * cache can serve it. They used to be printed only for the user agents wolfcast/browser-detection reported as Apple.
+ */
 function kubio_safari_gap_fallback() {
-	$browser    = new BrowserDetection();
-	$version    = $browser->getVersion();
-	$os_version = $browser->getPlatformVersion( true );
-
-	$is_safari_without_gap_support = false;
-
-	// because every browser on iOS is actually Safari we just check for the iOS version
-	if ( $browser->getPlatform() === BrowserDetection::PLATFORM_IOS && version_compare( $os_version, '14.5', '<' ) ) {
-			$is_safari_without_gap_support = true;
-	}
-
-	if ( $browser->getPlatform() === BrowserDetection::PLATFORM_MACINTOSH && $browser->getName() === BrowserDetection::BROWSER_SAFARI && $browser->compareVersions( $version, '14' ) <= 1 ) {
-		$is_safari_without_gap_support = true;
-	}
-
-	if ( $is_safari_without_gap_support ) {
-		add_action(
-			'wp_head',
-			function () {
-				?>
+	ob_start();
+	?>
 			<script>
 				(function(){
 					var flex = document.createElement('div');
@@ -45,17 +37,13 @@ function kubio_safari_gap_fallback() {
 					}
 				})();
 			</script>
-				<?php
-			},
-			5
-		);
-	}
+	<?php
+	wp_print_inline_script_tag( kubio_script_from_buffer( ob_get_clean() ) );
+}
 
-	if ( $browser->getPlatform() === BrowserDetection::PLATFORM_IOS || $browser->getPlatform() === BrowserDetection::PLATFORM_MACINTOSH ) {
-		add_action(
-			'wp_head',
-			function () {
-				?>
+function kubio_safari_attachment_fixed_fallback() {
+	ob_start();
+	?>
 					<script>
 						(function(){
 							var docEL = document.documentElement;
@@ -77,11 +65,9 @@ function kubio_safari_gap_fallback() {
 						})()
 					</script>
 
-				<?php
-			},
-			5
-		);
-	}
+	<?php
+	wp_print_inline_script_tag( kubio_script_from_buffer( ob_get_clean() ) );
 }
 
-add_action( 'init', 'kubio_safari_gap_fallback' );
+add_action( 'wp_head', 'kubio_safari_gap_fallback', 5 );
+add_action( 'wp_head', 'kubio_safari_attachment_fixed_fallback', 5 );

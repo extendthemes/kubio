@@ -8,11 +8,12 @@ import {
 } from '@kubio/icons';
 import { __, sprintf } from '@wordpress/i18n';
 import _ from 'lodash';
-import { getBackendData } from '@kubio/utils/src';
+import { getBackendData } from '@kubio/utils';
 
 const SITELEADS_PLUGIN_SLUG = 'siteleads';
 const SITELEADS_PRO_PLUGIN_SLUG = 'siteleads-pro';
 const NEWSLETTER_PLUGIN_SLUG = 'iconvert-promoter';
+const NEWSLETTER_PRO_PLUGIN_SLUG = 'iconvert-promoter-pro';
 const CONTACT_FORM_PLUGIN_SLUG = 'contact-form-7';
 const FLUENT_BOOKING_PLUGIN_SLUG = 'fluent-booking';
 
@@ -47,6 +48,7 @@ const linkTypeOptions = [
 		value: linkTypeValues.PHONE,
 		description: allowSiteLeadsRecommendations
 			? sprintf(
+					// translators: %s: the plugin name
 					__( `Installs the %s plugin`, 'kubio' ),
 					getPluginLabelBySlug( SITELEADS_PLUGIN_SLUG )
 			  )
@@ -58,6 +60,7 @@ const linkTypeOptions = [
 		value: linkTypeValues.WHATSAPP,
 		description: allowSiteLeadsRecommendations
 			? sprintf(
+					// translators: %s: the plugin name
 					__( `Installs the %s plugin`, 'kubio' ),
 					getPluginLabelBySlug( SITELEADS_PLUGIN_SLUG )
 			  )
@@ -104,6 +107,7 @@ export {
 	linkTypeOptions,
 	linkTypeValues,
 	NEWSLETTER_PLUGIN_SLUG,
+	NEWSLETTER_PRO_PLUGIN_SLUG,
 	PLUGINS_LABELS_BY_SLUG,
 	SITELEADS_PRO_PLUGIN_SLUG,
 };

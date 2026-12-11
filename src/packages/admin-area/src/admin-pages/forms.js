@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-unresolved -- webpack external ( window.jQuery )
 import * as $ from 'jquery';
 import { __ } from '@wordpress/i18n';
 
@@ -96,7 +97,7 @@ if ( form.length ) {
 		showStatus( 'loader', __( 'Loading…', 'kubio' ) );
 		form.addClass( 'disabled' );
 
-		wp.ajax
+		window.wp.ajax
 			.send( 'kubiowp-page-builder-activate', {
 				data: {
 					key,
@@ -110,7 +111,7 @@ if ( form.length ) {
 						__( 'Installing Kubio PRO…', 'kubio' )
 					);
 
-					wp.ajax
+					window.wp.ajax
 						.post( 'kubiowp-page-builder-maybe-install-pro', {
 							_wpnonce: top?.kubioUtilsData?.kubio_ajax_nonce,
 						} )
@@ -121,9 +122,9 @@ if ( form.length ) {
 							);
 							showFeedbackForm( key );
 						} )
-						.fail( function ( response ) {
-							if ( response.message ) {
-								showErrorMessage( response.message );
+						.fail( function ( installResponse ) {
+							if ( installResponse.message ) {
+								showErrorMessage( installResponse.message );
 							} else {
 								showErrorMessage(
 									__(
@@ -150,7 +151,7 @@ if ( form.length ) {
 	if ( formCheck.length ) {
 		if ( ! window.wp || ! window.wp.ajax ) {
 		} else {
-			wp.ajax
+			window.wp.ajax
 				.send( 'kubiowp-page-builder-check-license', {
 					data: {
 						_wpnonce: top.kubioUtilsData.kubio_ajax_nonce,
@@ -201,15 +202,11 @@ window.kubio = window.kubio || {};
 window.kubio.showFeedbackForm = showFeedbackForm;
 
 function sendUpgradeReason( reason, license ) {
-	wp.ajax
-		.send( 'kubiowp-page-builder-upgrade-feedback', {
-			data: {
-				reason,
-				license,
-				_wpnonce: top.kubioUtilsData.kubio_ajax_nonce,
-			},
-		} )
-		.done( function () {
-			console.log( 'Thank you for your feedback' );
-		} );
+	window.wp.ajax.send( 'kubiowp-page-builder-upgrade-feedback', {
+		data: {
+			reason,
+			license,
+			_wpnonce: top.kubioUtilsData.kubio_ajax_nonce,
+		},
+	} );
 }

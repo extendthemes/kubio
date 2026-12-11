@@ -1,3 +1,4 @@
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import {
 	GradientColorPickerWithPath,
 	KubioPanelBody,
@@ -25,7 +26,7 @@ import { isMobileMenuVisibleOnMedia } from '../../is-mobile-menu-visible';
 import { ElementsEnum } from '../../offscreen/elements';
 import NamesOfBlocks from '../../../blocks-list';
 
-const OffScreenOptions_ = ( { menuClientId, computed } ) => {
+const OffScreenOptions_ = ( { menuClientId, computed, withPanel = true } ) => {
 	const { dropDownMenuDataHelper } = computed;
 
 	const {
@@ -33,40 +34,55 @@ const OffScreenOptions_ = ( { menuClientId, computed } ) => {
 		toggleDisplayOffscreen: setShowOffscreenMenu,
 	} = useOffscreenContext();
 	const { getBlockOrder, getBlock } = useSelect( ( select ) => {
-		const { getBlockOrder, getBlock } = select( 'core/block-editor' );
+		const store = select( 'core/block-editor' );
 
 		return {
-			getBlockOrder,
-			getBlock,
+			getBlockOrder: store.getBlockOrder,
+			getBlock: store.getBlock,
 		};
 	}, [] );
 	const { selectBlock } = useDispatch( 'core/block-editor' );
+	const activeMedia = useActiveMedia();
 
 	const toggleOffscreen = () => {
 		const nextValue = ! isOffScreenVisible;
 
 		let selectionId;
 		const dropdownClientId = dropDownMenuDataHelper.clientId;
+		const offscreenMenuClientId = getBlockOrder( dropdownClientId )
+			.map( ( clientId ) => getBlock( clientId ) )
+			.find(
+				( block ) => block.name === NamesOfBlocks.MENU_OFFSCREEN
+			)?.clientId;
 		if ( ! nextValue ) {
-			selectionId = dropdownClientId;
+			// back to the menu button when it shows on this device, else to the menu
+			const buttonShows = isMobileMenuVisibleOnMedia(
+				dropDownMenuDataHelper.getAttribute( 'showOffscreenMenuOn' ),
+				activeMedia
+			);
+			selectionId =
+				( buttonShows && offscreenMenuClientId ) || dropdownClientId;
 		} else {
-			const offscreenMenuClientId = getBlockOrder( dropdownClientId )
-				.map( ( clientId ) => getBlock( clientId ) )
-				.find(
-					( block ) => block.name === NamesOfBlocks.MENU_OFFSCREEN
-				)?.clientId;
-
-			selectionId = offscreenMenuClientId;
+			// the panel content: its toolbar sits on the open panel ( the menu button is hidden on desktop, its
+			// toolbar went to the corner of the canvas )
+			selectionId =
+				getBlockOrder( offscreenMenuClientId ).find(
+					( clientId ) =>
+						getBlock( clientId )?.name ===
+						NamesOfBlocks.MENU_OFFSCREEN_CONTENT
+				) ?? offscreenMenuClientId;
 		}
 
-		selectBlock( selectionId );
 		setShowOffscreenMenu( nextValue );
+		selectBlock( selectionId );
 	};
 
 	let OffscreenSettings = OffscreenSettingsFree;
 
 	return (
-		<KubioPanelBody
+		<PanelWrapper
+			as={ KubioPanelBody }
+			withPanel={ withPanel }
 			title={ __( 'Offscreen Options', 'kubio' ) }
 			initialOpen={ isOffScreenVisible }
 		>
@@ -74,7 +90,10 @@ const OffScreenOptions_ = ( { menuClientId, computed } ) => {
 				<DataHelperContextFromClientId clientId={ menuClientId }>
 					<BaseControl>
 						<SelectControlWithPath
-							label={ __( 'Enable on', 'kubio' ) }
+							label={
+								// translators: select followed by a list of devices: on which screen sizes the off-screen ( hamburger ) menu is enabled
+								__( 'Enable on', 'kubio' )
+							}
 							type={ WithDataPathTypes.ATTRIBUTE }
 							path={ 'showOffscreenMenuOn' }
 							options={ SHOW_OFFSCREEN_MENU_ON_OPTIONS }
@@ -87,7 +106,7 @@ const OffScreenOptions_ = ( { menuClientId, computed } ) => {
 					isOffScreenVisible={ isOffScreenVisible }
 				/>
 			</BaseControl>
-		</KubioPanelBody>
+		</PanelWrapper>
 	);
 };
 
@@ -114,68 +133,6 @@ const useComputed = ( dataHelper, ownProps ) => {
 	};
 };
 
-function OffscreenSettingsPro( {
-	dropDownMenuDataHelper,
-	toggleOffscreen,
-	isOffScreenVisible,
-} ) {
-	const offscreenOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.OFFSCREEN,
-	};
-
-	const offscreenOverlayOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.OFFSCREEN_OVERLAY,
-	};
-	return (
-		dropDownMenuDataHelper.getAttribute( 'showOffscreenMenuOn' ) !==
-			SHOW_OFFSCREEN_MENU_ON_VALUES.NONE && (
-			<>
-				<RangeWithUnitWithPath
-					path={ 'width' }
-					label={ __( 'Offscreen panel width', 'kubio' ) }
-					min={ 0 }
-					max={ {
-						px: 600,
-						'%': 100,
-					} }
-					capMax={ {
-						'%': 100,
-					} }
-					capMin={ 0 }
-					step={ 1 }
-					units={ [ 'px', '%' ] }
-					debounceValue={ 100 }
-					{ ...offscreenOptions }
-				/>
-
-				<GradientColorPickerWithPath
-					label={ __( 'Panel background', 'kubio' ) }
-					path={ 'background' }
-					{ ...offscreenOptions }
-				/>
-
-				<GradientColorPickerWithPath
-					alpha={ true }
-					label={ __( 'Overlay color', 'kubio' ) }
-					path={ 'background' }
-					{ ...offscreenOverlayOptions }
-				/>
-
-				<Button
-					onClick={ toggleOffscreen }
-					isPrimary
-					className={ 'kubio-button-100 mobile-menu-button' }
-				>
-					{ isOffScreenVisible
-						? __( 'Hide mobile menu', 'kubio' )
-						: __( 'Show mobile menu', 'kubio' ) }
-				</Button>
-			</>
-		)
-	);
-}
 
 const urlArgs = {
 	source: 'menu',

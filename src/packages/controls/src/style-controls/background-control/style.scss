@@ -1,11 +1,11 @@
-.kubio-background-overlay-container{
+.kubio-background-overlay-container {
 	min-width: 260px;
 }
 
-.components-popover.kubio-options-popover{
-  .kubio-background-overlay-container {
-	// overflow: hidden; - Commented this as it's cutting the gradient preset dots
-  }
+.components-popover.kubio-options-popover {
+	.kubio-background-overlay-container {
+		// overflow: hidden; - Commented this as it's cutting the gradient preset dots
+	}
 }
 
 .kubio-background-control-popover {
@@ -27,29 +27,25 @@
 }
 
 .kubio-background-type-container:not(.extra-1) {
-
-	//border: 1px solid $ui-menu-active;
+	//border: 1px solid var(--wp-admin-theme-color);
 	padding: 0;
 	height: 30px;
 
 	&.kubio-streched-radio-group {
 		border: none;
 
-		> .components-button {
+		>.components-button {
 			&:hover {
 				box-shadow: none !important;
 			}
 		}
 	}
 
-	> .components-button {
+	>.components-button {
 		border: 1px solid $ui-menu-item-light;
 		border-right: 0;
 		padding: 2px 12px;
-
-		//&:first-child {
-		//	border-left: none;
-		//}
+		max-width: unset;
 
 		&:last-child {
 			border-right: 1px solid $ui-menu-item-light;
@@ -60,42 +56,38 @@
 
 		height: 100%;
 
-		> svg {
+		>svg {
 			fill: black;
 			//padding: 3px;
 		}
 
 		&.kubio-streched-radio--disabled {
-			> svg {
-				fill: #cccccc;
+			>svg {
+				fill: $gray-400;
 			}
 		}
 
-		&:hover {
-			//background-color: rgba(0, 124, 186, 0.1);
-
-			> svg {
-				fill: #007cba;
+		// the hover colors the icon of the other tiles: the selected one is filled with the theme color in the kubio
+		// editor, a theme colored icon disappeared on it
+		&:hover:not(.is-primary) {
+			>svg {
+				fill: var(--wp-admin-theme-color);
 			}
 		}
 	}
 
 	.components-button.is-primary {
-		background-color: rgba(0, 124, 186, 0.1);
+		@include kubio-option-selected;
 
-		> .components-button {
-			border: none;
+		>svg {
+			fill: var(--wp-admin-theme-color);
 		}
 
-		border: 1px solid $ui-menu-active;
-
-		> svg {
-			fill: #007cba;
-		}
-
-		&:hover {
-			background-color: rgba(0, 124, 186, 0.1);
-			border: 1px solid $ui-menu-active;
+		// core's primary button hover paints it with the theme color, the theme colored icon disappeared on it: the
+		// selected tile keeps its look on hover
+		&:hover:not(:disabled) {
+			@include kubio-option-selected;
+			color: var(--wp-admin-theme-color);
 		}
 	}
 }
@@ -106,7 +98,7 @@
 }
 
 .kubio-button-100 {
-	> svg {
+	>svg {
 		width: 20px;
 		height: 20px;
 	}
@@ -118,60 +110,28 @@
 
 	margin-top: 10px;
 
-	> p {
+	>p {
 		margin-left: 10px;
-	}
-
-	.kubio-advanced-background-video-help-icon {
-		fill: #f0b849;
-	}
-}
-
-.kubio-slideshow-image-text {
-	color: $ui-medium-gray;
-	margin: 0;
-}
-
-.kubio-background-image-settings-item-container {
-	> .kubio-inlined-label-control__control {
-		display: flex;
-		justify-content: flex-end;
-
-		.components-flex.components-select-control {
-			width: 112px;
-		}
-	}
-}
-
-.kubio-video-settings-select-container {
-	> .kubio-inlined-label-control__control {
-		display: flex;
-		justify-content: flex-end;
-		> .kubio-select-control-wrapper {
-			> .components-base-control__field
-				> .components-flex.components-select-control {
-				flex-direction: column;
-			}
-		}
 	}
 }
 
 .kubio-background-image-settings-container {
 	.components-base-control.kubio-select-control-wrapper {
-		> .components-base-control__field {
+		>.components-base-control__field {
 			display: flex;
 
-			> .components-flex.components-select-control {
+			>.components-flex.components-select-control {
 				display: flex;
 				justify-content: center;
 				align-items: center;
 				flex-direction: column;
 
-				> .components-flex__item {
+				>.components-flex__item {
 					display: none;
 				}
 			}
-			> .components-button.kubio-popover-options-icon.kubio-color-indicator-popover-reset-icon.kubio-border-control-button.is-small.has-icon {
+
+			>.components-button.kubio-popover-options-icon.kubio-color-indicator-popover-reset-icon.kubio-border-control-button.is-small.has-icon {
 				margin-left: 10px;
 			}
 		}
@@ -179,7 +139,7 @@
 }
 
 .kubio-custom-image-position-range-with-unit-container {
-	> .kubio-inlined-label-control__control {
+	>.kubio-inlined-label-control__control {
 		width: 100%;
 	}
 }
@@ -203,7 +163,7 @@
 }
 
 .kubio-background-overlay-range-control {
-	> .kubio-range-with-unit-flex-container {
+	>.kubio-range-with-unit-flex-container {
 		align-items: end;
 
 		.components-button.kubio-popover-options-icon.kubio-color-indicator-popover-reset-icon.kubio-border-control-button.is-small.has-icon {
@@ -239,23 +199,415 @@
 		-moz-appearance: textfield;
 	}
 }
+// the layers' list ( a BaseControl with its label, as the panel's lists )
+.kubio-background-layers {
 
-// .components-focal-point-picker-control {
-//   	margin-bottom: 0;
+	// a small info under the Add layer button
+	&__help {
+		margin: 0;
+		color: $gray-700;
+		font-size: 12px;
+	}
 
-//   	.components-focal-point-picker-wrapper {
-// 		padding-top: 72.25%;
+	// a limit or a rule (Kubio's ControlNotice), a breath from the list
+	&__notice {
+		margin-top: 12px;
+	}
 
-// 		.components-focal-point-picker {
-// 			overflow: hidden;
-// 		}
+	// flex, not inline-flex: an inline box sits on the row title's text baseline, 2px above the drag handle's middle
+	&__name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
 
-// 		.components-focal-point-picker {
-// 			position: absolute;
-// 			top: 0;
-// 			right: 0;
-// 			bottom: 0;
-// 			left: 0;
-// 		}
-//   	}
-// }
+	// the size of the slideshow's slide thumbnails ( kubio-background-slide ), so the layer reads at a glance ( the user,
+	// 2026-12-03 )
+	&__swatch {
+		width: 40px;
+		height: 26px;
+		box-sizing: border-box;
+		border-radius: 4px;
+		background-color: #8a8f98;
+		border: 1px solid $gray-300;
+		flex: none;
+	}
+
+	// a pattern layer: the picker's icon ( on white ) at its own size, as its tile shows it
+	&__swatch--pattern {
+		position: relative;
+		overflow: hidden;
+		background-color: $white;
+	}
+
+	&__swatch-tile {
+		position: absolute;
+		inset: 0;
+	}
+
+	&__add {
+		display: block;
+	}
+}
+
+// the Add layer menu ( outside the panel ): a bigger swatch before each name
+// the Add layer menu ( both editors ): a row per kind, its swatch, then its name over a line on what it is for. Core's
+// MenuItem is one line high, its info under the label only in a column ( the Kubio editor's soft look: editor-style
+// controls/_layers-list.scss )
+.components-dropdown__content.kubio-background-layers__menu {
+	.components-popover__content {
+		width: 260px;
+	}
+
+	.components-menu-item__button {
+		height: auto;
+		min-height: 0;
+		padding-top: 8px;
+		padding-bottom: 8px;
+		gap: 10px;
+		align-items: center;
+
+		> span:not(.components-menu-items__item-icon) {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			text-align: left;
+		}
+
+		.components-menu-item__item {
+			min-width: 0;
+			margin-right: 0;
+			font-weight: 600;
+		}
+
+		.components-menu-item__info {
+			margin-top: 1px;
+			color: $gray-700;
+			font-size: 12px;
+			font-weight: 400;
+			white-space: normal;
+		}
+	}
+}
+
+.kubio-background-layers__swatch--menu {
+	display: block;
+	flex: none;
+	width: 28px;
+	height: 28px;
+	border: 1px solid $gray-300;
+	border-radius: 6px;
+	background-color: #8a8f98;
+}
+
+// Background pattern ( pattern-control ): a tile draws its pattern on white, as over a light page
+.kubio-bg-pattern-swatch {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 4px;
+	background: $white;
+}
+
+.kubio-bg-pattern-swatch__look {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+// the Background pattern's popup: the groups' tab strip edge to edge at its top ( the toolbar popovers' tabs,
+// toolbar-popover/style.scss, over the sidebar popover's padding ), the tiles, then the pattern's settings
+.kubio-bg-pattern__popup {
+	--kubio-toolbar-popover-padding: var(--kubio-popover-padding, 10px);
+}
+
+// ( the options popover's wrapper sets its children's margins to 0: a more precise selector )
+.kubio-popover .kubio-options-popover-components-wrapper > .kubio-bg-pattern__popup {
+	margin-top: calc(-1 * var(--kubio-popover-padding, 10px));
+}
+
+.kubio-bg-pattern__groups {
+	margin-bottom: 16px;
+}
+
+.kubio-bg-pattern-settings__tabs {
+	margin-bottom: 12px;
+}
+
+// the pattern's stops / spots ( pattern-control ): a row is a swatch of its color and its name, as the layers' rows
+.kubio-bg-pattern-items {
+	// flex, not inline-flex: an inline box sits on the row title's text baseline, 2px above the drag handle's middle
+	&__name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	&__swatch {
+		width: 18px;
+		height: 18px;
+		border-radius: 4px;
+		border: 1px solid $gray-300;
+		flex: none;
+	}
+}
+
+// a pattern's settings ( and a composed gradient's ): the sliders fit the rows of the colors list, narrower than the
+// panel ( the slider shrinks, the number and the reset keep their size )
+.kubio-bg-pattern-settings .kubio-range-with-unit-flex-container {
+	min-width: 0;
+
+	> .components-flex-block {
+		min-width: 0;
+	}
+
+	.components-range-control,
+	.components-range-control__wrapper {
+		min-width: 0;
+	}
+}
+
+// the colors list's rows in a pattern's settings: less room at the sides, so a slider, its number and its reset fit
+.kubio-bg-pattern-settings .kubio-sortable-accordion .accordion__panel {
+	padding-right: 12px;
+	padding-left: 12px;
+}
+
+// at most three levels: the panel's rows ( a thumbnail, a stack, a cog ), the popups' folding sections
+
+.kubio-background-row__triggers {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+// a thumbnail or a stack before a row's cog: centered on the cog's line, 8px from it
+.kubio-popover-options-button__options-item:has(> .kubio-background-thumbnail, > .kubio-background-stack) {
+	display: flex;
+	align-items: center;
+	margin-right: 8px;
+}
+
+// a row with a switch or a thumbnail in a popup ( featured image, the poster, a layer's image ): the label takes the room,
+// not the 200px of the selects
+.kubio-background-compact-row .kubio-inlined-label-control__control {
+	flex: none;
+	min-width: 0;
+}
+
+// the gradient's settings as wide as their place ( an open layer is narrower than the 260px of the panel's )
+.kubio-background-popup .kubio-gradient-picker-wrapper {
+	min-width: 0;
+}
+
+// a row's thumbnail: what it holds, a pencil on hover
+.components-button.kubio-background-thumbnail {
+	position: relative;
+	flex: none;
+	width: 52px;
+	height: 32px;
+	min-width: 0;
+	padding: 0;
+	border: 1px solid $ui-menu-item-light;
+	border-radius: 6px;
+	background-color: #fff;
+	background-position: center;
+	background-size: cover;
+	overflow: hidden;
+
+	&.is-empty {
+		background-image: conic-gradient(#e6e6ec 25%, #fff 0 50%, #e6e6ec 0 75%, #fff 0);
+		background-size: 10px 10px;
+	}
+
+	.kubio-background-thumbnail__video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		pointer-events: none;
+	}
+}
+
+.kubio-background-thumbnail__edit {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: inherit;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	opacity: 0;
+	transition: opacity 0.15s;
+	pointer-events: none;
+
+	svg {
+		fill: currentColor;
+	}
+}
+
+.components-button.kubio-background-thumbnail:hover,
+.components-button.kubio-background-thumbnail:focus-visible,
+.components-button.kubio-background-stack:hover,
+.components-button.kubio-background-stack:focus-visible {
+	.kubio-background-thumbnail__edit {
+		opacity: 1;
+	}
+}
+
+// up to three swatches, offset on x; the pencil over the whole stack
+.components-button.kubio-background-stack {
+	position: relative;
+	flex: none;
+	width: 64px;
+	height: 32px;
+	min-width: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+
+	.kubio-background-stack__swatch {
+		position: absolute;
+		top: 1px;
+		left: calc(var(--kubio-stack-index) * 6px);
+		width: 46px;
+		height: 30px;
+		box-sizing: border-box;
+		border: 2px solid #fff;
+		border-radius: 5px;
+		box-shadow: 0 0 0 1px $ui-menu-item-light;
+		background-color: #f5f5f8;
+		background-position: center;
+		background-size: cover;
+	}
+
+	.kubio-background-thumbnail__edit {
+		inset: 1px auto 1px 0;
+		width: 58px;
+		border-radius: 5px;
+	}
+
+	// a pattern layer: the picker's icon, as in the Layers list
+	.kubio-background-stack__swatch--pattern {
+		overflow: hidden;
+		background-color: $white;
+
+		.kubio-background-layers__swatch-tile {
+			position: absolute;
+			inset: 0;
+		}
+	}
+
+	&.kubio-background-stack--1 .kubio-background-thumbnail__edit {
+		width: 46px;
+	}
+
+	&.kubio-background-stack--2 .kubio-background-thumbnail__edit {
+		width: 52px;
+	}
+}
+
+// a popup's body: one column, one gap between its parts ( their own margins dropped ); a fold group is one part. Its
+// sections run edge to edge, across the popup's padding ( the popover sets the bleed )
+.kubio-background-popup__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--kubio-soft-gap, 12px);
+
+	// the controls nested in a part ( a wrapper of several ) keep the same space as a margin, as in the panels
+	.components-base-control {
+		margin-bottom: var(--kubio-soft-gap, 12px);
+
+		&:last-child {
+			margin-bottom: 0;
+		}
+	}
+
+	.components-base-control__field,
+	.kubio-bg-pattern-settings {
+		margin-bottom: 0;
+	}
+
+	// a line between the parts: the gap above and below it
+	.kubio-separator-line {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	> * {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+}
+
+// a slide's row: its thumbnail ( the media library ) and its name
+.kubio-background-slide {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+
+	&__name {
+		overflow: hidden;
+		min-width: 0;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.components-button.kubio-background-thumbnail {
+		width: 40px;
+		height: 26px;
+	}
+}
+
+// an empty row ( no layers ): an empty slot where the stack goes, the size of a thumbnail; it opens the Add layer menu
+.components-button.kubio-background-row__none {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 52px;
+	min-width: 0;
+	height: 32px;
+	padding: 0;
+	box-sizing: border-box;
+	border: 1px dashed $ui-menu-item-light;
+	border-radius: 6px;
+	color: #6b6b76;
+	font-size: 11px;
+
+	&:hover,
+	&[aria-expanded="true"] {
+		border-color: var(--wp-admin-theme-color);
+		color: var(--wp-admin-theme-color);
+	}
+}
+
+// a menu's toggle in a row ( the Add layer menu ): on the row's line
+.kubio-background-row__triggers .components-dropdown {
+	display: flex;
+}
+
+// a short note in a popup ( the video's poster ): the soft look's ground, small text, an info icon
+.kubio-background-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 0;
+	padding: 8px 10px;
+	border-radius: 8px;
+	background: var(--kubio-soft-fill-hover, #f0f0f0);
+	color: #6b6b76;
+	font-size: 12px;
+	line-height: 1.5;
+
+	svg {
+		flex: none;
+		margin-top: 1px;
+		fill: currentColor;
+	}
+}

@@ -1,5 +1,7 @@
 @mixin columnEditorStyleGenerator($component) {
 	@include c($component) {
+		@include kubio-selection-at-canvas-edges;
+
 		@include c(align) {
 			min-height: 100px;
 		}
@@ -7,6 +9,7 @@
 
 	@include c($component) {
 		$self: &;
+
 		.editor-styles-wrapper & {
 			margin-left: initial;
 			margin-right: initial;
@@ -15,7 +18,7 @@
 		}
 
 		// added direct child for appender so it will not break G default appenders
-		.wp-block-kubio-column__align > .block-list-appender.wp-block {
+		.wp-block-kubio-column__align>.block-list-appender.wp-block {
 			//position: absolute;
 			position: relative; // See bug: 39200
 			top: 50%;
@@ -31,8 +34,8 @@
 		}
 
 		@include e(inner) {
-			> .block-editor-block-list__layout {
-				> .kubio-block-inserter {
+			>.block-editor-block-list__layout {
+				>.kubio-block-inserter {
 					width: 100%;
 					z-index: 1000000;
 					bottom: -16px;
@@ -43,18 +46,18 @@
 			}
 		}
 
-		> #{ $self }__inner {
-			> .kubio-is-small-column {
-				> .block-list-appender.wp-block button {
+		>#{ $self }__inner {
+			>.kubio-is-small-column {
+				>.block-list-appender.wp-block button {
 					display: none !important;
 				}
 			}
 		}
 
 		&.is-selected {
-			> #{ $self }__inner {
-				> .kubio-is-small-column {
-					> .block-list-appender.wp-block button {
+			>#{ $self }__inner {
+				>.kubio-is-small-column {
+					>.block-list-appender.wp-block button {
 						display: flex !important;
 						padding: 0 !important;
 					}

@@ -1,5 +1,5 @@
-import { GlobalStyleRender } from '@kubio/style-manager';
-import { loadGoogleFonts, loadTypeKitFonts } from '@kubio/utils';
+import { cleanCustomCss, GlobalStyleRender } from '@kubio/style-manager';
+import { loadGoogleFonts } from '@kubio/utils';
 
 const renderGlobalNode = ( dataHelper, document ) => {
 	const vSpaceByMedia = dataHelper.getPropByMedia( 'vSpace' );
@@ -14,61 +14,6 @@ const renderGlobalNode = ( dataHelper, document ) => {
 	} );
 };
 
-const renderGlobalColorsPalette = ( data ) => {
-	const colors = [ ...data.colorPalette, ...data.colorVariants ];
-	const elementId = 'kubio-global-colors-holder';
-	const document = data.ownerDocument || window.document;
-
-	const rules = colors.map(
-		( color ) => `--${ color.slug }:${ color.color.join() }`
-	);
-
-	const rulesString = rules.join( ';\n' );
-
-	let gutentagColorsHolderStyle = document.querySelector( `#${ elementId }` );
-
-	if ( ! gutentagColorsHolderStyle ) {
-		gutentagColorsHolderStyle = document.createElement( 'style' );
-		document.head.append( gutentagColorsHolderStyle );
-	}
-
-	let outerColorsHolderStyle = top.document.querySelector(
-		`#${ elementId }`
-	);
-	if ( ! outerColorsHolderStyle ) {
-		outerColorsHolderStyle = top.document.createElement( 'style' );
-		top.document.head.append( outerColorsHolderStyle );
-	}
-
-	const colorClasses = [];
-
-	const colorPalettePrefixes = [ '.has-', '[data-kubio] .has-' ];
-	const colorPaletteSuffixes = {
-		'.has-': 'color',
-		'[data-kubio] .has-': 'background-color',
-	};
-
-	data.colorPalette.forEach( ( color ) => {
-		colorPalettePrefixes.forEach( ( prefix ) => {
-			Object.keys( colorPaletteSuffixes ).forEach( ( suffix ) => {
-				const prop = colorPaletteSuffixes[ suffix ];
-				colorClasses.push(
-					`${ prefix }${ color.slug }${ suffix }{${ prop }:rgb(var(--${ color.slug }))}`
-				);
-			} );
-		} );
-	} );
-
-	const content = `<style id="${ elementId }">:root{\n${ rulesString }\n} ${ colorClasses.join(
-		' '
-	) }</style>`;
-	gutentagColorsHolderStyle.outerHTML = content;
-
-	if ( outerColorsHolderStyle !== gutentagColorsHolderStyle ) {
-		outerColorsHolderStyle.outerHTML = content;
-	}
-};
-
 const renderAdditionalCSS = ( data, ownerDocument ) => {
 	const elementId = 'kubio-global-additional-css';
 	const document = ownerDocument || window.document;
@@ -79,7 +24,9 @@ const renderAdditionalCSS = ( data, ownerDocument ) => {
 		document.head.append( styleHolder );
 	}
 
-	styleHolder.outerHTML = `<style id="${ elementId }">${ data }</style>`;
+	// as text, never markup, and only what may be printed (WordPress's rule for custom CSS: no tags in it)
+	styleHolder.id = elementId;
+	styleHolder.textContent = cleanCustomCss( data, false );
 };
 
 const renderGoogleUsedFonts = ( data, document ) => {
@@ -90,21 +37,70 @@ const renderGoogleUsedFonts = ( data, document ) => {
 	loadGoogleFonts( data, document );
 };
 
-const renderTypekitFonts = ( id, document ) => {
-	if ( id ) {
-		loadTypeKitFonts( id, document );
-	}
-};
-
 const renderGlobalStyle = ( globalStyleHelper, ownerDocument ) => {
 	renderGlobalNode( globalStyleHelper, ownerDocument );
 };
 
 export default renderGlobalStyle;
 
-export {
-	renderGlobalColorsPalette,
-	renderAdditionalCSS,
-	renderGoogleUsedFonts,
-	renderTypekitFonts,
+export { renderAdditionalCSS, renderGoogleUsedFonts };
+
+/**
+ * The background tokens, as `kubio_background_color_vars` prints them: whole colours (the theme's own `[r,g,b]`, else
+ * the page's colour for the surface and 5% of the text colour mixed into it for the subtle one).
+ *
+ * @param {Object} backgrounds The global data's `backgrounds` (`surface` / `surfaceSubtle`, `[r,g,b]` or null).
+ * @return {string[]} The rules, `--name:value`.
+ */
+const backgroundColorRules = ( backgrounds = {} ) => {
+	const rgb = ( value ) =>
+		Array.isArray( value ) && value.length >= 3
+			? `rgb(${ value.slice( 0, 3 ).join( ',' ) })`
+			: null;
+	return [
+		`--kubio-surface:${
+			rgb( backgrounds?.surface ) || 'rgb(var(--kubio-color-5))'
+		}`,
+		`--kubio-surface-subtle:${
+			rgb( backgrounds?.surfaceSubtle ) ||
+			'color-mix(in oklab, rgb(var(--kubio-color-6)) 5%, var(--kubio-surface))'
+		}`,
+	];
+};
+
+export const getColorsCSS = ( {
+	colorPalette,
+	colorVariants,
+	backgrounds,
+} ) => {
+	const colors = [ ...colorPalette, ...colorVariants ];
+
+	const vars = colors
+		.map( ( color ) => `--${ color.slug }:${ color.color.join() }` )
+		.concat( backgroundColorRules( backgrounds ) );
+
+	const varsCSS = `:root{\n${ vars.join( ';\n' ) }\n}`;
+
+	const colorClasses = [];
+
+	const colorPalettePrefixes = [ '.has-', '[data-kubio] .has-' ];
+	const colorPaletteSuffixes = {
+		'.has-': 'color',
+		'[data-kubio] .has-': 'background-color',
+	};
+
+	colorPalette.forEach( ( color ) => {
+		colorPalettePrefixes.forEach( ( prefix ) => {
+			Object.keys( colorPaletteSuffixes ).forEach( ( suffix ) => {
+				const prop = colorPaletteSuffixes[ suffix ];
+				colorClasses.push(
+					`${ prefix }${ color.slug }${ suffix }{${ prop }:rgb(var(--${ color.slug }))}`
+				);
+			} );
+		} );
+	} );
+
+	const classesCSS = colorClasses.join( ' ' );
+
+	return `${ varsCSS } ${ classesCSS }`;
 };

@@ -1,10 +1,10 @@
 import { kubioCloneDeep, stripTags, getNewPageTemplate } from '@kubio/utils';
-import _, { get, words } from 'lodash';
+import _, { get, set, words } from 'lodash';
 import { generateItemInitialData } from '@kubio/menu-data';
 import { generateSiteStructure } from './api';
 import { __, sprintf } from '@wordpress/i18n';
-import { dispatch as rootDispatch, resolveSelect } from '@wordpress/data';
-import { STORE_KEY, WEBSITE_TYPES } from '@kubio/constants';
+import { dispatch as rootDispatch } from '@wordpress/data';
+import { WEBSITE_TYPES } from '@kubio/constants';
 import {
 	createBlogStructure,
 	saveArticlesByCategory,
@@ -112,7 +112,6 @@ export const createSiteStructureAndUpdateMenu = async ( {
 		siteContext,
 		isFrontPage = false,
 		isRegenerate = false,
-		isMultiPage = false,
 	} = localAIData;
 
 	const newPageTemplate = await getNewPageTemplate();
@@ -195,12 +194,7 @@ export const createSiteStructureAndUpdateMenuForBlog = async ( {
 	setMenuItems,
 	setCurrentlyGeneratingMessage = _.noop,
 	generatingMessage = __( 'Generating site structure', 'kubio' ),
-	theme,
-	importDesignIndex,
 	blogPageEntity,
-	addBlogToMenu = false,
-	pageNamesPregenerated = false,
-	usePregeneratedInnerPages = false,
 	pageContext,
 	pageTitle,
 } = {} ) => {
@@ -210,7 +204,6 @@ export const createSiteStructureAndUpdateMenuForBlog = async ( {
 		siteContext,
 		isFrontPage = false,
 		isRegenerate = false,
-		isMultiPage = false,
 	} = localAIData;
 
 	let categoryWithSavedArticles = null;

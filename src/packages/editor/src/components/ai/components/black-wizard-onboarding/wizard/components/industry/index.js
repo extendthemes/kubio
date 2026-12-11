@@ -1,21 +1,14 @@
-import {
-	IndustrySuggestionsControl,
-
-} from '@kubio/ai';
-import { getBackendData } from '@kubio/utils';
-import { useState, useEffect, useMemo } from '@wordpress/element';
+import { IndustrySuggestionsControl } from '@kubio/ai';
+import { useState } from '@wordpress/element';
 import { useGetLanguage } from './use-get-language';
-import _ from 'lodash';
 import { useGetWebsiteType } from './use-get-website-type';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { WizardControl } from '../wizard-control';
-import { select as rootSelect } from '@wordpress/data';
 
 const Industry = ( {
 	updateLocalAIDataPath,
 	getSiteContextValue,
 	validationErrors,
-	getLocalAIDataInRealTime,
 } ) => {
 	const [ websiteIndustry, setWebsiteIndustry ] = useState(
 		getSiteContextValue( 'industry', null )
@@ -36,7 +29,6 @@ const Industry = ( {
 
 		const changes = [ [ 'siteContext.industry', value ] ];
 		updateLocalAIDataPath( changes );
-
 	};
 	const industryValidationError = validationErrors?.industry;
 	return (

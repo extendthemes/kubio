@@ -1,8 +1,6 @@
-// import { measureFnPerformance } from '@kubio/utils';
-import { select } from '@wordpress/data';
+import { addAction } from '@wordpress/hooks';
 import cssobjCore from 'cssobj-core';
 import {
-	debounce,
 	get,
 	isArray,
 	isEmpty,
@@ -20,9 +18,8 @@ import cssobjKubioCSSOM from './cssobj/cssobj-plugin-cssom';
 import pluginGenCSS from './cssobj/cssobj-plugin-gencss';
 import * as Media from './medias';
 
-const isKubioEditor = () => {
-	return !! top.isKubioBlockEditor;
-};
+// the longest a sheet update waits for the style answers still in flight ( scheduleUpdateRules )
+const UPDATE_WAIT_CAP = 300;
 
 const documentAddDisableTransitionClasses = ( document ) => {
 	if ( document.querySelector( '#kubio-global-transition-disabled' ) ) {
@@ -36,32 +33,100 @@ const documentAddDisableTransitionClasses = ( document ) => {
 	const selectors = [
 		'.h-ui-disable-transitions:not(.h-ui-allow-transitions)',
 		'.h-ui-disable-transitions *:not(.h-ui-allow-transitions)',
+		// on a block wrapper ( a switched section, editor mute-transitions-while-styling.js ): React rewrites its class
+		'[data-kubio-no-transitions]',
+		'[data-kubio-no-transitions] *',
 	].join( ',' );
 
+	// 0s: a unitless 0 is not a time, the declaration was dropped
 	const props = [
 		'transition:unset',
-		'transition-duration: 0 !important',
+		'transition-duration: 0s !important',
+		'transition-delay: 0s !important',
 	].join( ';' );
 	style.textContent = `${ selectors } { ${ props } }`;
 };
 
+const STYLE_REF_ATTRIBUTE = 'data-kubio-style-ref';
+const STYLE_REF_SELECTOR = `[${ STYLE_REF_ATTRIBUTE }]`;
+
+// per document: the cached order and the observer that drops it
+const styleRefsOrderByDocument = new WeakMap();
+
+const readStyleRefsOrder = ( document ) => [
+	...new Set(
+		[ ...document.querySelectorAll( STYLE_REF_SELECTOR ) ].map( ( e ) =>
+			e.getAttribute( STYLE_REF_ATTRIBUTE )
+		)
+	),
+];
+
+const hasStyleRefNode = ( nodes ) => {
+	for ( const node of nodes ) {
+		if (
+			node.nodeType === 1 &&
+			( node.matches( STYLE_REF_SELECTOR ) ||
+				node.querySelector( STYLE_REF_SELECTOR ) )
+		) {
+			return true;
+		}
+	}
+	return false;
+};
+
+const styleRefsOrderChanged = ( mutations ) =>
+	mutations.some(
+		( mutation ) =>
+			mutation.type === 'attributes' ||
+			hasStyleRefNode( mutation.addedNodes ) ||
+			hasStyleRefNode( mutation.removedNodes )
+	);
+
+/**
+ * The styleRefs in the document order, so the shared and dynamic rules follow the blocks position. Every registry
+ * renders into its document ( the canvas, the posts query copies, the previews ), so the document holds the order.
+ * Cached per document: a MutationObserver drops the cache when an element with a styleRef is added, removed or moved,
+ * or its styleRef changes ( the order was read 6 times per rules update, from the registry and the whole document ).
+ *
+ * @param {Document} document
+ * @return {string[]} The styleRefs, in the document order
+ */
 const getStyleRefsOrder = ( document ) => {
-	const { getClientIdsWithDescendants, getBlock } =
-		select( 'core/block-editor' );
+	// the styles worker has no DOM ( its document is a stub ) and no MutationObserver
+	if ( ! window.MutationObserver || ! document?.documentElement ) {
+		return readStyleRefsOrder( document );
+	}
 
-	const blocksOrder = getClientIdsWithDescendants()
-		.map( ( id ) => {
-			const block = getBlock( id );
-			return block.attributes.kubio?.styleRef;
-		} )
-		.filter( Boolean );
+	let cache = styleRefsOrderByDocument.get( document );
+	if ( ! cache ) {
+		cache = { order: null };
+		cache.observer = new window.MutationObserver( ( mutations ) => {
+			if ( cache.order && styleRefsOrderChanged( mutations ) ) {
+				cache.order = null;
+			}
+		} );
+		cache.observer.observe( document.documentElement, {
+			childList: true,
+			subtree: true,
+			attributes: true,
+			attributeFilter: [ STYLE_REF_ATTRIBUTE ],
+		} );
+		styleRefsOrderByDocument.set( document, cache );
+	}
 
-	// doc order
-	const docOrder = [
-		...document.querySelectorAll( '[data-kubio-style-ref]' ),
-	].map( ( e ) => e.getAttribute( 'data-kubio-style-ref' ) );
+	// the records are delivered in a microtask: a block mounted in this same task is taken into account now
+	if (
+		cache.order &&
+		styleRefsOrderChanged( cache.observer.takeRecords() )
+	) {
+		cache.order = null;
+	}
 
-	return [ ...new Set( [ ...blocksOrder, ...docOrder ] ) ];
+	if ( ! cache.order ) {
+		cache.order = readStyleRefsOrder( document );
+	}
+
+	return cache.order;
 };
 
 const addRulesOrder = ( rules, nesting = 0, ruleIndex = 0 ) => {
@@ -137,24 +202,28 @@ class StyleManager {
 		const render = get( options, 'render', true );
 		const ownerDocument = options.document || window.document;
 
-		this.cache = {};
 		ownerDocument.body.parentElement.id = 'kubio';
-
-		const insertAfter = ownerDocument.querySelector( '#dev-css' );
 
 		const globalStyle = merge( {}, options.globalStyles );
 
-		// const rulesBySheet = {};
+		const availableSheets = options.availableSheets || [
+			'global',
+			'shared',
+			'local',
+			'dynamic',
+		];
 
-		const parts = [ 'global', 'shared', 'local', 'dynamic' ];
+		this.availableSheets = availableSheets;
 
 		this.dirtySheets = [];
 
-		documentAddDisableTransitionClasses( ownerDocument );
+		if ( render ) {
+			documentAddDisableTransitionClasses( ownerDocument );
+		}
 
 		Object.keys( mediasById ).forEach( ( media ) => {
 			sheets[ media ] = {};
-			parts.forEach( ( part ) => {
+			availableSheets.forEach( ( part ) => {
 				const query = mediasById[ media ].query;
 				const cssObjOptions = {
 					local: false,
@@ -168,25 +237,14 @@ class StyleManager {
 					// remove existing styles
 					ownerDocument.querySelector( `#${ styleId }` )?.remove();
 
-					if ( insertAfter ) {
-						insertAfter.parentNode.insertBefore(
-							style,
-							insertAfter
-						);
-					} else {
-						ownerDocument.head.appendChild( style );
-					}
+					ownerDocument.head.appendChild( style );
 
 					cssObjOptions.cssom = {
 						id: styleId,
 						append: true,
 						document: ownerDocument,
-						beforePatch: () => {
-							this.toggleTransition( false );
-						},
-						afterPatch: () => {
-							this.toggleTransition( true );
-						},
+						beforePatch: () => {},
+						afterPatch: () => {},
 					};
 				}
 
@@ -214,23 +272,6 @@ class StyleManager {
 		this.globalRulesById = new Map();
 		this.dynamicRulesBySharedRef = new Map();
 		this.mediasById = mediasById;
-
-		const baseUpdateRules = this.updateRules.bind( this );
-
-		let initialRenderTimeoutId = null;
-
-		this.updateRules = ( updateRulesOptions = {} ) => {
-			clearTimeout( initialRenderTimeoutId );
-
-			if ( updateRulesOptions.callback ) {
-				updateRulesOptions.callback();
-			}
-
-			initialRenderTimeoutId = setTimeout( () => {
-				baseUpdateRules( omit( updateRulesOptions, 'callback' ) );
-				this.updateRules = baseUpdateRules;
-			}, 300 );
-		};
 	}
 
 	get document() {
@@ -274,34 +315,6 @@ class StyleManager {
 		} );
 	}
 
-	toggleTransition( enable = true ) {
-		const classHolder = this.document.querySelector( 'body' );
-
-		if ( ! classHolder ) {
-			return;
-		}
-
-		if ( ! enable ) {
-			classHolder?.classList?.add?.( 'h-ui-disable-transitions' );
-		}
-
-		if ( ! this.enableTransitionDebounced ) {
-			this.enableTransitionDebounced = debounce( () => {
-				classHolder?.classList?.remove?.( 'h-ui-disable-transitions' );
-			}, 2000 );
-		}
-
-		const defaultView = this.document.defaultView;
-		const reqIdleCallback = defaultView.requestIdleCallback
-			? defaultView.requestIdleCallback
-			: ( cb ) => cb;
-
-		reqIdleCallback( () => {
-			this.enableTransitionDebounced.cancel();
-			this.enableTransitionDebounced();
-		} );
-	}
-
 	forceUpdate( options = {} ) {
 		this.dirtySheets = [ 'global', 'shared', 'local', 'dynamic' ];
 		this.hasPendingChanges = true;
@@ -309,6 +322,168 @@ class StyleManager {
 			...options,
 			forced: true,
 		} );
+	}
+
+	/**
+	 * Batches the sheet updates - many blocks finish rendering their style at once ( e.g. on editor load )
+	 * and each updateRules call rebuilds the whole dirty sheets. The callbacks are called after the update.
+	 *
+	 * Properties are prefixed with `_` so they are not copied when an instance inherits the parent rules.
+	 *
+	 * @param {Function} callback
+	 * @param {Object}   options
+	 * @param {Function} options.waitWhile while it returns true the update waits ( up to UPDATE_WAIT_CAP )
+	 */
+	scheduleUpdateRules( callback, { waitWhile = null } = {} ) {
+		this._scheduledCallbacks = this._scheduledCallbacks || [];
+
+		if ( callback ) {
+			this._scheduledCallbacks.push( callback );
+		}
+
+		if ( waitWhile ) {
+			this._scheduledWaitWhile = waitWhile;
+		}
+
+		if ( this._updateScheduled ) {
+			return;
+		}
+
+		this._updateScheduled = true;
+		const scheduledAt = Date.now();
+
+		const nextFrame = ( fn ) => {
+			// requestAnimationFrame does not run in hidden tabs
+			if ( window.requestAnimationFrame && ! window.document.hidden ) {
+				window.requestAnimationFrame( fn );
+			} else {
+				setTimeout( fn, 16 );
+			}
+		};
+
+		const run = () => {
+			// more style answers on their way ( e.g. the blocks of a switched section ): one update when they all
+			// landed, not one per answer, up to UPDATE_WAIT_CAP
+			if (
+				this._scheduledWaitWhile?.() &&
+				Date.now() - scheduledAt < UPDATE_WAIT_CAP
+			) {
+				nextFrame( run );
+				return;
+			}
+
+			this._updateScheduled = false;
+			this._scheduledWaitWhile = null;
+			const callbacks = this._scheduledCallbacks.splice( 0 );
+			this.updateRules( {} );
+			callbacks.forEach( ( cb ) => cb() );
+		};
+
+		nextFrame( run );
+	}
+
+	/**
+	 * Rebuilds the sheets ordered by the blocks position ( shared and dynamic ) without new rules,
+	 * e.g. a block was moved and remounted - its rules must follow the new position.
+	 */
+	scheduleOrderUpdate() {
+		this.dirtySheets.push( 'shared', 'dynamic' );
+		this.hasPendingChanges = true;
+		this.scheduleUpdateRules();
+	}
+
+	/**
+	 * Keeps the style renders already sent for this document, by key, so the same style is not rendered again
+	 * ( e.g. when a block is remounted ). The value is the render promise.
+	 *
+	 * @return {Map} The renders cache
+	 */
+	getRendersCache() {
+		this._rendersCache = this._rendersCache || new Map();
+		return this._rendersCache;
+	}
+
+	/**
+	 * Forgets the renders already sent whose key matches, so the same block mounted again ( undo, a remount ) renders
+	 * its style again once its rules were removed.
+	 *
+	 * @param {Function} matches Gets a render key
+	 */
+	_forgetRenders( matches ) {
+		if ( ! this._rendersCache ) {
+			return;
+		}
+		Array.from( this._rendersCache.keys() ).forEach( ( key ) => {
+			if ( matches( key ) ) {
+				this._rendersCache.delete( key );
+			}
+		} );
+	}
+
+	/**
+	 * A styleRef's rules are held while a block of the document uses it ( useBlockCss ) and dropped with the last one:
+	 * the rules of every styleRef a session had seen stayed for good, so every insert re-rendered all of them and the
+	 * editor got slower with each one. Shared styleRefs are counted: dropped only when no block holds them.
+	 *
+	 * @param {string} sharedStyleRef
+	 */
+	retainStyleRef( sharedStyleRef ) {
+		if ( isUndefined( sharedStyleRef ) ) {
+			return;
+		}
+		this._refCounts = this._refCounts || new Map();
+		this._refCounts.set(
+			sharedStyleRef,
+			( this._refCounts.get( sharedStyleRef ) || 0 ) + 1
+		);
+	}
+
+	/**
+	 * @param {string} sharedStyleRef
+	 */
+	releaseStyleRef( sharedStyleRef ) {
+		const counts = this._refCounts;
+		if ( ! counts || ! counts.has( sharedStyleRef ) ) {
+			return;
+		}
+		const left = counts.get( sharedStyleRef ) - 1;
+		if ( left > 0 ) {
+			counts.set( sharedStyleRef, left );
+			return;
+		}
+		counts.delete( sharedStyleRef );
+
+		const sharedKeyStart = `${ sharedStyleRef }|`;
+		const dynamicKeyPart = `"styleRef":${ JSON.stringify(
+			sharedStyleRef
+		) }`;
+		this._forgetRenders(
+			( key ) =>
+				key.startsWith( sharedKeyStart ) ||
+				key.includes( dynamicKeyPart )
+		);
+
+		if ( this.rulesBySharedRef.delete( sharedStyleRef ) ) {
+			this.hasPendingChanges = true;
+			this.dirtySheets.push( 'shared' );
+		}
+		if ( this.dynamicRulesBySharedRef.delete( sharedStyleRef ) ) {
+			this.hasPendingChanges = true;
+			this.dirtySheets.push( 'dynamic' );
+		}
+	}
+
+	/**
+	 * A block's own ( local ) rules dropped when it leaves the document.
+	 *
+	 * @param {string} localStyleId
+	 */
+	removeLocalRules( localStyleId ) {
+		this._forgetRenders( ( key ) => key.includes( `|${ localStyleId }|` ) );
+		if ( this.rulesByLocalId.delete( localStyleId ) ) {
+			this.hasPendingChanges = true;
+			this.dirtySheets.push( 'local' );
+		}
 	}
 
 	updateSharedRules( sharedStyleRef, cssByMedia ) {
@@ -441,9 +616,7 @@ class StyleManager {
 		const dirtySheets = uniq( this.dirtySheets );
 		this.dirtySheets = [];
 
-		const allowedDevices = isKubioEditor()
-			? [ this.activeMedia || 'desktop' ]
-			: [ this.activeMedia, 'desktop' ];
+		const allowedDevices = [ this.activeMedia, 'desktop' ];
 
 		// update for current media first
 		for ( const media in this.mediasById ) {
@@ -475,11 +648,91 @@ class StyleManager {
 			}
 			const sheetRules = rulesMapping[ sheetType ];
 			const rules = this.mapRules( sheetRules, media, sheetType );
-			this.sheets[ media ][ sheetType ].update( {} );
-
+			this.sheets[ media ][ sheetType ].intro = {};
 			this.sheets[ media ][ sheetType ].update( rules );
 			this.sheets[ media ][ sheetType ].renderStyle();
 		}
+	}
+}
+
+export class HeadlessStyleManager extends StyleManager {
+	cachedStyleByMediaAndSheet = {};
+
+	constructor( { parts = null } ) {
+		const options = {
+			medias: Media.medias,
+			mediasById: Media.mediasById,
+			document: window.document,
+			render: false,
+			parts,
+		};
+		super( options );
+	}
+
+	updateRules( { callback = noop } ) {
+		const rulesMappingBase = {
+			shared: this.rulesBySharedRef,
+			local: this.rulesByLocalId,
+			dynamic: this.dynamicRulesBySharedRef,
+			global: this.globalRulesById,
+		};
+
+		const rulesMapping = omit( rulesMappingBase, ( value, key ) => {
+			return ! this.availableSheets.includes( key );
+		} );
+
+		const dirtySheets = uniq( this.dirtySheets );
+		this.dirtySheets = [];
+
+		let css = '';
+		for ( const media in this.mediasById ) {
+			const mediaCSS = this.updateRulesForMedia(
+				media,
+				rulesMapping,
+				dirtySheets
+			);
+			const query = this.mediasById[ media ].query;
+			if ( mediaCSS ) {
+				if ( query && media !== 'desktop' ) {
+					css += `${ query } { ${ mediaCSS } }`;
+				} else {
+					css += mediaCSS;
+				}
+			}
+		}
+
+		callback( css );
+	}
+
+	updateRulesForMedia( media, rulesMapping, dirtySheets ) {
+		const sheetsCSS = [];
+		for ( const sheetType in rulesMapping ) {
+			const cacheKey = `${ media }-${ sheetType }`;
+
+			if (
+				! dirtySheets.includes( sheetType ) &&
+				! isUndefined( this.cachedStyleByMediaAndSheet[ cacheKey ] )
+			) {
+				sheetsCSS.push(
+					this.cachedStyleByMediaAndSheet[ cacheKey ] || ''
+				);
+				continue;
+			}
+
+			const sheetRules = rulesMapping[ sheetType ];
+			const rules = this.mapRules( sheetRules, media, sheetType );
+			this.sheets[ media ][ sheetType ].update( {} );
+
+			this.sheets[ media ][ sheetType ].update( rules );
+
+			const outputCSS = this.sheets[ media ][ sheetType ].genCSS();
+
+			this.cachedStyleByMediaAndSheet[ cacheKey ] = outputCSS;
+
+			sheetsCSS.push( outputCSS );
+		}
+
+		return sheetsCSS.join( '\n' );
 	}
 }
 
@@ -549,6 +802,15 @@ const removeManager = ( document ) => {
 	instancesMap.delete( document );
 };
 
+// clean up instances for removed iframes/documents every 15s
+setInterval( () => {
+	instancesMap.forEach( ( instance, document ) => {
+		if ( ! document.defaultView ) {
+			instancesMap.delete( document );
+		}
+	} );
+}, 15000 );
+
 const updateAllStyleManagers = ( callback = noop ) => {
 	let updated = 0;
 	const instanceCallback = () => {
@@ -566,6 +828,14 @@ const updateAllStyleManagers = ( callback = noop ) => {
 		} )
 	);
 };
+
+addAction(
+	'kubio.blocks-frame-removed',
+	'kubio/blocks-frame-removed/style-manager',
+	( win ) => {
+		removeManager( win.document );
+	}
+);
 
 export {
 	clearManagers,

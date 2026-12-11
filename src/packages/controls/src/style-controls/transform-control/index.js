@@ -31,8 +31,8 @@ import { TransformOriginControl } from './transform-origin';
 const TransformControl = ( props ) => {
 	const { parser } = Styles.transform;
 	const { onChange, onReset, value: _currentValue } = props;
-	const [ currentType, setCurrentType ] = useState(
-		transformTypes.TRANSLATE
+	const [ currentType, setCurrentType ] = useState( () =>
+		getTypeWithValue( _currentValue )
 	);
 	const [ localValue, onChangeLocalValue ] = useState( _currentValue );
 	const [ transformMode, setTransformMode ] = useState(
@@ -135,7 +135,7 @@ const TransformControl = ( props ) => {
 	const onTypeChange = ( newType ) => {
 		setCurrentType( newType );
 	};
-	function onChangeTransformMode( newTransformMode, localValue ) {
+	function onChangeTransformMode( newTransformMode, transformValue ) {
 		//when moving from advanced to basic if we are on the perspective tab we need to move to another one supported by the basic mode
 		if (
 			newTransformMode === transformModeValues.BASIC &&
@@ -145,7 +145,7 @@ const TransformControl = ( props ) => {
 		}
 
 		if ( newTransformMode === transformModeValues.BASIC ) {
-			const changes = getAdvancedToBasicAxisChanges( localValue );
+			const changes = getAdvancedToBasicAxisChanges( transformValue );
 			_.each( changes, ( data, property ) => {
 				//we need onChange because the axis we arrays and they are more tricky. We need to change the whole array
 				//for the change to work properly
@@ -153,7 +153,7 @@ const TransformControl = ( props ) => {
 			} );
 
 			//for perspective
-			if ( _.get( localValue, 'perspective.value' ) ) {
+			if ( _.get( transformValue, 'perspective.value' ) ) {
 				onReset( 'perspective' );
 			}
 		}
@@ -329,7 +329,7 @@ const TransformControl = ( props ) => {
 					items={ transformItems }
 					onSortEnd={ handleSort }
 					tooltip={ false }
-					headingRenderer={ ( item, itemIndex ) => (
+					headingRenderer={ ( item ) => (
 						<RangeWithUnitControl
 							label={ getAxisLabel( item ) }
 							onChange={ ( v ) => onChangeAxis( item, v ) }
@@ -363,6 +363,29 @@ const TransformControl = ( props ) => {
 const isEmptyCanBeZero = ( value ) => {
 	return ! value && value !== 0 && value !== '0';
 };
+// the type the panel opens on: the first, in the buttons' order, holding a value that moves the element ( a turned
+// column opens on Rotate with its -2.5° ), else Translate. It always opened on Translate, its axes empty: a turn set
+// looked like nothing set (Adi's 4d9cd0d9b )
+function getTypeWithValue( data ) {
+	const neutral = { [ transformTypes.SCALE ]: 1 };
+	const held = transformTypesOptions
+		.map( ( option ) => option.value )
+		.find( ( type ) => {
+			const items = _.get( data, type );
+			return (
+				Array.isArray( items ) &&
+				items.some( ( item ) => {
+					const value = _.get( item, 'value.value', null );
+					return (
+						! isEmptyCanBeZero( value ) &&
+						Number( value ) !== ( neutral[ type ] ?? 0 )
+					);
+				} )
+			);
+		} );
+	return held || transformTypes.TRANSLATE;
+}
+
 function getTransformMode( data ) {
 	let hasAdvancedValue = false;
 	_.each( data, ( currentPropertyData, property ) => {

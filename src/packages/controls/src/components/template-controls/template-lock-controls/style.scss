@@ -6,44 +6,18 @@
   width: auto;
   min-width: 435px;
 
-  .components-button-group {
+  // the two buttons side by side ( one per row when they do not fit ); the soft buttons look of the editor
+  &__buttons {
 	display: flex;
-	width: 100%;
-	flex: 0 0 auto;
-	justify-content: center;
-	$button-margin: 10px;
-	margin-bottom: -$button-margin;
 	flex-wrap: wrap;
+	gap: 10px;
+	width: 100%;
+	justify-content: center;
 
 	.components-button {
-	  //in case the buttons are one per row
-	  margin-bottom: $button-margin;
+	  flex: 1 1 calc(50% - 5px);
 	  justify-content: center;
 	  padding: 10px 15px;
-	  box-shadow: none !important;
-	  width: calc(50% - 5px);
-
-
-	  &.is-secondary {
-		color: #454545 !important;
-		background: white;
-		border-color: #DDDDDD;
-
-		&:hover {
-		  background: #e6e6e6;
-		}
-
-		&:active {
-		  background: #cccccc;
-		}
-	  }
-
-	  &:first-child {
-		margin-right: 10px;
-	  }
-	  &:last-child{
-		border: 1px solid #e6e6e6;
-	  }
 	}
   }
 

@@ -1,11 +1,12 @@
-import { withPropsChecker } from '@kubio/core';
+import { DownArrow } from './component';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
-import { DownArrow } from './component';
+import { Toolbar } from './toolbar';
 
 function BlockEdit( props ) {
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style />
 			<DownArrow { ...props } />
@@ -13,4 +14,4 @@ function BlockEdit( props ) {
 	);
 }
 
-export default withPropsChecker( BlockEdit );
+export default BlockEdit;

@@ -7,6 +7,9 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Styles\FlexAlign;
 use Kubio\Core\Styles\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class LayoutHelper {
 

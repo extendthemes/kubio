@@ -1,19 +1,18 @@
-import { BaseControl, Button } from '@wordpress/components';
-import { ToggleGroup } from '../../../components';
-import _ from 'lodash';
-import { __ } from '@wordpress/i18n';
-import TypographyControl from '../index';
-import { useDispatch } from '@wordpress/data';
-import { useState } from '@wordpress/element';
 import { STORE_KEY } from '@kubio/constants';
 import { withComputedData } from '@kubio/core';
+import { BaseControl, Button } from '@wordpress/components';
+import { useDispatch } from '@wordpress/data';
+import { useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
+import _ from 'lodash';
+import { ToggleGroup } from '../../../components';
+import TypographyControl from '../index';
 
 const TypographyControlAdvanced_ = ( props ) => {
 	const { label, computed, filters, ...rest } = props;
-	const { clearSelectedBlock } = useDispatch( 'core/block-editor' );
-	const { openSidebar } = useDispatch( STORE_KEY );
+	const { openNestedSidebar } = useDispatch( STORE_KEY );
 	const { onReset = _.noop } = rest;
-	const { openedSidebar = 'document/general-settings/typography' } = filters;
+	const { openedSidebar = [ 'general-style', 'typography' ] } = filters;
 	const { isLead } = computed;
 
 	const nodeType = isLead ? 'lead' : props?.nodeType || 'p';
@@ -63,11 +62,12 @@ const TypographyControlAdvanced_ = ( props ) => {
 						{ ...rest }
 						nodeType={ nodeType }
 						withColor={ true }
+						withWrap={ true }
 					/>
 				</>
 			) }
 
-			{ activeToggle === toggleValues.DEFAULTS && (
+			{ openNestedSidebar && activeToggle === toggleValues.DEFAULTS && (
 				<div
 					className={
 						'kubio-typography-for-text-button-edit-theme-default'
@@ -76,9 +76,7 @@ const TypographyControlAdvanced_ = ( props ) => {
 					<Button
 						isPrimary
 						onClick={ () => {
-							clearSelectedBlock().then( () => {
-								openSidebar( openedSidebar );
-							} );
+							openNestedSidebar( ...openedSidebar );
 						} }
 						className={ 'kubio-button-100' }
 					>

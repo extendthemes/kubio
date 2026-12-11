@@ -1,3 +1,6 @@
+// the frontend scripts ( accordion, tabs, colibri ) toggle .hide
+@import '../../base-styles/libraries/helper-classes';
+
 @import 'common/editor';
 
 @include kubio-resizable-section-start();
@@ -33,6 +36,8 @@
 @import './post-meta/editor';
 @import './text/editor';
 @import './header/editor';
+@import './footer/editor';
+@import './hero/editor';
 @import './query/editor';
 @import './divider/editor';
 @import './spacer/editor';
@@ -40,18 +45,39 @@
 @import './post-author-avatar/editor';
 @import './post-author-name/editor';
 @import './post-author-bio/editor';
+@import './post-featured-image/editor';
+@import './query-pagination/editor.scss';
 
+
+@import './blocks-style-pro';
 
 @include kubio-resizable-section-end();
 
 .media-modal.wp-core-ui {
-	z-index: 2000000;
+	z-index: 20000000;
+
 	.media-modal-content {
 		box-shadow: 0 3px 30px 0 rgba(25, 30, 35, 0.1);
 	}
 }
 
 // fix default editor select elements
-.components-base-control__field > .components-flex {
+.components-base-control__field>.components-flex {
 	height: unset;
+}
+
+// block previews ( the structure panel, the Kubio Library, the inserter, patterns ) stay still, the runtime side is
+// `Colibri.isBlockPreview()`
+.block-editor-block-preview__content-iframe {
+	.ken-burns-effect .forceBackgroundLayer,
+	.move-down-bounce {
+		animation: none !important;
+	}
+}
+
+// Background patterns hold still in the editor: an animated blurred layer is repainted every frame there (it isn't
+// composited inside the canvas), which brought the whole editor down to ~10 frames a second. The site plays them.
+.block-editor-block-list__layout .kubio-bgp,
+.editor-styles-wrapper .kubio-bgp {
+	animation-play-state: paused !important;
 }

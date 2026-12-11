@@ -9,18 +9,20 @@ import {
 
 import { __ } from '@wordpress/i18n';
 
+// the same icons as the toolbar align control ( toolbar-controls/align-control ): text lines for text, justify left /
+// center / right for objects and containers, justify top / middle / bottom for vertical
 import {
-	HorizontalAlignCenter,
-	HorizontalAlignLeft,
-	HorizontalAlignRight,
-	VerticalAlignBottom,
-	VerticalAlignMiddle,
-	VerticalAlignTop,
-	TextAlignCenter,
-	TextAlignJustify,
-	TextAlignLeft,
-	TextAlignRight,
-} from '@kubio/icons';
+	alignCenter,
+	alignJustify,
+	alignLeft,
+	alignRight,
+	justifyBottom,
+	justifyCenterVertical,
+	justifyTop,
+	justifyCenter,
+	justifyLeft,
+	justifyRight,
+} from '@wordpress/icons';
 
 const GapValues = types.enums.gapValues;
 const VerticalAlignValues = types.enums.verticalAlignValues;
@@ -37,17 +39,17 @@ const verticalAlignOptions = [
 	{
 		value: VerticalAlignValues.TOP,
 		label: __( 'Top', 'kubio' ),
-		icon: VerticalAlignTop,
+		icon: justifyTop,
 	},
 	{
 		value: VerticalAlignValues.MIDDLE,
 		label: __( 'Middle', 'kubio' ),
-		icon: VerticalAlignMiddle,
+		icon: justifyCenterVertical,
 	},
 	{
 		value: VerticalAlignValues.BOTTOM,
 		label: __( 'Bottom', 'kubio' ),
-		icon: VerticalAlignBottom,
+		icon: justifyBottom,
 	},
 ];
 
@@ -55,17 +57,17 @@ const horizontalAlignFlexOptions = [
 	{
 		value: HorizontalAlignFlexValues.LEFT,
 		label: __( 'Left', 'kubio' ),
-		icon: HorizontalAlignLeft,
+		icon: justifyLeft,
 	},
 	{
 		value: HorizontalAlignFlexValues.CENTER,
 		label: __( 'Center', 'kubio' ),
-		icon: HorizontalAlignCenter,
+		icon: justifyCenter,
 	},
 	{
 		value: HorizontalAlignFlexValues.RIGHT,
 		label: __( 'Right', 'kubio' ),
-		icon: HorizontalAlignRight,
+		icon: justifyRight,
 	},
 ];
 
@@ -73,17 +75,17 @@ const horizontalAlignOptions = [
 	{
 		value: HorizontalAlignValues.LEFT,
 		label: __( 'Left', 'kubio' ),
-		icon: HorizontalAlignLeft,
+		icon: justifyLeft,
 	},
 	{
 		value: HorizontalAlignValues.CENTER,
 		label: __( 'Center', 'kubio' ),
-		icon: HorizontalAlignCenter,
+		icon: justifyCenter,
 	},
 	{
 		value: HorizontalAlignValues.RIGHT,
 		label: __( 'Right', 'kubio' ),
-		icon: HorizontalAlignRight,
+		icon: justifyRight,
 	},
 ];
 
@@ -91,22 +93,22 @@ const horizontalTextAlignOptions = [
 	{
 		value: HorizontalTextAlignValues.LEFT,
 		label: __( 'Left', 'kubio' ),
-		icon: TextAlignLeft,
+		icon: alignLeft,
 	},
 	{
 		value: HorizontalTextAlignValues.CENTER,
 		label: __( 'Center', 'kubio' ),
-		icon: TextAlignCenter,
+		icon: alignCenter,
 	},
 	{
 		value: HorizontalTextAlignValues.RIGHT,
 		label: __( 'Right', 'kubio' ),
-		icon: TextAlignRight,
+		icon: alignRight,
 	},
 	{
 		value: HorizontalTextAlignValues.JUSTIFY,
 		label: __( 'Justify', 'kubio' ),
-		icon: TextAlignJustify,
+		icon: alignJustify,
 	},
 ];
 
@@ -114,17 +116,17 @@ const horizontalAlignFlexOptionsText = [
 	{
 		value: HorizontalAlignFlexValues.LEFT,
 		label: __( 'Left', 'kubio' ),
-		icon: TextAlignLeft,
+		icon: alignLeft,
 	},
 	{
 		value: HorizontalAlignFlexValues.CENTER,
 		label: __( 'Center', 'kubio' ),
-		icon: TextAlignCenter,
+		icon: alignCenter,
 	},
 	{
 		value: HorizontalAlignFlexValues.RIGHT,
 		label: __( 'Right', 'kubio' ),
-		icon: TextAlignRight,
+		icon: alignRight,
 	},
 ];
 
@@ -135,7 +137,7 @@ const horizontalTextAlignOptionsSimple = differenceBy(
 );
 
 const columnGapTypesOptions = [
-	{ value: GapValues.NONE, label: __( 'No gap', 'kubio' ) },
+	{ value: GapValues.NONE, label: __( 'None', 'kubio' ) },
 	{ value: GapValues.SMALL, label: 'S' },
 	{ value: GapValues.MEDIUM, label: 'M' },
 	{ value: GapValues.LARGE, label: 'L' },

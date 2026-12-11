@@ -1,8 +1,10 @@
-import { HorizontalTextAlignControlWithPath } from '@kubio/controls';
+import {
+	HorizontalTextAlignControlWithPath,
+	KubioPanelBody,
+} from '@kubio/controls';
 import { ElementsEnum } from '../elements';
 import { WithDataPathTypes } from '@kubio/core';
 import { ContentInspectorControls } from '@kubio/inspectors';
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 const Content = () => {
@@ -13,13 +15,13 @@ const Content = () => {
 
 	return (
 		<ContentInspectorControls>
-			<PanelBody title={ __( 'Properties', 'kubio' ) }>
+			<KubioPanelBody title={ __( 'Properties', 'kubio' ) }>
 				<HorizontalTextAlignControlWithPath
 					label={ __( 'Horizontal align', 'kubio' ) }
 					path="textAlign"
 					{ ...commonOptions }
 				/>
-			</PanelBody>
+			</KubioPanelBody>
 		</ContentInspectorControls>
 	);
 };

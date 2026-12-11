@@ -1,9 +1,44 @@
 <?php
 
-function kubio_get_block_template( $id, $template_type = 'wp_template' ) {
-	if ( function_exists( 'gutenberg_get_block_template' ) ) {
-		return gutenberg_get_block_template( $id, $template_type );
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * A template slug as theme files and wp_template posts use it ( `single-post`, `header_2` ): no folder, no `..`.
+ *
+ * @param mixed $slug
+ * @return bool
+ */
+function kubio_is_template_slug( $slug ) {
+	return is_string( $slug ) && (bool) preg_match( '/^[A-Za-z0-9_-]+$/', $slug );
+}
+
+/**
+ * A Kubio editor `postId` from the request: a post ID ( int ), a template ID ( `theme//slug` ) or null.
+ *
+ * @param mixed $raw The unslashed request value.
+ * @return int|string|null
+ */
+function kubio_sanitize_editor_post_id( $raw ) {
+	if ( ! is_scalar( $raw ) || '' === (string) $raw ) {
+		return null;
 	}
+
+	$raw = (string) $raw;
+	if ( ctype_digit( $raw ) ) {
+		return absint( $raw );
+	}
+
+	$parts = explode( '//', $raw, 2 );
+	if ( count( $parts ) !== 2 || ! preg_match( '/^[A-Za-z0-9._-]+$/', $parts[0] ) || ! kubio_is_template_slug( $parts[1] ) ) {
+		return null;
+	}
+
+	return $parts[0] . '//' . $parts[1];
+}
+
+function kubio_get_block_template( $id, $template_type = 'wp_template' ) {
 	$parts = explode( '//', $id, 2 );
 	if ( count( $parts ) < 2 ) {
 		$slug  = $id;
@@ -64,10 +99,7 @@ function kubio_has_block_template( $id, $template_type = 'wp_template' ) {
  *
  * @return WP_Block_Template|WP_Error Template.
  */
-function _kubio_build_template_result_from_post( $post ) {
-	if ( function_exists( '_gutenberg_build_template_result_from_post' ) ) {
-		return _gutenberg_build_template_result_from_post( $post );
-	}
+function _kubio_build_template_result_from_post( $post ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	$terms = get_the_terms( $post, 'wp_theme' );
 
 	if ( is_wp_error( $terms ) ) {
@@ -107,9 +139,6 @@ function _kubio_build_template_result_from_post( $post ) {
 
 function kubio_get_block_file_template( $id, $template_type = 'wp_template' ) {
 
-	if ( function_exists( 'gutenberg_get_block_file_template' ) ) {
-		return gutenberg_get_block_file_template( $id, $template_type );
-	}
 	$parts = explode( '//', $id, 2 );
 	if ( count( $parts ) < 2 ) {
 		return null;
@@ -134,10 +163,7 @@ function kubio_get_block_file_template( $id, $template_type = 'wp_template' ) {
  *
  * @return WP_Block_Template Template.
  */
-function _kubio_build_template_result_from_file( $template_file, $template_type ) {
-	if ( function_exists( '_gutenberg_build_template_result_from_file' ) ) {
-		return _gutenberg_build_template_result_from_file( $template_file, $template_type );
-	}
+function _kubio_build_template_result_from_file( $template_file, $template_type ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	$default_template_types = kubio_get_default_template_types();
 	$template_content       = file_get_contents( $template_file['path'] );
 	$theme                  = wp_get_theme()->get_stylesheet();
@@ -214,10 +240,11 @@ function kubio_inject_theme_attribute_in_content( $template_content ) {
  * @internal
  *
  */
-function _kubio_get_template_file( $template_type, $slug ) {
+function _kubio_get_template_file( $template_type, $slug ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 
-	if ( function_exists( 'gutenberg_get_block_file_template' ) ) {
-		return _gutenberg_get_template_file( $template_type, $slug );
+	// the slug is part of a file path: a template file name only, never a folder or a ../
+	if ( ! kubio_is_template_slug( $slug ) ) {
+		return null;
 	}
 
 	$template_base_paths = array(
@@ -256,10 +283,7 @@ function _kubio_get_template_file( $template_type, $slug ) {
  *
  * @return array Template.
  */
-function _kubio_add_template_part_area_info( $template_info ) {
-	if ( function_exists( '_gutenberg_add_template_part_area_info' ) ) {
-		return _gutenberg_add_template_part_area_info( $template_info );
-	}
+function _kubio_add_template_part_area_info( $template_info ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- internal helper, _kubio_ marks it private
 	if ( WP_Theme_JSON_Resolver::theme_has_support() ) {
 		$theme_data = WP_Theme_JSON_Resolver::get_theme_data()->get_template_parts();
 	}

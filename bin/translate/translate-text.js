@@ -3,57 +3,46 @@ const fs = require( 'fs' );
 const path = require( 'path' );
 const PO = require( 'pofile' );
 
+const languagesMap = require( './languages-map' );
+const ENV = require( '../packages/env' );
+
 const cacheTranslationsDir = path.resolve(
 	__dirname,
 	'../../.prev-translations'
 );
-const validatedProPoFilesDir = path.resolve(
+// Each build's strings, reviewed: curated-po-files/free for the free build ( FREE=true in the Jenkins job, or
+// --free ), curated-po-files/pro for the PRO one
+const isFreeBuild = ENV.free || process.env.FREE === 'true';
+const curatedPoFilesDir = path.resolve(
 	__dirname,
 	'../../src/curated-po-files',
-	'pro'
+	isFreeBuild ? 'free' : 'pro'
 );
 
-const validatedFreePoFilesDir = path.resolve(
-	__dirname,
-	'../../src/curated-po-files',
-	'free'
-);
-
-const similarFreePoFilesDir = path.resolve(
-	__dirname,
-	'../../src/similar-po-files',
-	'free'
-);
-
-const languagesMap = require( './languages-map' );
-const ENV = require( '../packages/env' );
+if ( ! fs.existsSync( cacheTranslationsDir ) ) {
+	fs.mkdirSync( cacheTranslationsDir );
+}
 
 const cachedPrevTranslations = fs.readdirSync( cacheTranslationsDir );
-const curatedProPoFiles = fs.readdirSync( validatedProPoFilesDir );
-const curatedFreePoFiles = fs.readdirSync(validatedFreePoFilesDir);
-const similarFreePoFiles = fs.readdirSync( similarFreePoFilesDir );
+const curatedPoFiles = fs.readdirSync( curatedPoFilesDir );
 
+// The first file that has a string wins: the curated files, then the cache
+// of the last build ( new strings, translated but not reviewed yet ).
 const availablePotFiles = [
-	...similarFreePoFiles.map( ( file ) =>
-		path.resolve( similarFreePoFilesDir, file )
-	),
-	...curatedProPoFiles.map( ( file ) =>
-		path.resolve( validatedProPoFilesDir, file )
-	),
-	...curatedFreePoFiles.map( ( file ) =>
-		path.resolve( validatedFreePoFilesDir, file )
+	...curatedPoFiles.map( ( file ) =>
+		path.resolve( curatedPoFilesDir, file )
 	),
 	...cachedPrevTranslations.map( ( file ) =>
 		path.resolve( cacheTranslationsDir, file )
 	),
 ].filter( ( file ) => file.endsWith( '.po' ) );
 
-if ( ! fs.existsSync( cacheTranslationsDir ) ) {
-	fs.mkdirSync( cacheTranslationsDir );
-}
-
 // read all po files from the previous translations
 const cachedTranslations = {};
+
+// _x() strings: the same msgid in another msgctxt is another entry, with its own translation
+const contextKey = ( context, msgid ) =>
+	context ? `${ context }\u0004${ msgid }` : msgid;
 let prevTranslatedLoaded = false;
 
 const loadPoFile = async ( file ) => {
@@ -89,9 +78,10 @@ const loadPrevTranslations = async () => {
 					msgid: _msgid,
 					msgstr: _msgstr,
 					msgid_plural: msgidPlural,
+					msgctxt,
 				} = item;
 
-				const msgid = _msgid.trim();
+				const msgid = contextKey( msgctxt, _msgid.trim() );
 
 				const msgstr = Array.isArray( _msgstr )
 					? _msgstr[ 0 ].trim()
@@ -110,12 +100,14 @@ const loadPrevTranslations = async () => {
 					cachedTranslations[ lang ][ msgid ] = msgstr;
 				}
 
+				const pluralKey =
+					msgidPlural && contextKey( msgctxt, msgidPlural.trim() );
 				if (
-					msgidPlural &&
+					pluralKey &&
 					msgstrPlural &&
-					! cachedTranslations[ lang ][ msgidPlural ]
+					! cachedTranslations[ lang ][ pluralKey ]
 				) {
-					cachedTranslations[ lang ][ msgidPlural ] = msgstrPlural;
+					cachedTranslations[ lang ][ pluralKey ] = msgstrPlural;
 				}
 			} );
 		} catch ( error ) {}
@@ -150,23 +142,36 @@ const openai = new OpenAI( {
 } );
 
 const referencesMap = {
-	hero: 'The "hero" refers to the first section of the web page, and should be translated as "top section" or "main section".',
+	hero: 'The "hero" is the large first section at the top of a page ( a title, a short text, a call to action ). Use the term web designers use for it in this language, never a word for a heroic person.',
 	generate:
 		'The "generate" refers to the action of creating something, and should be translated accordingly.',
 	heading:
-		'The "heading" refers to the title of a section, and should be translated as "subtitle".',
+		'A "heading" is a title in the content ( h1 to h6 ): translate it as heading / title ( Überschrift, titre, título… ), not as subtitle.',
 	accordion:
 		"The 'accordion' refers to a UI element that can be expanded or collapsed to show or hide content.",
 	counter:
-		"The 'counter' refers to a number that is used to keep track of something, and should be translated as 'number'.",
-	hover: "The 'hover' refers to the action of moving the mouse pointer over an element, and should be translated accordingly (plutire,schweben).",
+		"The 'Counter' block shows a number that counts up ( animated ) to a value: translate it as counter ( Romanian 'contor' ), never a shop counter.",
+	hover: "'hover' is the state while the mouse pointer is over an element: use this language's WordPress term ( Brazilian Portuguese 'ao passar o mouse' ).",
+	// The decisions of the curated files that no model found on its own
+	// ( tested 2026-11-19 ).
+	across: "In a position label of a numbered shape ( 'Spot 1 across', 'Ring 2 across', 'Second center across' ) 'across' is the horizontal position: use the word for horizontal ( horizontal, pe orizontală, horisontellt… ), never 'opposite' or 'through'.",
+	down: "In a position label of a numbered shape ( 'Spot 2 down', 'Ring 1 down', 'Square 2 down' ) 'down' is the vertical position: use the word for vertical ( vertikal, vertical, pe verticală… ), never 'downward'. Elsewhere ( 'Fade In Down', 'Slide down' ) it keeps its usual meaning.",
+	blob: "A 'blob' is a soft, rounded decorative shape in a background gradient. Translate it as one short noun, not a phrase.",
+	still: "'still' can mean motionless ( 'stays still in the editor' ), not 'yet'. Pick the meaning from the sentence.",
+	store: "In 'Store settings' and similar, 'store' is the shop ( WooCommerce ), not the verb 'save'.",
+	ai: "'Kubio AI' is a product name: keep it exactly as 'Kubio AI'. Elsewhere 'AI' is artificial intelligence: Romanian keeps 'AI' ( never 'IA' ), German writes 'KI'.",
 };
 
 const htmlTags = [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a' ];
 const units = [ 'px', 'em', 'rem', '%', 'vw', 'vh', 'vmin', 'vmax' ];
 const terms = [ 'extendthemes' ];
 
-const translateText = async ( msgid, comment = null, remainingReties = 3 ) => {
+const translateText = async (
+	msgid,
+	comment = null,
+	remainingReties = 3,
+	context = null
+) => {
 	translationsCount++;
 
 	msgid = msgid.trim();
@@ -188,12 +193,13 @@ const translateText = async ( msgid, comment = null, remainingReties = 3 ) => {
 		);
 	}
 
+	const cacheKey = contextKey( context, msgid );
 	const prevTranslations = translateLanguages.reduce( ( acc, lang ) => {
 		if (
 			cachedTranslations[ lang ] &&
-			cachedTranslations[ lang ][ msgid ]
+			cachedTranslations[ lang ][ cacheKey ]
 		) {
-			acc[ lang ] = cachedTranslations[ lang ][ msgid ];
+			acc[ lang ] = cachedTranslations[ lang ][ cacheKey ];
 		}
 		return acc;
 	}, {} );
@@ -239,7 +245,11 @@ const translateText = async ( msgid, comment = null, remainingReties = 3 ) => {
 				'Translate the messages in a colloquial, professional and elegant manner without sounding like a machine translation.',
 				'The original text is presented as gettext and might contain placeholders, HTML tags, or other special characters.',
 				'Make sure to keep the correct order of the placeholders like %s, %d, %1$s, %2$d, etc.',
-				"Use informal language when translating, treat 'you' as informal (tu/al tău).",
+				// The register each language's WordPress translation uses: the
+				// curated files follow it.
+				"Address the user as WordPress does in each language: informal 'you' (du, tu, tú, tu, você, du) for German, Romanian, Spanish, Italian, Brazilian Portuguese and Swedish; formal 'vous' for French; formal 'вы' for Russian; polite neutral style for Japanese.",
+				// The terms the curated files settled on ( wp.org conventions, 2026-11-23 ).
+				"Use each language's WordPress.org terms: French: a WordPress post is 'article' ( a social media post stays 'publication' ), a non-breaking space before : ; ! ?, template part = 'partie de modèle'; Spanish: 'vídeo'; Brazilian Portuguese: 'e-mail'; Russian: category = 'рубрика', section = 'раздел'; Japanese: sticky ( position, header, menu ) = '張り付き', 先頭固定表示 only for sticky posts; German: sticky ( position, header, menu ) = 'oben gehalten', a sticky post 'angeheftet', AI credits = 'Guthaben'; Romanian: sticky ( position, header, menu ) = 'lipit' ( 'fix' / 'fixă' is the CSS fixed ), a sticky post 'fixat'; Swedish: slider = 'bildspel'; British English: exactly the English text, only British spelling ( colour, centre, customise, licence, grey, dialogue, basket for cart ).",
 				'The text that should be translated is wrapped with ``` markers.',
 				references.length > 0
 					? `Keep in mind the following references when translating the text:\n- ${ references.join(
@@ -256,6 +266,9 @@ const translateText = async ( msgid, comment = null, remainingReties = 3 ) => {
 		{
 			role: 'user',
 			content: [
+				context
+					? `Where the text is used ( its gettext context ): ${ context }`
+					: null,
 				comment
 					? `The developer left this comment to help in the translation process: ${ comment }`
 					: null,
@@ -279,11 +292,14 @@ const translateText = async ( msgid, comment = null, remainingReties = 3 ) => {
 		},
 	];
 
+	const model = ENV.OPENAI_MODEL_TRANSLATION_MODEL;
 	const response = await openai.chat.completions.create( {
-		model: ENV.OPENAI_MODEL_TRANSLATION_MODEL,
+		model,
 		messages,
 		stream: false,
-		temperature: 0,
+		// GPT-5 and later ( gpt-6-sol, gpt-6-luna… ) and the o-series take
+		// only their default temperature.
+		...( /^(gpt-[5-9]|o\d)/.test( model || '' ) ? {} : { temperature: 0 } ),
 		response_format: { type: 'json_object' },
 	} );
 
@@ -316,7 +332,12 @@ const translateText = async ( msgid, comment = null, remainingReties = 3 ) => {
 	} catch ( error ) {
 		if ( remainingReties > 0 ) {
 			console.error( `Failed to translate. Retry!`, msgid );
-			return await translateText( msgid, comment, remainingReties - 1 );
+			return await translateText(
+				msgid,
+				comment,
+				remainingReties - 1,
+				context
+			);
 		}
 
 		throw error;

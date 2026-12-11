@@ -104,7 +104,6 @@ function getGradientWithPositionAtIndexSummed(
 	);
 	if ( isControlPointOverlapping( gradientAST, newPosition, index ) ) {
 		return gradientAST;
-		return gradientAST;
 	}
 	return getGradientWithPositionAtIndexChanged(
 		gradientAST,

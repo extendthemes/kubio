@@ -8,13 +8,14 @@ export default function useClientWidth( ref ) {
 	const [ clientWidth, setClientWidth ] = useState();
 	const [ width, setWidth ] = useState();
 
+	// the resize observer passes the width it read ( the layout is up to date in its callback ): read later, in the
+	// debounced call, it forced a layout for every image after a resize ( e.g. the editor device switch ); a direct
+	// call reads it then
 	const calculateClientWidth = useDebounce(
-		useCallback( ( resizeObserver ) => {
-			if ( ! ref.current ) {
-				resizeObserver.disconnect();
-			}
-			if ( ref.current?.clientWidth !== undefined ) {
-				setClientWidth( ref.current.clientWidth );
+		useCallback( ( nextWidth ) => {
+			const measured = nextWidth ?? ref.current?.clientWidth;
+			if ( measured !== undefined ) {
+				setClientWidth( measured );
 			}
 		}, [] ),
 		100
@@ -25,9 +26,13 @@ export default function useClientWidth( ref ) {
 			return;
 		}
 
-		const resizeObserver = new ResizeObserver( () =>
-			calculateClientWidth( resizeObserver )
-		);
+		const resizeObserver = new ResizeObserver( () => {
+			if ( ! ref.current ) {
+				resizeObserver.disconnect();
+				return;
+			}
+			calculateClientWidth( ref.current.clientWidth );
+		} );
 		resizeObserver.observe( ref.current );
 
 		return () => {

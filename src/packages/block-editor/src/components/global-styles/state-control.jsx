@@ -1,0 +1,179 @@
+import { __, sprintf } from '@wordpress/i18n';
+import { check, chevronDown, moreVertical } from '@wordpress/icons';
+import {
+	DropdownMenu,
+	MenuGroup,
+	MenuItem,
+	__experimentalVStack as VStack,
+} from '@wordpress/components';
+
+
+/**
+ * State control for managing viewport and pseudo-state styles.
+ * Displays a dropdown menu with separate groups for each selector.
+ *
+ * @param {Object}   props                     Component props.
+ * @param {Array}    props.viewportStates      Array of available viewport states.
+ * @param {Array}    props.pseudoStates        Array of available pseudo states.
+ * @param {string}   props.viewportValue       Currently selected viewport value.
+ * @param {string}   props.pseudoStateValue    Currently selected pseudo state value.
+ * @param {Function} props.onChangeViewport    Callback when viewport selection changes.
+ * @param {Function} props.onChangePseudoState Callback when pseudo state selection changes.
+ * @param {boolean}  props.showText            Whether to show text label on the toggle. Default true.
+ * @param {Object}   props.popoverProps        Popover props for the dropdown menu.
+ * @param {Element}  props.children            Optional menu content rendered after the state groups.
+ * @return {Element|null} State control component.
+ */
+export default function StateControl( {
+	viewportStates = [],
+	pseudoStates = [],
+	viewportValue = 'default',
+	pseudoStateValue = 'default',
+	onChangeViewport,
+	onChangePseudoState,
+	showText = true,
+	popoverProps = {},
+	children,
+} ) {
+	if ( ! viewportStates.length && ! pseudoStates.length ) {
+		return null;
+	}
+
+	const viewportOptions = [
+		{ label: __( 'Default', 'kubio' ), value: 'default' },
+		...viewportStates.map( ( state ) => ( {
+			label: state.label,
+			value: state.value,
+		} ) ),
+	];
+	const pseudoStateOptions = [
+		{ label: __( 'Default', 'kubio' ), value: 'default' },
+		...pseudoStates.map( ( state ) => ( {
+			label: state.label,
+			value: state.value,
+		} ) ),
+	];
+
+	const hasViewportOptions = viewportStates.length > 0;
+	const hasPseudoStateOptions = pseudoStates.length > 0;
+	const triggerLabel = __( 'States', 'kubio' );
+	const activeStates = [];
+
+	if ( hasViewportOptions && viewportValue !== 'default' ) {
+		const selectedViewport = viewportOptions.find(
+			( option ) => option.value === viewportValue
+		);
+
+		if ( selectedViewport ) {
+			activeStates.push( {
+				key: `viewport-${ selectedViewport.value }`,
+				label: selectedViewport.label,
+			} );
+		}
+	}
+
+	if ( hasPseudoStateOptions && pseudoStateValue !== 'default' ) {
+		const selectedPseudoState = pseudoStateOptions.find(
+			( option ) => option.value === pseudoStateValue
+		);
+
+		if ( selectedPseudoState ) {
+			activeStates.push( {
+				key: `pseudo-${ selectedPseudoState.value }`,
+				label: selectedPseudoState.label,
+			} );
+		}
+	}
+
+	const currentStateLabel = activeStates.length
+		? activeStates.map( ( state ) => state.label ).join( ', ' )
+		: __( 'Default', 'kubio' );
+	const icon = showText ? chevronDown : moreVertical;
+	const toggleProps = showText
+		? { size: 'compact', iconPosition: 'right' }
+		: { size: 'small' };
+
+	return (
+		<VStack
+			spacing={ 3 }
+			className="block-editor-global-styles-state-control"
+		>
+			<DropdownMenu
+				icon={ icon }
+				label={
+					showText
+						? triggerLabel
+						: sprintf(
+								/* translators: %s: Current state (e.g. "Hover", "Focus") */
+								__( 'State: %s', 'kubio' ),
+								currentStateLabel
+							)
+				}
+				popoverProps={ {
+					placement: 'right-start',
+					...popoverProps,
+				} }
+				text={ showText ? triggerLabel : undefined }
+				toggleProps={ toggleProps }
+			>
+				{ ( { onClose } ) => (
+					<>
+						{ hasViewportOptions && (
+							<MenuGroup label={ __( 'Viewport', 'kubio' ) }>
+								{ viewportOptions.map( ( option ) => (
+									<MenuItem
+										key={ `viewport-${ option.value }` }
+										onClick={ () => {
+											onChangeViewport?.( option.value );
+											if (
+												! hasPseudoStateOptions &&
+												! children
+											) {
+												onClose();
+											}
+										} }
+										icon={
+											viewportValue === option.value
+												? check
+												: null
+										}
+									>
+										{ option.label }
+									</MenuItem>
+								) ) }
+							</MenuGroup>
+						) }
+						{ hasPseudoStateOptions && (
+							<MenuGroup label={ __( 'Pseudo state', 'kubio' ) }>
+								{ pseudoStateOptions.map( ( option ) => (
+									<MenuItem
+										key={ `pseudo-${ option.value }` }
+										onClick={ () => {
+											onChangePseudoState?.(
+												option.value
+											);
+											if (
+												! hasViewportOptions &&
+												! children
+											) {
+												onClose();
+											}
+										} }
+										icon={
+											pseudoStateValue === option.value
+												? check
+												: null
+										}
+									>
+										{ option.label }
+									</MenuItem>
+								) ) }
+							</MenuGroup>
+						) }
+						{ children }
+					</>
+				) }
+			</DropdownMenu>
+		</VStack>
+	);
+}

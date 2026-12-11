@@ -22,7 +22,7 @@ const settings = extendBlockMeta( metadata, {
 		__( 'photos', 'kubio' ),
 	],
 	attributes: {},
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

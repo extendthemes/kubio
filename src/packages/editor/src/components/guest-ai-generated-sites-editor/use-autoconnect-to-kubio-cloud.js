@@ -3,12 +3,8 @@ import { useEffect } from '@wordpress/element';
 
 let autoConnectedToCloud = false;
 const useAutoConnecToKubioCloud = () => {
-	const [
-		apiData,
-		connectToKubioCloud,
-		disconnectFromKubioCloud,
-		retrievedInitialKey,
-	] = useKubioCloudConnect();
+	const [ apiData, connectToKubioCloud, , retrievedInitialKey ] =
+		useKubioCloudConnect();
 
 	const isConnectedToCloud = apiData?.status === 'connected';
 

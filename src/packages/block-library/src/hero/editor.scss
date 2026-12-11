@@ -1,0 +1,4 @@
+// the selection outline inside the block, it reaches the canvas edges
+.wp-block-kubio-hero {
+	@include kubio-selection-at-canvas-edges;
+}

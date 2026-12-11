@@ -5,11 +5,21 @@ import {
 	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../elements';
 import { headingTypeOptions, pagesFields, blogFields } from '../../config';
 import { useInheritedTextAlign } from '@kubio/global-data';
+
+// the title formats ( pagesFields or blogFields ), in the settings panels and the toolbar Title formats popover
+export const PageTitleFormatControls = ( { fields } ) =>
+	fields.map( ( item ) => (
+		<InputControlWithPath
+			key={ item.path }
+			label={ item.label }
+			path={ 'templates.' + item.path }
+			type={ WithDataPathTypes.ATTRIBUTE }
+		/>
+	) );
 
 const Panel = ( { computed, dataHelper } ) => {
 	const { defaultTextAlign } = computed;
@@ -42,26 +52,12 @@ const Panel = ( { computed, dataHelper } ) => {
 					{ ...commonOptions }
 				/>
 			</KubioPanelBody>
-			<PanelBody title={ __( 'Formatting for Pages', 'kubio' ) }>
-				{ pagesFields.map( ( item ) => (
-					<InputControlWithPath
-						key={ item.path }
-						label={ item.label }
-						path={ 'templates.' + item.path }
-						type={ WithDataPathTypes.ATTRIBUTE }
-					/>
-				) ) }
-			</PanelBody>
-			<PanelBody title={ __( 'Formatting for Blog', 'kubio' ) }>
-				{ blogFields.map( ( item ) => (
-					<InputControlWithPath
-						key={ item.path }
-						label={ item.label }
-						path={ 'templates.' + item.path }
-						type={ WithDataPathTypes.ATTRIBUTE }
-					/>
-				) ) }
-			</PanelBody>
+			<KubioPanelBody title={ __( 'Formatting for Pages', 'kubio' ) }>
+				<PageTitleFormatControls fields={ pagesFields } />
+			</KubioPanelBody>
+			<KubioPanelBody title={ __( 'Formatting for Blog', 'kubio' ) }>
+				<PageTitleFormatControls fields={ blogFields } />
+			</KubioPanelBody>
 		</>
 	);
 };

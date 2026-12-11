@@ -1,4 +1,5 @@
 {
+  "apiVersion": 3,
   "name": "kubio/widget-area",
   "category": "kubio-blog-components",
   "attributes": {

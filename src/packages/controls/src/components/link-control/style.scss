@@ -10,8 +10,8 @@
 			margin-bottom: 0;
 
 			svg {
-				width: 12px;
-				height: 12px;
+				width: 24px;
+				height: 24px;
 			}
 		}
 	}
@@ -21,9 +21,6 @@
 	}
 	.block-editor-url-input {
 		min-width: unset !important;
-	}
-	.kubio-popover-options-icon {
-		margin-bottom: -1px !important;
 	}
 }
 
@@ -35,6 +32,29 @@
 	}
 }
 
+// the url field and the options cog are bottom aligned: no margins on them, the toolbar popover spacing between
+// consecutive base controls ( a top margin on the cog control ) and the base control bottom margins put the cog above
+// the field
+.components-base-control.kubio-link-control-container > .components-base-control__field > .components-base-control {
+	margin-top: 0;
+	margin-bottom: 0;
+
+	> .components-base-control__field {
+		margin-bottom: 0;
+	}
+}
+
 .components-popover__content .kubio-link-control-container {
 	min-width: 300px;
+}
+
+// a toolbar popover is 300px wide with its padding: the url field shrinks to leave room for the options cog ( the
+// 300px min width pushed the cog out of the popover )
+.kubio-toolbar-popover-content .kubio-link-control-container {
+	min-width: 0;
+
+	> .components-base-control__field > .components-base-control:first-child {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
 }

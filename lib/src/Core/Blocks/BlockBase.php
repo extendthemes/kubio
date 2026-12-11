@@ -7,10 +7,15 @@ use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 use Kubio\Core\StyleManager\BlockStyleRender;
+use Kubio\Core\StyleManager\CustomCss;
 use Kubio\Core\StyleManager\StyleManager;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Utils;
 use WP_Block_Type_Registry;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
  * @package Kubio\Core\Blocks
@@ -46,8 +51,7 @@ class BlockBase extends DataHelper {
 
 		if ( ! $this->defaultElement ) {
 			throw new Exception(
-				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
-				"Kubio \"{$block['name']}\" has no default element defined"
+				esc_html( "Kubio \"{$block['name']}\" has no default element defined" )
 			);
 		}
 
@@ -269,6 +273,15 @@ class BlockBase extends DataHelper {
 		$content             = '';
 		if ( $this->canRender() ) {
 
+			/**
+			 * Fires before a Kubio block is rendered, e.g. to load the scripts it needs.
+			 *
+			 * @param string $block_name The block name, e.g. 'kubio/heading'.
+			 * @param array  $attributes The block's attributes, with their defaults.
+			 * @param array  $kubio_data The block's kubio data ( props, style … ) merged with the block's defaults.
+			 */
+			do_action( 'kubio_before_block_render', $this->block_data['blockName'], $this->getAttributes(), $this->getMergedMainAttribute() );
+
 			if ( $this->canRegisterStyle() ) {
 				$this->registerStyle();
 			}
@@ -319,6 +332,11 @@ class BlockBase extends DataHelper {
 		$style       = new BlockStyleRender( $this, $this->parent_block_ );
 		$styleByType = $style->export( $this->getDynamicStyle() );
 		StyleManager::getInstance()->registerBlockStyle( $styleByType );
+		// the block's own CSS (Advanced → Additional CSS), after every rule Kubio prints
+		$custom = $style->customCss( LodashBasic::get( $this->block_data, array( 'attrs', 'kubio', CustomCss::KEY ) ) );
+		if ( $custom ) {
+			StyleManager::getInstance()->registerCustomCss( $custom );
+		}
 	}
 
 	public function getDynamicStyle() {
@@ -332,6 +350,25 @@ class BlockBase extends DataHelper {
 	public function renderInnerBlocks( $wp_block ) {
 		$block_content = '';
 		foreach ( $wp_block->inner_blocks as $inner_block ) {
+			$inner_block_context = $inner_block->context;
+			$source_block        = $inner_block->parsed_block;
+
+			/** This filter is documented in wp-includes/blocks.php */
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, as WP_Block::render() applies it
+			$inner_block->parsed_block = apply_filters( 'render_block_data', $inner_block->parsed_block, $source_block, $wp_block );
+
+			/** This filter is documented in wp-includes/blocks.php */
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, as WP_Block::render() applies it
+			$inner_block->context = apply_filters( 'render_block_context', $inner_block->context, $inner_block->parsed_block, $wp_block );
+			/*
+			 * The `refresh_context_dependents()` method already calls `refresh_parsed_block_dependents()`.
+			 * Therefore the second condition is irrelevant if the first one is satisfied.
+			 */
+			if ( $inner_block->context !== $inner_block_context ) {
+				$inner_block->refresh_context_dependents();
+			} elseif ( $inner_block->parsed_block !== $source_block ) {
+				$inner_block->refresh_parsed_block_dependents();
+			}
 			$block_content .= $inner_block->render();
 		}
 
@@ -351,6 +388,20 @@ class BlockBase extends DataHelper {
 			if ( ! $mapPropsToElements ) {
 				$mapPropsToElements = array();
 			}
+
+			// the block's position (its `position` prop): a class a device on the element the block places — its
+			// wrapper, or the one its elementsByName marks `position: true` (a column: its container); the offsets are
+			// that element's style (StyleRender::normalizeData). Twin of the JS `kubio.style-mappers` one.
+			$positionClasses = Utils::mapPositionClassesByMedia( $this->positionByMedia() );
+			if ( $positionClasses ) {
+				$positionElement = Utils::positionElementName( $this->getBlockStyledElementsByName() );
+				if ( $positionElement ) {
+					$current = LodashBasic::get( $mapPropsToElements, array( $positionElement, 'className' ), array() );
+					$current = is_array( $current ) ? $current : array_filter( array( $current ) );
+					LodashBasic::set( $mapPropsToElements, array( $positionElement, 'className' ), array_merge( $current, $positionClasses ) );
+				}
+			}
+
 			$basicAttributes = \WP_Block_Supports::get_instance()->apply_block_supports();
 
 			if ( ! $basicAttributes ) {
@@ -401,6 +452,16 @@ class BlockBase extends DataHelper {
 		}
 
 		return $this->mapped_props_with_defaults;
+	}
+
+	/** The block's position at each device: its shared prop, a local one (`_props`) over it field by field. */
+	public function positionByMedia() {
+		$main     = $this->getMergedMainAttribute();
+		$position = Utils::positionByMedia( LodashBasic::get( $main, 'props', array() ) );
+		foreach ( Utils::positionByMedia( LodashBasic::get( $main, '_props', array() ) ) as $media => $fields ) {
+			$position[ $media ] = array_merge( isset( $position[ $media ] ) ? $position[ $media ] : array(), $fields );
+		}
+		return $position;
 	}
 
 	public function getParentColibriContext() {

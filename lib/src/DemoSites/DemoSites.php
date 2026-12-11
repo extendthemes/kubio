@@ -2,8 +2,12 @@
 
 namespace Kubio\DemoSites;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\PluginsManager;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class DemoSites {
 
@@ -334,7 +338,14 @@ class DemoSites {
 			DemoSitesHelpers::sendAjaxError( __( 'Slug not found', 'kubio' ) );
 		}
 
-		$result = PluginsManager::getInstance()->installPlugin( $slug );
+		$plugins_manager = PluginsManager::getInstance();
+
+		// Installing a plugin needs the user's own right to install plugins ( an already installed one needs nothing ).
+		if ( ! $plugins_manager->isPluginInstalled( $slug ) && ! current_user_can( 'install_plugins' ) ) {
+			$result = new \WP_Error( 'kubio_cannot_install_plugins', __( 'Sorry, you are not allowed to install plugins on this site.', 'kubio' ) );
+		} else {
+			$result = $plugins_manager->installPlugin( $slug );
+		}
 
 		//for contact form 7 we don't stop the import
 		if ( is_wp_error( $result ) && $slug !== 'contact-form-7' ) {
@@ -354,7 +365,14 @@ class DemoSites {
 			DemoSitesHelpers::sendAjaxError( __( 'Slug not found', 'kubio' ) );
 		}
 
-		$result = PluginsManager::getInstance()->activatePlugin( $slug, false );
+		$plugins_manager = PluginsManager::getInstance();
+
+		// Activating a plugin needs the user's own right to activate plugins ( an already active one needs nothing ).
+		if ( ! $plugins_manager->isPluginActive( $slug ) && ! current_user_can( 'activate_plugins' ) ) {
+			$result = new \WP_Error( 'kubio_cannot_activate_plugins', __( 'Sorry, you are not allowed to activate plugins on this site.', 'kubio' ) );
+		} else {
+			$result = $plugins_manager->activatePlugin( $slug, false );
+		}
 
 		//for contact form 7 we don't stop the import
 		if ( is_wp_error( $result ) && $slug !== 'contact-form-7' ) {

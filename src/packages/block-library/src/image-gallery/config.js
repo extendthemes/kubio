@@ -1,6 +1,3 @@
-import { addProTagToItems } from '@kubio/pro';
-import { getIsRequiredForCompatibility } from '@kubio/utils';
-
 import { __ } from '@wordpress/i18n';
 
 const ALLOWED_MEDIA_TYPES = [ 'image' ];
@@ -32,24 +29,9 @@ const clickTypeValues = {
 	link: 'link',
 };
 
-const clickTypeOptionsFreeValues = [ clickTypeValues.none ];
-
 let clickTypeOptions = [
 	{ value: clickTypeValues.none, label: __( 'None', 'kubio' ) },
-	{ value: clickTypeValues.lightbox, label: __( 'Lightbox', 'kubio' ) },
-	{ value: clickTypeValues.media, label: __( 'Link to media', 'kubio' ) },
-	{
-		value: clickTypeValues.link,
-		label: __( 'Link to attachment page', 'kubio' ),
-	},
 ];
-
-if ( ! getIsRequiredForCompatibility() ) {
-	clickTypeOptions = addProTagToItems(
-		clickTypeOptions,
-		clickTypeOptionsFreeValues
-	);
-}
 
 const captionPositionValues = {
 	below: 'below',
@@ -65,6 +47,7 @@ const captionPositionOptions = [
 	{ value: captionPositionValues.over, label: __( 'Over image', 'kubio' ) },
 	{
 		value: captionPositionValues.over_on_hover,
+		// translators: gallery caption position: the caption is shown over the image only while the visitor hovers it
 		label: __( 'Over image on hover', 'kubio' ),
 	},
 ];
@@ -99,7 +82,7 @@ const hoverEffectValues = {
 	removeOverlay: 'removeOverlay',
 };
 
-let hoverEffectOptions = [
+const hoverEffectOptions = [
 	{ value: hoverEffectValues.blur, label: __( 'Blur', 'kubio' ) },
 	{ value: hoverEffectValues.zoom, label: __( 'Zoom', 'kubio' ) },
 	{ value: hoverEffectValues.fadeIn, label: __( 'Fade In', 'kubio' ) },

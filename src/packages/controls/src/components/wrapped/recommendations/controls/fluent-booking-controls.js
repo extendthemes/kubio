@@ -12,9 +12,8 @@ import { FLUENT_BOOKING_PLUGIN_SLUG } from '../config';
 import { useRecommendationPages } from '../hooks/use-recommendation-pages';
 import { BasePluginControlWrapper } from './base-plugin-control-wrapper';
 
-const FluentBookingControls = ( { computed, dataHelper, pluginData } ) => {
+const FluentBookingControls = ( { dataHelper, pluginData } ) => {
 	const { itemsList = [] } = pluginData || {};
-	const { recommendation } = computed;
 	const { onInsertNewRecommendationPageIfNotExists } =
 		useRecommendationPages();
 
@@ -54,7 +53,7 @@ const FluentBookingControls = ( { computed, dataHelper, pluginData } ) => {
 					<BaseControl className="kubio-recommendation-control__button-group">
 						<Button
 							className="kubio-recommendation-control__edit-design-button"
-							isPrimary
+							variant="secondary"
 							onClick={ onEditDesign }
 						>
 							{ __( 'Edit design', 'kubio' ) }
@@ -77,7 +76,7 @@ const EditLink = () => {
 			href={ editLink }
 			target="_blank"
 			className={ 'w-100  justify-content-center' }
-			isPrimary
+			variant="secondary"
 		>
 			{ __( 'Edit settings', 'kubio' ) }
 		</Button>

@@ -55,13 +55,14 @@
 	padding-top: var(--kubio-navigation-padding);
 }
 
-.kubio-section-layout-panel {
-	.copy-front-navigation {
-		width: 100%;
-		text-align: center;
-		justify-content: center;
-	}
+// full width in the settings panel and in the toolbar Layout popover
+.copy-front-navigation.components-button {
+	width: 100%;
+	text-align: center;
+	justify-content: center;
+}
 
+.kubio-section-layout-panel {
 	.kubio-inlined-label-control__control {
 		flex: 1;
 	}
@@ -93,4 +94,9 @@
 			animation-duration: 0.5s !important;
 		}
 	}
+}
+
+// the selection outline inside the block, it reaches the canvas edges
+.wp-block-kubio-navigation {
+	@include kubio-selection-at-canvas-edges;
 }

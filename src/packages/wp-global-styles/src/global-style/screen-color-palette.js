@@ -1,7 +1,7 @@
 /**
  * WordPress dependencies
  */
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import {
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
@@ -39,7 +39,11 @@ function ScreenColorPalette( { name } ) {
 			>
 				<ToggleGroupControlOption
 					value="solid"
-					label={ __( 'Solid', 'kubio' ) }
+					label={ _x(
+						'Solid',
+						'a solid colour, not a gradient',
+						'kubio'
+					) }
 				/>
 				<ToggleGroupControlOption
 					value="gradient"

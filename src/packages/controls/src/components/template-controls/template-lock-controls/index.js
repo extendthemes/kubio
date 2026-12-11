@@ -1,11 +1,10 @@
 import { STORE_KEY } from '@kubio/constants';
 import { useTemplateData } from '@kubio/core';
-import { ProItem, UpgradeToPro } from '@kubio/pro';
-import { Button, ButtonGroup } from '@wordpress/components';
+import { ProItem } from '@kubio/pro';
+import { Button } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { sprintf, __ } from '@wordpress/i18n';
 import { find, noop } from 'lodash';
-import { TemplateWizard } from '../template-wizard';
 import { useTemplatePartLock } from '../utils';
 
 const onStopPropagation = ( e ) => {
@@ -13,13 +12,14 @@ const onStopPropagation = ( e ) => {
 	e.preventDefault();
 };
 
+let PageTemplateWizard = () => null;
+
 const TemplateLockControls = ( {
 	isWizardShown,
 	setIsWizardShown,
 	templatePart,
 	onClose = noop,
 	showMessage = true,
-	isEditForAllProLocked = false,
 } ) => {
 	const { onNewTemplate, onNewTemplatePart, templateIsUsedOnMultiplePages } =
 		useTemplateData( templatePart );
@@ -30,14 +30,8 @@ const TemplateLockControls = ( {
 		unlock();
 	};
 
-	const onCreateTemplate = () => {
-		if ( templateIsUsedOnMultiplePages ) {
-			setIsWizardShown( true );
-		} else {
-			onNewTemplatePart();
-			onClose();
-		}
-	};
+	// "Edit for this page only": a template ( or a template part ) of this page's own
+	let onCreateTemplate = noop;
 
 	const currentTemplateLabel = useSelect( ( select ) => {
 		const {
@@ -59,40 +53,11 @@ const TemplateLockControls = ( {
 		return find( mappedTemplates, { value: currentTemplate } )?.label || '';
 	}, [] );
 
-	let isPro = false;
-
-
-	if ( ! isPro && isEditForAllProLocked ) {
-		return (
-			<UpgradeToPro
-				urlArgs={ {
-					source: 'edit-template-part',
-					content: 'edit-for-all-pages',
-				} }
-				message={
-					<span
-						dangerouslySetInnerHTML={ {
-							__html: sprintf(
-								// translators: %s - template part name (e.g. header/ footer/ sidebar)
-								__(
-									'Editing the %s is part of the PRO features.<br/>Upgrade to PRO and get unlimited customizing options',
-									'kubio'
-								),
-								templatePart
-							),
-						} }
-					/>
-				}
-			/>
-		);
-	}
-
 	return (
-		// eslint-disable-next-line jsx-a11y/mouse-events-have-key-events
 		<div
+			// eslint-disable-next-line jsx-a11y/mouse-events-have-key-events -- only stops the hover from reaching the block, nothing to do on focus
 			onMouseOver={ onStopPropagation }
 			className="h-template-lock-controls"
-			style={ { display: 'none' } }
 		>
 			{ showMessage && (
 				<p
@@ -120,26 +85,10 @@ const TemplateLockControls = ( {
 					} }
 				/>
 			) }
-			<ButtonGroup>
-				{ isEditForAllProLocked && (
-					<ProItem
-						tag={ Button }
-						isPrimary
-						onClick={ onEdit }
-						urlArgs={ {
-							source: 'edit-template-part',
-							content: 'edit-for-all-pages',
-						} }
-					>
-						{ __( 'Edit for all pages', 'kubio' ) }
-					</ProItem>
-				) }
-
-				{ ! isEditForAllProLocked && (
-					<Button isPrimary onClick={ onEdit }>
-						{ __( 'Edit for all pages', 'kubio' ) }
-					</Button>
-				) }
+			<div className="h-template-lock-controls__buttons">
+				<Button isPrimary onClick={ onEdit }>
+					{ __( 'Edit for all pages', 'kubio' ) }
+				</Button>
 
 				<ProItem
 					tag={ Button }
@@ -152,14 +101,11 @@ const TemplateLockControls = ( {
 				>
 					{ __( 'Edit for this page only', 'kubio' ) }
 				</ProItem>
-			</ButtonGroup>
+			</div>
 
 			{ isWizardShown && (
-				<TemplateWizard
-					onNewTemplate={ onNewTemplate }
-					onClose={ () => {
-						setIsWizardShown( false );
-					} }
+				<PageTemplateWizard
+					{ ...{ onNewTemplate, setIsWizardShown } }
 				/>
 			) }
 		</div>

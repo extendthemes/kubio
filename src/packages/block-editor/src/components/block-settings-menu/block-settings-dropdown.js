@@ -30,8 +30,6 @@ import { store as blockEditorStore } from '../../store';
 import BlockActions from '../block-actions';
 import BlockIcon from '../block-icon';
 import BlockSettingsMenuControls from '../block-settings-menu-controls';
-// import { useShowHoveredOrFocusedGestures } from '../block-toolbar/utils';
-import BlockHTMLConvertButton from './block-html-convert-button';
 import __unstableBlockSettingsMenuFirstItem from './block-settings-menu-first-item';
 
 const POPOVER_PROPS = {
@@ -199,32 +197,6 @@ export function BlockSettingsDropdown( {
 	const parentBlockIsSelected =
 		selectedBlockClientIds?.includes( firstParentClientId );
 
-	// When a currentClientId is in use, treat the menu as a controlled component.
-	// This ensures that only one block settings menu is open at a time.
-	// This is a temporary solution to work around an issue with `onFocusOutside`
-	// where it does not allow a dropdown to be closed if focus was never within
-	// the dropdown to begin with. Examples include a user either CMD+Clicking or
-	// right clicking into an inactive window.
-	// See: https://github.com/WordPress/gutenberg/pull/54083
-	const open = ! currentClientId
-		? undefined
-		: openedBlockSettingsMenu === currentClientId || false;
-
-	const onToggle = useCallback(
-		( localOpen ) => {
-			if ( localOpen && openedBlockSettingsMenu !== currentClientId ) {
-				setOpenedBlockSettingsMenu( currentClientId );
-			} else if (
-				! localOpen &&
-				openedBlockSettingsMenu &&
-				openedBlockSettingsMenu === currentClientId
-			) {
-				setOpenedBlockSettingsMenu( undefined );
-			}
-		},
-		[ currentClientId, openedBlockSettingsMenu, setOpenedBlockSettingsMenu ]
-	);
-
 	return (
 		<BlockActions
 			clientIds={ clientIds }
@@ -327,15 +299,7 @@ export function BlockSettingsDropdown( {
 												}
 											/>
 										) }
-									{ count === 1 && (
-										<BlockHTMLConvertButton
-											clientId={ firstBlockClientId }
-										/>
-									) }
-									{ /*<CopyMenuItem*/ }
-									{ /*	blocks={blocks}*/ }
-									{ /*	onCopy={onCopy}*/ }
-									{ /*/>*/ }
+
 									{ canDuplicate && (
 										<MenuItem
 											onClick={ pipe(

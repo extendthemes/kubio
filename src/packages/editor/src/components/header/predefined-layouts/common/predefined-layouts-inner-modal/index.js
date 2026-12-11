@@ -41,6 +41,7 @@ const PredefinedLayoutsInnerModal = memo(
 		useOnClickOutside( ref, onClickOutside );
 
 		return createPortal(
+			// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the overlay only stops the clicks from reaching the parent modal
 			<div
 				className={ classnames(
 					'kubio-predefined-layouts__inner-modal__overlay',

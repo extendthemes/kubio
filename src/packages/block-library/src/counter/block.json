@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/counter",
 	"category": "kubio-components",
 	"attributes": {
@@ -84,6 +85,7 @@
 				"props": {
 					"counterPosition": "same",
 					"titlePosition": "above",
+					"showTitle": true,
 					"icon": {
 						"enabled": false,
 						"position": "before"
@@ -240,7 +242,8 @@
 											"name": "title",
 											"className": [
 												"title-number"
-											]
+											],
+											"shouldRender": "computed.showTitle"
 										}
 									},
 									{
@@ -288,7 +291,8 @@
 													"name": "title",
 													"className": [
 														"title-circle"
-													]
+													],
+													"shouldRender": "computed.showTitle"
 												}
 											},
 											{
@@ -338,7 +342,8 @@
 													"name": "title",
 													"className": [
 														"title-bar"
-													]
+													],
+													"shouldRender": "computed.showTitle"
 												}
 											},
 											{

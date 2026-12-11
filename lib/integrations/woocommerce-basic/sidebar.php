@@ -2,6 +2,10 @@
 
 use Kubio\Flags;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_filter(
 	'kubio/instance-flags-default',
 	function ( $flags ) {

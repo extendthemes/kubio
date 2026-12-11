@@ -5,7 +5,10 @@ namespace Kubio\Core\Blocks\Query;
 use Kubio\Core\Blocks\BlockContainerBase;
 use Kubio\Core\Layout\LayoutHelper;
 use Kubio\Core\LodashBasic;
-use IlluminateAgnostic\Arr\Support\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class QueryLoopBase extends BlockContainerBase {
 	const CONTAINER  = 'container';
@@ -87,51 +90,18 @@ class QueryLoopBase extends BlockContainerBase {
 
 	public function getQueryContext() {
 		if ( ! $this->query_context ) {
-			$this->query_context = array_merge(
-				$this->queryDefault(),
-				$this->block_context
-			);
+			$this->query_context = QueryPagination::queryContext( $this->block_context );
 		}
 
 		return $this->query_context;
 	}
 
 	public function queryDefault() {
-		return array(
-			'queryId'      => 1,
-			'useMainQuery' => false,
-			'query'        => array(
-				'postType'     => 'post',
-				'sticky'       => false,
-				'post__in'     => array(),
-				// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_post__not_in
-				'post__not_in' => array(),
-				// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude
-				'exclude'      => array(),
-				'categoryIds'  => array(),
-				'perPage'      => get_option( 'posts_per_page' ),
-				'offset'       => 0,
-				'tagIds'       => array(),
-				'author'       => array(),
-				'search'       => array(),
-				'orderBy'      => 'date',
-				'order'        => 'DESC',
-			),
-		);
+		return QueryPagination::queryDefault();
 	}
 
 	public function getPostsQueryList() {
-		$context  = $this->getQueryContext();
-		$page_key = isset( $context['queryId'] ) ? 'query-' . $context['queryId'] . '-page' : 'query-page';
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash
-		$page = empty( $_GET[ $page_key ] ) ? 1 : filter_var( $_GET[ $page_key ], FILTER_VALIDATE_INT );
-
-		/** @noinspection PhpParamsInspection */
-		$query_args                        = build_query_vars_from_query_block( (object) array( 'context' => $context ), $page );
-		$query_args['ignore_sticky_posts'] = Arr::get( $context, 'query.sticky' ) ? false : true;
-		$query                             = new \WP_Query( $query_args );
-
-		return $query->posts;
+		return QueryPagination::query( $this->block_context )->posts;
 	}
 
 	public function getPostType() {

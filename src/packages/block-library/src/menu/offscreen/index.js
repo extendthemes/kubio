@@ -12,7 +12,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Offscreen Menu', 'kubio' ),
 	parent: [ NamesOfBlocks.DROPDOWN_MENU ],
 	icon: BlockIcons.Offscreen,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

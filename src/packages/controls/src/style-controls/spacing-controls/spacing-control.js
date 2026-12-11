@@ -11,7 +11,10 @@ const SpacingControl = ( { filters } ) => {
 		<>
 			{ supportsPadding && (
 				<BoxUnitValueControlWithPath
-					label={ __( 'Padding', 'kubio' ) }
+					label={
+						// translators: CSS padding: the inner space between the border of an element and its content, not a cushion
+						__( 'Padding', 'kubio' )
+					}
 					path={ 'padding' }
 					capMin={ true }
 					min={ 0 }

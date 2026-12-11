@@ -1,6 +1,3 @@
-/**
- * WordPress dependencies
- */
 import { useRefEffect } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
 import { getScrollContainer } from '@wordpress/dom';
@@ -10,17 +7,15 @@ import {
 	useMemo,
 	useState,
 } from '@wordpress/element';
-
-/**
- * Internal dependencies
- */
 import { store as blockEditorStore } from '../../store';
 import { useBlockElement } from '../block-list/use-block-props/use-block-refs';
 import { hasStickyOrFixedPositionValue } from '../../hooks/position';
-import { getVisibleElementBounds } from '../../utils/dom';
+import { getElementBounds } from '../../utils/dom';
 
+// kubio: 'top', not 'top-center' ( no such floating-ui placement ): WP 7.2's floating-ui reads any alignment but "end" as
+// "start", so 'top-center' put the toolbar at the block's left edge
 const COMMON_PROPS = {
-	placement: 'top-start',
+	placement: 'top',
 };
 
 // By default the toolbar sets the `shift` prop. If the user scrolls the page
@@ -41,6 +36,15 @@ const RESTRICTED_HEIGHT_PROPS = {
 	...COMMON_PROPS,
 	flip: true,
 	shift: false,
+};
+
+// kubio: without `shift` nothing keeps the toolbar in the canvas horizontally either, so the toolbar of a block at the
+// top right of the canvas ( e.g. the header menu icon ) was cut off by the right edge. When the toolbar fits under the
+// block, the flip places it there and the shift can only move it sideways, so it stays on
+const RESTRICTED_HEIGHT_WITH_SPACE_BELOW_PROPS = {
+	...COMMON_PROPS,
+	flip: true,
+	shift: true,
 };
 
 /**
@@ -68,7 +72,7 @@ function getProps(
 	// Get how far the content area has been scrolled.
 	const scrollTop = scrollContainer?.scrollTop || 0;
 
-	const blockRect = getVisibleElementBounds( selectedBlockElement );
+	const blockRect = getElementBounds( selectedBlockElement );
 	const contentRect = contentElement.getBoundingClientRect();
 
 	// Get the vertical position of top of the visible content area.
@@ -93,6 +97,13 @@ function getProps(
 		( hasSpaceForToolbarAbove || isBlockTallerThanViewport )
 	) {
 		return DEFAULT_PROPS;
+	}
+
+	// kubio: the space under the block, in the canvas
+	const hasSpaceForToolbarBelow =
+		blockRect.bottom + toolbarHeight < viewportHeight;
+	if ( hasSpaceForToolbarBelow ) {
+		return RESTRICTED_HEIGHT_WITH_SPACE_BELOW_PROPS;
 	}
 
 	return RESTRICTED_HEIGHT_PROPS;
@@ -157,7 +168,13 @@ export default function useBlockToolbarPopoverProps( {
 					isSticky
 				)
 			),
-		[ contentElement, selectedBlockElement, scrollContainer, toolbarHeight ]
+		[
+			contentElement,
+			selectedBlockElement,
+			scrollContainer,
+			toolbarHeight,
+			isSticky,
+		]
 	);
 
 	// Update props when the block is moved. This also ensures the props are
@@ -173,18 +190,18 @@ export default function useBlockToolbarPopoverProps( {
 
 		// Update the toolbar props on viewport resize.
 		const contentView = contentElement?.ownerDocument?.defaultView;
-		contentView?.addEventHandler?.( 'resize', updateProps );
+		contentView?.addEventListener?.( 'resize', updateProps );
 
 		// Update the toolbar props on block resize.
 		let resizeObserver;
 		const blockView = selectedBlockElement?.ownerDocument?.defaultView;
-		if ( blockView.ResizeObserver ) {
+		if ( blockView?.ResizeObserver ) {
 			resizeObserver = new blockView.ResizeObserver( updateProps );
 			resizeObserver.observe( selectedBlockElement );
 		}
 
 		return () => {
-			contentView?.removeEventHandler?.( 'resize', updateProps );
+			contentView?.removeEventListener?.( 'resize', updateProps );
 
 			if ( resizeObserver ) {
 				resizeObserver.disconnect();

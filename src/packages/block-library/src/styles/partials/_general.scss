@@ -190,7 +190,6 @@ html .h-y-container .wp-block:not([data-kubio]) {
 //   max-width: 100%;
 // }
 
-//2024 https://mantis.iconvert.pro/view.php?id=51687
 .page-template-kubio-full-width :where(.wp-site-blocks) > * {
   margin-top: 0 !important;
 }
@@ -234,3 +233,47 @@ p.has-fit-text {
 	transition: none !important;
 }
 /*end*/
+.kubio-iframe,
+[data-kubio]  {
+	.wp-block-icon svg {
+		height: auto;
+	}
+}
+
+
+.wp-block-post-featured-image a:not(.extra-1) {
+	height: auto;
+}
+
+:root {
+	--old-wp-style-block-gap: var(--wp--style--block-gap);
+}
+
+[data-kubio] {
+	.wp-block-gallery,
+	.wp-block-buttons {
+		--wp--style--block-gap: var(--old-wp-style-block-gap, 1.2rem);
+	}
+	.wp-block-gallery {
+
+	}
+}
+
+
+[class*="starter-content-section"] {
+	.wp-block-image {
+		margin-left: auto !important;
+		margin-right: auto !important;
+	}
+}
+
+
+// gradient or image text on a selection ( the text color format with a background image ): the image drawn only
+// through the letters
+.kubio-has-inline-color[style*="background-image"] {
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+	background-size: cover;
+	background-position: center;
+}

@@ -7,6 +7,7 @@ import {
 	SeparatorHorizontalLine,
 	BordersAndRadiusWithPath,
 } from '@kubio/controls';
+import { ProMoreOptions } from '@kubio/pro';
 import { elementsByName, ColumnElementsEnum } from '../../elements';
 import _ from 'lodash';
 
@@ -17,7 +18,15 @@ const Style = () => {
 
 	return (
 		<StyleInspectorControls>
-			<BackgroundSection styledElement={ styledElement } />
+			<BackgroundSection styledElement={ styledElement }>
+				<ProMoreOptions
+					label={ __(
+						'More background options available in PRO',
+						'kubio'
+					) }
+					urlArgs={ { source: 'background', content: 'column' } }
+				/>
+			</BackgroundSection>
 
 			<KubioPanelBody
 				title={ __( 'Border & Shadow', 'kubio' ) }

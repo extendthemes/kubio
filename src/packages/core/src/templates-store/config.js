@@ -23,6 +23,7 @@ const templateLabels = {
 	search: __( 'Search Page', 'kubio' ),
 	'front-page': __( 'Front Page', 'kubio' ),
 	index: __( 'Archive Page', 'kubio' ),
+	// translators: name of the template for inner pages: an ordinary page other than the front page, not "internal"
 	page: __( 'Inner Page', 'kubio' ),
 	single: __( 'Post Page', 'kubio' ),
 };

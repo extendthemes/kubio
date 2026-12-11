@@ -5,7 +5,7 @@
 	 * https://github.com/bbarakaci/computed-style
 	 * Copyright (c) 2012 Burak Barakaci; Licensed MIT */
 	const computedStyle = ( function () {
-		const computedStyle = {
+		const computedStyleApi = {
 			getAll( element ) {
 				return document.defaultView.getComputedStyle( element );
 			},
@@ -24,13 +24,17 @@
 		};
 
 		if ( document.documentElement.currentStyle ) {
-			computedStyle.getAll = computedStyle._getAllCurrentStyle;
+			computedStyleApi.getAll = computedStyleApi._getAllCurrentStyle;
 		}
 
-		return computedStyle;
+		return computedStyleApi;
 	} )();
 
 	// End Computed Style. Modify whatever you want to.
+
+	// The sticky options ( mind, startAfterNode.selector ) come from the element's data-data, which is stored markup:
+	// Colibri.findBySelector() looks them up without ever building HTML ( @kubio/scripts find-by-selector.js ). Not an
+	// import: this file stays a plain script, and the themes bundle it next to their own Colibri.
 
 	const mimicNode = ( function () {
 		/*
@@ -172,7 +176,7 @@
 		 * Returns true if the property is supported
 		 *
 		 * @param {string} prop Property name
-		 * @return {boolean}
+		 * @return {boolean} Whether the property is supported.
 		 */
 		propertySupported( prop ) {
 			// Supported property will return either inine style value or an empty string.
@@ -184,7 +188,7 @@
 		 * Returns prefixed property name for js usage
 		 *
 		 * @param {string} prop Property name
-		 * @return {string|null}
+		 * @return {string|null} The property name, prefixed if needed, or null.
 		 */
 		getJsProperty( prop ) {
 			// Try native property name first.
@@ -220,7 +224,7 @@
 		 *
 		 * @param {string} prop  Property
 		 * @param {string} value Value name
-		 * @return {string|null}
+		 * @return {string|null} The supported value, prefixed if needed, or null.
 		 */
 		getCssValue( prop, value ) {
 			// Create dummy element to test value
@@ -292,6 +296,7 @@
 		const rect = child.getBoundingClientRect();
 		// If offset top is greater than 0 meand transformed element created a positioning context.
 		if ( rect.top > 0 ) {
+			// eslint-disable-next-line no-unused-vars -- the result is ignored on purpose, see `return false` below
 			support = true;
 		}
 		// Remove dummy content
@@ -346,7 +351,6 @@
 			if ( this._$mind ) {
 				let el;
 				let rect;
-				let height;
 				for ( let i = 0, l = this._$mind.length; i < l; i++ ) {
 					el = this._$mind[ i ];
 					rect = el.getBoundingClientRect();
@@ -465,13 +469,13 @@
 		_setOptions( options ) {
 			$.extend( true, this.options, options );
 			if ( this.options.mind ) {
-				this._$mind = $( this.options.mind );
+				this._$mind = Colibri.findBySelector( this.options.mind );
 			}
 			if (
 				this.options.startAfterNode.enabled &&
 				this.options.startAfterNode.selector
 			) {
-				this._$startAfterNode = $(
+				this._$startAfterNode = Colibri.findBySelector(
 					this.options.startAfterNode.selector
 				);
 			}
@@ -750,7 +754,7 @@
 
 			// Ie still fixes the container according to the viewport.
 			if ( fixedPositioningContext ) {
-				const context = this._getContext();
+				// const context = this._getContext();
 				// if(context) {
 				//     // There is a positioning context. Left should be according to the context.
 				//     left = child.getBoundingClientRect().left - context.getBoundingClientRect().left;
@@ -902,6 +906,7 @@
 			window.addEventListener( 'mousewheel', this._proxied_onscroll, {
 				passive: true,
 			} );
+			// eslint-disable-next-line kubio/no-unsafe-jquery-html -- window or documentElement, never from options
 			$( this._toresize ).on( 'resize.fixto', this._proxied_onresize );
 		},
 
@@ -979,7 +984,7 @@
 
 	// Let it be a jQuery Plugin
 	$.fn.fixTo = function ( targetSelector, options ) {
-		const $targets = $( targetSelector );
+		const $targets = Colibri.findBySelector( targetSelector );
 
 		let i = 0;
 		return this.each( function () {

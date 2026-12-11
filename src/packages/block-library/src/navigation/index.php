@@ -8,6 +8,9 @@ use Kubio\Core\Registry;
 use Kubio\Core\Styles\FlexAlign;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class NavigationTopBarBlock extends SectionBlock {
 
@@ -20,7 +23,7 @@ class NavigationBlock extends BlockContainerBase {
 
 
 	public function mapPropsToElements() {
-		$overlap              = $this->getProp( 'overlap' );
+		$overlap             = $this->getProp( 'overlap' );
 		$verticalAlignByMedia = $this->getPropByMedia( 'verticalAlign' );
 		$verticalAlignClasses = FlexAlign::getVAlignClasses( $verticalAlignByMedia );
 
@@ -141,6 +144,17 @@ class NavigationStickyItemsBlock extends BlockContainerBase {
 		return $map;
 	}
 }
+
+// --kubio-navigation-above, for Container height → Screen below navigation ( the editor sets it in resize-hook.js ).
+// In the head, before the navigation: classic themes render the header after wp_head.
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		wp_register_script( 'kubio-navigation-above', false, array(), KUBIO_VERSION, false );
+		wp_add_inline_script( 'kubio-navigation-above', file_get_contents( KUBIO_ROOT_DIR . 'static/navigation-above.js' ) );
+		wp_enqueue_script( 'kubio-navigation-above' );
+	}
+);
 
 Registry::registerBlock( __DIR__ . '/blocks/navigation', NavigationBlock::class );
 Registry::registerBlock( __DIR__ . '/blocks/navigation-section', NavigationSectionBlock::class );

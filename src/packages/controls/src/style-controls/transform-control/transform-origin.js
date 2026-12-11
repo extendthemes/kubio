@@ -1,6 +1,5 @@
 import { GutentagSelectControl, RangeWithUnitControl } from '../../components';
 import { __ } from '@wordpress/i18n';
-import { useState } from '@wordpress/element';
 import _ from 'lodash';
 
 const xOptionsValues = {

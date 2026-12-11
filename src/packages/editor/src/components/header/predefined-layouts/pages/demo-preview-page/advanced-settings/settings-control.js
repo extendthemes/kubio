@@ -1,9 +1,5 @@
 import { PredefinedLayoutsAdvancedSettings } from './index';
 import { memo, useEffect, useMemo, useRef, useState } from '@wordpress/element';
-import { ToggleControl } from '@kubio/controls';
-import { __ } from '@wordpress/i18n';
-import { useDemoPartsImport } from '../demo-part-importer';
-import { useDemoSitesData } from '../../../contexts';
 import { getGlobalContentByDemoPart } from '../../../store';
 import _ from 'lodash';
 import { ColorPalettePreviewer } from './color-palette-previewer';
@@ -18,10 +14,10 @@ const SettingsControl = memo( ( { isOpen } ) => {
 
 	useEffect( () => {
 		async function retrieveGlobalData() {
-			const globalData =
+			const demoGlobalData =
 				await getGlobalContentByDemoPart( selectedDemoPart );
-			if ( globalData ) {
-				setGlobalData( globalData );
+			if ( demoGlobalData ) {
+				setGlobalData( demoGlobalData );
 			}
 		}
 		retrieveGlobalData();
@@ -40,10 +36,11 @@ const SettingsControl = memo( ( { isOpen } ) => {
 	const innerDivRef = useRef();
 
 	const containerStyle = useMemo( () => {
-		if ( ! isOpen )
+		if ( ! isOpen ) {
 			return {
 				height: 0,
 			};
+		}
 
 		const innerDivHeight = innerDivRef?.current?.offsetHeight;
 		return {

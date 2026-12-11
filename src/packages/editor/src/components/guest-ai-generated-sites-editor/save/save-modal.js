@@ -1,18 +1,10 @@
 import { __ } from '@wordpress/i18n';
-import {
-	Button,
-	CheckboxControl,
-	Modal,
-	ToggleControl,
-} from '@wordpress/components';
+import { Button, Modal, ToggleControl } from '@wordpress/components';
 import { useOnSave } from './use-on-save';
 import { useAIData } from '@kubio/ai';
-import { getBackendData } from '@kubio/utils';
 import { importDesignIndexesConfig } from '@kubio/constants';
 import { useSelect } from '@wordpress/data';
-import { STORE_KEY } from '@kubio/constants';
 import { Fragment, useEffect, useState } from '@wordpress/element';
-import _ from 'lodash';
 
 import { getImportDesignIndexWithConversion } from '../utils';
 
@@ -30,10 +22,8 @@ const SaveModal = ( { onClose } ) => {
 	] = useState( ! isPrimaryImportDesignIndex );
 	const [ aiData ] = useAIData();
 	const { currentTheme } = useSelect( ( select ) => {
-		const currentTheme = select( 'core' ).getCurrentTheme().stylesheet;
-
 		return {
-			currentTheme,
+			currentTheme: select( 'core' ).getCurrentTheme().stylesheet,
 		};
 	}, [] );
 	const siteContext = aiData?.siteContext;
@@ -43,7 +33,8 @@ const SaveModal = ( { onClose } ) => {
 	useEffect( () => {
 		if ( ! currentImportDesignConfig ) {
 			onClose();
-			alert( 'Import design index config not found' );
+			// eslint-disable-next-line no-alert -- a blocking message for a broken setup
+			window.alert( 'Import design index config not found' );
 		}
 	}, [ currentImportDesignConfig ] );
 	const { onSave, isBusy } = useOnSave( {
@@ -76,7 +67,10 @@ const SaveModal = ( { onClose } ) => {
 				options={ emptyOptions }
 			/>
 			<GutentagSelectControl
-				label={ __( 'Industry', 'kubio' ) }
+				label={
+					// translators: the industry of the website: the business sector or field ( e.g. restaurant, gym, law ), not factory manufacturing
+					__( 'Industry', 'kubio' )
+				}
 				value={ industry }
 				options={ emptyOptions }
 			/>

@@ -1,18 +1,10 @@
-.kubio-toggle-group-label-container {
-	pointer-events: none;
-	justify-content: space-between;
-	display: flex;
-	align-items: flex-end;
-}
-
 .kubio-streched-radio-group {
 	.kubio-streched-radio--disabled {
 		cursor: not-allowed;
 	}
 
 	button {
-		max-width: calc(100% / var(--nr-of-children, 1));
-		> *:not(.kubio-pro-item__badge) {
+		>*:not(.kubio-pro-item__badge) {
 			margin-left: auto;
 			margin-right: auto;
 			display: inline-block;
@@ -21,7 +13,6 @@
 			white-space: nowrap;
 			overflow: hidden;
 			text-overflow: ellipsis;
-
 		}
 	}
 }
@@ -29,9 +20,11 @@
 .kubio-horizontal-align-container {
 	display: flex;
 	justify-content: center;
-	align-items: baseline;
+	// the reset button level with the group: both 30px, bottoms aligned ( on the baseline it sat 7px higher, and the
+	// group's own top margin moved a centered one up )
+	align-items: flex-end;
 
-	> .components-button.kubio-popover-options-icon.kubio-color-indicator-popover-reset-icon.kubio-border-control-button.is-small.has-icon {
+	>.components-button.kubio-popover-options-icon.kubio-color-indicator-popover-reset-icon.kubio-border-control-button.is-small.has-icon {
 		margin-left: 10px;
 	}
 }
@@ -39,15 +32,21 @@
 .kubio-streched-radio-group:not(.extra-1) {
 	display: flex;
 
-	> * {
-		flex: 1 0 0;
+	// the options share the width and can shrink below their text ( e.g. Normal / Hover / Focus / Disabled ), the
+	// text is cut with an ellipsis
+	>* {
+		flex: 1 1 0;
+		min-width: 0;
+	}
+
+	> .components-button {
+		padding-left: 6px;
+		padding-right: 6px;
 	}
 }
 
-.kubio-is-default-editor {
-	.kubio-streched-radio-group {
-		.components-button {
-			margin-right: 0;
-		}
+.kubio-streched-radio-group {
+	.components-button {
+		margin-right: 0;
 	}
 }

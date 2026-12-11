@@ -1,87 +1,53 @@
+import {
+	toolbarFactory,
+	ToolbarIconControl,
+	ToolbarLinkControl,
+	ToolbarRegion,
+	ToolbarStylePopover,
+} from '@kubio/controls';
+import { ToolbarButton } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { cloneBlock } from '@wordpress/blocks';
-import { Popover, ToolbarButton, ToolbarGroup } from '@wordpress/components';
-import { BlockControls } from '@wordpress/block-editor';
-import { link, plusCircle } from '@wordpress/icons';
-import { useRef, useState } from '@wordpress/element';
-import { useSelect, useDispatch } from '@wordpress/data';
+import { plusCircle } from '@wordpress/icons';
+import { useIconItemComputed } from '../../../inspector/content/icon-item-properties';
+import IconStyle from '../inspector/style/icon-style';
 
-import { DataHelperContextFromClientId } from '@kubio/inspectors';
-import { LinkControlWithData } from '@kubio/controls';
-
-const ToolbarControl = ( props ) => {
-	const { clientId, isSelected, dataHelper } = props;
-	const [ isURLPickerOpen, setIsURLPickerOpen ] = useState( false );
-	const dispatch = useDispatch( 'core/block-editor' );
-	const { insertBlocks } = dispatch;
-
-	const { block, insertionPointRootClientId, insertionPointIndex } =
-		useSelect(
-			( select ) => {
-				const { getBlockInsertionPoint, getBlock: getBlock } =
-					select( 'core/block-editor' );
-
-				const blockInsertionPoint = getBlockInsertionPoint();
-
-				return {
-					insertionPointRootClientId:
-						blockInsertionPoint.rootClientId,
-					insertionPointIndex: blockInsertionPoint.index,
-					block: getBlock( clientId ),
-				};
-			},
-			[ clientId ]
-		);
-
-	const openLinkControl = () => {
-		setIsURLPickerOpen( true );
-		return false; // prevents default behaviour for event
-	};
-
-	const anchorRef = useRef();
-
-	const linkControl = isURLPickerOpen && isSelected && (
-		<Popover
-			position="center top"
-			className={ 'kubio-color-popover' }
-			onClose={ () => setIsURLPickerOpen( false ) }
-			anchorRef={ anchorRef?.current }
-		>
-			<DataHelperContextFromClientId clientId={ clientId }>
-				<LinkControlWithData />
-			</DataHelperContextFromClientId>
-		</Popover>
-	);
-
-	const addButton = () => {
-		dataHelper.duplicate( { unlink: true } );
+export const Toolbar = toolbarFactory( ( { dataHelper } ) => {
+	// the same change as the inspector icon picker ( the official style also sets the brand color )
+	const { afterIconChange } = useIconItemComputed( dataHelper );
+	const onIconChange = ( newIcon ) => {
+		dataHelper.setAttribute( 'icon.name', newIcon );
+		afterIconChange( newIcon );
 	};
 
 	return (
 		<>
-			<BlockControls>
-				<ToolbarGroup>
-					<ToolbarButton
-						name="link"
-						icon={ link }
-						title={ __( 'Link', 'kubio' ) }
-						onClick={ openLinkControl }
-						ref={ anchorRef }
+			{ /* the icon is what the item is: first, like the heading level */ }
+			<ToolbarRegion name="type">
+				<ToolbarIconControl
+					value={ dataHelper.getAttribute( 'icon.name' ) }
+					onChange={ onIconChange }
+				/>
+			</ToolbarRegion>
+			<ToolbarRegion name="content">
+				<ToolbarLinkControl />
+			</ToolbarRegion>
+			<ToolbarRegion name="items">
+				{ /* an unlinked copy, right after this one */ }
+				<ToolbarButton
+					icon={ plusCircle }
+					label={ __( 'Add icon', 'kubio' ) }
+					onClick={ () => dataHelper.duplicate( { unlink: true } ) }
+				/>
+			</ToolbarRegion>
+			<ToolbarRegion name="styling">
+				{ /* the sidebar style panel: this icon with the individual style type, else all the icons */ }
+				<ToolbarStylePopover>
+					<IconStyle
+						clientId={ dataHelper.clientId }
+						withPanel={ false }
 					/>
-				</ToolbarGroup>
-			</BlockControls>
-			{ linkControl }
-			<BlockControls>
-				<ToolbarGroup>
-					<ToolbarButton
-						icon={ plusCircle }
-						title={ __( 'Add', 'kubio' ) }
-						onClick={ addButton }
-					/>
-				</ToolbarGroup>
-			</BlockControls>
+				</ToolbarStylePopover>
+			</ToolbarRegion>
 		</>
 	);
-};
-
-export { ToolbarControl };
+} );

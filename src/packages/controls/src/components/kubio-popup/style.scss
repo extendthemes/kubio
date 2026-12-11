@@ -2,4 +2,8 @@
 	.components-popover__content {
 		overflow: hidden !important;
 	}
+
+	// the range value: above the slider, from the global `.components-range-control .components-simple-tooltip` rule
+	// ( controls/components/style.scss ); under it, the value of the last range was cut by the overflow above ( the
+	// image size options, 59729 ). A `top: -80%` here resolved to 0 and put the value over the track.
 }

@@ -1,8 +1,8 @@
+import { EMPTY_OBJECT } from '@kubio/constants';
 import { Log } from '@kubio/log';
-import { delayPromise } from '@kubio/utils';
 import { dispatch, subscribe, useRegistry, useSelect } from '@wordpress/data';
 import { useCallback } from '@wordpress/element';
-import _, { debounce, get, set, unset } from 'lodash';
+import _, { debounce, get, noop, set, unset } from 'lodash';
 
 const markNextChangeAsNotPersistent = () => {
 	return dispatch(
@@ -33,108 +33,32 @@ const asyncSilentDispatch = ( action ) => {
 	return silentDispatch( action, true );
 };
 
-const getUndoStackLength = ( coreStore ) => {
-	return (
-		coreStore?.getState()?.undo?.list?.length ||
-		coreStore?.getState()?.undo?.length ||
-		0
-	);
-};
-
-const spliceUndoStackList = ( coreStore, startIndex, removeLength ) => {
-	(
-		coreStore?.getState()?.undo?.list ||
-		coreStore?.getState()?.undo ||
-		[]
-	).splice( startIndex, removeLength );
-};
-
 const useUndoTrapDispatch = () => {
 	const registry = useRegistry();
 	const coreStore = registry?.stores?.core?.store;
 	return useCallback(
-		(
-			action,
-			{ silent = true, grouped = false, silentAsync = false } = {}
-		) => {
-			return new Promise( ( resolve ) => {
-				const initialUndoLength = getUndoStackLength( coreStore );
-				const modifyState = () => {
-					const currentStatesLength = getUndoStackLength( coreStore );
-					const undoLengthDiff =
-						currentStatesLength - initialUndoLength;
+		( action ) => {
+			const state = coreStore?.getState() || EMPTY_OBJECT;
 
-					const offset = grouped ? 1 : 0;
-					let removeLength = Math.max( 0, undoLengthDiff - offset );
-					let startIndex = currentStatesLength - undoLengthDiff;
-
-					// if the startIndex is 0 and the dispatches are grouped leave first one
-					if ( startIndex <= 0 && grouped ) {
-						startIndex = 1;
-						removeLength = Math.max( 0, removeLength - 1 );
-					}
-
-					if ( undoLengthDiff && undoLengthDiff > 0 ) {
-						spliceUndoStackList(
-							coreStore,
-							startIndex,
-							removeLength
-						);
-					}
-
-					resolve();
-				};
-
-				const modifyStateDelayed = () =>
-					delayPromise( 500 ).then( modifyState );
-
-				if ( action instanceof Promise ) {
-					Log.error(
-						`useUndoTrapDispatch`,
-						'Do not pass a Promise directly. Wrap it in a function first'
-					);
-				} else {
-					const executed = silent
-						? silentDispatch( () => action(), silentAsync )
-						: action();
-
-					if ( executed instanceof Promise ) {
-						executed.then( modifyStateDelayed );
-					} else {
-						// eslint-disable-next-line no-console
-						Log.warn(
-							'useUndoTrapDispatch',
-							`It's recommended for the undo trap dispatch to return a promise to allow a consistent store changes flow`
-						);
-
-						const unsub = subscribe(
-							debounce( () => {
-								unsub();
-								modifyStateDelayed();
-							}, 500 )
-						);
-					}
+			if ( state.undoManager ) {
+				try {
+					state.undoManager.__addRecordOriginal =
+						state.undoManager.addRecord;
+					state.undoManager.addRecord = noop;
+					action();
+				} catch ( e ) {
+					Log.error( 'useUndoTrapDispatch', e );
+				} finally {
+					setTimeout( () => {
+						state.undoManager.addRecord =
+							state.undoManager.__addRecordOriginal;
+					}, 100 );
 				}
-			} );
+			} else {
+				action();
+			}
 		},
 		[ coreStore ]
-	);
-};
-
-/**
- * @return  {(action: () => Promise, silentAsync: (boolean|undefined)) => Promise} - the returned function
- */
-const useGroupDispatch = () => {
-	const applyUndoTrap = useUndoTrapDispatch();
-
-	return useCallback(
-		( action, silentAsync = false ) =>
-			applyUndoTrap( action, {
-				silent: false,
-				grouped: true,
-				silentAsync,
-			} ),
-		[ applyUndoTrap ]
 	);
 };
 
@@ -242,6 +166,7 @@ const useUnloadStoreEntities = () => {
 						}
 						ids.forEach( ( id ) => {
 							getEntityRecord( kind, postType, id, {
+								// eslint-disable-next-line no-restricted-syntax -- a cache busting value, not an id
 								cacheBusting: Math.random(),
 							} );
 						} );
@@ -257,29 +182,19 @@ const useResetUndoStack = () => {
 	const registry = useRegistry();
 
 	return useCallback( () => {
-		const coreStore = registry?.stores?.core?.store;
-		const undoStackLength = getUndoStackLength( coreStore );
-
-		if ( coreStore.getState()?.undo?.flattenUndo ) {
-			coreStore.getState().undo.flattenUndo = {};
-		}
-		if ( coreStore.getState()?.undo?.offset ) {
-			coreStore.getState().undo.offset = 0;
-		}
-
-		spliceUndoStackList( coreStore, 0, undoStackLength );
+		// eslint-disable-next-line no-console -- deprecation notice
+		console.log( 'Deprecated functionality: useResetUndoStack' );
 	}, [ registry ] );
 };
 
 export {
-	markNextChangeAsNotPersistent,
-	markLastChangeAsPersistent,
-	markLastChangeAsAutomatic,
-	useUndoTrapDispatch,
-	silentDispatch,
 	asyncSilentDispatch,
-	useGroupDispatch,
-	waitStoreChanges,
-	useUnloadStoreEntities,
+	markLastChangeAsAutomatic,
+	markLastChangeAsPersistent,
+	markNextChangeAsNotPersistent,
+	silentDispatch,
 	useResetUndoStack,
+	useUndoTrapDispatch,
+	useUnloadStoreEntities,
+	waitStoreChanges,
 };

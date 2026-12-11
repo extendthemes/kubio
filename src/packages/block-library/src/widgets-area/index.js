@@ -14,7 +14,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'widget', 'kubio' ), __( 'area', 'kubio' ) ],
 	icon: BlockIcons.WidgetArea,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

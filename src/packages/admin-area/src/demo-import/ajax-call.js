@@ -1,5 +1,6 @@
 import { each } from 'lodash';
 import { getAjaxURL, getNonce } from './global';
+// eslint-disable-next-line import/no-unresolved -- webpack external ( window.jQuery )
 import * as $ from 'jquery';
 import { addQueryArgs } from '@wordpress/url';
 

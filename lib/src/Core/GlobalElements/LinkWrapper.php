@@ -7,6 +7,10 @@ use Kubio\Core\Blocks\BlockElement;
 use Kubio\Core\Element;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class LinkWrapper extends BlockElement {
 
 	public function __construct( $tag_name, $props = array(), $children = array(), $block = null ) {

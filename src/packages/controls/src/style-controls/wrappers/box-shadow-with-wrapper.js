@@ -1,7 +1,7 @@
 import { withColibriPathWithOptions } from '@kubio/core';
 import { BoxShadowControl } from '../box-shadow';
 
-const BoxShadowWithPath = withColibriPathWithOptions( { mergeArrays: true } )(
+const BoxShadowWithPath = withColibriPathWithOptions( { mergeArrays: false } )(
 	BoxShadowControl
 );
 

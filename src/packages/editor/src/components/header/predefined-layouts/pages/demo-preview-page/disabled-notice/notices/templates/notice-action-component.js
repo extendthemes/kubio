@@ -5,24 +5,22 @@ import {
 	useEffect,
 	useMemo,
 	useRef,
-	useState,
 } from '@wordpress/element';
 import _ from 'lodash';
 import { useDispatch, useSelect } from '@wordpress/data';
-import { TEMPLATE_STORE_NAME } from '@kubio/core';
+import { TEMPLATE_STORE_NAME, useKubioNotices } from '@kubio/core';
 import { useModalPages } from '../../../../index';
-import { useKubioNotices } from '@kubio/core';
 import { useSetGlobalSessionProp } from '@kubio/editor-data';
 
 const NoticeActionComponent = memo(
 	( { onAction, templateSlug, thirdPartyUrl = null } ) => {
 		const actionCalled = useRef( false );
 		const { storeData } = useSelect( ( select ) => {
-			const { storeData = {} } =
+			const { storeData: templateStoreData = {} } =
 				select( TEMPLATE_STORE_NAME )?.getTemplateData();
 
 			return {
-				storeData,
+				storeData: templateStoreData,
 			};
 		}, [] );
 		const { createErrorNotice } = useKubioNotices();
@@ -48,35 +46,35 @@ const NoticeActionComponent = memo(
 
 		const template = useMemo( () => {
 			const templates = storeData?.templates || [];
-			const getSlugFromTemplate = ( template ) => {
-				const templateIdParts = template?.id?.split( '//' );
+			const getSlugFromTemplate = ( item ) => {
+				const templateIdParts = item?.id?.split( '//' );
 				return _.get( templateIdParts, '[1]' );
 			};
 			//for blog. It can have home, index
 			if ( Array.isArray( templateSlug ) ) {
-				let template = null;
+				let priorityTemplate = null;
 
 				//The templates provided in the templateSlugs are from lowest priority to highest. So we reverse to find the
 				//first from the right side.
 				const orderedTemplatesSlugs = _.reverse( templateSlug );
 				//use the slug list a priority for the templates
 				orderedTemplatesSlugs.forEach( ( slugCandidate ) => {
-					if ( template ) {
+					if ( priorityTemplate ) {
 						return;
 					}
-					const foundTemplate = templates.find( ( template ) => {
-						const slug = getSlugFromTemplate( template );
+					const foundTemplate = templates.find( ( item ) => {
+						const slug = getSlugFromTemplate( item );
 						return slug === slugCandidate;
 					} );
 					if ( foundTemplate ) {
-						template = foundTemplate;
+						priorityTemplate = foundTemplate;
 					}
 				} );
 
-				return template;
+				return priorityTemplate;
 			}
-			return templates.find( ( template ) => {
-				const slug = getSlugFromTemplate( template );
+			return templates.find( ( item ) => {
+				const slug = getSlugFromTemplate( item );
 				return slug === templateSlug;
 			} );
 		}, [ storeData?.templates ] );

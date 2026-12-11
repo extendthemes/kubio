@@ -3,7 +3,6 @@ import { __ } from '@wordpress/i18n';
 import { composeBlockWithStyle, getBlockDefaultVariation } from '@kubio/core';
 import NamesOfBlocks from '../../../blocks-list';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import shortid from 'shortid';
 
 // Block Generator
 const getDefaultBlockGenerator = ( blockName, newData ) => () => {
@@ -20,7 +19,7 @@ const getDefaultBlockGenerator = ( blockName, newData ) => () => {
 	const { attributes: defaultAttributes, innerBlocks } = blockVariation;
 
 	const newKubioData = {
-		// styleRef: shortid.generate(),
+		// styleRef: generateId(),
 		style,
 		props,
 		_props,
@@ -71,6 +70,7 @@ defaultIcon = defaultIcon();
 
 // Default BUTTON style and data.
 const attributesButton = {
+	// translators: the direction down ( vertical ): a flip box direction ( Up / Down / Left / Right ) and the default text of the Hero scroll-down arrow; not a verb
 	text: __( 'Down', 'kubio' ),
 };
 const styleButton = {

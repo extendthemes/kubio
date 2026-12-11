@@ -21,14 +21,14 @@ const Component = ( props ) => {
 	);
 };
 
-const stylesMapper = ( { computed } = {} ) => {
+const stylesMapper = () => {
 	return {
 		[ ElementsEnum.OUTER ]: {},
 		[ ElementsEnum.INNER ]: {},
 	};
 };
 
-const computed = ( dataHelper, ownProps ) => {
+const computed = ( dataHelper ) => {
 	return {
 		name: dataHelper.getAttribute( 'name' ),
 		link: dataHelper.getAttribute( 'link' ),
@@ -38,7 +38,9 @@ const computed = ( dataHelper, ownProps ) => {
 const IconCompose = compose(
 	withColibriData( computed ),
 	withStyledElements( stylesMapper ),
-	withRedirectSelectionToParentCondition( [ NamesOfBlocks.DOWN_ARROW ] )
+	withRedirectSelectionToParentCondition( [ NamesOfBlocks.DOWN_ARROW ], {
+		skipKubioEditorCheck: true,
+	} )
 );
 
 const Icon = IconCompose( Component );
@@ -52,9 +54,9 @@ addFilter(
 			return currentValue;
 		}
 
-		const parent = dataHelper.withParent();
+		const parentBlockName = dataHelper.getParentBlockName();
 
-		if ( parent.blockName === NamesOfBlocks.SLIDER_ARROW ) {
+		if ( parentBlockName === NamesOfBlocks.SLIDER_ARROW ) {
 			return false;
 		}
 

@@ -4,7 +4,11 @@ namespace Kubio\Blocks;
 
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Registry;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class PostTitleBlock extends BlockBase {
 

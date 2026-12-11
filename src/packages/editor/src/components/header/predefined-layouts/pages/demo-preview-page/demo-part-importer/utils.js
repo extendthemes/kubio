@@ -2,14 +2,13 @@ import _ from 'lodash';
 import { generateColorVariants } from '@kubio/global-data';
 import tinycolor from 'tinycolor2';
 import { getObjectDifference } from '@kubio/utils';
-import { getColibriData } from '@kubio/core';
-import { getBlockDefaultElement } from '@kubio/core';
+import { getColibriData, getBlockDefaultElement } from '@kubio/core';
 import { blogPostTemplatesSlugs, blogTemplatesSlugs } from '../../../config';
 import { extraBodyStyleDefaultStyle } from './default-body-style';
 /**
  * Used to clean up the values saved in the shortcodes for different blocks. Because we don't also import those shortcodes
  *
- * @param blocks
+ * @param {Array} blocks
  */
 const cleanShortcodeFromBlocks = ( blocks ) => {
 	blocks.forEach( ( block ) => {
@@ -109,8 +108,8 @@ const replaceColorWithKubioColorInBlock = ( { block, colorPalette } ) => {
 		item.color = convertArrayColorToHexString( item.color );
 	} );
 
-	const onReplaceColorWithKubioColorsInner = ( block ) => {
-		const kubioAttribute = _.get( block, 'attributes.kubio', {} );
+	const onReplaceColorWithKubioColorsInner = ( currentBlock ) => {
+		const kubioAttribute = _.get( currentBlock, 'attributes.kubio', {} );
 		_.eachDeep(
 			kubioAttribute,
 			( value, key, parentValue ) => {
@@ -142,7 +141,7 @@ const replaceColorWithKubioColorInBlock = ( { block, colorPalette } ) => {
 			},
 			{ leavesOnly: true }
 		);
-		const { innerBlocks } = block;
+		const { innerBlocks } = currentBlock;
 		innerBlocks.forEach( ( innerBlock ) => {
 			onReplaceColorWithKubioColorsInner( innerBlock );
 		} );

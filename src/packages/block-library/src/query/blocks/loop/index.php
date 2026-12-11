@@ -7,6 +7,10 @@ use Kubio\Core\Blocks\Query\QueryLoopBase;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class LoopBlock extends QueryLoopBase {
 
 	function mapPropsToElements() {
@@ -26,7 +30,7 @@ class LoopBlock extends QueryLoopBase {
 		);
 
 		if ( $this->getAttribute( 'masonry', false ) ) {
-			AssetsDependencyInjector::injectKubioScriptDependencies( 'jquery-masonry', false );
+			AssetsDependencyInjector::injectKubioScriptDependencies( 'jquery-masonry' );
 		}
 
 		return $map;

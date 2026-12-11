@@ -3,9 +3,9 @@ import {
 	SeparatorHorizontalLine,
 	ToggleGroup,
 	TypographyControlPopupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { WithDataPathTypes } from '@kubio/core';
-import { PanelBody } from '@wordpress/components';
 import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import * as properties from '../config';
@@ -31,7 +31,7 @@ const CalendarPanel = () => {
 	);
 
 	return (
-		<PanelBody title={ __( 'Calendar', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Calendar', 'kubio' ) }>
 			<ColorWithPath
 				label={ __( 'Table head background', 'kubio' ) }
 				path={ 'background.color' }
@@ -63,12 +63,15 @@ const CalendarPanel = () => {
 				{ ...todayOptions }
 			/>
 			<ColorWithPath
-				label={ __( 'Today color', 'kubio' ) }
+				label={
+					// translators: the colour of the cell of the current day ( today ) in the calendar widget
+					__( 'Today color', 'kubio' )
+				}
 				path={ 'typography.color' }
 				state={ currentState }
 				{ ...todayOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

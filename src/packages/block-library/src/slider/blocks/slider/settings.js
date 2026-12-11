@@ -6,7 +6,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Slider', 'kubio' ),
 	icon: BlockIcons.Slider,
 	keywords: [],
-	apiVersion: 2,
+	apiVersion: 3,
 	isPro: true,
 } );
 

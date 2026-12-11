@@ -1,5 +1,7 @@
+import { PreviewPlaceholder } from '@kubio/controls';
 import {
 	useFrontEndComponent,
+	useIsBlockPreview,
 	useJSComponentProps,
 	withActiveMedia,
 	withColibriDataAutoSave,
@@ -22,7 +24,7 @@ import { useKubioInnerBlockProps } from '../../../common/hooks/use-kubio-inner-b
 import { ALLOWED_MEDIA_TYPES } from '../../config';
 import { ElementsEnum } from './elements';
 import { onGallerySelect } from './utils';
-import { pick, set } from 'lodash';
+import { pick } from 'lodash';
 
 const ALLOWED_BLOCKS = [ NamesOfBlocks.IMAGE_GALLERY_ITEM ];
 const ComponentParent = ( props ) => {
@@ -82,9 +84,15 @@ const Component = ( props ) => {
 		}
 	);
 
+	const isPreview = useIsBlockPreview();
+
 	return (
 		<StyledElements.Container>
-			{ ! galleryHasImages ? (
+			{ /* no upload buttons in a block preview */ }
+			{ ! galleryHasImages && isPreview && (
+				<PreviewPlaceholder icon={ BlockIcons.ImageGallery } />
+			) }
+			{ ! galleryHasImages && ! isPreview && (
 				<MediaPlaceholder
 					labels={ {
 						title: __( 'Gallery', 'kubio' ),
@@ -99,7 +107,8 @@ const Component = ( props ) => {
 					allowedTypes={ ALLOWED_MEDIA_TYPES }
 					multiple={ true }
 				/>
-			) : (
+			) }
+			{ galleryHasImages && (
 				<StyledElements.Gallery { ...innerBlocksProps } />
 			) }
 		</StyledElements.Container>

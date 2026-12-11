@@ -1,6 +1,10 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_preview_menu_item( $item, $initial_item, $menu_term_id = 0, $item_index = 0 ) {
 

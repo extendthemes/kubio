@@ -1,8 +1,6 @@
 @import "./wizard/style";
 
-
 .kubio-will-have-black-wizard-onboarding {
-    .edit-site-navigation-toggle,
     .edit-site-header {
         display: none;
     }
@@ -13,9 +11,12 @@
     z-index: 99999999999;
     left: 0;
     top: 0;
-    background: #fff;
+    width: 100vw;
+    height: 100vh;
+    background: #f5f5f8;
 
-    .kubio-loading-logo {
-        display: block !important;
+    // the ring loader stays while the onboarding needs it, even once the canvas is ready
+    .kubio-loading-logo-iframe {
+        display: block;
     }
 }

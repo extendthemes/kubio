@@ -5,6 +5,10 @@
 .h-template-wizard__modal {
 	width: 480px;
 
+	.h-template-wizard__name {
+		margin-top: 16px;
+	}
+
 	.h-template-wizard__template-group {
 		display: flex;
 		flex-direction: row;
@@ -18,7 +22,8 @@
 			flex: 0 0 62%;
 		}
 		label {
-			font-weight: bold;
+			font-size: 13px;
+			text-transform: none;
 			padding: 0 !important;
 		}
 	}

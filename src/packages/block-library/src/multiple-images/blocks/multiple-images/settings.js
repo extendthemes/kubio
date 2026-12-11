@@ -7,7 +7,7 @@ import { variationsFilter } from './variations-filter';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Image Collage', 'kubio' ),
 	icon: BlockIcons.ImageCollage,
-	apiVersion: 2,
+	apiVersion: 3,
 	isPro: true,
 	variationsFilter,
 } );

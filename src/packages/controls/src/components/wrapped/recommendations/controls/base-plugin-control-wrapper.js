@@ -39,10 +39,12 @@ const BasePluginControlWrapper = createHigherOrderComponent(
 				<Button
 					onClick={ onInstallAndInitIfNeededAndFetchItems }
 					target="_blank"
-					className={ 'w-100  justify-content-center' }
+					// a plugin install: the kubio special ( orange ) button
+					className={ 'w-100 justify-content-center kubio-ai-button' }
 					isPrimary
 				>
 					{ sprintf(
+						// translators: %s: the plugin name
 						__( 'Install "%s" plugin', 'kubio' ),
 						getPluginLabelBySlug( pluginSlug )
 					) }

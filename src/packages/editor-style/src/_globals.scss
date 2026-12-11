@@ -1,0 +1,6 @@
+// The soft controls everywhere in the kubio editor page: the sidebar, the toolbar popovers, the modals ( the ai wizards
+// and the kubio library too ) and the portaled lists. The block toolbar buttons and the tooltips are not text buttons
+// or inputs, so they keep their own look. The canvas placeholders get the same library in _canvas.scss.
+body.toplevel_page_kubio {
+	@include kubio-soft-controls;
+}

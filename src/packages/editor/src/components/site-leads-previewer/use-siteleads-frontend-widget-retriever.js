@@ -20,11 +20,12 @@ const useSiteLeadsFrontendWidgetRetriever = () => {
 
 		const page = getPage?.();
 		const context = page?.context;
-		const currentPagePath = page?.path;
-		const postId = context?.postId;
-		const postType = context?.postType;
 
-		return { postId, postType, currentPagePath };
+		return {
+			postId: context?.postId,
+			postType: context?.postType,
+			currentPagePath: page?.path,
+		};
 	}, [] );
 
 	const requestIsPendingRef = useRef( false );
@@ -80,6 +81,7 @@ const useSiteLeadsFrontendWidgetRetriever = () => {
 				tryToGuessTheActiveWidgetId();
 			}
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 		requestIsPendingRef.current = true;

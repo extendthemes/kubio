@@ -7,8 +7,12 @@ export const stringSimilarity = ( first, second, caseSensitivity = false ) => {
 		second = second.toLowerCase();
 	}
 
-	if ( first === second ) return 1;
-	if ( first.length < 2 || second.length < 2 ) return 0;
+	if ( first === second ) {
+		return 1;
+	}
+	if ( first.length < 2 || second.length < 2 ) {
+		return 0;
+	}
 
 	const firstBigrams = new Map();
 	for ( let i = 0; i < first.length - 1; i++ ) {

@@ -1,6 +1,5 @@
 import {
 	StatesPresetsEnum,
-	StylesPresetsEnum,
 	StylesEnum as AdvancedStylesEnum,
 } from '@kubio/style-manager';
 
@@ -21,6 +20,7 @@ const elementsByName = {
 				AdvancedStylesEnum.TYPOGRAPHY_FOR_CONTAINER_ADVANCED,
 				AdvancedStylesEnum.TRANSFORM,
 				AdvancedStylesEnum.TRANSITION,
+				AdvancedStylesEnum.EFFECTS,
 			],
 			states: StatesPresetsEnum.BASIC,
 			filters: BackgroundUiUtils.FiltersPreset.CONTAINER,

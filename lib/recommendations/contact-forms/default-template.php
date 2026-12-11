@@ -1,3 +1,8 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <div class="h-row">
 	<div class="h-col h-col-12 h-col-md-6">
 	<p>

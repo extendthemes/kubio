@@ -9,7 +9,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Author Bio', 'kubio' ),
 	keywords: [ __( 'post author bio', 'kubio' ), __( 'world', 'kubio' ) ],
 	icon: BlockIcons.PostAuthorBio,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

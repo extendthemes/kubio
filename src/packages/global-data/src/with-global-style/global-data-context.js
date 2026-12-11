@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef } from '@wordpress/element';
+import { createContext, memo, useContext } from '@wordpress/element';
 import { useGlobalDataEntityRecord } from './use-global-data-entity';
 const defaultValue = {};
 const KubioGlobalDataContext = createContext( defaultValue );
@@ -6,21 +6,19 @@ const useKubioGlobalDataContext = () => {
 	return useContext( KubioGlobalDataContext );
 };
 
-const KubioGlobalDataContextProvider = ( { children } ) => {
+const KubioGlobalDataContextProvider = memo( ( { children } ) => {
 	const record = useGlobalDataEntityRecord();
-	const ref = useRef();
-	const globalChanged = record && ref.current?.global !== record;
-	if ( globalChanged ) {
-		ref.current = {
-			global: record,
-		};
-	}
+
 	return (
-		<KubioGlobalDataContext.Provider value={ ref.current }>
+		<KubioGlobalDataContext.Provider
+			value={ {
+				global: record,
+			} }
+		>
 			{ children }
 		</KubioGlobalDataContext.Provider>
 	);
-};
+} );
 export {
 	KubioGlobalDataContext,
 	KubioGlobalDataContextProvider,

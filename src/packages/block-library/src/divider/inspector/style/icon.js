@@ -13,37 +13,48 @@ const commonStoreOptions = {
 	styledComponent: ElementsEnum.INNER,
 };
 
-const Panel = ( { computed } ) => {
+const Panel = ( { computed, withPanel = true } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.INNER,
 	};
 	const { iconSpacing, dividerType } = computed;
+
+	const content = (
+		<>
+			<ColorWithPath
+				label={ __( 'Icon color', 'kubio' ) }
+				path={ 'fill' }
+				{ ...commonOptions }
+			/>
+			<RangeWithUnitWithPath
+				label={ __( 'Icon size', 'kubio' ) }
+				max={ 100 }
+				path={ 'size' }
+				value={ 40 }
+				defaultSliderValue={ 40 }
+				resetValue={ 40 }
+				{ ...commonOptions }
+			/>
+			<RangeWithUnitControl
+				label={ __( 'Icon spacing', 'kubio' ) }
+				max={ 50 }
+				{ ...iconSpacing }
+			/>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
 	return (
 		dividerType === dividerTypes.ICON && (
 			<KubioPanelBody
 				title={ __( 'Icon', 'kubio' ) }
 				initialOpen={ false }
 			>
-				<ColorWithPath
-					label={ __( 'Icon color', 'kubio' ) }
-					path={ 'fill' }
-					{ ...commonOptions }
-				/>
-				<RangeWithUnitWithPath
-					label={ __( 'Icon size', 'kubio' ) }
-					max={ 100 }
-					path={ 'size' }
-					value={ 40 }
-					defaultSliderValue={ 40 }
-					resetValue={ 40 }
-					{ ...commonOptions }
-				/>
-				<RangeWithUnitControl
-					label={ __( 'Icon spacing', 'kubio' ) }
-					max={ 50 }
-					{ ...iconSpacing }
-				/>
+				{ content }
 			</KubioPanelBody>
 		)
 	);

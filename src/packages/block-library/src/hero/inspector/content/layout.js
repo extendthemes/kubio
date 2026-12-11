@@ -1,4 +1,4 @@
-import { PanelBody, FormToggle } from '@wordpress/components';
+import { FormToggle } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { compose } from '@wordpress/compose';
 import { widthTypesOptions } from '../../../section/config';
@@ -7,6 +7,7 @@ import {
 	SelectControlWithPath,
 	InlineLabeledControl,
 	VerticalAlignControlWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { SectionElementsEnum } from '../../../section/elements';
 import { HeightTypesEnum } from '@kubio/style-manager';
@@ -16,8 +17,15 @@ import { useSelect, useDispatch } from '@wordpress/data';
 import { createBlock } from '@wordpress/blocks';
 import NamesOfBlocks from '../../../blocks-list';
 import { defaultIcon } from '../../blocks/down-arrow/default';
+import { SpacingSection } from '../../../section/inspector/content/spacing';
 
-const LayoutSection_ = ( { computed, dataHelper } ) => {
+const LayoutSection_ = ( {
+	computed,
+	dataHelper,
+	withPanel = true,
+	withContainerWidth = true,
+	withSpacing = false,
+} ) => {
 	const { heightProps, showContentPosition } = computed;
 	const { getBlocksByClientId } = useSelect( ( select ) =>
 		select( 'core/block-editor' )
@@ -73,20 +81,20 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 		selectBlock( parentClientId );
 	};
 
-	return (
-		<PanelBody
-			title={ __( 'Layout structure', 'kubio' ) }
-			className={ 'kubio-section-layout-panel' }
-		>
+	const content = (
+		<>
 			<HeroLayout />
-			<SelectControlWithPath
-				options={ widthTypesOptions }
-				label={ __( 'Container width', 'kubio' ) }
-				type={ WithDataPathTypes.PROP }
-				path="width"
-			/>
+			{ !! withContainerWidth && (
+				<SelectControlWithPath
+					options={ widthTypesOptions }
+					label={ __( 'Container width', 'kubio' ) }
+					type={ WithDataPathTypes.PROP }
+					path="width"
+				/>
+			) }
 			<CustomHeightControl
 				label={ __( 'Container height', 'kubio' ) }
+				withScreenHeight
 				{ ...heightProps }
 			/>
 			{ showContentPosition && (
@@ -96,6 +104,7 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 					type={ WithDataPathTypes.PROP }
 				/>
 			) }
+			{ !! withSpacing && <SpacingSection withPanel={ false } /> }
 			<InlineLabeledControl label={ __( 'Down arrow', 'kubio' ) }>
 				<FormToggle
 					checked={ hasDonwArrow }
@@ -104,7 +113,20 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 					} }
 				/>
 			</InlineLabeledControl>
-		</PanelBody>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Layout structure', 'kubio' ) }
+			className={ 'kubio-section-layout-panel' }
+		>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 
@@ -117,8 +139,8 @@ const LayoutSection = compose( [
 
 		// Remove extra down arrows. Keep first found.
 		let downArrowFound = false;
-		const childsHero = dataHelper.withChildren();
-		childsHero.forEach( ( innerBlock ) => {
+		const heroChildren = dataHelper.withChildren();
+		heroChildren.forEach( ( innerBlock ) => {
 			if ( innerBlock.block.name === NamesOfBlocks.DOWN_ARROW ) {
 				if ( true === downArrowFound ) {
 					removeBlocks( innerBlock.clientId, true );

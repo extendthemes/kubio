@@ -4,6 +4,7 @@ import { useRef } from '@wordpress/element';
 import { useKubioInnerBlockProps } from '../../common/hooks/use-kubio-inner-block-props';
 import { Content } from '../offscreen/inspector/content';
 import { Style } from '../offscreen/inspector/style';
+import { Toolbar } from './toolbar';
 
 const Component = ( props ) => {
 	const { StyledElements, isSelected } = props;
@@ -20,6 +21,7 @@ const Component = ( props ) => {
 		<>
 			{ isSelected && (
 				<>
+					<Toolbar />
 					<Content { ...props } />
 					<Style { ...props } />
 				</>

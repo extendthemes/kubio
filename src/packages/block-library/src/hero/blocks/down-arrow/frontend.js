@@ -1,4 +1,3 @@
-/* global jQuery, Colibri */
 ( function ( $, Colibri ) {
 	const className = 'downarrow';
 
@@ -28,8 +27,19 @@
 				return;
 			}
 
-			this.$arrow = this.$element.find( this.opts.arrowSelector );
-			const $scrollTarget = $( this.opts.scrollTargetSelector );
+			// the selectors are merged in from the element's data attributes, so they carry whatever was stored in the
+			// markup. `$( string )` builds a string starting with `<` as HTML, which runs inline handlers; `.find()` only
+			// ever evaluates it as a selector, and an unparsable one leaves the arrow without a target.
+			let $scrollTarget;
+			try {
+				this.$arrow = this.$element.find( this.opts.arrowSelector );
+				$scrollTarget = $( document ).find(
+					this.opts.scrollTargetSelector
+				);
+			} catch ( error ) {
+				this.$arrow = null;
+				return;
+			}
 			this.$arrow.smoothScrollAnchor( {
 				target: $scrollTarget,
 			} );
@@ -39,7 +49,7 @@
 				this.$arrow.off( 'click.smooth-scroll tap.smooth-scroll' );
 			}
 		},
-		reset( self ) {},
+		reset() {},
 		restart() {
 			this.stop();
 			this.start();

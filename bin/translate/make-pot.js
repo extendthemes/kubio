@@ -3,6 +3,7 @@ const path = require( 'path' );
 const { spawnSync } = require( 'child_process' );
 const { logStep } = require( '../packages/logging' );
 const downloadWPCLI = require( '../download-wpcli' );
+const ENV = require( '../packages/env' );
 
 logStep( 'Remove existing pot file' );
 
@@ -26,6 +27,9 @@ const excludeFiles = [
 	'/node_modules/**/*',
 	'/vendor/**/*',
 	'*.asset.php',
+	// the free build ships without lib/pro ( build.xml leaves it out of the copy for FREE=true ): a local free run
+	// leaves it out too
+	...( ENV.free || process.env.FREE === 'true' ? [ '/lib/pro/**/*' ] : [] ),
 ];
 
 const headers = {

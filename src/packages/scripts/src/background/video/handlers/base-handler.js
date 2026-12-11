@@ -1,3 +1,5 @@
+import { safeMediaUrl } from './safe-url';
+
 export default class BaseHandler {
 	constructor( element, settings ) {
 		this.settings = settings;
@@ -8,6 +10,23 @@ export default class BaseHandler {
 	}
 
 	ready() {}
+
+	// The poster comes from the element's own data attributes, and it is
+	// written into a CSS url() value. Only an http(s) URL is used, and its
+	// quotes and backslashes are escaped so it can't close the url() and add
+	// declarations of its own.
+	setPoster() {
+		const poster = safeMediaUrl( this.settings.poster );
+
+		if ( ! poster ) {
+			return;
+		}
+
+		this.element.style.backgroundImage = `url("${ poster.replace(
+			/["\\]/g,
+			( char ) => '\\' + char
+		) }")`;
+	}
 
 	play() {}
 

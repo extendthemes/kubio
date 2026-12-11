@@ -1,12 +1,12 @@
-import { QueryLayout } from './component';
-import { withPropsChecker } from '@kubio/core';
-import { Content } from './inspector/content';
 import { Style } from '../section/inspector/style';
-import { compose } from '@wordpress/compose';
+import { QueryLayout } from './component';
+import { Content } from './inspector/content';
+import { Toolbar } from './toolbar';
 
 function BlockEdit( props ) {
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style />
 			<QueryLayout { ...props } />
@@ -14,4 +14,4 @@ function BlockEdit( props ) {
 	);
 }
 
-export default compose( [] )( withPropsChecker( BlockEdit ) );
+export default BlockEdit;

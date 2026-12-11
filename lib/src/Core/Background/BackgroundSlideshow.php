@@ -10,6 +10,10 @@ use Kubio\Core\Utils;
 
 use function array_merge;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BackgroundSlideshow extends ElementBase {
 
 	function __construct( $value ) {
@@ -65,7 +69,7 @@ class BackgroundSlideshow extends ElementBase {
 
 	function getSlideStyle( $slide, $index ) {
 		$url   = $slide['url'];
-		$url   = kubio_wpml_get_translated_media_url( $url );
+		$url   = esc_url( (string) kubio_wpml_get_translated_media_url( $url ) );
 		$style = array(
 			'backgroundImage' => "url(\"$url\")",
 			'zIndex'          => $index,

@@ -1,19 +1,11 @@
 /**
  * Internal dependencies
  */
-import {
-	Root,
-	Viewbox,
-	TopStroke,
-	RightStroke,
-	BottomStroke,
-	LeftStroke,
-} from './styles/box-control-icon-styles';
+import { Root, Viewbox } from './styles/box-control-icon-styles';
 import { Icon } from '@wordpress/icons';
 import {
 	BorderBottom,
 	BorderLeft,
-	BorderRadiusAll,
 	BorderRadiusBottomLeft,
 	BorderRadiusBottomRight,
 	BorderRadiusTopLeft,

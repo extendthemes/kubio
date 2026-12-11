@@ -1,8 +1,12 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_prefix_block_category_title( $category_title ) {
 	// translators: %s is the category name
@@ -33,6 +37,7 @@ function kubio_block_categories( $categories ) {
 
 		array(
 			'slug'  => 'kubio-layout',
+			// translators: layout as the arrangement of the content: the layout options of a block, and the category of structural blocks ( sections, rows, columns )
 			'title' => __( 'Layout', 'kubio' ),
 		),
 
@@ -134,7 +139,7 @@ function kubio_render_block_callback( $attributes, $content, $block ) {
 function kubio_no_block_manifest_notice() {
 
 	?>
-	<div class="notice notice-error">
+	<div class="kubio-notice notice notice-error">
 		<p><?php esc_html_e( 'Kubio Error: Blocks manifest file (blocks-manifest.php) does not exists. Please recompile the plugin', 'kubio' ); ?> </p>
 	</div>
 	<?php
@@ -221,48 +226,7 @@ function kubio_register_block_type_from_metadata_array( $metadata, $args = array
 
 	foreach ( $property_mappings as $key => $mapped_key ) {
 		if ( isset( $metadata[ $key ] ) ) {
-			$value = $metadata[ $key ];
-			if ( empty( $metadata['textdomain'] ) ) {
-				$settings[ $mapped_key ] = $value;
-				continue;
-			}
-			$textdomain = $metadata['textdomain'];
-			switch ( $key ) {
-				case 'title':
-				case 'description':
-					// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralContext,WordPress.WP.I18n.NonSingularStringLiteralDomain
-					$settings[ $mapped_key ] = translate_with_gettext_context( $value, sprintf( 'block %s', $key ), $textdomain );
-					break;
-				case 'keywords':
-					$settings[ $mapped_key ] = array();
-					if ( ! is_array( $value ) ) {
-						continue 2;
-					}
-
-					foreach ( $value as $keyword ) {
-						// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain
-						$settings[ $mapped_key ][] = translate_with_gettext_context( $keyword, 'block keyword', $textdomain );
-					}
-
-					break;
-				case 'styles':
-					$settings[ $mapped_key ] = array();
-					if ( ! is_array( $value ) ) {
-						continue 2;
-					}
-
-					foreach ( $value as $style ) {
-						if ( ! empty( $style['label'] ) ) {
-							// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction,WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain
-							$style['label'] = translate_with_gettext_context( $style['label'], 'block style label', $textdomain );
-						}
-						$settings[ $mapped_key ][] = $style;
-					}
-
-					break;
-				default:
-					$settings[ $mapped_key ] = $value;
-			}
+			$settings[ $mapped_key ] = $metadata[ $key ];
 		}
 	}
 
@@ -304,6 +268,7 @@ function kubio_register_block_type_from_metadata_array( $metadata, $args = array
 	 *
 	 */
 	$settings = apply_filters(
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter, from register_block_type_from_metadata()
 		'block_type_metadata_settings',
 		array_merge(
 			$settings,

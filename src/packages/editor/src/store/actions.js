@@ -2,8 +2,6 @@ import { controls } from '@wordpress/data';
 import { apiFetch } from '@wordpress/data-controls';
 import { addQueryArgs, getPathAndQueryString } from '@wordpress/url';
 import { STORE_KEY } from '../store/constants';
-import { findTemplate } from '../utils';
-const { select, dispatch } = controls;
 
 /**
  * Returns an action object used to toggle a feature flag.
@@ -123,14 +121,13 @@ export function setHomeTemplateId( homeTemplateId ) {
  * Resolves the template for a page and displays both. If no path is given, attempts
  * to use the postId to generate a path like `?p=${ postId }`.
  *
- * @param {Object} page         The page object.
- * @param {string} page.type    The page type.
- * @param {string} page.slug    The page slug.
- * @param {string} page.path    The page path.
- * @param {Object} page.context The page context.
- * @param          template
- * @param          templateType [FSE, classic]
- * @param          fseTemplate
+ * @param {Object}  page         The page object.
+ * @param {string}  page.type    The page type.
+ * @param {string}  page.slug    The page slug.
+ * @param {string}  page.path    The page path.
+ * @param {Object}  page.context The page context.
+ * @param {string}  template     The template id, '' for the default template.
+ * @param {boolean} fseTemplate  Whether it is an FSE template ( false for classic ).
  * @return {number} The resolved template ID for the page route.
  */
 export function* setPage( page, template, fseTemplate = true ) {
@@ -174,6 +171,7 @@ export function* setPage( page, template, fseTemplate = true ) {
 			} );
 			templateForLink = templateForLinkResult?.data;
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 
@@ -214,18 +212,15 @@ export function* setPage( page, template, fseTemplate = true ) {
 
 /**
  * Displays the site homepage for editing in the editor.
- *
- * @param root0
- * @param root0.skipTemplate
  */
 export function* showHomepage() {
 	const { show_on_front: showOnFront, page_on_front: frontpageId } =
-		yield controls.resolveSelect(
+		( yield controls.resolveSelect(
 			'core',
 			'getEntityRecord',
 			'root',
 			'site'
-		);
+		) ) || {};
 
 	const { siteUrl } = yield controls.select( STORE_KEY, 'getSettings' );
 
@@ -287,47 +282,6 @@ export function updateSettings( settings ) {
 	};
 }
 
-export function* openSidebar( name ) {
-	return yield dispatch(
-		'core/interface',
-		'enableComplementaryArea',
-		`${ STORE_KEY }/sidebars`,
-		`${ STORE_KEY }/sidebar/${ name }`
-	);
-}
-
-export function* openInserterSidebar() {
-	return yield dispatch(
-		'core/interface',
-		'enableComplementaryArea',
-		`${ STORE_KEY }/sidebars`,
-		`${ STORE_KEY }/sidebar/block-inserter`
-	);
-}
-
-export function* addSubSidebar( { areaIdentifier, sidebar } ) {
-	return {
-		type: 'ADD_SUBSIDEBAR',
-		sidebar,
-		areaIdentifier,
-	};
-}
-
-export function* removeSubSidebar( { areaIdentifier } ) {
-	return {
-		type: 'REMOVE_SUBSIDEBAR',
-		areaIdentifier,
-	};
-}
-
-export function* closeSidebar() {
-	yield dispatch(
-		'core/interface',
-		'disableComplementaryArea',
-		`${ STORE_KEY }/sidebars`
-	);
-}
-
 export function* toggleGlobalStyleEditing( value, previousEntity = null ) {
 	return {
 		type: 'TOGGLE_GLOBAL_STYLE_EDITING',
@@ -387,21 +341,7 @@ export function setUIVersion( version ) {
  * Added in kubio
  * Changes the editor mode
  *
- * @param  mode
- * @return {Object} Action object.
- */
-export function setKubioEditorMode( mode ) {
-	return {
-		type: 'UPDATE_EDITOR_MODE',
-		value: mode,
-	};
-}
-
-/**
- * Added in kubio
- * Changes the editor mode
- *
- * @param  value
+ * @param {boolean} value Whether the AI capabilities are enabled.
  * @return {Object} Action object.
  */
 export function toggleAICapabilities( value ) {
@@ -430,5 +370,44 @@ export function updateFlagSettings( { path, value } ) {
 		type: 'UPDATE_FLAG_SETTINGS',
 		path,
 		value,
+	};
+}
+
+export function setBlockScreenshot( clientId, screenshot ) {
+	return {
+		type: 'SET_BLOCK_SCREENSHOTS',
+		clientId,
+		screenshot,
+	};
+}
+
+export function setKubioNavigationActiveButton( name, options ) {
+	return {
+		type: 'SET_NAVIGATION_ACTIVE_BUTTON',
+		name,
+		options,
+	};
+}
+
+export const openNestedSidebar = ( namespace, name = null ) => {
+	return {
+		type: 'OPEN_NESTED_SIDEBAR',
+		namespace,
+		name,
+	};
+};
+
+export const addNestedSidebar = ( namespace, sidebar ) => {
+	return {
+		type: 'ADD_NESTED_SIDEBAR',
+		namespace,
+		sidebar,
+	};
+};
+
+export function setBlockInspectorTab( name ) {
+	return {
+		type: 'SET_BLOCK_INSPECTOR_TAB',
+		name,
 	};
 }

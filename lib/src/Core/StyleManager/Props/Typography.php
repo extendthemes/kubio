@@ -3,11 +3,15 @@
 
 namespace Kubio\Core\StyleManager\Props;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Config;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 use Kubio\Core\StyleManager\ParserUtils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Typography extends PropertyBase {
 
@@ -77,9 +81,8 @@ class Typography extends PropertyBase {
 				$state_selector  = LodashBasic::get( $statesById, array( $stateName, 'selector' ), '' );
 				$selector        = $this->getSelector( $name );
 
-
 				if ( $selector === 'a' && $is_global_style ) {
-					$selector = 'a:not([class*=wp-block-button])';
+					$selector = 'a:not([class*=wp-block-button]):not([class*=wp-element-button])';
 				}
 
 				$selector_parts = array();

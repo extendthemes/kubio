@@ -16,7 +16,6 @@ const ScreenshotControl = memo( () => {
 
 		// Check if the file is an image.
 		if ( file.type && ! file.type.startsWith( 'image/' ) ) {
-			console.log( 'File is not an image.', file.type, file );
 			return;
 		}
 

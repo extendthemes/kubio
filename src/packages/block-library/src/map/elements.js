@@ -16,6 +16,7 @@ const elementsByName = {
 		},
 	},
 	[ ElementsEnum.WRAPPER ]: {
+		// translators: a style element: the container that wraps the map, not packaging
 		label: __( 'Wrapper', 'kubio' ),
 		internal: true,
 	},

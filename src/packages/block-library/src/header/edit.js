@@ -1,7 +1,7 @@
+import { isKubioEditor } from '@kubio/core';
 import { Header } from './component';
-import { withPropsChecker, isKubioEditor } from '@kubio/core';
-import { Style } from './inspector/style';
 import { Content } from './inspector/content';
+import { Style } from './inspector/style';
 
 function HeaderEdit( props ) {
 	return (
@@ -17,4 +17,4 @@ function HeaderEdit( props ) {
 	);
 }
 
-export default withPropsChecker( HeaderEdit );
+export default HeaderEdit;

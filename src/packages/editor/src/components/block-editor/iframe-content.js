@@ -1,28 +1,19 @@
 import { KubioBlockAppender } from '@kubio/block-library';
 
-import {
-	useGetGlobalSessionProp,
-	useGlobalSessionProp,
-} from '@kubio/editor-data';
+import { EMPTY_ARRAY } from '@kubio/constants';
+import { useGlobalSessionProp } from '@kubio/editor-data';
+import { getShowInternalFeatures } from '@kubio/utils';
 import {
 	BlockList,
+	EditorStyles,
 	MediaUpload,
 	MediaUploadCheck,
-	store as blockEditorStore,
-	useSetting,
 	WritingFlow,
 } from '@wordpress/block-editor';
 import { useSelect } from '@wordpress/data';
-import {
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-} from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 import classNames from 'classnames';
-import { handleLoadScript } from '../../utils/load-scripts';
 import { AIBlockShortDescription } from '../ai/filters/ai-block-description';
-import { getShowInternalFeatures } from '@kubio/utils';
 import { SiteLeadsPreviewer } from '../site-leads-previewer';
 
 const IframeContent = ( props ) => {
@@ -44,29 +35,20 @@ const IframeContent = ( props ) => {
 		if ( containerBgMediaUploadRef.current !== null ) {
 			setModalProps( { ...modalProps, ref: containerBgMediaUploadRef } );
 		}
-	}, [ containerBgMediaUploadRef.current ] );
+	}, [ modalProps, setModalProps ] );
 
-	const isReady = useGetGlobalSessionProp( 'ready', false );
-	useLayoutEffect( () => {
-		const element = editorContentRef.current;
-		if ( element && isReady ) {
-			const scripts = element.ownerDocument
-				.querySelector( '#kubio-scripts-template' )
-				?.content.querySelectorAll( 'script' );
-
-			if ( scripts ) {
-				handleLoadScript(
-					element.ownerDocument.head,
-					Array.from( scripts )
-						.map( ( { src } ) => src )
-						.filter( Boolean )
-				);
-			}
+	const styles = useSelect( ( select ) => {
+		const settings = select( 'core/block-editor' ).getSettings();
+		if ( ! settings ) {
+			return EMPTY_ARRAY;
 		}
-	}, [ isReady ] );
 
-	const content = (
+		return settings.styles || EMPTY_ARRAY;
+	}, [] );
+
+	return (
 		<>
+			<EditorStyles styles={ styles } />
 			<div ref={ editorContentRef } />
 			<WritingFlow>
 				<BlockList
@@ -110,7 +92,7 @@ const IframeContent = ( props ) => {
 						dataHelper.setStyle( 'background', background );
 					} }
 					render={ ( { open } ) => (
-						// eslint-disable-next-line jsx-a11y/click-events-have-key-events
+						// eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- an empty div, clicked from code to open the media modal
 						<div
 							ref={ containerBgMediaUploadRef }
 							onClick={ open }
@@ -120,8 +102,6 @@ const IframeContent = ( props ) => {
 			</MediaUploadCheck>
 		</>
 	);
-
-	return content;
 };
 
 export { IframeContent };

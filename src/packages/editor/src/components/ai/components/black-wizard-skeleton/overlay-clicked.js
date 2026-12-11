@@ -1,7 +1,7 @@
-import { mergeNoArrays, staticAssetURL } from '@kubio/utils';
-import { arrowLeft, Icon, close } from '@wordpress/icons';
+import { staticAssetURL } from '@kubio/utils';
+import { close } from '@wordpress/icons';
 import { Button, Popover } from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { useBlackWizardContext } from '../index';
 
 const OverlayClicked = ( { footerRef } ) => {
@@ -24,7 +24,7 @@ const OverlayClicked = ( { footerRef } ) => {
 				icon={ close }
 				onClick={ () => setOverlayClicked( false ) }
 			/>
-			<img src={ staticAssetURL( 'ai-assets/info-icon.svg' ) } />
+			<img src={ staticAssetURL( 'ai-assets/info-icon.svg' ) } alt="" />
 			<h4>
 				{ __(
 					'You can edit the content of the website after you finish the setup.',

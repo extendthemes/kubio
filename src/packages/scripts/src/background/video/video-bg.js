@@ -15,11 +15,49 @@ export default class VideoBackground extends ColibriFrontComponent {
 			100
 		);
 
-		this.resizeObserve = ( e ) => {
+		this.resizeObserve = () => {
 			this.debouncedSetPosition();
 		};
 
 		this.resizeObserver = new window.ResizeObserver( this.resizeObserve );
+	}
+
+	beforeStart() {
+		if ( ! this.isBlockEditor() || ! this.$element.length ) {
+			return;
+		}
+
+		const debouncedUpdate = jQuery.debounce( () => {
+			this.updateOpts( {
+				...this.$element[ 0 ].dataset,
+			} );
+			this.restart();
+		}, 100 );
+
+		// observe data-* attributes changes on this.$element[ 0 ]
+		const observer = new MutationObserver( ( mutations ) => {
+			mutations.forEach( ( mutation ) => {
+				if ( mutation.type === 'attributes' ) {
+					debouncedUpdate();
+				}
+			} );
+		} );
+
+		observer.observe( this.$element[ 0 ], {
+			attributes: true,
+			attributeFilter: [
+				'data-video',
+				'data-mime-type',
+				'data-poster',
+				'data-position-x',
+				'data-position-y',
+			],
+		} );
+
+		// remove observer on destroy
+		this.$element.on( 'remove', () => {
+			observer.disconnect();
+		} );
 	}
 
 	generateVideo() {
@@ -42,20 +80,11 @@ export default class VideoBackground extends ColibriFrontComponent {
 		}
 
 		this.handler.onLoad( () => {
-			// this.$element.children('iframe,video').addClass('h-hide-sm-force');
 			this.debouncedSetPosition();
 			this.handler.onResize( () => this.debouncedSetPosition() );
 
 			this.resizeObserver.observe( this.handler.element );
 		} );
-
-		if ( window.hop ) {
-			window.addResizeListener(
-				this.$element.closest( '.background-wrapper' ).parent()[ 0 ],
-				this.debouncedSetPosition
-			);
-			this.debouncedSetPosition();
-		}
 	}
 	stopVideo() {
 		if ( this.handler.stopVideo ) {
@@ -109,6 +138,11 @@ export default class VideoBackground extends ColibriFrontComponent {
 		}, 100 );
 	}
 	start() {
+		// a block preview keeps the poster, the video is not loaded
+		if ( this.isBlockPreview() ) {
+			return;
+		}
+
 		this.videoData = {
 			mimeType: this.opts.mimeType,
 			videoUrl: this.opts.video,

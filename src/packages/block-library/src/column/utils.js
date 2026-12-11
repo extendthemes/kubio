@@ -78,7 +78,9 @@ const getConvertedColumnWidthByMedia = (
 	const widthByMedia = {};
 	_.each( rowLayoutByMedia, ( value, media ) => {
 		if ( ! toEqualWidth ) {
-			if ( ! value?.itemsPerRow ) return;
+			if ( ! value?.itemsPerRow ) {
+				return;
+			}
 			const itemsPerRow = value?.itemsPerRow;
 			const width = toFixedNoRounding(
 				parseFloat( 100 / itemsPerRow ),

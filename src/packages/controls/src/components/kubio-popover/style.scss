@@ -1,0 +1,42 @@
+// the kubio popover: the size is the whole width, the padding included ( the shared padding: 10px, 16px in the kubio
+// editor, editor-style _popovers.scss ). `--kubio-popover-width` comes from the size or the width prop; without it
+// ( size auto ) the content sets the width
+.kubio-popover {
+	--kubio-popover-padding: 10px;
+
+	&--small {
+		--kubio-popover-width: 260px;
+	}
+
+	&--medium {
+		--kubio-popover-width: 300px;
+	}
+
+	&--large {
+		--kubio-popover-width: 380px;
+	}
+
+	.components-popover__content {
+		padding: 0;
+	}
+
+	// a core Dropdown's popover with the kubio popover look ( the gradient stops' color picker ): the dropdown pads its
+	// content too
+	&.components-dropdown__content .components-popover__content {
+		padding: 0;
+	}
+
+	.kubio-popover__content {
+		box-sizing: border-box;
+		width: var(--kubio-popover-width, auto);
+		max-width: calc(100vw - 32px);
+		padding: var(--kubio-popover-padding);
+		// a fold section in it runs edge to edge ( FoldSection )
+		--kubio-fold-section-bleed: var(--kubio-popover-padding);
+	}
+}
+
+// the preview box popovers ( box shadow presets, icon picker ) go edge to edge
+.kubio-preview-box-control__popover.kubio-popover {
+	--kubio-popover-padding: 0px;
+}

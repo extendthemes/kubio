@@ -7,7 +7,6 @@ import { map } from 'lodash';
  * WordPress dependencies
  */
 import { useMemo } from '@wordpress/element';
-import { __experimentalNavigationGroup as NavigationGroup } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -66,13 +65,18 @@ export default function SearchResults( { items, search } ) {
 			: ContentNavigationItem;
 
 	return (
-		<NavigationGroup title={ __( 'Search results', 'kubio' ) }>
+		<>
+			<li className="kubio-site-panel-list__subtitle">
+				{ itemsFiltered.length
+					? __( 'Search results', 'kubio' )
+					: __( 'No results found.', 'kubio' ) }
+			</li>
 			{ map( itemsFiltered, ( item ) => (
 				<ItemComponent
 					item={ item }
 					key={ `${ item.type }-${ item.id }` }
 				/>
 			) ) }
-		</NavigationGroup>
+		</>
 	);
 }

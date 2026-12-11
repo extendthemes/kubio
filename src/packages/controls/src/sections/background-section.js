@@ -1,15 +1,16 @@
-import { __ } from '@wordpress/i18n';
-import { PanelBody } from '@wordpress/components';
 import { WithDataPathTypes } from '@kubio/core';
-import { BackgroundControlWithPath } from '../style-controls/wrappers/background-control-with-wrapper';
+import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
 import { KubioPanelBody } from '../components';
+import { BackgroundControlWithPath } from '../style-controls/wrappers/background-control-with-wrapper';
 
 const BackgroundSection = ( {
 	styledElement,
 	style,
 	showPanelWrapper = true,
 	dataHelper,
+	// under the control, in its panel ( e.g. the section's pointer to the PRO background options )
+	children,
 } ) => {
 	const filters = _.get( styledElement, [
 		'supports',
@@ -22,13 +23,16 @@ const BackgroundSection = ( {
 	}
 
 	const control = (
-		<BackgroundControlWithPath
-			type={ WithDataPathTypes.STYLE }
-			path={ 'background' }
-			dataHelper={ dataHelper }
-			filters={ filters }
-			{ ...commonOptions }
-		/>
+		<>
+			<BackgroundControlWithPath
+				type={ WithDataPathTypes.STYLE }
+				path={ 'background' }
+				dataHelper={ dataHelper }
+				filters={ filters }
+				{ ...commonOptions }
+			/>
+			{ children }
+		</>
 	);
 
 	return (

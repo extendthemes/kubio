@@ -1,7 +1,7 @@
 import { useRootElementContext } from '@kubio/core';
-import { Fill } from '@wordpress/components';
 import { subscribe } from '@wordpress/data';
 import { createPortal, useMemo } from '@wordpress/element';
+import { addAction } from '@wordpress/hooks';
 
 const className = 'kubio-offscreen-holder';
 
@@ -44,10 +44,10 @@ const resizeOffscreenHolder = ( ownerDocument ) => {
 	}
 };
 
-const listernsAdded = new Map();
+const listenersAdded = new Map();
 
 const addListeners = ( ownerDocument ) => {
-	if ( listernsAdded.has( ownerDocument ) ) {
+	if ( listenersAdded.has( ownerDocument ) ) {
 		return;
 	}
 
@@ -63,7 +63,18 @@ const addListeners = ( ownerDocument ) => {
 	);
 
 	resizeObserver.observe( ownerDocument.body );
-	listernsAdded.set( ownerDocument, true );
+	listenersAdded.set( ownerDocument, true );
+
+	addAction(
+		'kubio.blocks-frame-removed',
+		'kubio/blocks-frame-removed/offscreen-holder',
+		( win ) => {
+			if ( win.document === ownerDocument ) {
+				listenersAdded.delete( ownerDocument );
+				resizeObserver.disconnect();
+			}
+		}
+	);
 };
 
 const getHolder = ( ownerDocument ) => {

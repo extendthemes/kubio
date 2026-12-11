@@ -1,6 +1,7 @@
 /**
  * External dependencies
  */
+import classnames from 'classnames';
 import { noop } from 'lodash';
 
 /**
@@ -8,7 +9,7 @@ import { noop } from 'lodash';
  */
 import UnitControl from './unit-control';
 import { LABELS } from './utils';
-import { LayoutContainer, Layout } from './styles/box-control-styles';
+import { LayoutContainer } from './styles/box-control-styles';
 
 export default function BoxInputControls( {
 	onChange = noop,
@@ -16,6 +17,7 @@ export default function BoxInputControls( {
 	onHoverOn = noop,
 	onHoverOff = noop,
 	values,
+	isRadius,
 	...props
 } ) {
 	const createHandleOnFocus = ( side ) => ( event ) => {
@@ -33,8 +35,6 @@ export default function BoxInputControls( {
 	const handleOnChange = ( nextValues ) => {
 		onChange( nextValues );
 	};
-
-	const { top, right, bottom, left } = values;
 
 	const createHandleOnChange =
 		( side ) =>
@@ -68,48 +68,53 @@ export default function BoxInputControls( {
 			handleOnChange( nextValues );
 		};
 
+	// the inputs sit where they apply: on the four sides of a box ( padding, margin ), or in its four corners ( the
+	// radius stores the corners as top: top left, right: top right, bottom: bottom right, left: bottom left ). The dom
+	// order is the reading order, so the tab order follows the layout.
+	const items = isRadius
+		? [
+				[ 'top', 'top-left', LABELS.topLeft ],
+				[ 'right', 'top-right', LABELS.topRight ],
+				[ 'left', 'bottom-left', LABELS.bottomLeft ],
+				[ 'bottom', 'bottom-right', LABELS.bottomRight ],
+		  ]
+		: [
+				[ 'top', 'top', LABELS.top ],
+				[ 'left', 'left', LABELS.left ],
+				[ 'right', 'right', LABELS.right ],
+				[ 'bottom', 'bottom', LABELS.bottom ],
+		  ];
+
 	return (
-		<LayoutContainer className="component-box-control__input-controls-wrapper kubio-box-control-unlinked">
-			<Layout gap={ 0 } className="component-box-control__input-controls">
-				<UnitControl
-					{ ...props }
-					isFirst
-					value={ top }
-					onChange={ createHandleOnChange( 'top' ) }
-					onFocus={ createHandleOnFocus( 'top' ) }
-					onHoverOn={ createHandleOnHoverOn( 'top' ) }
-					onHoverOff={ createHandleOnHoverOff( 'top' ) }
-					label={ LABELS.top }
+		<LayoutContainer
+			className={ classnames(
+				'component-box-control__input-controls-wrapper kubio-box-control-unlinked',
+				isRadius ? 'is-corners' : 'is-sides'
+			) }
+		>
+			<div className="component-box-control__input-controls kubio-box-control-unlinked__grid">
+				<div
+					className="kubio-box-control-unlinked__box"
+					aria-hidden="true"
 				/>
-				<UnitControl
-					{ ...props }
-					value={ right }
-					onChange={ createHandleOnChange( 'right' ) }
-					onFocus={ createHandleOnFocus( 'right' ) }
-					onHoverOn={ createHandleOnHoverOn( 'right' ) }
-					onHoverOff={ createHandleOnHoverOff( 'right' ) }
-					label={ LABELS.right }
-				/>
-				<UnitControl
-					{ ...props }
-					value={ bottom }
-					onChange={ createHandleOnChange( 'bottom' ) }
-					onFocus={ createHandleOnFocus( 'bottom' ) }
-					onHoverOn={ createHandleOnHoverOn( 'bottom' ) }
-					onHoverOff={ createHandleOnHoverOff( 'bottom' ) }
-					label={ LABELS.bottom }
-				/>
-				<UnitControl
-					{ ...props }
-					isLast
-					value={ left }
-					onChange={ createHandleOnChange( 'left' ) }
-					onFocus={ createHandleOnFocus( 'left' ) }
-					onHoverOn={ createHandleOnHoverOn( 'left' ) }
-					onHoverOff={ createHandleOnHoverOff( 'left' ) }
-					label={ LABELS.left }
-				/>
-			</Layout>
+				{ items.map( ( [ side, area, label ] ) => (
+					<div
+						key={ side }
+						className={ `kubio-box-control-unlinked__${ area }` }
+					>
+						<UnitControl
+							{ ...props }
+							isOnly
+							value={ values[ side ] }
+							onChange={ createHandleOnChange( side ) }
+							onFocus={ createHandleOnFocus( side ) }
+							onHoverOn={ createHandleOnHoverOn( side ) }
+							onHoverOff={ createHandleOnHoverOff( side ) }
+							label={ label }
+						/>
+					</div>
+				) ) }
+			</div>
 		</LayoutContainer>
 	);
 }

@@ -1,16 +1,14 @@
-import _, { noop, unset, pickBy, get, each } from 'lodash';
+import _, { noop, get } from 'lodash';
 
 import { useInstanceId } from '@wordpress/compose';
 import { useState, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { UNSET_VALUE } from '@kubio/constants';
 import {
 	FlexItem,
 	FlexBlock,
 	Button,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalText as Text,
-	SelectControl,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 } from '@wordpress/components';
 import BorderControlIcon from './icon';
@@ -22,13 +20,13 @@ import {
 	Header,
 	HeaderControlWrapper,
 } from './styles/box-control-styles';
-import { isValuesMixed, borderStylesOptions } from './utils';
+import { isValuesMixed } from './utils';
+import { BorderStylePicker } from './border-style-picker';
 import ColorIndicatorPopover from '../color/color-indicator-popover';
 import { ResetIcon } from '@kubio/icons';
 import classnames from 'classnames';
-import { types, Utils } from '@kubio/style-manager';
+import { types } from '@kubio/style-manager';
 import { mergeNoArrays } from '@kubio/utils';
-import { GutentagSelectControl } from '../select-control';
 
 function useUniqueId( idProp ) {
 	const instanceId = useInstanceId( BorderControl, 'inspector-box-control' );
@@ -45,7 +43,6 @@ const UNITS = [
 ];
 
 const BorderSideControl = ( {
-	value = {},
 	mergedValue = {},
 	side = '',
 	onChange,
@@ -90,16 +87,14 @@ const BorderSideControl = ( {
 					<BorderControlIcon side={ side } />
 				</FlexItem>
 			) }
-			<FlexBlock>
-				<GutentagSelectControl
-					className={ 'kubio-border-select-control' }
-					options={ borderStylesOptions }
+			<FlexItem>
+				<BorderStylePicker
 					value={ style }
 					onChange={ ( nextValue ) =>
 						onPropChange( 'style', nextValue )
 					}
 				/>
-			</FlexBlock>
+			</FlexItem>
 
 			<FlexBlock className={ 'kubio-border-control__width' }>
 				<UnitControl
@@ -205,13 +200,13 @@ export default function BorderControl( {
 	};
 
 	const onValueReset = ( side ) => {
-		const onResetFunction = ( side ) => {
-			if ( ! _.get( value, [ side, 'radius' ] ) ) {
-				onReset( side );
+		const onResetFunction = ( sideName ) => {
+			if ( ! _.get( value, [ sideName, 'radius' ] ) ) {
+				onReset( sideName );
 			} else {
 				const properties = [ 'color', 'style', 'width' ];
 				properties.forEach( ( property ) => {
-					const path = [ side, property ].join( '.' );
+					const path = [ sideName, property ].join( '.' );
 					if ( _.get( value, path ) ) {
 						onReset( path );
 					}

@@ -2,6 +2,7 @@ import { createBlock, synchronizeBlocksWithTemplate } from '@wordpress/blocks';
 import _ from 'lodash';
 import { withColibri } from '../data-wrapper/access';
 import { getBlockDefaultVariation } from './utils';
+import { refreshBlockStyleRefs } from '@kubio/utils';
 
 const createBlockWithDataHelper = ( name, mapDataHelper = null ) => {
 	let block = null;
@@ -27,6 +28,8 @@ const createBlockWithDataHelper = ( name, mapDataHelper = null ) => {
 		block.attributes[ attributeName ] = attributeValue;
 	} );
 
+	block = refreshBlockStyleRefs( block );
+
 	return block;
 };
 
@@ -38,7 +41,7 @@ const composeBlockWithStyle = (
 ) => {
 	const newAttributes = {
 		kubio: {
-			// styleRef: shortid.generate(), - the style ref is added automatically on block insertion
+			// styleRef: generateId(), - the style ref is added automatically on block insertion
 			style,
 			props,
 			_props,
@@ -46,9 +49,11 @@ const composeBlockWithStyle = (
 		},
 		...attributes,
 	};
-	return asTemplate
+	const block = asTemplate
 		? [ name, newAttributes, children ]
 		: { name, attributes: newAttributes, innerBlocks: children || [] };
+
+	return refreshBlockStyleRefs( block );
 };
 
 const convertTemplateFormatToBlock = ( template ) => {

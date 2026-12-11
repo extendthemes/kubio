@@ -20,7 +20,7 @@ const CanvasIcon_ = ( {
 	return (
 		<Tag
 			{ ...rest }
-			className={ `${ className } h-svg-icon` }
+			className={ className ? `${ className } h-svg-icon` : 'h-svg-icon' }
 			dangerouslySetInnerHTML={ html }
 		/>
 	);

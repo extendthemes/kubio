@@ -191,7 +191,7 @@
 
                 input[type=radio]:checked+em {
                     border-color: #fff;
-                    background-color: #2271B1;
+                    background-color: var(--wp-admin-theme-color);
 
                     &:after {
                         background-color: #fff;

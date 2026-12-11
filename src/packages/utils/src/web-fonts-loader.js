@@ -1,5 +1,5 @@
 import WebFont from 'webfontloader';
-import { castArray, each, isEmpty, isObject, map, uniq } from 'lodash';
+import { castArray, each, isEmpty, map, uniq } from 'lodash';
 const loadedFonts = new Map();
 const renderedFonts = new Map();
 
@@ -66,43 +66,14 @@ const loadGoogleFonts = ( fonts, ownerDocument ) => {
 		},
 		context: ownerDocument?.defaultView,
 		classes: false,
+		active: () => {
+			ownerDocument
+				?.querySelectorAll( 'link[href*="fonts.googleapis.com"]' )
+				.forEach( ( link ) => {
+					link.setAttribute( 'crossorigin', 'anonymous' );
+				} );
+		},
 	} );
 };
 
-const loadTypeKitFonts = ( kit, document ) => {
-	if ( isObject( kit ) ) {
-		return;
-	}
-	document = document || window.document;
-	( function ( d ) {
-		const config = {
-				kitId: kit,
-				scriptTimeout: 3000,
-				async: true,
-			},
-			h = d.documentElement,
-			t = setTimeout( function () {
-				h.className =
-					h.className.replace( /\bwf-loading\b/g, '' ) +
-					' wf-inactive';
-			}, config.scriptTimeout ),
-			tk = d.createElement( 'script' );
-		let a,
-			f = false;
-		h.className += ' wf-loading';
-		tk.src = 'https://use.typekit.net/' + config.kitId + '.js';
-		tk.async = true;
-		tk.onload = tk.onreadystatechange = function () {
-			a = this.readyState;
-			if ( f || ( a && a !== 'complete' && a !== 'loaded' ) ) return;
-			f = true;
-			clearTimeout( t );
-			try {
-				document.defaultView.Typekit.load( config );
-			} catch ( e ) {}
-		};
-		document.head.appendChild( tk );
-	} )( document );
-};
-
-export { loadGoogleFonts, loadTypeKitFonts };
+export { loadGoogleFonts };

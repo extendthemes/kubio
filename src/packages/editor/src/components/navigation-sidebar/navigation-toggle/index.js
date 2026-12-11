@@ -1,43 +1,40 @@
 /**
  * WordPress dependencies
  */
-import { HamburgerMenu } from '@kubio/icons';
 import { Button, Icon } from '@wordpress/components';
-import { useDispatch, useSelect } from '@wordpress/data';
-import { __ } from '@wordpress/i18n';
+import { useDispatch } from '@wordpress/data';
+import { sitePagesIcon } from '@kubio/icons';
+import { __, _x } from '@wordpress/i18n';
+import classNames from 'classnames';
 import { STORE_KEY } from '../../../store/constants';
+import { useKubioNavButtonsToggle } from '../hooks/use-kubio-nav-buttons-toggle';
 
-function NavigationToggle( { isOpen } ) {
-	const { isActive } = useSelect( ( select ) => {
-		const { isFeatureActive } = select( STORE_KEY );
-		return {
-			isActive: isFeatureActive( 'fullscreenMode' ),
-		};
-	}, [] );
-
+function NavigationToggle( { name } ) {
 	const { setIsNavigationPanelOpened } = useDispatch( STORE_KEY );
 
-	if ( ! isActive ) {
-		return null;
-	}
+	const { isActive, openPanel } = useKubioNavButtonsToggle( name );
 
-	const buttonIcon = <Icon size="36px" icon={ HamburgerMenu } />;
+	const onClick = () => {
+		openPanel();
+		setIsNavigationPanelOpened( true );
+	};
 
 	return (
-		<div
-			className={
-				'edit-site-navigation-toggle' + ( isOpen ? ' is-open' : '' )
-			}
+		<Button
+			className={ classNames(
+				'kubio-navigation-button icon-and-text kubio-navigation-structure-button',
+				{
+					'is-active': isActive,
+				}
+			) }
+			onClick={ onClick }
+			showTooltip
+			tooltipPosition="middle right"
+			label={ __( 'Pages, posts and templates', 'kubio' ) }
 		>
-			<Button
-				className="edit-site-navigation-toggle__button has-icon"
-				label={ __( 'Toggle navigation', 'kubio' ) }
-				onClick={ () => setIsNavigationPanelOpened( ! isOpen ) }
-				showTooltip
-			>
-				{ buttonIcon }
-			</Button>
-		</div>
+			<Icon icon={ sitePagesIcon } size="30" />
+			<span>{ _x( 'Pages', 'editor sidebar button', 'kubio' ) }</span>
+		</Button>
 	);
 }
 

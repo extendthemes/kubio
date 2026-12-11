@@ -12,35 +12,25 @@ import { useDispatch, useSelect } from '@wordpress/data';
 /**
  * Internal dependencies
  */
-import BlockDraggableChip from '../block-draggable/draggable-chip';
-import { INSERTER_PATTERN_TYPES } from '../inserter/block-patterns-tab/utils';
-import { store as blockEditorStore } from '../../store';
+import { memo, useMemo } from '@wordpress/element';
 import { unlock } from '../../lock-unlock';
+import { store as blockEditorStore } from '../../store';
+import BlockDraggableChip from '../block-draggable/draggable-chip';
+// kubio: the chip's "can't drop here" indicator for the inserter drags
+import { useInvalidDropIndicator } from '../block-draggable/use-invalid-drop-indicator';
+import { INSERTER_PATTERN_TYPES } from '../inserter/block-patterns-tab/utils';
 
-const DraggableChip = ( { length, icon } ) => {
-	return <BlockDraggableChip count={ length } icon={ icon } />;
-};
-
-const HIDE_INSERTER_CLASS = 'kubio-dragging-from-inserter--active';
-
-const showInsertSiderbar = () => {
-	top.requestIdleCallback( () => {
-		setTimeout(
-			() => top.document.body.classList.remove( HIDE_INSERTER_CLASS ),
-			10
-		);
-	} );
-};
-
-const hideInsertSiderbar = () => {
-	setTimeout( () => {
-		const topBody = top.document.querySelector( 'body' );
-		if ( topBody.classList.contains( HIDE_INSERTER_CLASS ) ) {
-			return;
-		}
-		topBody.classList.add( HIDE_INSERTER_CLASS );
-	}, 10 );
-};
+// kubio: fadeWhenDisabled, the indicator shown where the blocks can't be dropped ( useInvalidDropIndicator )
+const DraggableChip = memo( ( { count, icon, isPattern } ) => {
+	return (
+		<BlockDraggableChip
+			count={ count }
+			icon={ icon }
+			isPattern={ isPattern }
+			fadeWhenDisabled
+		/>
+	);
+} );
 
 const InserterDraggableBlocks = ( {
 	isEnabled,
@@ -49,15 +39,22 @@ const InserterDraggableBlocks = ( {
 	children,
 	pattern,
 } ) => {
-	const transferData = {
-		type: 'inserter',
-		blocks,
-	};
-	const { hideInsertionPoint } = useDispatch( blockEditorStore );
+	const transferData = useMemo(
+		() => ( {
+			type: 'inserter',
+			blocks,
+		} ),
+		[ blocks ]
+	);
 
 	const blockTypeIcon = useSelect(
 		( select ) => {
+			if ( ! blocks ) {
+				return false;
+			}
+
 			const { getBlockType } = select( blocksStore );
+
 			return (
 				blocks.length === 1 && getBlockType( blocks[ 0 ].name )?.icon
 			);
@@ -68,6 +65,9 @@ const InserterDraggableBlocks = ( {
 	const { startDragging, stopDragging } = unlock(
 		useDispatch( blockEditorStore )
 	);
+	// kubio: the chip's "can't drop here" indicator
+	const [ startInvalidDropIndicator, stopInvalidDropIndicator ] =
+		useInvalidDropIndicator();
 
 	if ( ! isEnabled ) {
 		return children( {
@@ -82,7 +82,12 @@ const InserterDraggableBlocks = ( {
 			__experimentalTransferDataType="wp-blocks"
 			transferData={ transferData }
 			onDragStart={ ( event ) => {
+				window.kubioDraggingData = transferData;
 				startDragging();
+				// kubio: the chip's "can't drop here" indicator
+				startInvalidDropIndicator(
+					( blocks || [] ).map( ( block ) => block.name )
+				);
 				const parsedBlocks =
 					pattern?.type === INSERTER_PATTERN_TYPES.user &&
 					pattern?.syncStatus !== 'unsynced'
@@ -95,6 +100,10 @@ const InserterDraggableBlocks = ( {
 			} }
 			onDragEnd={ () => {
 				stopDragging();
+				// kubio: the chip's "can't drop here" indicator
+				stopInvalidDropIndicator();
+				// the drop zones read the dragged blocks from it, a stale value would be read by the next drag
+				window.kubioDraggingData = null;
 			} }
 			__experimentalDragComponent={
 				<DraggableChip
@@ -105,22 +114,10 @@ const InserterDraggableBlocks = ( {
 			}
 		>
 			{ ( { onDraggableStart, onDraggableEnd } ) => {
-				const onDragStart = ( ...args ) => {
-					window.kubioDraggingData = transferData;
-					hideInsertionPoint();
-					onDraggableStart( ...args );
-					hideInsertSiderbar();
-				};
-
-				const onDragEnd = ( ...args ) => {
-					onDraggableEnd( ...args );
-					showInsertSiderbar();
-				};
-
 				return children( {
-					draggable: isEnabled,
-					onDragStart: isEnabled ? onDragStart : undefined,
-					onDragEnd: isEnabled ? onDragEnd : undefined,
+					draggable: true,
+					onDragStart: onDraggableStart,
+					onDragEnd: onDraggableEnd,
 				} );
 			} }
 		</Draggable>

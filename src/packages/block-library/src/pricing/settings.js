@@ -6,7 +6,7 @@ import { BlockIcons } from '@kubio/icons';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Pricing', 'kubio' ),
 	icon: BlockIcons.Price,
-	apiVersion: 2,
+	apiVersion: 3,
 	isPro: true,
 } );
 

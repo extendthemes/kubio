@@ -30,14 +30,16 @@
 		cursor: pointer;
 	}
 
+	// a done step: a soft green with a dark green number ( the solid green was too strong next to the current step )
 	&--passed .kubio-ai-wizard-sidebar-step-number {
-		background: #3be376;
+		background: #d5f5e0;
+		color: #137a3c;
 		cursor: pointer;
 	}
 
 	&--current .kubio-ai-wizard-sidebar-step-number {
 		opacity: 1;
-		background: #eb7442;
+		background: $kubio-special;
 	}
 
 	&--passed .kubio-ai-wizard-sidebar-step-text,
@@ -49,10 +51,11 @@
 .kubio-ai-wizard-sidebar-step-number {
 	position: relative;
 	display: flex;
+	// the number in the middle of the circle, both ways
+	align-items: center;
 	justify-content: center;
-	flex-direction: column;
-	align-content: center;
 	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
 	background-color: var(--kubio-ai-wizard--text-color-50);
 	color: #fff;
 	width: 26px;

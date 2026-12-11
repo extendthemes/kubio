@@ -1,4 +1,4 @@
-import { Grid } from 'react-virtualized';
+import Grid from 'react-virtualized/dist/es/Grid';
 
 import { Button, Tooltip, VisuallyHidden } from '@wordpress/components';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
@@ -169,7 +169,7 @@ const SearchFilter = ( { value, onChange } ) => {
 };
 
 const IconsList = ( props ) => {
-	const { value = '', onChange, list: allIcons } = props;
+	const { value = '', onChange, list: allIcons, listHeight = 450 } = props;
 
 	const [ activePackage, setActivePackage ] = useState( 'all' );
 	const [ { list, packs }, setFilteredData ] = useState( {
@@ -340,7 +340,7 @@ const IconsList = ( props ) => {
 						cellRenderer={ cellRenderer }
 						columnCount={ ICONS_PER_ROW }
 						columnWidth={ 75 }
-						height={ 440 }
+						height={ listHeight }
 						rowCount={ list.length }
 						rowHeight={ 75 }
 						width={ 617 }
@@ -353,7 +353,7 @@ const IconsList = ( props ) => {
 			</div>
 
 			<div className={ 'package-filter' }>
-				<h3>{ __( 'Font library', 'kubio' ) }</h3>
+				<h3>{ __( 'Icon library', 'kubio' ) }</h3>
 				{ availablePackages.map( ( pack ) => {
 					return (
 						// eslint-disable-next-line jsx-a11y/click-events-have-key-events

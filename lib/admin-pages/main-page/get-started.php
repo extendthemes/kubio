@@ -1,5 +1,8 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_admin_page_get_connect_options() {
 	return array(
@@ -43,9 +46,11 @@ function kubio_admin_page_get_connect_options() {
 				</div>
 				<div class="kubio-demo-video">
 					<div class="kubio-demo-video-wrapper">
-						<iframe width="100%" height="100%"
-								src="https://player.vimeo.com/video/655007132?h=d0d9a5f8a3&title=0&byline=0&portrait=0">
-						</iframe>
+						<?php // a link to the video: the player loads from Vimeo only when it is clicked ( admin-pages/index.js ) ?>
+						<a class="kubio-demo-video-link" href="https://vimeo.com/655007132" target="_blank" rel="noopener noreferrer" data-kubio-video-embed="<?php echo esc_url( 'https://player.vimeo.com/video/655007132?h=d0d9a5f8a3&title=0&byline=0&portrait=0&autoplay=1' ); ?>">
+							<span class="kubio-demo-video-link__play" aria-hidden="true"></span>
+							<span class="kubio-demo-video-link__label"><?php esc_html_e( 'Play the video (Vimeo)', 'kubio' ); ?></span>
+						</a>
 					</div>
 				</div>
 			</div>
@@ -67,17 +72,16 @@ function kubio_admin_page_get_connect_options() {
 							<li>
 								<div class="item-icon">
 									<?php
-									$icon = false;
+									$kubio_admin_page_icon = false;
 									if ( isset( $kubio_admin_page_resource['icon'] ) ) {
-										$icon = $kubio_admin_page_resource['icon'];
+										$kubio_admin_page_icon = $kubio_admin_page_resource['icon'];
 									}
 									if ( isset( $kubio_admin_page_resource['icon-file'] ) ) {
-										$icon_file = kubio_admin_assets_path() . sanitize_file_name( $kubio_admin_page_resource['icon-file'] );
-										$icon      = file_exists( $icon_file ) ? file_get_contents( $icon_file ) : '';
+										$kubio_admin_page_icon_file = kubio_admin_assets_path() . sanitize_file_name( $kubio_admin_page_resource['icon-file'] );
+										$kubio_admin_page_icon      = file_exists( $kubio_admin_page_icon_file ) ? file_get_contents( $kubio_admin_page_icon_file ) : '';
 									}
 
-									$output = $icon ? $icon : '';
-									echo wp_kses_post( $icon );
+									echo wp_kses_post( $kubio_admin_page_icon );
 									?>
 								</div>
 								<a target="_blank" href=" <?php echo esc_url( $kubio_admin_page_resource['link'] ); ?>" class="item-description">

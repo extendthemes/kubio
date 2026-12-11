@@ -1,0 +1,147 @@
+// a text field with a format bar on top: the controls border and radius ( soft in the kubio editor ), the theme color
+// while editing
+.kubio-sidebar-inline-rich-text {
+	box-sizing: border-box;
+	width: 100%;
+	margin-top: 8px;
+	overflow: hidden;
+	background: $white;
+	border: 1px solid var(--kubio-control-border-color, #{$gray-600});
+	border-radius: var(--kubio-control-radius, #{$radius-small});
+
+	&:focus-within {
+		border-color: var(--wp-admin-theme-color);
+	}
+
+	.kubio-rich-text__inline-format-toolbar {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		height: 32px;
+		padding: 0 4px;
+		background: $gray-100;
+		border-bottom: 1px solid $gray-300;
+
+		svg {
+			width: 16px;
+			height: 16px;
+		}
+
+		.components-toolbar,
+		.components-toolbar-group {
+			display: flex;
+			flex-wrap: nowrap;
+			width: 100%;
+			min-height: unset;
+			margin: 0;
+			padding: 0;
+			border: none;
+			background: transparent;
+
+			button.components-button.has-icon.has-icon {
+				min-width: unset;
+				min-height: unset;
+				width: 28px;
+				height: 28px;
+				padding: 0;
+				margin: 0;
+
+				&:before {
+					left: 0;
+					width: 100%;
+					height: 100%;
+				}
+			}
+		}
+	}
+
+	.kubio-rich-text__inline-format-toolbar-no-selection {
+		overflow: hidden;
+		padding: 0 4px;
+		color: $gray-700;
+		font-size: 12px;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.block-editor-rich-text__editable.rich-text {
+		padding: 8px;
+		line-height: 1.5;
+	}
+
+	.kubio-format-library-text-color-button__indicator {
+		width: 60%;
+		margin-top: -3px;
+	}
+}
+
+// the Tags button at the end of the format bar, always there ( tags.js )
+.kubio-sidebar-inline-rich-text .kubio-rich-text-tags__toggle.components-button {
+	flex: none;
+	height: 24px;
+	margin-left: auto;
+	padding: 0 6px;
+	font-size: 12px;
+	color: var(--wp-admin-theme-color);
+}
+
+// the tags list: the name, the tag on the right, one row each
+.kubio-rich-text-tags__list {
+	display: flex;
+	flex-direction: column;
+	min-width: 180px;
+
+	.kubio-rich-text-tags__item.components-button {
+		display: flex;
+		justify-content: space-between;
+		gap: 16px;
+		width: 100%;
+		height: 32px;
+		padding: 0 8px;
+		font-size: 13px;
+		font-weight: 400;
+		color: $gray-900;
+
+		code {
+			padding: 0;
+			font-size: 11px;
+			color: $gray-700;
+			background: transparent;
+		}
+
+		// the keyboard focus gets the hover look, no focus ring
+		&:hover:not(:disabled),
+		&:focus-visible {
+			color: var(--wp-admin-theme-color);
+			background: rgba(var(--wp-admin-theme-color--rgb), 0.08);
+		}
+
+		&:focus {
+			box-shadow: none;
+			outline: none;
+		}
+	}
+}
+
+// a tag in the text: a pill, while editing only ( the saved text stays {year} )
+.kubio-rich-text-tag {
+	padding: 0 2px;
+	border-radius: 4px;
+	color: var(--wp-admin-theme-color);
+	background: rgba(var(--wp-admin-theme-color--rgb), 0.1);
+	// one piece: Firefox keeps the caret and the selection out of it; Chrome ignores this in an editable text, there
+	// useTagsSelection ( tags.js ) moves them to the tag edges
+	user-select: none;
+}
+
+// the tag list of "{"
+.kubio-rich-text-tags__option {
+	display: inline-flex;
+	gap: 8px;
+	align-items: baseline;
+
+	code {
+		font-size: 11px;
+		background: transparent;
+	}
+}

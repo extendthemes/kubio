@@ -2,6 +2,7 @@ import { mediasById } from '../medias';
 import { states as allStates, statesById } from '../states';
 import { LodashBasic } from './lodash-basic';
 import { types } from '../types';
+import { withPositionStyle } from '../utils/position';
 
 const Config = {
 	...types.constants.support,
@@ -23,10 +24,17 @@ class Utils {
 			_props = {},
 		} = mainAttribute;
 
+		// a block's position prop: its offsets are the style of the element it places, shared from `props`, local from
+		// `_props` (its kind is a class: the `kubio.style-mappers` position mapper); new objects, the attribute kept as
+		// it is (StyleRender::normalizeData's twin)
 		const model = {
 			style: {
-				local: _style,
-				shared: style,
+				local: withPositionStyle(
+					_style,
+					_props,
+					styledElementsByName
+				),
+				shared: withPositionStyle( style, props, styledElementsByName ),
 			},
 			props: {
 				local: _props,

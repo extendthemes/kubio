@@ -1,13 +1,4 @@
-import { __, _x, sprintf } from '@wordpress/i18n';
-import {
-	useMemo,
-	useState,
-	useRef,
-	useCallback,
-	useEffect,
-} from '@wordpress/element';
-import shortid from 'shortid';
-import { Spinner } from '@wordpress/components';
+import { useState, useRef, useCallback } from '@wordpress/element';
 import { TreeDropDownControl } from './tree-dropdown-control';
 
 const IndustrySuggestionsControl = ( { value, onChange, ...props } ) => {

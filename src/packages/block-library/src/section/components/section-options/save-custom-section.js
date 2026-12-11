@@ -4,6 +4,7 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import {
 	Button,
 	Modal,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalInputControl as InputControl,
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalSpacer as Spacer,
@@ -50,7 +51,7 @@ const BlockModal = ( { dataHelper } ) => {
 
 			createSuccessNotice(
 				sprintf(
-					// translators: %s is the name of item that was saved
+					// translators: %s - the name of the item that was saved ( a block preset, a page )
 					__( '%s saved successfully!', 'kubio' ),
 					addNewName
 				)
@@ -58,7 +59,7 @@ const BlockModal = ( { dataHelper } ) => {
 		} catch ( e ) {
 			createErrorNotice(
 				sprintf(
-					//translators: %s is the name of item that was not saved
+					//translators: %s - the name of the item that was not saved ( a block preset, a page )
 					__( 'An error occurred. %s was not saved', 'kubio' ),
 					addNewName
 				)

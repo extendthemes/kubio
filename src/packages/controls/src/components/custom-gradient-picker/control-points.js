@@ -44,6 +44,7 @@ import {
 	MINIMUM_SIGNIFICANT_MOVE,
 } from './constants';
 import { GutentagColorPickerWithPalette } from '../color/gutentag-color-picker-with-palette';
+import StopOpacity from './stop-opacity';
 import tinycolor from 'tinycolor2';
 import { trash } from '@wordpress/icons';
 class ControlPointKeyboardMove extends Component {
@@ -159,6 +160,8 @@ export default function ControlPoints( {
 	onStartControlPointChange,
 	onStopControlPointChange,
 	alpha = true,
+	// a mask's gradient: a stop opens its opacity, not the color picker
+	opacityOnly = false,
 } ) {
 	const controlPointMoveState = useRef();
 	const colorPickerRef = useRef();
@@ -304,15 +307,18 @@ export default function ControlPoints( {
 								)
 							}
 							key={ index }
+							// a click opens ( or closes ) the color picker; a drag only moves the stop
 							onClick={ () => {
+								if (
+									controlPointMoveState.current
+										?.significantMoveHappened
+								) {
+									return;
+								}
 								onControlPointChange( { isOpen, onToggle } );
-								if ( isOpen ) {
+								if ( ! isOpen ) {
 									onToggle();
 								}
-							} }
-							onDoubleClick={ () => {
-								onControlPointChange( { isOpen, onToggle } );
-								onToggle();
 							} }
 							onMouseDown={ () => {
 								onMouseDown( index );
@@ -325,11 +331,44 @@ export default function ControlPoints( {
 							gradientIndex={ index }
 						/>
 					) }
-					renderContent={ ( { onClose, isOpen, ...rest } ) => {
-						renderDataRef.current = { onClose, isOpen };
+					renderContent={ ( { onClose: onCloseContent, isOpen } ) => {
+						renderDataRef.current = {
+							onClose: onCloseContent,
+							isOpen,
+						};
+
+						if ( opacityOnly ) {
+							return (
+								<div className="kubio-popover__content">
+									<StopOpacity
+										ref={ colorPickerRef }
+										color={ point.color }
+										onChange={ ( rgb ) =>
+											onChange(
+												getGradientWithColorAtIndexChanged(
+													gradientAST,
+													index,
+													rgb
+												)
+											)
+										}
+										canDelete={ markerPoints.length > 2 }
+										onDelete={ () => {
+											onChange(
+												getGradientWithControlPointRemoved(
+													gradientAST,
+													index
+												)
+											);
+											onCloseContent();
+										} }
+									/>
+								</div>
+							);
+						}
 
 						return (
-							<>
+							<div className="kubio-popover__content">
 								<GutentagColorPickerWithPalette
 									ref={ colorPickerRef }
 									returnRawValue={ true }
@@ -346,6 +385,10 @@ export default function ControlPoints( {
 									} }
 									hasButton={ markerPoints.length > 2 }
 									buttonIcon={ trash }
+									buttonLabel={ __(
+										'Remove color stop',
+										'kubio'
+									) }
 									onButtonClick={ () => {
 										onChange(
 											getGradientWithControlPointRemoved(
@@ -353,11 +396,11 @@ export default function ControlPoints( {
 												index
 											)
 										);
-										onClose();
+										onCloseContent();
 									} }
 									alpha={ alpha }
 								/>
-							</>
+							</div>
 						);
 					} }
 					popoverProps={ popoverProps }

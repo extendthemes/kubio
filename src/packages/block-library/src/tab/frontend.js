@@ -3,7 +3,7 @@
 ( function ( $, Colibri ) {
 	const className = 'tabs';
 
-	const Component = function ( element, options ) {
+	const Component = function () {
 		this.namespace = className;
 		this.defaults = {
 			equals: false,
@@ -82,6 +82,7 @@
 			item.$el.off( jqueryEvents );
 		},
 		getTabs() {
+			// eslint-disable-next-line kubio/no-unsafe-jquery-html -- the jQuery sets getItem() found
 			return $( this.tabsCollection ).map( function () {
 				return this.toArray();
 			} );
@@ -108,7 +109,7 @@
 			const rect = this.$element.get( 0 ).getBoundingClientRect();
 			return this.tabsIsVisible() && rect.top > 0;
 		},
-		onHashChange( hash ) {
+		onHashChange() {
 			this.closeAll();
 			this.currentHash = this.getLocationHash();
 			// this.currentHash = hash || this.getLocationHash();
@@ -252,7 +253,7 @@
 		},
 		pushStateClose() {
 			if ( this.opts.hash !== false ) {
-				history.pushState( false, false, ' ' );
+				window.history.pushState( false, false, ' ' );
 			}
 		},
 		closeAll() {

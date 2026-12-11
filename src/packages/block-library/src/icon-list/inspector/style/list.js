@@ -12,16 +12,22 @@ import { compose } from '@wordpress/compose';
 
 import { listLayoutValues } from '../../config';
 
+const ItemSpacingControl_ = ( { computed } ) => {
+	const { spacingData } = computed;
+	return (
+		<RangeWithUnitControl
+			label={ __( 'Item spacing', 'kubio' ) }
+			{ ...spacingData }
+		/>
+	);
+};
+
 const ListPanel_ = ( { computed } ) => {
-	const { divider, spacingData, border, borderFilters, dividerSize } =
-		computed;
+	const { divider, border, borderFilters, dividerSize } = computed;
 
 	return (
 		<KubioPanelBody title={ __( 'List', 'kubio' ) }>
-			<RangeWithUnitControl
-				label={ __( 'Item spacing', 'kubio' ) }
-				{ ...spacingData }
-			/>
+			<ItemSpacingControl />
 
 			<ToggleControlWithPath
 				label={ __( 'Divider', 'kubio' ) }
@@ -71,10 +77,9 @@ const useComputed = ( dataHelper ) => {
 		);
 
 		const onChange = ( newValue ) => {
-			const sides = [ 'top', 'bottom', 'left', 'right' ];
-			let padding = sides.reduce( ( accumulator, side ) => {
-				_.set( accumulator, [ side, 'value' ], 0 );
-			}, {} );
+			// only the two sides of the spacing ( the zeroed other sides of the old code never reached the data: its
+			// reduce lost the accumulator )
+			let padding = {};
 			if ( layoutIsHorizontal ) {
 				padding = _.merge( padding, {
 					left: newValue,
@@ -184,5 +189,7 @@ const useComputed = ( dataHelper ) => {
 };
 
 const ListPanel = compose( withComputedData( useComputed ) )( ListPanel_ );
+const ItemSpacingControl =
+	withComputedData( useComputed )( ItemSpacingControl_ );
 
-export { ListPanel };
+export { ListPanel, ItemSpacingControl };

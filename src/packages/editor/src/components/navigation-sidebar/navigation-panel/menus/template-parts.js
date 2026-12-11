@@ -1,25 +1,22 @@
-import {
-	__experimentalNavigationItem as NavigationItem,
-	__experimentalNavigationMenu as NavigationMenu,
-} from '@wordpress/components';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { useCallback, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { groupBy } from 'lodash';
+import { groupBy, map } from 'lodash';
+import { NestedSidebar, NestedSidebarLink } from '../../../nested-sidebar';
 import {
 	MENU_ROOT,
 	MENU_TEMPLATE_PARTS,
 	TEMPLATE_PARTS_SUB_MENUS,
 } from '../constants';
 import SearchResults from '../search-results';
-import TemplatePartsSubMenu from './template-parts-sub';
+import { SitePanelItem, SitePanelList } from '../site-panel-list';
+import TemplateNavigationItem from '../template-navigation-item';
 
-export default function TemplatePartsMenu() {
+// the template parts screens of the Site panel: the list ( search, the areas ), a screen per area
+export default function TemplatePartsScreens() {
 	const [ search, setSearch ] = useState( '' );
-	const onSearch = useCallback( ( value ) => {
-		setSearch( value );
-	} );
+	const onSearch = useCallback( ( value ) => setSearch( value ), [] );
 
 	const { isLoading, templateParts, templatePartsByArea } = useSelect(
 		( select ) => {
@@ -49,43 +46,61 @@ export default function TemplatePartsMenu() {
 
 	return (
 		<>
-			<NavigationMenu
-				menu={ MENU_TEMPLATE_PARTS }
+			<NestedSidebar
+				name={ MENU_TEMPLATE_PARTS }
+				parent={ MENU_ROOT }
 				title={ __( 'Template Parts', 'kubio' ) }
-				parentMenu={ MENU_ROOT }
-				hasSearch={ true }
-				onSearch={ onSearch }
-				search={ search }
 			>
-				{ search && (
-					<SearchResults items={ templateParts } search={ search } />
-				) }
-
-				{ ! search &&
-					TEMPLATE_PARTS_SUB_MENUS.map( ( { title, menu } ) => (
-						<NavigationItem
-							key={ `template-parts-navigate-to-${ menu }` }
-							navigateToMenu={ menu }
-							title={ title }
-							hideIfTargetMenuEmpty
+				<SitePanelList
+					title={ __( 'Template Parts', 'kubio' ) }
+					onSearch={ onSearch }
+					search={ search }
+				>
+					{ search && (
+						<SearchResults
+							items={ templateParts }
+							search={ search }
 						/>
-					) ) }
+					) }
 
-				{ ! search && isLoading && (
-					<NavigationItem
-						title={ __( 'Loading…', 'kubio' ) }
-						isText
-					/>
-				) }
-			</NavigationMenu>
+					{ ! search &&
+						TEMPLATE_PARTS_SUB_MENUS.map(
+							( { area, title, menu } ) =>
+								!! templatePartsByArea[ area ]?.length && (
+									<li key={ menu }>
+										<NestedSidebarLink
+											name={ menu }
+											label={ title }
+										/>
+									</li>
+								)
+						) }
+
+					{ ! search && isLoading && (
+						<SitePanelItem text={ __( 'Loading…', 'kubio' ) } />
+					) }
+				</SitePanelList>
+			</NestedSidebar>
 
 			{ TEMPLATE_PARTS_SUB_MENUS.map( ( { area, menu, title } ) => (
-				<TemplatePartsSubMenu
-					key={ `template-parts-menu-${ menu }` }
-					menu={ menu }
+				<NestedSidebar
+					key={ menu }
+					name={ menu }
+					parent={ MENU_TEMPLATE_PARTS }
 					title={ title }
-					templateParts={ templatePartsByArea[ area ] }
-				/>
+				>
+					<SitePanelList title={ title }>
+						{ map(
+							templatePartsByArea[ area ],
+							( templatePart ) => (
+								<TemplateNavigationItem
+									item={ templatePart }
+									key={ `wp_template_part-${ templatePart.id }` }
+								/>
+							)
+						) }
+					</SitePanelList>
+				</NestedSidebar>
 			) ) }
 		</>
 	);

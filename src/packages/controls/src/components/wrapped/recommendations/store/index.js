@@ -30,7 +30,7 @@ const defaultState = {
 
 export function registerRecommendationStore() {
 	domReady( () => {
-		const store = registerStore( 'kubio/recommendations', {
+		registerStore( 'kubio/recommendations', {
 			...storeConfig,
 			initialState: defaultState,
 		} );

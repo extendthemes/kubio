@@ -1,13 +1,11 @@
-/**
- * WordPress dependencies
- */
-import { insert, isCollapsed } from '@wordpress/rich-text';
+import {
+	insert,
+	isCollapsed,
+} from '@wordpress/rich-text';
 import { applyFilters } from '@wordpress/hooks';
-
-/**
- * Internal dependencies
- */
 import { store as blockEditorStore } from '../../../store';
+// kubio: from the compat module ( core's private APIs, or the 7.2 copies on WP 7.0 )
+import { subscribeOwnedListener } from '../../../kubio-compat/rich-text-private';
 
 /**
  * When typing over a selection, the selection will we wrapped by a matching
@@ -80,13 +78,10 @@ export default ( props ) => ( element ) => {
 		// call few lines above has fully updated the data store state and rerendered
 		// all affected components.
 		window.queueMicrotask( () => {
-			event.target.dispatchEvent( newEvent );
+			element.dispatchEvent( newEvent );
 		} );
 		event.preventDefault();
 	}
 
-	element.addEventListener( 'beforeinput', onInput );
-	return () => {
-		element.removeEventListener( 'beforeinput', onInput );
-	};
+	return subscribeOwnedListener( element, 'beforeinput', onInput, true );
 };

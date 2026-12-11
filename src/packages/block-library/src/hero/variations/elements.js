@@ -202,7 +202,8 @@ const frontPageTextColumn = ( width, tabletWitdth ) => {
 							isLead: true,
 						},
 					},
-					content: 'Start building your website today!',
+					content:
+						'Say in two or three sentences what you do, who it is for and what makes it different. Visitors read this first, so keep it plain and specific.',
 					dropCap: false,
 				},
 				innerBlocks: [],

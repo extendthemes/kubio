@@ -7,7 +7,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Breadcrumb', 'kubio' ),
 	keywords: [ __( 'breadcrumb', 'kubio' ), __( 'path', 'kubio' ) ],
 	icon: BlockIcons.Breadcrumb,
-	apiVersion: 2,
+	apiVersion: 3,
 	isPro: true,
 } );
 

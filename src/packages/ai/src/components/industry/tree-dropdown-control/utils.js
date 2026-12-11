@@ -50,6 +50,7 @@ const getIndustriesOptions = async () => {
 			};
 		} );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 	const groupedByCategoryIndustries = _.groupBy(

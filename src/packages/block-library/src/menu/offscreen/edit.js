@@ -4,13 +4,12 @@ import {
 	useDeepMemo,
 	withColibriData,
 	withStyledElements,
-	AncestorContext,
 	useDataHelperDefaultOptionsContext,
 	DataHelperDefaultOptionsContext,
 } from '@kubio/core';
 import { compose } from '@wordpress/compose';
-import { useDispatch, withSelect, useSelect } from '@wordpress/data';
-import _, { find, get } from 'lodash';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { find, get } from 'lodash';
 import NamesOfBlocks from '../../blocks-list';
 import { useKubioInnerBlockProps } from '../../common/hooks/use-kubio-inner-block-props';
 import { useOffscreenContext } from '../dropdown-menu/offscreen-menu-context';
@@ -19,6 +18,7 @@ import { ElementsEnum } from './elements';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
 import { OffScreenFill } from './slot';
+import { Toolbar } from './toolbar';
 
 const Component = ( props ) => {
 	const {
@@ -37,6 +37,8 @@ const Component = ( props ) => {
 
 	const { selectBlock } = useDispatch( 'core/block-editor' );
 
+	// closed from the overlay: the selection leaves the panel ( its blocks unmount ), to the menu button when it shows,
+	// else to the menu
 	const toggleDisplayOffscreen = ( nextValue ) => {
 		if ( dropdownMenuClientId ) {
 			if (
@@ -46,6 +48,8 @@ const Component = ( props ) => {
 				)
 			) {
 				selectBlock( dropdownMenuClientId );
+			} else if ( ! nextValue ) {
+				selectBlock( props.clientId );
 			}
 		}
 		setDisplayOffscreenMenu( nextValue );
@@ -115,38 +119,37 @@ const OffscreenEdit_ = ( props ) => {
 		<>
 			<Content { ...props } />
 			<Style { ...props } />
+			<Toolbar />
 			<Component { ...props } />
 		</>
 	);
 };
 
 const useDataFromUseSelect = ( ownProps ) => {
-	const { data } = useSelect( ( select ) => {
-		const { getBlockParents, getBlocksByClientId } =
-			select( 'core/block-editor' );
-		const { clientId } = ownProps;
+	const data = useSelect(
+		( select ) => {
+			const { getBlockParents, getBlocksByClientId } =
+				select( 'core/block-editor' );
+			const { clientId } = ownProps;
 
-		const parents = getBlockParents( clientId );
-		const dropdownMenu = find( getBlocksByClientId( parents ), {
-			name: NamesOfBlocks.DROPDOWN_MENU,
-		} );
+			const parents = getBlockParents( clientId );
+			const dropdownMenu = find( getBlocksByClientId( parents ), {
+				name: NamesOfBlocks.DROPDOWN_MENU,
+			} );
 
-		const media = getActiveMediaFromRegistry( select );
-
-		const data = {
-			dropdownMenuOffcanvasSetting: get(
-				dropdownMenu,
-				'attributes.showOffscreenMenuOn',
-				'has-offcanvas-mobile'
-			),
-			dropdownMenuClientId: dropdownMenu?.clientId,
-			activeMedia: media,
-		};
-
-		return {
-			data,
-		};
-	}, [] );
+			const media = getActiveMediaFromRegistry( select );
+			return {
+				dropdownMenuOffcanvasSetting: get(
+					dropdownMenu,
+					'attributes.showOffscreenMenuOn',
+					'has-offcanvas-mobile'
+				),
+				dropdownMenuClientId: dropdownMenu?.clientId,
+				activeMedia: media,
+			};
+		},
+		[ ownProps ]
+	);
 
 	const memoizedData = useDeepMemo( () => data, [ data ] );
 

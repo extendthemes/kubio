@@ -10,7 +10,9 @@ import styled from '@emotion/styled';
 import { color, rtl } from '../../utils/style-mixins';
 
 const containerPositionStyles = ( { isPositionAbsolute } ) => {
-	if ( ! isPositionAbsolute ) return '';
+	if ( ! isPositionAbsolute ) {
+		return '';
+	}
 
 	return css`
 		bottom: 0;

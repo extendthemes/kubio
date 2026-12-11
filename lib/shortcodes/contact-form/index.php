@@ -2,6 +2,10 @@
 
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 require __DIR__ . '/wpforms-filters.php';
 require_once __DIR__ . '/forminator-filters.php';
 
@@ -49,11 +53,10 @@ function kubio_contact_form_shortcode( $atts ) {
 		$atts['shortcode'] = Utils::shortcodeDecode( $atts['shortcode'] );
 	}
 
-	//stripslashes is fix for https://mantis.iconvert.pro//view.php?id=38520
 	$shortcode     = stripslashes( $atts['shortcode'] );
 	$shortcode     = wp_kses_post( $shortcode );
 	$shortcodeHtml = '';
-	if ( shortcode_render_can_apply_forminator_filters( $shortcode ) ) {
+	if ( kubio_shortcode_render_can_apply_forminator_filters( $shortcode ) ) {
 		if ( kubio_forminator_is_auth_form( $shortcode ) ) {
 			$shortcodeHtml = kubio_forminator_get_auth_placeholder();
 		}

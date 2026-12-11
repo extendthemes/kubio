@@ -84,6 +84,7 @@ const useRecommendationPages = () => {
 			} );
 			content = response?.data;
 		} catch ( e ) {
+			// eslint-disable-next-line no-console
 			console.error( e );
 		}
 		if ( ! content ) {

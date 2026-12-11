@@ -1,0 +1,20 @@
+// The text buttons and the small square buttons next to the controls
+@mixin kubio-soft-buttons {
+	// the text buttons are rounded like the inputs ( the buttons of a group keep the group shape )
+	.components-button:is(.is-primary, .is-secondary, .is-tertiary):not(.components-button-group .components-button) {
+		border-radius: var(--kubio-soft-inner-radius);
+	}
+
+	// the small square buttons next to the controls ( reset, options ), the font picker and the border style picker
+	.kubio-border-style-picker > .components-button.has-icon,
+	.components-button.kubio-popover-options-icon,
+	.components-button.kubio-font-picker-button {
+		background: $white;
+		box-shadow: none;
+
+		&:hover:not(:disabled) {
+			background: var(--kubio-soft-fill-hover);
+			border-color: var(--kubio-soft-line);
+		}
+	}
+}

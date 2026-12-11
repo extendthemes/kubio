@@ -1,17 +1,8 @@
 import { getNamesOfBlocks } from '@kubio/block-library';
-import {
-	useGetGlobalSessionProp,
-	useSetGlobalSessionProp,
-} from '@kubio/editor-data';
-import { updateAllStyleManagers } from '@kubio/style-manager';
-import { parse } from '@wordpress/blocks';
-import {
-	compose,
-	createHigherOrderComponent,
-	useDebounce,
-	usePrevious,
-} from '@wordpress/compose';
-import { useDispatch, useSelect } from '@wordpress/data';
+import { useIsBlockPreview, useRootElementContext } from '@kubio/core';
+import { useGlobalSessionProp } from '@kubio/editor-data';
+import { createHigherOrderComponent } from '@wordpress/compose';
+import { useSelect } from '@wordpress/data';
 import {
 	createContext,
 	useCallback,
@@ -19,12 +10,11 @@ import {
 	useEffect,
 	useLayoutEffect,
 	useMemo,
-	useRef,
 	useState,
 } from '@wordpress/element';
 import { addFilter, doAction } from '@wordpress/hooks';
-import { debounce, find, isString, isUndefined } from 'lodash';
-import { STORE_KEY } from '../../../build/store/constants';
+import { debounce, isEmpty, isUndefined } from 'lodash';
+import { STORE_KEY } from '../../store/constants';
 
 const KubioEditorStateContext = createContext( {} );
 
@@ -33,290 +23,121 @@ const templatePartsNames = [
 	getNamesOfBlocks().FOOTER,
 	getNamesOfBlocks().SIDEBAR,
 	'core/template-part',
-	'core/post-content',
 ];
 
 const useKubioEditorStateContext = () => useContext( KubioEditorStateContext );
 
+const EMPTY_ARRAY = Object.freeze( [] );
+
 const KubioEditorStateProvider = ( {
 	children,
-	blockContext,
 	templateId,
 	templateType,
 	page,
 } ) => {
-	const templateParts = useRef( [] );
-	const [ isReady, setReady ] = useState( false );
+	const [ entitiesToCheck, setEntitiesToCheck ] = useState( [] );
+	const [ blocksLoaded, setBlocksLoaded ] = useState( false );
 
-	const setEditorReady = useSetGlobalSessionProp( 'ready' );
-	const isEditorReady = useGetGlobalSessionProp( 'ready', false );
+	const [ isEditorReady, setEditorReady ] = useGlobalSessionProp(
+		'ready',
+		false
+	);
 
-	const isEditorReadyRef = useRef( isEditorReady );
-
-	const {
-		entitiesFinished,
-		postLoaded,
-		isEmptyPost,
-		isPost,
-		postEntity,
-		isChangingPage,
-	} = useSelect(
+	const { entitiesToAwait, isChangingPage, blockCount } = useSelect(
 		( select ) => {
-			const { getEditedEntityRecord, hasFinishedResolution } =
-				select( 'core' );
-			const {
-				getCurrentPostType,
-				getCurrentPostId,
-				isChangingPage: isChanging,
-			} = select( STORE_KEY );
+			let toAwait = EMPTY_ARRAY;
 
-			const templatePartsFinished =
-				isEditorReady || ! templateId || ! templateType
-					? true
-					: templateParts.current.reduce(
-							( acc, { theme, slug, content } ) => {
-								let finished = true;
-								if ( ! content ) {
-									if ( ! theme || ! slug ) {
-										finished = true;
-									} else {
-										finished = ! isUndefined(
-											getEditedEntityRecord(
-												'postType',
-												'wp_template_part',
-												`${ theme }//${ slug }`
-											)?.content
-										);
-									}
-								}
+			const { getEditedEntityRecord } = select( 'core' );
 
-								return acc && finished;
-							},
-							true
-					  );
+			const { isChangingPage: isChanging } = select( STORE_KEY );
 
-			let _pageLoaded = true;
-			const currentPostType = getCurrentPostType();
-			const currentPostId = getCurrentPostId();
-			let _pageContent;
-			let _isPost = false;
-			let _postEntity = false;
-			if ( currentPostType && currentPostId ) {
-				if (
-					! [ 'wp_template', 'wp_template_part' ].includes(
-						currentPostType
-					)
-				) {
-					_isPost = true;
-					_postEntity = getEditedEntityRecord(
-						'postType',
-						currentPostType,
-						currentPostId
-					);
-					_pageContent = _postEntity?.content;
-					_pageLoaded =
-						! isUndefined( _pageContent ) &&
-						hasFinishedResolution( 'getEditedEntityRecord', [
-							'postType',
-							currentPostType,
-							currentPostId,
-						] );
+			const { context: pageContext = {} } = page || {};
+
+			const allEntitiesToCheck = [
+				...entitiesToCheck,
+				{
+					type: templateType,
+					id: templateId,
+				},
+				{
+					type: pageContext?.postType,
+					id: pageContext?.id,
+				},
+			].filter( ( entity ) => {
+				if ( ! entity || ! entity.type || ! entity.id ) {
+					return false;
 				}
-			}
+				return true;
+			} );
+
+			toAwait = allEntitiesToCheck.filter( ( entity ) => {
+				const { type, id } = entity;
+
+				return isUndefined(
+					getEditedEntityRecord( 'postType', type, id )?.content
+				);
+			} );
 
 			return {
-				entitiesFinished: templatePartsFinished || _pageLoaded,
-				postLoaded: _pageLoaded,
-				postEntity: _postEntity,
-				isEmptyPost:
-					currentPostType &&
-					currentPostId &&
-					! isUndefined( _pageContent ) &&
-					isString( _pageContent ) &&
-					! (
-						_pageContent.includes( '<!-- wp:' ) ||
-						_pageContent.includes( '<!--wp:' )
-					),
-				isPost: _isPost,
 				isChangingPage: isChanging(),
+				entitiesToAwait: toAwait.length ? toAwait : EMPTY_ARRAY,
+				blockCount: select( 'core/block-editor' ).getBlockCount(),
 			};
 		},
-		[
-			templateParts.current.length,
-			isEditorReady,
-			blockContext,
-			templateId,
-			templateId,
-		]
+		[ entitiesToCheck, templateType, templateId, page ]
 	);
 
-	const maybeMarkAsReady = useDebounce(
-		useCallback( () => {
-			setReady( true );
-		}, [] ),
-		200
-	);
-
-	const setEditorReadyAndLog = useCallback(
-		( readyValue ) => {
-			setEditorReady( readyValue );
-			if ( readyValue ) {
-				setEditorReady( readyValue );
-				if ( top.kubioStartTime ) {
-					const duration =
-						Math.floor( performance.now() - top.kubioStartTime ) /
-						1000;
-					// eslint-disable-next-line no-console
-					console.log( 'Kubio ready in: ' + duration + ' seconds' );
-					top.kubioStartTime = null;
+	const setReady = useCallback(
+		( ready ) => {
+			window.requestIdleCallback( () => {
+				setEditorReady( ready );
+				if ( ready ) {
+					doAction( 'kubio.editorIsReady' );
 				}
-				doAction( 'kubio.editorIsReady' );
-			}
+			} );
 		},
 		[ setEditorReady ]
 	);
 
-	const setEditorReadyWrapper = useCallback(
-		( readyValue ) => {
-			if ( isEditorReadyRef.current !== readyValue ) {
-				if ( readyValue ) {
-					updateAllStyleManagers( () => {
-						setEditorReadyAndLog( readyValue );
-					} );
-				}
-			}
-		},
-		[ setEditorReadyAndLog ]
-	);
-
-	const setEditorReadyDebounce = useDebounce( setEditorReadyWrapper, 500 );
-	const forceMakeEditorVisible = useDebounce(
-		useCallback( () => {
-			setEditorReadyWrapper( true );
-			setReady( true );
-			// eslint-disable-next-line react-hooks/exhaustive-deps
-		}, [] ),
-		2000
-	);
-	const forceMakeEditorVisibleLong = useDebounce(
-		useCallback( () => {
-			setEditorReadyWrapper( true );
-			setReady( true );
-		}, [] ),
-		10000
-	);
-
-	// ensure an initial set ready
 	useEffect( () => {
-		debounce( setEditorReadyWrapper, 15000 );
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [] );
-
-	// Load the blocks from the content if not already in state
-	// Guard against other instances that might have
-	// set content to a function already or the blocks are already in state.
-	const { editEntityRecord } = useDispatch( 'core' );
-	useEffect( () => {
-		const content = postEntity.content;
-		if (
-			isPost &&
-			content &&
-			typeof content !== 'function' &&
-			! postEntity.blocks
-		) {
-			editEntityRecord(
-				'postType',
-				postEntity.type,
-				postEntity.id,
-				{
-					blocks: parse( content ),
-				},
-				{ undoIgnore: true }
-			);
+		if ( blockCount === 0 && ( page || ( templateId && templateType ) ) ) {
+			const timer = setTimeout( () => {
+				setReady( true );
+			}, 1000 );
+			return () => clearTimeout( timer );
 		}
-	}, [ isPost, postEntity, isEmptyPost, editEntityRecord ] );
+	}, [ blockCount, page, setReady, templateId, templateType ] );
 
-	const previousWasReady = usePrevious( isEditorReady );
 	useEffect( () => {
-		isEditorReadyRef.current = isEditorReady;
-		if ( previousWasReady && ! isEditorReady ) {
-			setReady( false );
-			templateParts.current = [];
-		}
-	}, [ isEditorReady, previousWasReady ] );
-
-	useLayoutEffect( () => {
-		if ( isChangingPage ) {
+		if ( isChangingPage || isEditorReady ) {
 			return;
 		}
 
-		if ( ! isEditorReady ) {
-			if ( entitiesFinished ) {
-				forceMakeEditorVisibleLong.cancel();
-				forceMakeEditorVisible.cancel();
-				setEditorReadyDebounce.cancel();
-
-				if ( isPost && postLoaded && isEmptyPost ) {
-					forceMakeEditorVisible( true );
-					return;
-				}
-
-				if ( isPost ) {
-					setEditorReadyDebounce( isReady );
-					return;
-				}
-
-				setEditorReadyDebounce( true );
-			} else {
-				forceMakeEditorVisible.cancel();
-				forceMakeEditorVisibleLong( true );
-			}
+		if ( isEmpty( entitiesToAwait ) && blocksLoaded ) {
+			setReady( true );
 		}
 	}, [
-		postLoaded,
-		isPost,
-		isEmptyPost,
-		entitiesFinished,
-		isReady,
-		isEditorReady,
-		page,
-		templateId,
-		templateType,
-		forceMakeEditorVisibleLong,
-		forceMakeEditorVisible,
-		setEditorReadyDebounce,
+		blocksLoaded,
+		entitiesToAwait,
 		isChangingPage,
+		isEditorReady,
+		setReady,
 	] );
 
-	const markAsLoaded = useCallback(
-		( blockName, { theme, slug } ) => {
-			if ( templatePartsNames.includes( blockName ) ) {
-				if ( theme && slug ) {
-					if ( ! find( templateParts.current, { theme, slug } ) ) {
-						templateParts.current.push( {
-							theme,
-							slug,
-						} );
-					}
-				} else if ( blockName === 'core/post-content' ) {
-					templateParts.current.push( {
-						content: true,
-					} );
-				}
-			}
+	const contextValue = useMemo( () => {
+		return {
+			addEntityToCheck: ( entity ) => {
+				setEntitiesToCheck( ( prev ) => {
+					const next = [ ...prev, entity ];
 
-			maybeMarkAsReady();
-		},
-		[ maybeMarkAsReady ]
-	);
-
-	const contextValue = useMemo(
-		() => ( {
-			isReady: isEditorReady,
-			markAsLoaded,
-		} ),
-		[ isEditorReady, markAsLoaded ]
-	);
+					return next;
+				} );
+			},
+			// the blocks are loaded when none mounted for a moment ( each mount restarts the wait, the loader stays up
+			// until then: a long wait here is a long loader )
+			blockLoaded: debounce( () => setBlocksLoaded( true ), 250 ),
+		};
+	}, [] );
 
 	return (
 		<KubioEditorStateContext.Provider value={ contextValue }>
@@ -325,18 +146,46 @@ const KubioEditorStateProvider = ( {
 	);
 };
 
-export { KubioEditorStateProvider, useKubioEditorStateContext };
-
 const BlockListBlockEditorStateReady = createHigherOrderComponent(
 	( BlockListBlock ) => {
 		return ( props ) => {
-			const { markAsLoaded, isReady } = useKubioEditorStateContext();
+			const { addEntityToCheck, blockLoaded } =
+				useKubioEditorStateContext();
+
+			const isBlockPreview = useIsBlockPreview();
+			const rootElement = useRootElementContext();
+
+			useEffect( () => {
+				if ( isBlockPreview ) {
+					return;
+				}
+
+				if ( templatePartsNames.includes( props.name ) ) {
+					const { theme, slug } = props.attributes;
+					if ( theme && slug ) {
+						addEntityToCheck( {
+							type: 'wp_template_part',
+							id: `${ theme }//${ slug }`,
+						} );
+					}
+				}
+				// eslint-disable-next-line react-hooks/exhaustive-deps
+			}, [] );
 
 			useLayoutEffect( () => {
-				if ( ! isReady ) {
-					markAsLoaded( props.name, props.attributes );
+				if ( ! isBlockPreview ) {
+					const ownerDocument = rootElement?.ownerDocument;
+					const { requestIdleCallback, queueMicrotask } =
+						ownerDocument?.defaultView || global;
+
+					queueMicrotask( () => {
+						requestIdleCallback( () => {
+							blockLoaded();
+						} );
+					} );
 				}
-			}, [ isReady, markAsLoaded, props.attributes, props.name ] );
+				// eslint-disable-next-line react-hooks/exhaustive-deps
+			}, [] );
 
 			return <BlockListBlock { ...props } />;
 		};
@@ -347,6 +196,8 @@ const BlockListBlockEditorStateReady = createHigherOrderComponent(
 addFilter(
 	'editor.BlockListBlock',
 	'kubio/style/BlockListEditorStateReady',
-	compose( [ BlockListBlockEditorStateReady ] ),
+	BlockListBlockEditorStateReady,
 	1
 );
+
+export { KubioEditorStateProvider, useKubioEditorStateContext };

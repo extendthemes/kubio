@@ -1,11 +1,11 @@
-import { withPropsChecker } from '@kubio/core';
 import { compose } from '@wordpress/compose';
-import { useState, useMemo } from '@wordpress/element';
 import { withSelect } from '@wordpress/data';
-import { Content } from './inspector/content';
+import { useMemo, useState } from '@wordpress/element';
 import { LinkGroup } from './component';
-import { Style } from './inspector/style';
 import { SocialIconsContext } from './context';
+import { Content } from './inspector/content';
+import { Style } from './inspector/style';
+import { Toolbar } from './toolbar';
 
 function BlockEdit( props ) {
 	const [ currentActiveItem, setCurrentActiveItem ] = useState();
@@ -16,13 +16,14 @@ function BlockEdit( props ) {
 			setCurrentActiveItem,
 			socialIconsClientId: props.clientId,
 		} ),
-		[ currentActiveItem ]
+		[ currentActiveItem, props.clientId ]
 	);
 
 	return (
 		<SocialIconsContext.Provider value={ context }>
 			<Content />
 			<Style />
+			<Toolbar />
 			<LinkGroup { ...props } />
 		</SocialIconsContext.Provider>
 	);
@@ -36,6 +37,5 @@ export default compose(
 		return {
 			hasChildBlocks: getBlockOrder( clientId ).length > 0,
 		};
-	} ),
-	withPropsChecker
+	} )
 )( BlockEdit );

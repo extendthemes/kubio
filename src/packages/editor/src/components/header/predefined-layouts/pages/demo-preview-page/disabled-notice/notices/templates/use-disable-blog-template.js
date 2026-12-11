@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { blogTemplatesSlugs } from '../../../../../config';
 import { NoticeActionComponent } from './notice-action-component';
 import { NoticeText } from '../../../disabled-notice';
-import { memo, useMemo } from '@wordpress/element';
+import { memo } from '@wordpress/element';
 import _ from 'lodash';
 import { useSelect } from '@wordpress/data';
 import { useThirdPartyUrl } from './utils';
@@ -34,7 +34,7 @@ const BlogNoticeText = memo( ( props ) => {
 		const siteData = getEditedEntityRecord( 'root', 'site' );
 		const showPageOnFront = siteData?.show_on_front === 'page';
 
-		let blogLink;
+		let link;
 		if ( showPageOnFront ) {
 			const pageIdForBlog = parseInt( siteData?.page_for_posts );
 			const blogPage = getEditedEntityRecord(
@@ -42,14 +42,14 @@ const BlogNoticeText = memo( ( props ) => {
 				'page',
 				pageIdForBlog
 			);
-			blogLink = _.get( blogPage, 'link', null );
+			link = _.get( blogPage, 'link', null );
 		} else {
 			const { siteUrl } = getSettings() || {};
-			blogLink = siteUrl;
+			link = siteUrl;
 		}
 
 		return {
-			blogLink,
+			blogLink: link,
 		};
 	}, [] );
 

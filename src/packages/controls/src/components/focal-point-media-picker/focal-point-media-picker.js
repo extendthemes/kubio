@@ -20,7 +20,7 @@ const FocalPointMediaPicker = ( {
 	autoPlay = false,
 	label = false,
 	showButton = true,
-	openMediaLabel = __( 'Change background image', 'kubio' ),
+	openMediaLabel = __( 'Change image', 'kubio' ),
 	...otherProps
 } ) => {
 	const [ state, setState ] = useState( {
@@ -82,7 +82,8 @@ const FocalPointMediaPicker = ( {
 				onSelect={ onMediaSelect }
 				allowedTypes={ types }
 				render={ ( { open } ) => (
-					<>
+					// the image and its buttons: one control, close together
+					<div className="kubio-focal-point-media-picker">
 						{ state.url && (
 							<FocalPointPicker
 								autoPlay={ autoPlay }
@@ -117,7 +118,7 @@ const FocalPointMediaPicker = ( {
 								</Flex>
 							</BaseControl>
 						) }
-					</>
+					</div>
 				) }
 			/>
 		</MediaUploadCheck>

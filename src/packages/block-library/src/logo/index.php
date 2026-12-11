@@ -6,6 +6,10 @@ use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\Utils;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class LogoBlock extends BlockBase {
 	const CONTAINER       = 'container';
 	const IMAGE           = 'image';
@@ -84,9 +88,10 @@ class LogoBlock extends BlockBase {
 		if ( $this->getAttribute( 'linkTo' ) === 'homePage' ) {
 			$href = '';
 			if ( kubio_wpml_is_active() ) {
-				$href = apply_filters( 'wpml_home_url', site_url() );
+				// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML filter
+				$href = apply_filters( 'wpml_home_url', home_url( '/' ) );
 			} else {
-				$href = site_url();
+				$href = home_url( '/' );
 			}
 			$link_data = array(
 				'href' => $href,

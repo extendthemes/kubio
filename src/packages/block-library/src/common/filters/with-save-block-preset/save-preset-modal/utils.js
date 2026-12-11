@@ -28,6 +28,7 @@ const getGetTemplatePartBlocks = ( entity ) => {
 
 const modalStateOptions = [
 	{ label: __( 'Add new', 'kubio' ), value: 'add_new' },
+	// translators: verb: update an existing item ( replace a saved block preset, or the current image with the one picked from the gallery )
 	{ label: __( 'Update', 'kubio' ), value: 'update' },
 ];
 

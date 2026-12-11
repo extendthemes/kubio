@@ -1,0 +1,173 @@
+//the wrapper styled element is not present in the frontend because of this the @include c('counter') does not work so we use outer
+@include c("counter") {
+	//this is needed for the circle counter. In the frontend without this code there is space above the circle.
+	//In the editor the space in not present could not find the difference. This is a workaround
+	::before,
+	::after {
+		display: none !important;
+	}
+	@include e(outer) {
+		display: block;
+
+		.bar-counter.same-row-with-title {
+			margin-left: auto;
+		}
+	}
+
+	@include e(counterContainer) {
+		overflow: hidden;
+		box-sizing: border-box;
+		display: inline-flex;
+		flex-direction: column;
+		max-width: 100%;
+		max-height: 100%;
+
+		.progress-bar__animation {
+			animation: progress ease-in-out;
+		}
+	}
+
+	.h-circle-progress {
+		//@include e('title') does not work when used here so as workaround used the resulting class
+		.wp-block-kubio-counter__title,
+		.wp-block-kubio-counter__counter-wrapper {
+			justify-content: center !important;
+			align-items: center !important;
+			text-align: center;
+		}
+	}
+
+	//bar title alone and counter inside
+	.kubio-bar-counter-position--inside {
+		.wp-block-kubio-counter__counterContainer {
+			//this is needed for counter inside bar to display overflowed counter
+			overflow: visible;
+		}
+	}
+	//bar title same row with counter
+	.kubio-bar-counter-position--same {
+		.title-counter-bar {
+			justify-content: space-between !important;
+
+			&:after,
+			&:before {
+				display: none !important;
+			}
+		}
+	}
+	.kubio-bar-counter-position--inside,
+	.kubio-bar-counter-position--hide {
+		.wp-block-kubio-counter__title {
+			flex: 1;
+		}
+	}
+
+	.progress-number {
+		position: absolute;
+		top: 0;
+		left: 0;
+		margin: auto;
+		bottom: 0;
+		right: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	//.div-progress-bar {
+	//display: inline-block;
+	//position: relative;
+	//}
+
+	@include e(progressBarWrapper) {
+		position: relative;
+	}
+
+	@include e(progressBarContainer) {
+		overflow: hidden;
+		box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+	}
+
+	@include e(progressBar) {
+		width: 0;
+		float: left;
+		height: 100%;
+		font-size: 12px;
+		line-height: 20px;
+		color: rgb(255, 255, 255);
+		text-align: center;
+		-webkit-box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+		box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+		-webkit-transition: width 0.6s ease;
+		-o-transition: width 0.6s ease;
+		transition: width 0.6s ease;
+	}
+
+	.content-circle-inside {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+	}
+	//by default title is top in the dom order so we only need to handle the title below case
+	.kubio-counter-title--under {
+		&.kubio-counter-type {
+			&--number {
+				.wp-block-kubio-counter__counterContainer {
+					flex-direction: column-reverse;
+				}
+			}
+
+			&--circle {
+				.content-circle-inside {
+					flex-direction: column-reverse;
+				}
+			}
+
+			&--bar {
+				.wp-block-kubio-counter__counterContainer {
+					flex-direction: column-reverse;
+				}
+			}
+		}
+	}
+
+	//.percent-text {
+	//font-weight: bold;
+	//}
+
+	.h-circle-progress canvas {
+		max-width: 100%;
+		max-height: 100%;
+		min-width: 100%;
+		min-height: 100%;
+		display: block;
+	}
+
+	.title-counter-bar {
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+
+		//&.inside-row-with-title {
+		//  display: flex;
+		//  justify-content: space-between;
+		//  align-items: center;
+		//}
+	}
+
+	@keyframes progress {
+		from {
+			width: 0;
+		}
+	}
+
+	@keyframes show {
+		from {
+			opacity: 0;
+		}
+		to {
+			opacity: 1;
+		}
+	}
+}

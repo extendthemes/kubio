@@ -1,0 +1,27 @@
+// the lists of items in the Kubio editor ( the sortable accordion: the items lists, the slideshow images ):
+// rounded rows with the soft line, the open row joined to its fields
+body.toplevel_page_kubio .kubio-sortable-accordion {
+	.accordion__item {
+		border-color: var(--kubio-soft-line);
+		border-radius: var(--kubio-soft-inner-radius);
+		margin: 6px 0;
+	}
+
+	.accordion__item > .accordion__heading .accordion__button {
+		border-radius: calc(var(--kubio-soft-inner-radius) - 1px);
+	}
+
+	.accordion__item.accordion__item__is_opened > .accordion__heading .accordion__button {
+		border-bottom-right-radius: 0;
+		border-bottom-left-radius: 0;
+	}
+
+	.accordion__item:hover:not(.accordion__item__is_opened):not(.is-selected) {
+		border-color: var(--kubio-soft-line);
+		color: inherit;
+
+		.accordion__button {
+			background-color: var(--kubio-soft-fill-hover);
+		}
+	}
+}

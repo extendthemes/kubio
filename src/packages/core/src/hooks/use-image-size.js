@@ -1,12 +1,11 @@
 import { useSelect } from '@wordpress/data';
 import _ from 'lodash';
-import { __ } from '@wordpress/i18n';
 
 const useImageSize = ( id ) => {
 	const image = useSelect(
 		( select ) => {
-			const { getMedia } = select( 'core' );
-			return id ? getMedia( id ) : null;
+			const { getEntityRecord } = select( 'core' );
+			return id ? getEntityRecord( 'postType', 'attachment', id ) : null;
 		},
 		[ id ]
 	);

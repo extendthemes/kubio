@@ -13,7 +13,7 @@ import { useAccordionContext } from '../../context';
 import { ElementsEnum } from './elements';
 
 const Component = ( { computed, StyledElements } ) => {
-	const { title, clientId, openByDefault } = computed;
+	const { title, clientId } = computed;
 	const { setActiveItem, currentAccordionSlugs } = useAccordionContext();
 	const ref = useRef();
 

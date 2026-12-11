@@ -4,6 +4,7 @@ import { GutentagSelectControl } from '../../components';
 import { RangeWithUnitControl } from '../../components/range-with-unit/range-with-unit';
 import {
 	heightTypesOptions,
+	heightTypesOptionsWithoutScreen,
 	heightUnitsConfig,
 	heightUnitsOptions,
 } from '../utils/height';
@@ -21,7 +22,13 @@ const CustomRangeControl = ( props ) => {
 };
 
 const CustomHeightControl = ( props ) => {
-	const { label = 'Height', value = {}, onChange } = props;
+	const {
+		label = 'Height',
+		value = {},
+		onChange,
+		// "Full screen (available space)" ( the screen below the navigation ): the hero only
+		withScreenHeight = false,
+	} = props;
 	const {
 		'min-height': minHeight = {
 			unit: 'px',
@@ -31,6 +38,11 @@ const CustomHeightControl = ( props ) => {
 	} = value;
 
 	const isMinHeight = type === HeightTypesEnum.MIN_HEIGHT;
+	// a block that already has it keeps the option, so the select still shows its value
+	const options =
+		withScreenHeight || type === HeightTypesEnum.SCREEN_BELOW_NAVIGATION
+			? heightTypesOptions
+			: heightTypesOptionsWithoutScreen;
 
 	return (
 		<>
@@ -44,7 +56,7 @@ const CustomHeightControl = ( props ) => {
 						type: newType,
 					} );
 				} }
-				options={ heightTypesOptions }
+				options={ options }
 			/>
 
 			{ isMinHeight && (

@@ -9,16 +9,16 @@ import { BlockIcons } from '@kubio/icons';
 import { __ } from '@wordpress/i18n';
 import sectionMetaData from '../section/block.json';
 import { HeroVariations } from './variations';
-import './right-click-menu-items';
 
 const mergedMeta = _.merge( {}, sectionMetaData, metadata );
 
 const settings = extendBlockMeta( mergedMeta, {
+	// translators: the Hero block title: the large intro section at the top of a page ( big heading, text, call to action ), not a person or a character
 	title: __( 'Hero', 'kubio' ),
 	icon: BlockIcons.Hero,
 	keywords: [],
 	parent: [ 'kubio/header' ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

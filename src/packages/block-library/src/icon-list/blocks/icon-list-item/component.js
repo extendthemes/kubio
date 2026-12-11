@@ -1,19 +1,35 @@
 import {
 	refreshOnParentChange,
+	useBlockElementProps,
 	withColibriDataAutoSave,
-	withRedirectSelectionToParent,
 	withStyledElements,
 } from '@kubio/core';
+import { defaultRichTextFormats } from '@kubio/format-library';
+import { RichText } from '@wordpress/block-editor';
 import { compose } from '@wordpress/compose';
+import { useCallback } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 
 import { CanvasIcon, LinkWrapper } from '@kubio/controls';
 import { withSelect } from '@wordpress/data';
 import _ from 'lodash';
 import { ElementsEnum } from './elements';
 
+const placeholderText = __( 'Start writing', 'kubio' );
+
 const Component = ( props ) => {
-	const { StyledElements, computed } = props;
+	const { StyledElements, computed, setAttributes } = props;
 	const { isLastChild, isFirstChild, text, link, dividerEnabled } = computed;
+	const { tag: textTag = 'span', ...textEditProps } = useBlockElementProps(
+		ElementsEnum.TEXT
+	);
+
+	const onChangeText = useCallback(
+		( newValue ) => {
+			setAttributes( { text: newValue } );
+		},
+		[ setAttributes ]
+	);
 
 	return (
 		<StyledElements.Item>
@@ -25,8 +41,14 @@ const Component = ( props ) => {
 			<LinkWrapper link={ link }>
 				<StyledElements.TextWrapper>
 					<StyledElements.Icon tag={ CanvasIcon } />
-					<StyledElements.Text
-						dangerouslySetInnerHTML={ { __html: text } }
+					<RichText
+						identifier="text"
+						tagName={ textTag }
+						value={ text }
+						onChange={ onChangeText }
+						allowedFormats={ defaultRichTextFormats }
+						placeholder={ placeholderText }
+						{ ...textEditProps }
 					/>
 				</StyledElements.TextWrapper>
 			</LinkWrapper>
@@ -103,8 +125,8 @@ const IconListItemCompose = compose(
 	} ),
 	refreshOnParentChange( true ),
 	withColibriDataAutoSave( computed ),
-	withStyledElements( stylesMapper ),
-	withRedirectSelectionToParent()
+	withStyledElements( stylesMapper )
+	// withRedirectSelectionToParent()
 );
 
 const IconListItem = IconListItemCompose( Component );

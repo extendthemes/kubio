@@ -6,7 +6,6 @@ import classnames from 'classnames';
 /**
  * WordPress dependencies
  */
-import { wpVersionCompare } from '@kubio/utils';
 import { speak } from '@wordpress/a11y';
 import { store as blocksStore, createBlock } from '@wordpress/blocks';
 import { Button, Dropdown } from '@wordpress/components';
@@ -93,10 +92,10 @@ class PrivateInserter extends Component {
 	/**
 	 * Render callback to display Dropdown toggle element.
 	 *
-	 * @param {Object}   options
-	 * @param {Function} options.onToggle Callback to invoke when toggle is
-	 *                                    pressed.
-	 * @param {boolean}  options.isOpen   Whether dropdown is currently open.
+	 * @param {Object}     options
+	 * @param {() => void} options.onToggle Callback to invoke when toggle is
+	 *                                      pressed.
+	 * @param {boolean}    options.isOpen   Whether dropdown is currently open.
 	 *
 	 * @return {Element} Dropdown toggle element.
 	 */
@@ -127,9 +126,9 @@ class PrivateInserter extends Component {
 	/**
 	 * Render callback to display Dropdown content element.
 	 *
-	 * @param {Object}   options
-	 * @param {Function} options.onClose Callback to invoke when dropdown is
-	 *                                   closed.
+	 * @param {Object}     options
+	 * @param {() => void} options.onClose Callback to invoke when dropdown is
+	 *                                     closed.
 	 *
 	 * @return {Element} Dropdown content element.
 	 */
@@ -209,20 +208,15 @@ class PrivateInserter extends Component {
 			return this.renderToggle( { onToggle: insertOnlyAllowedBlock } );
 		}
 
-		// eslint-disable-next-line camelcase
-		const isLessThan6_1 = wpVersionCompare( '6.1', '<' );
-
-		// eslint-disable-next-line camelcase
-		const popoverProps = isLessThan6_1
-			? {}
-			: {
-					position,
-					placement: 'bottom',
-					anchorRef,
-					anchor,
-					// flip: true,
-					shift: true,
-			  };
+		// kubio: the legacy `position` goes to the popover ( on the Dropdown it is deprecated ), it wins over `placement`
+		const popoverProps = {
+			position,
+			placement: 'bottom',
+			anchorRef,
+			anchor,
+			// flip: true,
+			shift: true,
+		};
 		return (
 			<Dropdown
 				className="block-editor-inserter"
@@ -230,7 +224,6 @@ class PrivateInserter extends Component {
 					'block-editor-inserter__popover',
 					{ 'is-quick': isQuick }
 				) }
-				position={ position }
 				popoverProps={ popoverProps }
 				onToggle={ this.onToggle }
 				expandOnMobile
@@ -452,7 +445,10 @@ export const ComposedPrivateInserter = compose( [
 ] )( PrivateInserter );
 
 const Inserter = forwardRef( ( props, ref ) => {
-	return <ComposedPrivateInserter ref={ ref } { ...props } />;
+	// kubio: the ref goes to the toggle button through toggleProps ( as 7.2's function inserter does ): the withSelect
+	// wrapper around the class inserter can't take a ref ( the 7.2 List View appender passes one )
+	const toggleProps = ref ? { ...props.toggleProps, ref } : props.toggleProps;
+	return <ComposedPrivateInserter { ...props } toggleProps={ toggleProps } />;
 } );
 
 export default Inserter;

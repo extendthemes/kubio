@@ -1,7 +1,7 @@
 import config from './config.json';
-import { pascalCase } from '@kubio/utils';
-import { sortItemsByPro, addProTagToItem } from '@kubio/pro';
-import _ from 'lodash';
+
+// the divider picker options ( labels, the PRO tags ) are built in the dividers control ( controls
+// style-controls/dividers ): `@kubio/pro` can not be imported here, style-manager loads in the styles worker
 
 const defaultValue = config.definitions.separator.default;
 const separators = config.enums.separators;
@@ -24,46 +24,9 @@ const heightUnitsSettings = {
 	},
 };
 
-const freeDividers = [ 'tilt', 'tilt-flipped' ];
-
-const createTypeOptions = function () {
-	let options = [];
-	for ( const key in separators ) {
-		const label = separators[ key ].label
-			? separators[ key ].label
-			: pascalCase( key );
-
-		let divider = {
-			label,
-			value: key,
-			negative: false,
-		};
-
-		if ( ! freeDividers.includes( key ) ) {
-			divider = addProTagToItem( divider );
-		}
-
-		options.push( divider );
-		if ( separators[ key ].hasNegative ) {
-			const dividerNeg = window.structuredClone( divider );
-			dividerNeg.negative = true;
-
-			options.push( dividerNeg );
-		}
-	}
-
-	// Sort Free first
-	options = sortItemsByPro( options, false );
-
-	return options;
-};
-
-const typeOptions = createTypeOptions();
-
 const separator = {
 	name: 'separator',
 	separators,
-	typeOptions,
 	heightUnitsOptions,
 	heightUnitsSettings,
 	default: defaultValue,

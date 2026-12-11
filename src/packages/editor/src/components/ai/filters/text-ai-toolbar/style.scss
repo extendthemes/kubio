@@ -1,38 +1,8 @@
-@mixin toolbar-ai-button-on-focus{
+@mixin toolbar-ai-button-on-focus {
 	inset: 0 !important;
 	height: var(--toolbar-text-ai-button-height, 36px);
 }
 
-.kubio-toolbar-text-ai {
-	--toolbar-text-ai-button-height: 36px;
-
-
-
-	// Not connected to Kubio AI
-	&:is(button):not(.extra-1) {
-		height: var(--toolbar-text-ai-button-height);
-		align-self: center;
-
-		&:focus::before{
-			@include toolbar-ai-button-on-focus();
-		}
-	}
-
-	// Connected to Kubio AI
-	&:not(button) {
-		margin: 6px 0;
-		border-radius: 2px;
-
-		button:not(.extra-1) {
-			height: var(--toolbar-text-ai-button-height);
-			@include kubio-ai-button();
-		}
-	}
-
-	> button:focus::before{
-		@include toolbar-ai-button-on-focus();
-	}
-}
 
 .kubio-options-popover {
 	&.kubio-text-ai-popover {
@@ -83,9 +53,6 @@
 }
 
 .kubio-toolbar-text-ai__popover {
-	&--hidden {
-	  display: none !important;
-	}
 	svg[viewBox="0 0 17 15"] {
 		width: 17px;
 		height: 15px;

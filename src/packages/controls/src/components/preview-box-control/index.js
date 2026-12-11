@@ -5,10 +5,16 @@ import {
 	useRef,
 	forwardRef,
 	useImperativeHandle,
+	useCallback,
+	useEffect,
 } from '@wordpress/element';
-import classnames from 'classnames';
-import { KubioPopup } from '../kubio-popup';
+import { KubioPopover } from '../kubio-popover';
 import { useUIVersion } from '@kubio/core-hooks';
+import classNames from 'classnames';
+
+// only one preview box popover is open at a time ( e.g. the closed and the opened icon pickers of the accordion ):
+// opening one closes the previous one
+let closeOpenedPreviewBox = null;
 
 function PreviewBoxControl_(
 	{
@@ -16,6 +22,7 @@ function PreviewBoxControl_(
 		previewContent,
 		label,
 		popoverPosition: initialPosition = null,
+		className,
 	},
 	ref
 ) {
@@ -41,6 +48,33 @@ function PreviewBoxControl_(
 		},
 	} ) );
 
+	const closeThis = useCallback( () => popupRef?.current?.close(), [] );
+
+	const onOpen = useCallback( () => {
+		if ( closeOpenedPreviewBox && closeOpenedPreviewBox !== closeThis ) {
+			closeOpenedPreviewBox();
+		}
+		closeOpenedPreviewBox = closeThis;
+		setIsOpened( true );
+	}, [ closeThis ] );
+
+	const onClose = useCallback( () => {
+		if ( closeOpenedPreviewBox === closeThis ) {
+			closeOpenedPreviewBox = null;
+		}
+		setIsOpened( false );
+	}, [ closeThis ] );
+
+	// forget this box if it unmounts while open
+	useEffect(
+		() => () => {
+			if ( closeOpenedPreviewBox === closeThis ) {
+				closeOpenedPreviewBox = null;
+			}
+		},
+		[ closeThis ]
+	);
+
 	const onPreviewClicked = ( e ) => {
 		e.stopPropagation();
 		popupRef?.current?.toggle( ! isOpened );
@@ -48,11 +82,16 @@ function PreviewBoxControl_(
 
 	return (
 		<>
-			<div className={ 'kubio-preview-box-control__container' }>
+			<div
+				className={ classNames(
+					'kubio-preview-box-control__container',
+					className
+				) }
+			>
 				<Button
 					ref={ openButton }
 					icon={ moreHorizontal }
-					className={ classnames(
+					className={ classNames(
 						[ 'kubio-preview-box-control__button' ],
 						{
 							opened: isOpened,
@@ -60,17 +99,19 @@ function PreviewBoxControl_(
 					) }
 				/>
 
-				<KubioPopup
+				{ /* the content sets the width and goes edge to edge ( presets grid, icon picker ) */ }
+				<KubioPopover
 					ref={ popupRef }
+					size="auto"
 					className={ 'kubio-preview-box-control__popover' }
 					position={ popoverPosition }
 					buttonRef={ openButton }
 					anchorRef={ openButton }
-					onOpen={ () => setIsOpened( true ) }
-					onClose={ () => setIsOpened( false ) }
+					onOpen={ onOpen }
+					onClose={ onClose }
 				>
 					{ popoverContent }
-				</KubioPopup>
+				</KubioPopover>
 
 				<div
 					ref={ contentRef }

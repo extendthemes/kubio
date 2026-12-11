@@ -10,8 +10,7 @@ const GuestAiGeneratedSitesEditor = () => {
 			select( 'kubio/edit-site' ) || {};
 		const page = getPage();
 		const isPage = _.get( page, 'context.postType' ) === 'page';
-		const isFrontPage = getIsFrontPage() && isPage;
-		return { isFrontPage };
+		return { isFrontPage: getIsFrontPage() && isPage };
 	}, [] );
 	if ( ! isGuestAiGeneratedSitesEditor || ! isFrontPage ) {
 		return <></>;

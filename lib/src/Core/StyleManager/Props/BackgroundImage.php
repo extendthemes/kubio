@@ -6,6 +6,10 @@ use Kubio\Core\StyleManager\ParserUtils;
 use function is_string;
 use function join;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * This class is capable of managing string type values for `background-size` like 'contain` or `cover` but it can
  * also return a x/y based size like `50% 50%` from an array like ['x' => ['value' => 50], y => ['value' => 50]]
@@ -41,8 +45,10 @@ class BackgroundImageSize extends Property {
 			return '';
 		}
 
-		$bgSizeX = ParserUtils::toValueUnitString( $customSize['x'], 'auto' );
-		$bgSizeY = ParserUtils::toValueUnitString( $customSize['y'], 'auto' );
+		// a side can be missing: a layer over the background ( Background::layerStyle ) is read without the defaults
+		// the main image gets, so its sizeCustom holds only the sides that were set; a missing side is 'auto'
+		$bgSizeX = ParserUtils::toValueUnitString( $customSize['x'] ?? null, 'auto' );
+		$bgSizeY = ParserUtils::toValueUnitString( $customSize['y'] ?? null, 'auto' );
 
 		return join( ' ', array( $bgSizeX, $bgSizeY ) );
 	}
@@ -55,15 +61,22 @@ class BackgroundImagePosition extends Property {
 			return $this->value;
 		}
 
+		// a side's unit next to it ( xUnit / yUnit ), % when there is none; twin of the JS BackgroundImage
+		$units = array();
+		foreach ( array( 'x', 'y' ) as $side ) {
+			$unit           = $this->get( $side . 'Unit', '%' );
+			$units[ $side ] = is_string( $unit ) && preg_match( '/^(%|px|em|rem|vw|vh)$/', $unit ) ? $unit : '%';
+		}
+
 		return ParserUtils::toJoinedValueUnitString(
 			array(
 				array(
 					'value' => $this->get( 'x' ),
-					'unit'  => '%',
+					'unit'  => $units['x'],
 				),
 				array(
 					'value' => $this->get( 'y' ),
-					'unit'  => '%',
+					'unit'  => $units['y'],
 				),
 			)
 		);
@@ -83,7 +96,7 @@ class BackgroundImageSource extends Property {
 	public function getBackgroundImage( $source ) {
 		switch ( $source->type ) {
 			case 'image':
-				return property_exists( $source, 'url' ) ? 'url("' . $source->url . '")' : '';
+				return property_exists( $source, 'url' ) ? 'url("' . esc_url_raw( (string) $source->url ) . '")' : '';
 			case 'gradient':
 				return property_exists( $source, 'gradient' ) ? $source->gradient : '';
 		}
@@ -118,14 +131,14 @@ class FeaturedImageBackgroundImageSource extends Property {
 		if ( ! empty( $featured_image ) ) {
 			switch ( $source->type ) {
 				case 'image':
-					return 'url("' . $featured_image . '")';
+					return 'url("' . esc_url_raw( $featured_image ) . '")';
 			}
 		}
 
 		// otherwise, we keep returning the default image.
 		switch ( $source->type ) {
 			case 'image':
-				return 'url("' . $source->url . '")';
+				return 'url("' . esc_url_raw( (string) $source->url ) . '")';
 		}
 	}
 }
@@ -157,15 +170,11 @@ class BackgroundImage extends Property {
 	public function toStyle() {
 		$computedStyle = array();
 		$source        = $this->get( 'source' );
-		$map           = $this->map;
-		if ( $source['type'] === 'gradient' ) {
-			$map = array(
-				'backgroundImage'      => 'source',
-				'backgroundAttachment' => 'attachment',
-			);
-		}
+		// a gradient takes size, position and repeat like a picture (a tiled or placed pattern); its defaults
+		// (cover, centre) draw it over the whole box as before
+		$map = $this->map;
 
-		$bgImage = $source['url'];
+		$bgImage = isset( $source['url'] ) ? $source['url'] : '';
 		if ( ! empty( $bgImage ) ) {
 			$translatedImageUrl           = kubio_wpml_get_translated_media_url( $bgImage );
 			$this->value['source']['url'] = $translatedImageUrl;

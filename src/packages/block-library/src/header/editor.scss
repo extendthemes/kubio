@@ -6,3 +6,8 @@
 	 margin-left: 10px !important;
   }
 }
+
+// the selection outline inside the block, it reaches the canvas edges
+.wp-block-kubio-header {
+	@include kubio-selection-at-canvas-edges;
+}

@@ -11,7 +11,7 @@ const PRO_ON_FREE_FLAG = 'isProOnFree';
  *
  * @param {*} items
  * @param {*} direction - > false: free first, pro after ; true: pro first, free after
- * @return array
+ * @return {Array} the sorted items
  */
 function sortItemsByPro( items, direction = false ) {
 	return _.sortBy(
@@ -49,6 +49,7 @@ function addProTagToItems( items, freeValues = [] ) {
 }
 
 const proItemOnFree = ( item ) => {
+	// eslint-disable-next-line no-unreachable -- the pro build drops this code ( conditional compilation )
 	return item === true || item?.[ PRO_ON_FREE_FLAG ];
 };
 

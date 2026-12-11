@@ -1,0 +1,91 @@
+// Kubio editor only: the stacking of the popovers, the modals and the third party popups, and small kubio editor
+// fixes of the controls ( moved out of the controls package )
+
+// the popovers and the block modals above the kubio editor ( from controls/components/style.scss )
+#kubio-editor {
+	$components-popover-z-index: 10000000;
+
+	.block-editor-block-lock-modal {
+		z-index: $components-popover-z-index + 1;
+	}
+
+	.reusable-blocks-menu-items__convert-modal {
+		z-index: $components-popover-z-index + 1;
+	}
+
+	.components-popover {
+		z-index: $components-popover-z-index;
+
+		>.components-popover__content {
+			overflow: hidden;
+		}
+	}
+}
+
+// the codemirror hints above the kubio editor popovers ( from controls/codemirror-control )
+.toplevel_page_kubio {
+	.CodeMirror-hints {
+		z-index: 1000000 !important;
+	}
+}
+
+// the link form of the menu item options ( from controls/menu-item-options )
+body.toplevel_page_kubio .kubio-menu-item-options .kubio-item-link-flex form {
+	margin-bottom: 1px !important;
+}
+
+// the range controls of the kubio sidebar ( from controls/range-with-unit )
+.kubio-sidebar .kubio-range-with-unit {
+	min-width: 240px;
+}
+
+// but in a list's rows ( background layers, a pattern's colors, the shadows ), narrower than the panel: the range fits
+// the row ( 240px went past its edge, the reset outside )
+.kubio-sidebar .kubio-sortable-accordion .kubio-range-with-unit {
+	min-width: 0;
+
+	// the thumb at 0 starts 6px before the track ( below ): inset, so it stays under the labels' edge, not past it
+	.kubio-range-with-unit-range-control {
+		padding-left: 6px;
+	}
+
+	// a narrower number field: the short slider of a row gets the room
+	.components-input-control {
+		flex: 0 0 52px;
+		max-width: 52px;
+	}
+}
+
+// and in a box control's linked row ( padding, margin, radius ): the slider shares the row with the value's input
+.kubio-sidebar .kubio-box-control-all .kubio-range-with-unit {
+	min-width: 0;
+}
+
+// the controls base fits the wp inspector ( the range thumb inset, the sortable accordion title width ); the kubio
+// sidebar is wider and keeps the full width ranges and titles
+.kubio-sidebar {
+	.kubio-range-with-unit-range-control,
+	.kubio-range-control {
+		margin-left: 0;
+
+		.components-range-control__wrapper span {
+			&:nth-child(3) {
+				margin-left: 0;
+				border-right-width: 0;
+			}
+
+			&:nth-child(4) {
+				margin-left: -6px;
+			}
+		}
+	}
+
+	.kubio-sortable-accordion-info {
+		max-width: none;
+
+		svg {
+			width: auto;
+			min-width: 0;
+		}
+	}
+}

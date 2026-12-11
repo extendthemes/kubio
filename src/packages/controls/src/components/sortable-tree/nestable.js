@@ -128,7 +128,9 @@ class Nestable extends Component {
 			dragItemSize
 		);
 
-		if ( realPathTo.length === 0 ) return;
+		if ( realPathTo.length === 0 ) {
+			return;
+		}
 
 		// user can validate every movement
 		const destinationPath =
@@ -512,7 +514,9 @@ class Nestable extends Component {
 
 		const { collapsed, childrenProp } = this.props;
 		const { dragItem } = this.state;
-		if ( dragItem.id === item.id ) return;
+		if ( dragItem.id === item.id ) {
+			return;
+		}
 
 		const pathFrom = this.getPathById( dragItem.id );
 		const pathTo = this.getPathById( item.id );

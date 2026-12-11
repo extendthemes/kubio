@@ -2,9 +2,9 @@ import { deepmergeAll } from '@kubio/utils';
 import { compose, createHigherOrderComponent } from '@wordpress/compose';
 import { useRef } from '@wordpress/element';
 import { useKubioBlockContext } from '../../context';
-// eslint-disable-next-line no-unused-vars
 import isShallowEqual from '@wordpress/is-shallow-equal';
 import { each, isFunction } from 'lodash';
+import isEqual from 'react-fast-compare';
 
 const optionsDefault = {
 	loadColibriData: false,
@@ -13,6 +13,10 @@ const optionsDefault = {
 	clientId: null,
 	propName: 'dataHelper',
 };
+
+/**
+ * @typedef {import('../../data-wrapper/access').ColibriHelper} ColibriHelper
+ */
 
 /**
  * @callback MapSelectToPropsCallback
@@ -40,14 +44,14 @@ const withColibriDataAutoSave = ( mapSelectToProps, options = null ) => {
 	return withColibriData( mapSelectToProps, mergedOptions );
 };
 
-const computeProps = ( dataHelper, ownProps, mapSelectToProps ) => {
+const getMappedProps = ( dataHelper, ownProps, mapSelectToProps ) => {
 	const { name } = ownProps;
 
 	if ( isFunction( mapSelectToProps ) ) {
 		mapSelectToProps = [ mapSelectToProps ];
 	}
 
-	const maps = [ {} ];
+	const maps = [];
 
 	each( mapSelectToProps, ( mapSelectToPropsFct ) => {
 		if ( ! isFunction( mapSelectToPropsFct ) ) {
@@ -56,7 +60,24 @@ const computeProps = ( dataHelper, ownProps, mapSelectToProps ) => {
 		maps.push( mapSelectToPropsFct( dataHelper, ownProps, name ) );
 	} );
 
-	return deepmergeAll( maps );
+	return maps;
+};
+
+/**
+ * Returns the computed props ( a deep copy of the mapped props ). The copy is expensive and runs on every render
+ * of every block, so the previous copy is reused when the mapped props are equal to it. The comparison is made
+ * against the copy, which nothing else changes, not against the previous mapped props.
+ *
+ * @param {Object|null} previous The previous computed props.
+ * @param {Array}       maps     The mapped props.
+ * @return {Object} The computed props.
+ */
+const computeProps = ( previous, maps ) => {
+	if ( maps.length === 1 && previous && isEqual( maps[ 0 ], previous ) ) {
+		return previous;
+	}
+
+	return deepmergeAll( [ {}, ...maps ] );
 };
 
 /**
@@ -73,12 +94,13 @@ const withColibriData = ( mapSelectToProps ) => {
 
 				const computedProps = useRef( null );
 				const nextComputedProps = computeProps(
-					dataHelper,
-					ownProps,
-					mapSelectToProps
+					computedProps.current,
+					getMappedProps( dataHelper, ownProps, mapSelectToProps )
 				);
 
-				if ( ! isShallowEqual( nextComputedProps, computedProps ) ) {
+				if (
+					! isShallowEqual( nextComputedProps, computedProps.current )
+				) {
 					computedProps.current = nextComputedProps;
 				}
 

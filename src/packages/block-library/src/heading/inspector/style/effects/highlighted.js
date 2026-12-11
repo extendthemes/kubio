@@ -7,21 +7,37 @@ import {
 	ToggleControl,
 	ToggleControlWithPath,
 } from '@kubio/controls';
+import { ProMoreOptions, withCurrentOption } from '@kubio/pro';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { properties } from '../../../config';
 import { ElementsEnum } from '../../../elements';
 import { __ } from '@wordpress/i18n';
 
 const Component_ = ( { computed } ) => {
-	const { useRoundEdges } = computed;
+	const { useRoundEdges, typeShape } = computed;
 
 	return (
 		<>
 			<SelectControlWithPath
-				label={ __( 'Type shape', 'kubio' ) }
+				label={
+					// translators: the kind of shape drawn around the highlighted word ( circle, underline, ... ) in the heading highlight effect
+					__( 'Type shape', 'kubio' )
+				}
 				type={ WithDataPathTypes.PROP }
 				path="fancy.typeShape"
-				options={ properties.typeHighlightedOptions }
+				options={ withCurrentOption(
+					properties.typeHighlightedOptions,
+					typeShape
+				) }
+				footer={
+					<ProMoreOptions
+						label={ __( 'More shapes in PRO', 'kubio' ) }
+						urlArgs={ {
+							source: 'heading',
+							content: 'highlight-shapes',
+						} }
+					/>
+				}
 			/>
 
 			<SeparatorHorizontalLine />
@@ -51,7 +67,6 @@ const Component_ = ( { computed } ) => {
 			/>
 			<ToggleControl
 				label={ __( 'Rounded edges', 'kubio' ) }
-				type={ WithDataPathTypes.PROP }
 				{ ...useRoundEdges }
 			/>
 		</>
@@ -78,7 +93,8 @@ const computed = ( dataHelper ) => {
 		value: dataHelper.getProp( 'fancy.useSmallHeader' ),
 		onChange: useRoundEdgesOnChange,
 	};
-	return { useRoundEdges };
+	const typeShape = dataHelper.getProp( 'fancy.typeShape' );
+	return { useRoundEdges, typeShape };
 };
 const Component = withComputedData( computed )( Component_ );
 export default Component;

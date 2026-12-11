@@ -1,10 +1,13 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils;
-use Kubio\FileLog;
 use Kubio\Flags;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_ai_content_languages() {
 	return array(
@@ -106,6 +109,7 @@ function kubio_ai_business_types() {
 			'description' => __( 'Resources and insights for starting, managing, and growing businesses.', 'kubio' ),
 		),
 		array(
+			// translators: website category: a business that offers services ( e.g. consulting, repairs )
 			'label'       => __( 'Services', 'kubio' ),
 			'value'       => 'Services',
 			'description' => __( 'Promoting and detailing services offered by professionals or businesses.', 'kubio' ),
@@ -128,6 +132,7 @@ function kubio_ai_business_types() {
 			'description' => __( 'Highlighting community initiatives, nonprofit organizations, and philanthropic efforts for social good.', 'kubio' ),
 		),
 		array(
+			// translators: website category: a personal site or blog about its owner
 			'label'       => __( 'Personal', 'kubio' ),
 			'value'       => 'Personal',
 			'description' => __( 'A platform for sharing personal experiences, thoughts, and interests.', 'kubio' ),
@@ -177,56 +182,6 @@ function kubio_ai_business_types() {
 	);
 }
 
-function kubio_ai_log( $type, $code, $prompts, $completion, $usage = array(), $call_id = null ) {
-
-	if ( defined( 'KUBIO_AI_LOG' ) && KUBIO_AI_LOG ) {
-		kubio_replace_base64_strings( $completion );
-
-		return FileLog::with_type( FileLog::JSONL_LOG )->$type(
-			'AI',
-			array(
-				'call_id'    => $call_id,
-				'code'       => $code,
-				'prompts'    => $prompts,
-				'completion' => $completion,
-				'start_time' => Arr::get( $usage, 'start_time', 0 ),
-				'usage'      => array_merge(
-					array(
-						'prompt_tokens'     => 0,
-						'completion_tokens' => 0,
-						'total_tokens'      => 0,
-					),
-					$usage
-				),
-			)
-		);
-	}
-}
-
-function kubio_replace_base64_strings( &$array, $max_length = 500, $replace_with = '[blob]' ) {
-	if ( ! is_array(
-		$array
-	) ) {
-		return false;
-	}
-
-	foreach ( $array as $key => &$value ) {
-		if ( is_array( $value ) ) {
-			kubio_replace_base64_strings(
-				$value,
-				$max_length,
-				$replace_with
-			);
-		} elseif ( is_string( $value ) && strlen( $value ) > $max_length && kubio_is_base64( $value ) ) {
-			$array[ $key ] = $replace_with;
-		}
-	}
-}
-
-function kubio_is_base64( $string ) {
-	return base64_decode( $string, true ) !== false;
-}
-
 function kubio_ai_sd_xl_determine_appropriate_size( $width, $height ) {
 
 	$ar_range     = 0.2;
@@ -268,7 +223,7 @@ function kubio_ai_sd_xl_determine_appropriate_size( $width, $height ) {
 function kubio_ai_get_original_image_dimensions( $imag_url ) {
 
 	if ( ! function_exists( 'download_url' ) ) {
-		require_once ABSPATH . '/wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
 	}
 
 	$temp_file       = download_url( $imag_url );
@@ -284,6 +239,9 @@ function kubio_ai_get_original_image_dimensions( $imag_url ) {
 
 	$image_size = getimagesize( $temp_file );
 
+	// the download is only needed for its size: never left in the temp folder
+	wp_delete_file( $temp_file );
+
 	if ( $image_size === false ) {
 
 		return array(
@@ -294,8 +252,6 @@ function kubio_ai_get_original_image_dimensions( $imag_url ) {
 	}
 
 	list($width, $height) = $image_size;
-
-	wp_delete_file( $temp_file );
 
 	$ratio       = floor( $width / $height * 100 ) / 100;
 	$orientation = $ratio < 1 ? 'portrait' : 'landscape';
@@ -320,35 +276,29 @@ function kubio_ai_get_original_image_dimensions( $imag_url ) {
  */
 function kubio_ai_call_api( $path, $payload = array(), $extra = array() ) {
 
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized 
-	$is_guest = isset( $_GET['is_guest'] ) && ! ! $_GET['is_guest'];
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized 
-	$skip_ai_cache = isset( $_GET['skip_ai_cache'] ) && ! ! $_GET['skip_ai_cache'];
+	// read inside the kubio/v1/ai/* REST routes ( their permission_callback and the REST nonce ), flags only
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$is_guest = isset( $_GET['is_guest'] ) && rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_GET['is_guest'] ) ) );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$skip_ai_cache = isset( $_GET['skip_ai_cache'] ) && rest_sanitize_boolean( sanitize_text_field( wp_unslash( $_GET['skip_ai_cache'] ) ) );
 	$timeout       = 120;
 
-	// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-	ini_set( 'max_execution_time', $timeout );
-	// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-	set_time_limit( $timeout );
-
-	$log = defined( 'KUBIO_AI_LOG' ) ? KUBIO_AI_LOG : false;
-	if ( ! $is_guest ) {
-		$base_url = Utils::getCloudURL( "/api/ai/$path" );
-	} else {
-		$base_url = Utils::getCloudURL( "/api/ai-guest/$path" );
+	// Only this request, while it waits for the AI service ( the remote call below uses the same timeout ).
+	if ( function_exists( 'set_time_limit' ) ) {
+		// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- scoped to this AI request
+		set_time_limit( $timeout );
 	}
 
-	$url = add_query_arg(
-		array(
-			'ai_debug' => $log ? 1 : 0,
-		),
-		$base_url
-	);
+	if ( ! $is_guest ) {
+		$url = Utils::getCloudURL( "/api/ai/$path" );
+	} else {
+		$url = Utils::getCloudURL( "/api/ai-guest/$path" );
+	}
 
-	$start_time = microtime( true );
-	$filter     = "kubio_ai_response_{$path}";
+	$filter = "kubio_ai_response_{$path}";
 	// add a filter
 	if ( has_filter( $filter ) ) {
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- kubio_ai_response_{$path}, built above
 		$response = apply_filters( $filter, $payload );
 
 		return $response;
@@ -360,9 +310,8 @@ function kubio_ai_call_api( $path, $payload = array(), $extra = array() ) {
 	$response = wp_remote_post(
 		$url,
 		array(
-			'timeout'   => $timeout - 1,
-			'sslverify' => false,
-			'headers'   => array_merge(
+			'timeout' => $timeout - 1,
+			'headers' => array_merge(
 				array(
 					'Content-Type'      => 'application/json',
 					'Accept'            => 'application/json',
@@ -444,66 +393,8 @@ function kubio_ai_call_api( $path, $payload = array(), $extra = array() ) {
 		}
 	}
 
-	if ( $log ) {
-		$messages = array_merge(
-			array(
-				array(
-					'role'    => 'api payload',
-					'content' => json_encode( $payload, JSON_PRETTY_PRINT ),
-				),
-			),
-			Arr::get(
-				$debug_content,
-				'messages',
-				array()
-			)
-		);
-
-		$log_response = Arr::get( $debug_content, 'response_raw', array() );
-
-		if ( is_wp_error( $result ) ) {
-
-			$response_messages = array();
-			foreach ( $result->get_all_error_data() as $error_data ) {
-				$error_data = Utils::maybeJSONDecode( $error_data );
-				if ( is_array( $error_data ) ) {
-					$response_messages[] = Arr::get( $error_data, 'debug', $error_data );
-				} else {
-					$response_messages[] = $error_data;
-				}
-			}
-
-			$log_response = array(
-				'error_codes'       => $result->get_error_codes(),
-				'error_messages'    => $result->get_error_messages(),
-				'response_messages' => $response_messages,
-			);
-		}
-
-		if ( $result === null ) {
-			$result       = new WP_Error( 'ai_response_not_json', __( 'AI response is invalid ( Empty response )', 'kubio' ) );
-			$log_response = wp_remote_retrieve_body( $response );
-		}
-
-		$log_code = $path;
-		if ( strpos( $path, '/generate-page-section' ) !== false || strpos( $path, '/rephrase-page-section' ) !== false ) {
-			$log_code = sprintf( '%s ( %s )', $log_code, Arr::get( $payload, 'category', 'N/A' ) );
-		}
-
-		kubio_ai_log(
-			is_wp_error( $result ) ? 'error' : 'info',
-			$log_code,
-			$messages,
-			$log_response,
-			array(
-				'start_time'        => $start_time,
-				'total_tokens'      => Arr::get( $debug_content, 'total_tokens', 0 ),
-				'prompt_tokens'     => Arr::get( $debug_content, 'prompt_tokens', 0 ),
-				'completion_tokens' => Arr::get( $debug_content, 'completion_tokens', 0 ),
-			),
-			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			sanitize_text_field( Arr::get( $_REQUEST, '__kubio_call_id', null ) )
-		);
+	if ( $result === null ) {
+		$result = new WP_Error( 'ai_response_not_json', __( 'AI response is invalid ( Empty response )', 'kubio' ) );
 	}
 
 	if ( is_array( $result ) ) {

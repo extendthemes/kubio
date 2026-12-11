@@ -1,9 +1,9 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
 	BordersAndRadiusWithPath,
 	RangeWithUnitWithPath,
 	SeparatorHorizontalLine,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { WithDataPathTypes } from '@kubio/core';
 import { elementsEnum } from '../settings';
@@ -26,7 +26,7 @@ const widgetBoxOptions = {
 
 const WidgetIconPanel = () => {
 	return (
-		<PanelBody title={ __( 'Icons', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Icons', 'kubio' ) }>
 			<RangeWithUnitWithPath
 				label={ __( 'Icon size', 'kubio' ) }
 				max={ 100 }
@@ -56,7 +56,7 @@ const WidgetIconPanel = () => {
 
 			<SeparatorHorizontalLine />
 			<BordersAndRadiusWithPath path={ 'border' } { ...iconOptions } />
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

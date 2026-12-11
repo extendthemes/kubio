@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/sidebar",
 	"title": "Sidebar",
 	"description": "You can create separate sidebars for web pages, blog, and articles, in order to create different user journeys.",

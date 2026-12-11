@@ -1,10 +1,5 @@
-import {
-	Modal,
-	Button,
-	CheckboxControl,
-	BaseControl,
-} from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { CheckboxControl, BaseControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
 import { onToggleAllowPluginToInstall } from '@kubio/utils';
 import _ from 'lodash';
 

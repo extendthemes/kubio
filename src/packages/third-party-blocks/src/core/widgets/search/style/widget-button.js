@@ -1,4 +1,3 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { WithDataPathTypes } from '@kubio/core';
 import {
@@ -8,6 +7,7 @@ import {
 	BordersAndRadiusWithPath,
 	ToggleGroup,
 	SeparatorHorizontalLine,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { elementsEnum } from '../settings';
 
@@ -29,7 +29,7 @@ const Panel = () => {
 	];
 
 	return (
-		<PanelBody title={ __( 'Button Style', 'kubio' ) }>
+		<KubioPanelBody title={ __( 'Button Style', 'kubio' ) }>
 			<ToggleGroup
 				options={ pickerOptions }
 				value={ state }
@@ -74,7 +74,7 @@ const Panel = () => {
 				withLineHeight={ false }
 				{ ...commonOptions }
 			/>
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

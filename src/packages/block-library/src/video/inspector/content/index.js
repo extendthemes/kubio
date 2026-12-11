@@ -4,8 +4,6 @@ const Content = () => {
 	return (
 		<ContentInspectorControls>
 			<VideoOptions />
-			{ /*<PlayerControlsOptions />*/ }
-			{ /*<PosterImageOptions />*/ }
 		</ContentInspectorControls>
 	);
 };

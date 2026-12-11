@@ -1,4 +1,4 @@
-import { PanelBody } from '@wordpress/components';
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import { __ } from '@wordpress/i18n';
 import {
 	HorizontalTextAlignControlWithPath,
@@ -12,15 +12,19 @@ import { useInheritedTextAlign } from '@kubio/global-data';
 import { properties } from '../../config';
 import { storeKey, useContactFormApi } from '../../use-contact-form-api';
 
-const Panel_ = ( { computed, dataHelper } ) => {
+const Panel_ = ( { computed, dataHelper, withPanel = true } ) => {
 	const { defaultTextAlign } = computed;
 	return (
-		<PanelBody title={ __( 'Contact form properties', 'kubio' ) }>
+		<PanelWrapper
+			withPanel={ withPanel }
+			title={ __( 'Contact form properties', 'kubio' ) }
+		>
 			<ShortcodeControls
 				formListStore={ storeKey }
 				useFormApi={ useContactFormApi }
 				dataHelper={ dataHelper }
 				supportedPlugins={ properties.supportedPlugins }
+				showIconvertMarketeNotice={ true }
 			/>
 
 			<ToggleControlWithPath
@@ -35,7 +39,7 @@ const Panel_ = ( { computed, dataHelper } ) => {
 				type={ WithDataPathTypes.STYLE }
 				style={ ElementsEnum.FORM_CONTAINER }
 			/>
-		</PanelBody>
+		</PanelWrapper>
 	);
 };
 

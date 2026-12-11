@@ -1,13 +1,17 @@
-import { types, Media, ParserUtils, LodashBasic } from '@kubio/style-manager';
-import { BackgroundOverlay } from './overlay';
+import { LodashBasic, Media, ParserUtils, types } from '@kubio/style-manager';
 import { createHigherOrderComponent } from '@wordpress/compose';
-import classnames from 'classnames';
-import { BackgroundVideo } from './video';
-import { BackgroundSlideshow } from './slideshow';
 import { memo, useMemo } from '@wordpress/element';
+import classnames from 'classnames';
+import { get, has, isEmpty } from 'lodash';
+import { useKubioBlockContext } from '../../../context';
+import { useDeepMemo } from '../../../hooks';
 import { getBlockDefaultElement } from '../../../utils';
 import { BackgroundImage } from './image';
-import { useKubioBlockContext } from '../../../context';
+import { BackgroundOverlay } from './overlay';
+import { BackgroundPattern } from './pattern';
+import { BackgroundSlideshow } from './slideshow';
+import { BackgroundVideo } from './video';
+import tinycolor from 'tinycolor2';
 
 const { mediasById } = Media;
 const BackgroundTypesEnum = types.props.background.enums.types;
@@ -49,6 +53,7 @@ const BackgroundOnMedia = memo( ( { media, value } ) => {
 	return (
 		<div className={ classnames( backgroundOnMediaClass( media ) ) }>
 			<BackgroundOverlay value={ value.overlay } />
+			<BackgroundPattern value={ value.pattern } />
 			{ BackgroundComponent && (
 				<BackgroundComponent value={ value[ value.type ] } />
 			) }
@@ -73,10 +78,49 @@ const BackgroundWrapper = memo( ( { backgroundByMedia } ) => {
 	);
 } );
 
-const BackgroundRender_ = ( backgroundByMedia ) => {
-	return () => {
-		return <BackgroundWrapper backgroundByMedia={ backgroundByMedia } />;
-	};
+const hasColor = ( color = '' ) => {
+	// if color is rgba(var(--color-variable), alpha) we need to extract only the alpha part
+	if ( color.startsWith( 'rgba(' ) && color.includes( 'var(--' ) ) {
+		const alphaPart = color
+			.substring( color.lastIndexOf( ',' ) + 1, color.length - 1 )
+			.trim();
+		const alpha = parseFloat( alphaPart );
+		if ( isNaN( alpha ) || alpha !== 0 ) {
+			return true;
+		}
+	} else {
+		const colorObj = tinycolor( color );
+		if ( colorObj.isValid() && colorObj.getAlpha() > 0 ) {
+			return true;
+		}
+	}
+
+	return false;
+};
+
+const hasBackgroundInCurrentMedia = ( { backgroundByMedia, currentMedia } ) => {
+	if ( ! has( backgroundByMedia, currentMedia ) ) {
+		return false;
+	}
+
+	const bgObj = backgroundByMedia[ currentMedia ];
+	if ( isEmpty( bgObj ) ) {
+		return false;
+	}
+
+	const type = get( bgObj, 'type', 'none' );
+
+	switch ( type ) {
+		case BackgroundTypesEnum.GRADIENT:
+		case BackgroundTypesEnum.IMAGE:
+		case BackgroundTypesEnum.SLIDESHOW:
+		case BackgroundTypesEnum.VIDEO:
+			return true;
+		case BackgroundTypesEnum.NONE:
+		default:
+			const color = get( bgObj, 'color', '' );
+			return hasColor( color );
+	}
 };
 
 const withBackground = () => {
@@ -85,21 +129,38 @@ const withBackground = () => {
 			const { name } = ownProps;
 			const { dataHelper } = useKubioBlockContext();
 			const styledComponent = getBlockDefaultElement( name )?.name;
-			const backgroundByMedia = dataHelper.getStyleByMedia(
+			const currentBackgroundByMedia = dataHelper.getStyleByMedia(
 				'background',
 				{},
 				{
 					styledComponent,
 				}
 			);
-			const Background = useMemo(
-				() => BackgroundRender_( backgroundByMedia ),
-				[ JSON.stringify( backgroundByMedia ) ]
+			// the same object while the values are the same ( getStyleByMedia builds a new one on each call, so the
+			// memo of the background layers never held: every block render rendered its backgrounds again )
+			const backgroundByMedia = useDeepMemo(
+				() => currentBackgroundByMedia,
+				[ currentBackgroundByMedia ]
 			);
+			const Background = useMemo(
+				() => (
+					<BackgroundWrapper
+						backgroundByMedia={ backgroundByMedia }
+					/>
+				),
+				[ backgroundByMedia ]
+			);
+
+			const hasBg = hasBackgroundInCurrentMedia( {
+				backgroundByMedia,
+				currentMedia: dataHelper.defaultOptionsFromContext.media,
+			} );
+
 			return (
 				<>
 					<WrappedComponent
 						{ ...ownProps }
+						hasBackgroundInCurrentMedia={ hasBg }
 						Background={ Background }
 					/>
 				</>
@@ -108,6 +169,4 @@ const withBackground = () => {
 		'withBackground'
 	);
 };
-export { withBackground };
-export { BackgroundWrapper };
-export { BackgroundOverlay };
+export { BackgroundOverlay, BackgroundWrapper, withBackground };

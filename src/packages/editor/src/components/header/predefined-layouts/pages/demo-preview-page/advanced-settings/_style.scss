@@ -8,7 +8,7 @@
 
   .components-toggle-control {
 	display: inline-block;
-	font-weight: 700;
+	font-weight: 500;
 
 	.components-form-toggle {
 	  margin-left: 10px;
@@ -30,21 +30,28 @@
 
   }
 
+  // the starter site colors and typography: one white rounded card
   &__global-data {
-	background: white;
+	width: 100%;
+	background: $white;
+	border-radius: var(--kubio-soft-radius, 12px);
+	box-shadow: var(--kubio-soft-shadow, 0 1px 2px rgba(0, 0, 0, 0.05));
+	border-collapse: separate;
+	border-spacing: 0;
 
 	td {
-	  padding-top: 15px;
-	  padding-bottom: 15px;
+	  padding-top: 14px;
+	  padding-bottom: 14px;
 
 	  &:first-child {
 		white-space: nowrap;
-		padding-left: 15px;
+		padding-left: 16px;
 		padding-right: 20px;
+		color: $gray-700;
 	  }
 
 	  &:last-child {
-		padding-right: 15px;
+		padding-right: 16px;
 	  }
 	}
 

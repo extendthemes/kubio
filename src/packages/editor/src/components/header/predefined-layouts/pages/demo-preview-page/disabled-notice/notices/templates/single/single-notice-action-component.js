@@ -1,15 +1,6 @@
-import { __ } from '@wordpress/i18n';
-import {
-	memo,
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { memo, useCallback, useEffect, useRef } from '@wordpress/element';
 import _ from 'lodash';
-import { useDispatch, useSelect } from '@wordpress/data';
-import { TEMPLATE_STORE_NAME } from '@kubio/core';
+import { useDispatch } from '@wordpress/data';
 import { useModalPages } from '../../../../../index';
 import { useKubioNotices } from '@kubio/core';
 import { STORE_KEY } from '@kubio/constants';
@@ -19,7 +10,7 @@ import { useSetGlobalSessionProp } from '@kubio/editor-data';
 const SingleNoticeActionComponent = memo( ( { onAction, firstPost } ) => {
 	const actionCalled = useRef( false );
 
-	const { createErrorNotice } = useKubioNotices();
+	useKubioNotices();
 	const { setTemplate = _.noop } = useDispatch( 'kubio/edit-site' ) || {};
 	const setReady = useSetGlobalSessionProp( 'ready' );
 	const { onClose } = useModalPages();

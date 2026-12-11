@@ -1,9 +1,7 @@
-import { setSidesData, unsetSidesData } from '@kubio/utils';
-import { UNSET_VALUE } from '@kubio/constants';
+import { setSidesData } from '@kubio/utils';
 import { withComputedData } from '@kubio/core';
 import { ColorIndicatorPopover } from '../../components';
 import { __ } from '@wordpress/i18n';
-import _ from 'lodash';
 
 const BorderColor_ = ( props ) => {
 	const {

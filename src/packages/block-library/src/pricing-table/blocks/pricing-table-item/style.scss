@@ -1,0 +1,99 @@
+@import '../../../column/generators/column-style-generator';
+
+@include columnStyleGenerator(pricing-table-item);
+
+@include c(pricing-table-item) {
+	//wp-block-kubio-pricing-table-item__ribbon-wrapper
+	//wp-block-kubio-pricing-table-item__ribbon
+
+	@include e(ribbon) {
+		position: absolute !important;
+		top: 0;
+		z-index: 1;
+
+		&.price-ribbon--left {
+			left: 0;
+
+			.ribbon-text__outside {
+				transform: rotate(360deg);
+				left: 0;
+			}
+
+			.ribbon-icon {
+				left: 30%;
+			}
+
+			.triangle-top {
+				border-right-color: transparent !important;
+				border-style: solid solid none none !important;
+				border-left-width: 0 !important;
+			}
+		}
+
+		&.price-ribbon--right {
+			right: 0;
+
+			.ribbon-text__outside {
+				transform: rotate(90deg);
+				right: 0;
+			}
+
+			.ribbon-icon {
+				left: 70%;
+			}
+
+			// on the right side we don't need a dynamic transform
+			//.ribbon-text {
+			//transform: translateX(-50%) translateX(0) translateY(-50%) rotate(-45deg) !important;
+			//}
+
+			.triangle-top {
+				border-left-color: transparent !important;
+				border-style: solid none none solid !important;
+				border-right-width: 0 !important;
+			}
+		}
+	}
+
+	@include e(ribbon-wrapper) {
+		overflow: hidden;
+		position: absolute !important;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		pointer-events: none;
+		z-index: 1000;
+	}
+
+	@include e(triangle-top) {
+		position: static !important;
+		width: 0;
+		height: 0;
+		box-sizing: border-box;
+		background-color: transparent !important;
+		border-bottom-width: 0 !important;
+	}
+
+	@include e(ribbon-icon) {
+		position: absolute !important;
+		top: 30%;
+		transform: translate(-50%, -50%);
+	}
+
+	@include e(ribbon-text) {
+		text-align: center;
+		width: 200%;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		//transform: translateX(-50%) translateX(40px) translateY(-50%) rotate(-45deg);
+		transform-origin: center center 0;
+	}
+	.ribbon-text__outside {
+		position: absolute;
+		top: 0;
+		width: 250px;
+		height: 250px;
+	}
+}

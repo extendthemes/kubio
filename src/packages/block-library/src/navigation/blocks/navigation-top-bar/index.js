@@ -7,14 +7,13 @@ import { extendBlockMeta } from '@kubio/colibri';
 import { BlockIcons } from '@kubio/icons';
 import { __ } from '@wordpress/i18n';
 import NamesOfBlocks from '../../../blocks-list';
-import './right-click-menu-items';
 
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Top Bar', 'kubio' ),
 	icon: BlockIcons.Navigation,
 	keywords: [],
 	parent: [ NamesOfBlocks.NAVIGATION ],
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

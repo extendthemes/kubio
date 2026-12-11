@@ -2,10 +2,13 @@
 
 namespace Kubio\Core;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\StyleManager\StyleManager;
 use Kubio\Core\StyleManager\StyleRender;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ThirdPartySupportRegistry {
 	const KUBIO_STYLE_SUPPORT = 'kubio-style';

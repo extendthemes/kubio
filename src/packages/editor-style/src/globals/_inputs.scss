@@ -1,0 +1,92 @@
+// White inputs with a light outline, the theme color when focused
+@mixin kubio-soft-inputs {
+	.components-input-control__container {
+		border-radius: var(--kubio-soft-inner-radius);
+		background: $white;
+	}
+
+	.components-input-control__backdrop {
+		// the core backdrop ( a tripled class ) reads its outline from this variable, e.g. the core select controls of
+		// the query block
+		--wp-components-color-gray-600: var(--kubio-soft-line);
+		border-color: var(--kubio-soft-line);
+		border-radius: var(--kubio-soft-inner-radius);
+	}
+
+	// focused: the outline itself takes the theme color, otherwise the light outline stays inside the focus ring
+	// core's ring is 0.5px: on the rounded corners it drew a blurred second line ( the user, 2026-12-03 ); a whole 1px
+	// ring, as the plain inputs below. Core's selector is `.container:focus-within:not(:has(…)) .backdrop` ( 0,5,0 ):
+	// the doubled class matches it
+	.components-input-control__container:focus-within .components-input-control__backdrop.components-input-control__backdrop {
+		border-color: var(--wp-admin-theme-color, #007cba);
+		box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #007cba);
+	}
+
+	input[type="text"],
+	input[type="number"],
+	input[type="url"],
+	input[type="search"],
+	select,
+	textarea {
+		border-color: var(--kubio-soft-line);
+		border-radius: var(--kubio-soft-inner-radius);
+
+		// focused: the theme color, not the wp-admin forms blue ( #2271b1 )
+		&:focus {
+			border-color: var(--wp-admin-theme-color, #007cba);
+			box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #007cba);
+		}
+	}
+
+	// the token fields ( e.g. the categories and tags of a posts query ): the outline is on the container, the input in it
+	// has none ( and no focus ring of its own, the container shows it )
+	.components-form-token-field__input-container {
+		border-color: var(--kubio-soft-line);
+		border-radius: var(--kubio-soft-inner-radius);
+		background: $white;
+
+		&.is-active,
+		&:focus-within {
+			border-color: var(--wp-admin-theme-color, #007cba);
+			box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #007cba);
+		}
+
+		input[type="text"].components-form-token-field__input:focus {
+			box-shadow: none;
+		}
+
+		// a chosen item: a soft pill ( the text and its remove button joined )
+		.components-form-token-field__token-text,
+		.components-form-token-field__remove-token.components-button {
+			background: var(--kubio-soft-fill-hover);
+		}
+
+		.components-form-token-field__token-text {
+			border-radius: var(--kubio-soft-inner-radius) 0 0 var(--kubio-soft-inner-radius);
+		}
+
+		.components-form-token-field__remove-token.components-button {
+			border-radius: 0 var(--kubio-soft-inner-radius) var(--kubio-soft-inner-radius) 0;
+		}
+	}
+
+	// the blocks search ( the add blocks panel and the inserter popover ): it keeps its bigger core size, rounded like
+	// the other inputs. The core rule is a long selector with :focus, so it is repeated here to win in both states.
+	.block-editor-inserter__search input[type="search"].block-editor-inserter__search-input {
+		border-radius: var(--kubio-soft-inner-radius);
+
+		// focused: one 1px ring in the theme color, like the other inputs ( the 7.2 search draws a 2px outline over its
+		// focus box shadow, a ring of about 3px ); the transparent outline is for the Windows high contrast mode
+		&:focus {
+			outline: 1px solid transparent;
+			box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #007cba);
+		}
+	}
+
+	// the unit ( px, % ) at the end of the number inputs is a select too: square on the value side, rounded like
+	// the input on the outer side ( inside its 1px outline )
+	.components-unit-control__select,
+	.components-unit-control__unit-label {
+		border-radius: 0 calc(var(--kubio-soft-inner-radius) - 1px) calc(var(--kubio-soft-inner-radius) - 1px) 0;
+	}
+}

@@ -1,5 +1,4 @@
 import { BlockPlaceholder } from '@kubio/controls';
-import { withPropsChecker } from '@kubio/core';
 import { useEntityProp } from '@wordpress/core-data';
 import { useMemo } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -7,6 +6,7 @@ import { Text } from '../text/component';
 import { Content } from '../text/inspector/content';
 import { Style } from '../text/inspector/style';
 import AfterTextProperties from './inspector/content/after-text-properties';
+import { Toolbar } from './toolbar';
 
 function usePostContentExcerpt( wordCount, postId, postType ) {
 	// Don't destrcuture items from content here, it can be undefined.
@@ -41,15 +41,14 @@ function usePostContentExcerpt( wordCount, postId, postType ) {
 			.trim()
 			.split( ' ' )
 			.filter( Boolean );
-		// eslint-disable-next-line no-shadow
 
-		const result = words.slice( 0, wordCount );
+		const excerptWords = words.slice( 0, wordCount );
 
-		if ( result.length !== words.length ) {
-			result.push( '[…]' );
+		if ( excerptWords.length !== words.length ) {
+			excerptWords.push( '[…]' );
 		}
 
-		const output = result.join( ' ' );
+		const output = excerptWords.join( ' ' );
 		if ( ! output ) {
 			return placeholder;
 		}
@@ -84,6 +83,7 @@ function TextEdit( props ) {
 
 	return (
 		<>
+			<Toolbar />
 			<Content
 				showLead={ false }
 				atEndOfTextProperties={ <AfterTextProperties { ...props } /> }
@@ -101,4 +101,4 @@ function TextEdit( props ) {
 	);
 }
 
-export default withPropsChecker( TextEdit );
+export default TextEdit;

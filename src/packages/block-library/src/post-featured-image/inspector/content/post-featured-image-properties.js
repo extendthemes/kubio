@@ -1,4 +1,3 @@
-import { Button, PanelBody, Tooltip } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import {
 	ColorWithPath,
@@ -6,31 +5,48 @@ import {
 	SeparatorHorizontalLine,
 	ToggleControlWithPath,
 	VerticalAlignControlWithPath,
-	BackgroundUiUtils,
 	RangeWithUnitWithPath,
 	SelectControlWithPath,
 	ToggleGroupWithPath,
 	TooltipWrapper,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { ElementsEnum } from '../../elements';
 import { properties } from '../../config';
-import { Icon, helpFilled, help } from '@wordpress/icons';
+
+export const containerOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.CONTAINER,
+};
+
+export const imageOptions = {
+	type: WithDataPathTypes.STYLE,
+	style: ElementsEnum.IMAGE,
+};
+
+// the link to the post, shared by the inspector and the toolbar
+export const AddLinkControl = () => (
+	<TooltipWrapper
+		rightPosition={ '55px' }
+		text={ __( 'Post link will be added to featured image', 'kubio' ) }
+	>
+		<ToggleControlWithPath
+			label={ __( 'Add link', 'kubio' ) }
+			type={ WithDataPathTypes.ATTRIBUTE }
+			path="addLink"
+		/>
+	</TooltipWrapper>
+);
 
 const Panel = ( { computed } ) => {
 	const { isNaturalSize, aspectRatio, showPlaceholder } = computed;
-	const imageOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.IMAGE,
-	};
 
-	const containerOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.CONTAINER,
-	};
 	return (
 		<>
-			<PanelBody title={ __( 'Featured image properties', 'kubio' ) }>
+			<KubioPanelBody
+				title={ __( 'Featured image properties', 'kubio' ) }
+			>
 				<ToggleControlWithPath
 					label={ __( 'Show image placeholder', 'kubio' ) }
 					type={ WithDataPathTypes.ATTRIBUTE }
@@ -38,7 +54,10 @@ const Panel = ( { computed } ) => {
 				/>
 				{ showPlaceholder && (
 					<ColorWithPath
-						label={ __( 'Placeholder color', 'kubio' ) }
+						label={
+							// translators: the colour of the placeholder shown when the post has no featured image, not a placeholder text colour
+							__( 'Placeholder color', 'kubio' )
+						}
 						path={ 'background.color' }
 						{ ...containerOptions }
 					/>
@@ -80,19 +99,7 @@ const Panel = ( { computed } ) => {
 				) }
 				<SeparatorHorizontalLine />
 
-				<TooltipWrapper
-					rightPosition={ '55px' }
-					text={ __(
-						'Post link will be added to featured image',
-						'kubio'
-					) }
-				>
-					<ToggleControlWithPath
-						label={ __( 'Add link', 'kubio' ) }
-						type={ WithDataPathTypes.ATTRIBUTE }
-						path="addLink"
-					/>
-				</TooltipWrapper>
+				<AddLinkControl />
 
 				<HorizontalTextAlignControlWithPath
 					label={ __( 'Horizontal align', 'kubio' ) }
@@ -104,12 +111,12 @@ const Panel = ( { computed } ) => {
 					label={ __( 'Content vertical position', 'kubio' ) }
 					type={ WithDataPathTypes.PROP }
 				/>
-			</PanelBody>
+			</KubioPanelBody>
 		</>
 	);
 };
 
-const useComputed = ( dataHelper ) => {
+export const useComputed = ( dataHelper ) => {
 	const imageSize = dataHelper.getStyle( 'object.fit', null, {
 		styledComponent: ElementsEnum.IMAGE,
 	} );

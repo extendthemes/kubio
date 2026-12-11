@@ -1,12 +1,7 @@
 import { getNamesOfBlocks } from '@kubio/block-library';
 import { useBlocksOwnerDocument } from '@kubio/editor-data';
 import { useThrottle } from '@wordpress/compose';
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useState,
-} from '@wordpress/element';
+import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 
 import { HoveredSectionContext } from '@kubio/core';
 
@@ -57,5 +52,4 @@ const HoveredSectionProvider = ( { children } ) => {
 	);
 };
 
-
-export { HoveredSectionProvider }
+export { HoveredSectionProvider };

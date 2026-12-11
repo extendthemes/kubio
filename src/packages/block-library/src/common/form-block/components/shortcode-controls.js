@@ -7,11 +7,12 @@ import {
 import { KubioLoader, UpdateIcon } from '@kubio/icons';
 import { BaseControl, Button } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { useEffect, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import { Icon } from '@wordpress/icons';
 import classnames from 'classnames';
-import _, { each } from 'lodash';
+import _, { get } from 'lodash';
+import { EnableIconvertMarketerPluginNotice } from './enable-iconvert-marketer-plugin-notice';
 
 import { formTypeCallback, properties } from '../config';
 
@@ -41,7 +42,12 @@ const ShortcodeControls = ( {
 	const setControlType = ( value ) => {
 		dataHelper.setContextProp( 'shortcodeControlType', value );
 	};
-	const { getFormOptions, getLoading } = useSelect( ( select ) => {
+	const {
+		getFormOptions,
+		getLoading,
+		getLabelsByType,
+		getShortcodeTagByType,
+	} = useSelect( ( select ) => {
 		return select( formListStore );
 	} );
 
@@ -49,7 +55,23 @@ const ShortcodeControls = ( {
 	const [ autoSelectForm, setAutoSelectForm ] = useState( false );
 	const { retrieve: onRefreshFormList } = useFormApi();
 
-	const formTypesOptions = getFormOptions();
+	const formOptions = getFormOptions();
+	const formLabelsByType = getLabelsByType();
+	const shortcodeTagByType = getShortcodeTagByType();
+
+	const formOptionsList = useMemo( () => {
+		const formTypesOptions = Object.keys( formOptions ).map( ( type ) => {
+			const items = get( formOptions, type, [] ).map( ( item ) => {
+				return { ...item, value: String( item.value ) };
+			} );
+			return {
+				label: get( formLabelsByType, type, type ),
+				items,
+				value: get( shortcodeTagByType, type, type ),
+			};
+		} );
+		return formTypesOptions;
+	}, [ formLabelsByType, formOptions, shortcodeTagByType ] );
 
 	const isLoading = getLoading();
 
@@ -60,7 +82,7 @@ const ShortcodeControls = ( {
 
 	const formIdValue = dataHelper.getAttribute( 'formId' );
 	const onFormSelect = formTypeCallback( {
-		options: formTypesOptions,
+		options: formOptionsList,
 		onChangeShortcode: ( newValue ) => {
 			dataHelper.setAttribute( 'shortcode', newValue );
 		},
@@ -81,7 +103,7 @@ const ShortcodeControls = ( {
 
 		//If we want to auto select a contact form we need to be sure a plugin is installed
 		async function onAutoInstallPlugin() {
-			if ( formTypesOptions.length === 0 ) {
+			if ( formOptionsList.length === 0 ) {
 				setProcessingPlugin( true );
 				//if we have 0 forms we must check if a plugin is active first
 				const pluginIsActive = await installAndActivateForm( {
@@ -100,7 +122,13 @@ const ShortcodeControls = ( {
 		}
 
 		onAutoInstallPlugin();
-	}, [ autoSelectFormAtMount, createSuccessNotice ] );
+	}, [
+		autoSelectFormAtMount,
+		createSuccessNotice,
+		formOptionsList.length,
+		onRefreshFormList,
+		pluginSlug,
+	] );
 
 	/**
 	 * This useEffect is used to autoselect the first form when the previous useEffect decided a autoselect is needed
@@ -112,12 +140,18 @@ const ShortcodeControls = ( {
 		if ( autoSelectForm ) {
 			setAutoSelectForm( false );
 			dataHelper.setProp( 'autoSelectFormAtMount', false );
-			const firstFormId = _.get( formTypesOptions, '0.items.0.value' );
+			const firstFormId = _.get( formOptionsList, '0.items.0.value' );
 			if ( firstFormId ) {
 				onFormSelect( firstFormId );
 			}
 		}
-	}, [ isLoading, autoSelectForm ] );
+	}, [
+		isLoading,
+		autoSelectForm,
+		dataHelper,
+		onFormSelect,
+		formOptionsList,
+	] );
 
 	const toggleLabel = ! isForPlaceholder
 		? __( 'Add form', 'kubio' )
@@ -133,21 +167,29 @@ const ShortcodeControls = ( {
 			/>
 
 			{ showFormTypeDropdown && (
-				<FormControl
-					isForPlaceholder={ isForPlaceholder }
-					value={ formIdValue }
-					onChange={ onFormSelect }
-					supportedPlugins={ supportedPlugins }
-					options={ formTypesOptions }
-					isLoading={ isLoading }
-					processingPlugin={ processingPlugin }
-					onRefreshFormList={ onRefreshFormList }
-				/>
+				<>
+					<FormControl
+						isForPlaceholder={ isForPlaceholder }
+						value={ formIdValue }
+						onChange={ onFormSelect }
+						supportedPlugins={ supportedPlugins }
+						options={ formOptionsList }
+						isLoading={ isLoading }
+						processingPlugin={ processingPlugin }
+						onRefreshFormList={ onRefreshFormList }
+					/>
+				</>
 			) }
 			{ showShortcodeTextArea && (
 				<ShortcodeTextAreaControl
 					{ ...shortcode }
 					isForPlaceholder={ isForPlaceholder }
+				/>
+			) }
+
+			{ shortcode?.value && (
+				<EnableIconvertMarketerPluginNotice
+					shortcode={ shortcode?.value }
 				/>
 			) }
 		</>
@@ -223,7 +265,7 @@ function FormControl( { ...props } ) {
 		if ( isLoading !== internalLoading ) {
 			setInternalLoading( isLoading );
 		}
-	}, [ isLoading ] );
+	}, [ internalLoading, isLoading ] );
 
 	return (
 		<div
@@ -310,10 +352,14 @@ function CanvasFormControl( { ...props } ) {
 	const { value, onChange, options, onReset, disabled = false } = props;
 	const [ internalForm, setInternalForm ] = useState( value );
 	useEffect( () => {
-		if ( internalForm !== value ) {
-			setInternalForm( value );
-		}
+		setInternalForm( ( currentValue ) => {
+			if ( currentValue !== value ) {
+				return value;
+			}
+			return currentValue;
+		} );
 	}, [ value ] );
+
 	const onFormUpdate = () => {
 		if ( internalForm === 'custom' || ! internalForm ) {
 			return;
@@ -379,7 +425,7 @@ function EmptyDropDownNotice( { supportedPlugins } ) {
 					&nbsp;
 					<span>
 						{ __(
-							'You can use forms from the following plugins: ',
+							'You can use forms from the following plugins:',
 							'kubio'
 						) }
 					</span>
@@ -387,7 +433,9 @@ function EmptyDropDownNotice( { supportedPlugins } ) {
 						return (
 							<span key={ item.value }>
 								<a
-									onClick={ () => {
+									onClick={ ( e ) => {
+										e.preventDefault();
+										e.stopPropagation();
 										onLinkClick( item );
 									} }
 									href={ getPluginUrl( item.value ) }

@@ -4,7 +4,7 @@
 	.components-tab-panel__tabs {
 		display: flex;
 
-		> * {
+		>* {
 			flex: 1 0 auto;
 		}
 	}
@@ -13,7 +13,7 @@
 div#kubio-states-control {
 	display: flex;
 
-	> * {
+	>* {
 		flex: 1 0 auto;
 	}
 }
@@ -25,7 +25,7 @@ div#kubio-states-control {
 	display: flex;
 	flex-direction: column;
 
-	> .kubio-feature-upgrade-to-pro {
+	>.kubio-feature-upgrade-to-pro {
 		margin-top: 10px !important;
 		margin-bottom: 10px !important;
 	}
@@ -35,8 +35,8 @@ div#kubio-states-control {
 		padding-top: 0.1px;
 		padding-bottom: 10px;
 
-		> div:first-child,
-		> div:first-child + div {
+		>div:first-child,
+		>div:first-child+div {
 			margin-top: 8px;
 		}
 	}
@@ -48,7 +48,7 @@ div#kubio-states-control {
 	.advanced-block-inspector {
 		height: 100%;
 
-		> .components-tab-panel__tab-content {
+		>.components-tab-panel__tab-content {
 			max-height: calc(100% - 50px);
 			overflow-y: auto;
 			overflow-x: hidden;
@@ -71,7 +71,7 @@ div#kubio-states-control {
 	}
 
 	.components-panel__body-toggle:focus,
-	.kubio-subsidebar-title > button:focus {
+	.kubio-subsidebar-title>button:focus {
 		box-shadow: none;
 	}
 
@@ -111,7 +111,7 @@ div#kubio-states-control {
 }
 
 .kubio-divider-list {
-	> .ps__rail-y {
+	>.ps__rail-y {
 		display: none;
 	}
 }
@@ -135,7 +135,7 @@ div#kubio-states-control {
 
 		.components-panel__body-toggle {
 			color: $layout-color;
-			border-left: 7px solid $layout-color;
+			border-left: 2px solid $layout-color;
 		}
 
 		.components-panel__arrow {
@@ -145,9 +145,9 @@ div#kubio-states-control {
 		}
 	}
 
-	&.is-opened > .components-panel__body-title {
-		margin: -16px 0 10px -16px;
-		width: calc(100% + 28px);
+	&.is-opened>.components-panel__body-title {
+		margin: -16px 0 10px -12px;
+		width: calc(100% + 24px);
 		max-width: unset;
 	}
 
@@ -174,9 +174,10 @@ div#kubio-states-control {
 
 	.components-range-control__wrapper {
 		margin-left: 0;
+		margin-bottom: 0;
 	}
 
-	> *:last-child {
+	>*:last-child {
 		margin-bottom: 0;
 	}
 }

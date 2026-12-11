@@ -1,10 +1,11 @@
-import { getBackendData, sleep } from '../../index';
-import { addAction, doAction, removeAction } from '@wordpress/hooks';
 import { resolveSelect } from '@wordpress/data';
+import { addAction, removeAction } from '@wordpress/hooks';
+import { getBackendData } from '../../index';
 
 import _, { isArray } from 'lodash';
 
 const updatedByPlugin = {};
+
 const loadAssetsFromGutenbergWhenEditorReady = ( {
 	pluginIdString = '',
 	pluginUrlString = '',
@@ -33,42 +34,39 @@ const loadAssetsFromGutenbergWhenEditorReady = ( {
 					onBeforeLogic,
 				} );
 			} catch ( e ) {
+				// eslint-disable-next-line no-console
 				console.error( e );
 			}
 		}
 	);
 };
 
-const iframeClass = 'kubio-iframe-for-data-from-gutenberg';
-const getGutenbergIframe = async ( url ) => {
-	const iframe = document.createElement( 'iframe' );
-	iframe.style.display = 'none';
-	iframe.classList.add( iframeClass );
-
-	let promiseResolve = null;
-	const promise = new Promise( ( resolve ) => {
-		promiseResolve = resolve;
+/**
+ * Fetch an admin page and parse it into an inert document.
+ *
+ * @param {string} url
+ * @return {Promise<Document|null>} The parsed document.
+ */
+const fetchDocument = async ( url ) => {
+	const response = await fetch( url, {
+		credentials: 'same-origin',
+		redirect: 'follow',
+		headers: { Accept: 'text/html' },
 	} );
 
-	const onIframeLoaded = () => {
-		promiseResolve?.( iframe );
-	};
-
-	iframe.addEventListener( 'load', onIframeLoaded );
-	iframe.setAttribute( 'src', url );
-
-	document.body.appendChild( iframe );
-
-	return promise;
-};
-
-const onCleanupIframe = () => {
-	const iframe = document.querySelector( `.${ iframeClass }` );
-	if ( ! iframe ) {
-		return;
+	if ( ! response.ok ) {
+		throw new Error(
+			`Could not fetch editor assets page (${ response.status })`
+		);
 	}
-	iframe.parentNode.removeChild( iframe );
+
+	const html = await response.text();
+
+	// Documents produced by DOMParser are inert: scripts do not run, images and
+	// stylesheets are not fetched. Exactly what we want.
+	return new window.DOMParser().parseFromString( html, 'text/html' );
 };
+
 const loadAssetsFromGutenberg = async ( {
 	pluginIdString,
 	pluginUrlString = '',
@@ -76,7 +74,8 @@ const loadAssetsFromGutenberg = async ( {
 	useCurrentPageForGutenbergUrl = false,
 	onBeforeLogic = _.noop,
 } = {} ) => {
-	let iframe;
+	let sourceDocument;
+
 	try {
 		const gutenbergEditorUrl = await getDefaultEditorUrl( {
 			useCurrentPageForGutenbergUrl,
@@ -85,23 +84,33 @@ const loadAssetsFromGutenberg = async ( {
 		if ( ! gutenbergEditorUrl ) {
 			return;
 		}
-		iframe = await getGutenbergIframe( gutenbergEditorUrl );
+		sourceDocument = await fetchDocument( gutenbergEditorUrl );
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
+		// Never leave the caller hanging: the install UI waits on this callback.
+		onAssetsLoaded( e );
 		return;
 	}
-	if ( ! iframe ) {
-		return;
-	}
-	onBeforeLogic( iframe );
-	const iframeDocument = iframe?.contentWindow?.document;
 
-	let linkNodes = iframeDocument.querySelectorAll(
-		`link[href*="plugins/${ pluginUrlString }"][rel="stylesheet"]`
-	);
-	linkNodes = [ ...linkNodes ];
+	if ( ! sourceDocument ) {
+		onAssetsLoaded( new Error( 'Empty assets document' ) );
+		return;
+	}
+
+	onBeforeLogic( sourceDocument );
+
+	/* --- stylesheets ---------------------------------------------------- */
+
+	const linkNodes = [
+		...sourceDocument.querySelectorAll(
+			`link[href*="plugins/${ pluginUrlString }"][rel="stylesheet"]`
+		),
+	];
+
 	const linkIdsInserted = [];
 	const linkParentFragment = document.createDocumentFragment();
+
 	linkNodes.forEach( ( linkNode ) => {
 		const id = linkNode.getAttribute( 'id' );
 
@@ -110,88 +119,123 @@ const loadAssetsFromGutenberg = async ( {
 				return;
 			}
 			linkIdsInserted.push( id );
+
+			// Already present in this document — skip it.
+			if ( document.getElementById( id ) ) {
+				return;
+			}
 		}
-		const nodeString = linkNode.outerHTML;
 
 		const range = document.createRange();
-		const fragment = range.createContextualFragment( nodeString.trim() );
+		const fragment = range.createContextualFragment(
+			linkNode.outerHTML.trim()
+		);
 		linkParentFragment.appendChild( fragment );
 	} );
 
 	document.head.insertBefore( linkParentFragment, document.head.firstChild );
 
+	/* --- scripts -------------------------------------------------------- */
+
 	const scriptAssetsIds = getScriptAssetsIds( {
-		iframeDocument,
+		sourceDocument,
 		pluginUrlString,
 	} );
 
-	let scriptNodes = iframeDocument.querySelectorAll( 'script' );
-	scriptNodes = [ ...scriptNodes ];
+	const scriptNodes = [ ...sourceDocument.querySelectorAll( 'script' ) ];
 
 	const scriptsWithId = [];
-	// Loop through matches and create corresponding HTML elements
 	scriptNodes.forEach( ( scriptNode ) => {
 		const id = scriptNode.getAttribute( 'id' );
 		const url = scriptNode.getAttribute( 'src' );
-		const tagString = scriptNode.outerHTML;
 
 		if ( id ) {
 			scriptsWithId.push( {
 				id,
 				url,
-				tagString,
+				tagString: scriptNode.outerHTML,
 			} );
 		}
 	} );
 
-	//mark the scripts that have correct url or id
+	// Mark the scripts that belong to the target plugin, by URL or by handle.
 	scriptsWithId.forEach( ( item ) => {
-		const { id, url, tagString } = item;
+		const { id, url } = item;
 		const isUrlFromPlugin =
 			url && url.includes( `plugins/${ pluginUrlString }` );
-
-		//search in the list of ids from php, or check if the ids contains part of target plugin
 		const isIdFromPlugin =
 			id &&
 			( id.includes( pluginIdString ) || scriptAssetsIds.includes( id ) );
 
-		//search for scripts that have id using the plugin or url. Most of them will have correct url but scripts with content without url needs to look for id
 		if ( isUrlFromPlugin || isIdFromPlugin ) {
 			item.shouldLoad = true;
 		}
 	} );
 
-	const scriptIdsThatLoadUsingIdOrUrl = scriptsWithId
+	const markedIds = scriptsWithId
 		.filter( ( item ) => item.shouldLoad )
 		.map( ( { id } ) => id );
-	//search for extra inline scripts associated with main scripts
+
+	// WordPress prints companion inline scripts as <handle>-before, -after,
+	// -extra and -translations. The old code only picked up -extra, which is why
+	// localized data and translations occasionally went missing.
+	const INLINE_SUFFIXES = [ '-before', '-after', '-extra', '-translations' ];
+
 	scriptsWithId.forEach( ( item ) => {
-		const { id } = item;
-		//for inline scripts that are linked to our scripts
-		if ( id.includes( '-extra' ) ) {
-			const idWithoutExtra = id.replace( '-extra', '' );
-			if ( scriptIdsThatLoadUsingIdOrUrl.includes( idWithoutExtra ) ) {
-				item.shouldLoad = true;
-			}
+		if ( item.shouldLoad ) {
+			return;
+		}
+		const suffix = INLINE_SUFFIXES.find( ( candidate ) =>
+			item.id.endsWith( candidate )
+		);
+		if ( ! suffix ) {
+			return;
+		}
+		if ( markedIds.includes( item.id.slice( 0, -suffix.length ) ) ) {
+			item.shouldLoad = true;
 		}
 	} );
-	const scriptsStringsToAdd = [];
-	//search for marked scripts and load them in order
-	scriptsWithId.forEach( ( item ) => {
-		const { shouldLoad, tagString } = item;
-		if ( shouldLoad ) {
-			scriptsStringsToAdd.push( tagString );
-		}
-	} );
+
+	const scriptsStringsToAdd = scriptsWithId
+		.filter( ( item ) => item.shouldLoad )
+		.map( ( item ) => item.tagString );
 
 	loadScriptsInOrder( scriptsStringsToAdd, onAssetsLoaded );
 };
 
-const getScriptAssetsIds = ( { iframeDocument, pluginUrlString } ) => {
-	const iframeWindow =
-		iframeDocument.defaultView || iframeDocument.parentWindow;
-	const assetsList =
-		iframeWindow?.kubioThirdParthyPluginsAssets?.[ pluginUrlString ] || {};
+/**
+ * The handle list is printed as an inline script on the fetched page. Since the
+ * page is never executed, evaluate just that one snippet in an isolated
+ * function scope and read the value back out.
+ *
+ * @param {{sourceDocument: Document, pluginUrlString: string}} args
+ * @return {string[]} Script handle ids.
+ */
+const getScriptAssetsIds = ( { sourceDocument, pluginUrlString } ) => {
+	const VAR_NAME = 'kubioThirdParthyPluginsAssets';
+
+	const inlineScript = [
+		...sourceDocument.querySelectorAll( 'script' ),
+	].find( ( node ) => ! node.src && node.textContent.includes( VAR_NAME ) );
+
+	let allAssets = {};
+
+	if ( inlineScript ) {
+		try {
+			// eslint-disable-next-line no-new-func
+			allAssets =
+				new Function(
+					`${ inlineScript.textContent };
+					 return typeof ${ VAR_NAME } !== 'undefined' ? ${ VAR_NAME } : {};`
+				)() || {};
+		} catch ( e ) {
+			// eslint-disable-next-line no-console
+			console.error( e );
+			allAssets = {};
+		}
+	}
+
+	const assetsList = allAssets?.[ pluginUrlString ] || {};
 
 	let handles = [];
 	if ( isArray( assetsList ) ) {
@@ -200,17 +244,16 @@ const getScriptAssetsIds = ( { iframeDocument, pluginUrlString } ) => {
 	if ( _.isObject( assetsList ) && ! _.isEmpty( assetsList ) ) {
 		handles = Object.values( assetsList );
 	}
-	const ids = handles.map( ( handle ) => `${ handle }-js` );
 
-	return ids;
+	return handles.map( ( handle ) => `${ handle }-js` );
 };
+
 const getDefaultEditorUrl = async ( {
 	useCurrentPageForGutenbergUrl = false,
 	pluginUrlString = '',
 } ) => {
 	if ( useCurrentPageForGutenbergUrl ) {
-		const url = await getDefaultEditorForCurrentPageUrl( pluginUrlString );
-		return url;
+		return getDefaultEditorForCurrentPageUrl( pluginUrlString );
 	}
 
 	return getDefaultEditorNewPageUrl( pluginUrlString );
@@ -219,9 +262,8 @@ const getDefaultEditorUrl = async ( {
 const getDefaultEditorNewPageUrl = ( pluginUrlString = null ) => {
 	const adminUrl = getBackendData( 'admin_url' );
 	try {
-		const gutenbergEditorUrl = new URL( `${ adminUrl }/post-new.php` );
+		const gutenbergEditorUrl = new URL( `${ adminUrl }/edit.php` );
 		const searchParams = gutenbergEditorUrl.searchParams;
-		searchParams.append( 'post_type', 'page' );
 		if ( pluginUrlString ) {
 			searchParams.append(
 				'kubio-get-3rd-party-plugin-assets',
@@ -230,6 +272,7 @@ const getDefaultEditorNewPageUrl = ( pluginUrlString = null ) => {
 		}
 		return gutenbergEditorUrl.toString();
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 	return null;
@@ -242,7 +285,6 @@ const getDefaultEditorForCurrentPageUrl = async ( pluginUrlString = null ) => {
 	const pageId = context?.postId;
 	const currentPostType = context?.postType;
 
-	//if the current page is not a page or post get the id of a random page to get the assets from that page
 	if ( ! [ 'post', 'page' ].includes( currentPostType ) ) {
 		return null;
 	}
@@ -261,23 +303,22 @@ const getDefaultEditorForCurrentPageUrl = async ( pluginUrlString = null ) => {
 		}
 		return gutenbergEditorUrl.toString();
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 
 	return null;
 };
+
 const assetsThatShouldNotLoad = [
 	'underscore-js',
 	'jquery-core-js',
 	'jquery-migrate-js',
 ];
+
 const loadScriptsInOrder = async ( scriptsToAdd, onAssetsLoaded ) => {
 	if ( ! scriptsToAdd.length ) {
 		onAssetsLoaded();
-		setTimeout( () => {
-			onCleanupIframe();
-		}, 10000 );
-
 		return;
 	}
 
@@ -287,29 +328,43 @@ const loadScriptsInOrder = async ( scriptsToAdd, onAssetsLoaded ) => {
 	const fragment = range.createContextualFragment( scriptElementText.trim() );
 
 	const scriptElement = fragment.firstChild;
-	const hasSrc = scriptElement.hasAttribute( 'src' );
 	const id = scriptElement.getAttribute( 'id' );
-	if ( assetsThatShouldNotLoad.includes( id ) ) {
+
+	if ( id && assetsThatShouldNotLoad.includes( id ) ) {
 		loadScriptsInOrder( remainingScripts, onAssetsLoaded );
 		return;
 	}
-	const oldDataNode = document.body.querySelector( `#${ id }` );
-	if ( oldDataNode ) {
+
+	if ( id && document.getElementById( id ) ) {
 		loadScriptsInOrder( remainingScripts, onAssetsLoaded );
 		return;
 	}
+
+	const hasSrc = scriptElement.hasAttribute( 'src' );
 	if ( hasSrc ) {
-		scriptElement.onload = () =>
-			loadScriptsInOrder( remainingScripts, onAssetsLoaded );
+		// A failed request used to stall the whole chain forever.
+		const next = _.once( () =>
+			loadScriptsInOrder( remainingScripts, onAssetsLoaded )
+		);
+		scriptElement.onload = next;
+		scriptElement.onerror = () => {
+			// eslint-disable-next-line no-console
+			console.error(
+				`Failed to load asset: ${ id || scriptElement.src }`
+			);
+			next();
+		};
 	}
-	//doAction(`kubio.loadAssetsFromGuteberg.before${id}`);
+
 	document.body.appendChild( fragment );
+
 	if ( ! hasSrc ) {
 		await loadScriptsInOrder( remainingScripts, onAssetsLoaded );
 	}
 };
+
 export {
-	loadAssetsFromGutenbergWhenEditorReady,
-	loadAssetsFromGutenberg,
 	getDefaultEditorForCurrentPageUrl,
+	loadAssetsFromGutenberg,
+	loadAssetsFromGutenbergWhenEditorReady,
 };

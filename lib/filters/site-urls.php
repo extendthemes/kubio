@@ -1,18 +1,18 @@
 <?php
 
-use IlluminateAgnostic\Str\Support\Arr;
-use Kubio\Flags;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_get_site_urls() {
 
 	$base_url = 'https://kubiobuilder.com/go/';
 
 	$args = array(
-		'utm_theme'            => get_template(),
-		'utm_childtheme'       => get_stylesheet(),
-		'utm_install_source'   => Flags::get( 'start_source', 'other' ),
-		'utm_activated_on'     => Flags::get( 'kubio_activation_time', '' ),
-		'utm_pro_activated_on' => Flags::get( 'kubio_pro_activation_time', '' ),
+		'utm_theme'      => get_template(),
+		'utm_childtheme' => get_stylesheet(),
 	);
 
 	$urls = apply_filters(

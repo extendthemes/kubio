@@ -2,11 +2,16 @@
 
 namespace Kubio\Blocks;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\AssetsDependencyInjector;
 use Kubio\Core\Blocks\BlockBase;
+use Kubio\Core\MediaUtils;
 use Kubio\Core\Registry;
 use Kubio\Core\Utils;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class ImageGalleryBlock extends BlockBase {
 	const GALLERY = 'gallery';
@@ -32,8 +37,7 @@ class ImageGalleryBlock extends BlockBase {
 		$gallery_classname = array( 'wp-block-kubio-image-gallery_classic' );
 
 		if ( $masonry ) {
-			wp_enqueue_script( 'jquery-masonry' );
-			AssetsDependencyInjector::injectKubioScriptDependencies( 'jquery-masonry', false );
+			AssetsDependencyInjector::injectKubioScriptDependencies( 'jquery-masonry' );
 			$gallery_classname = array( 'wp-block-kubio-image-gallery_masonry' );
 		}
 
@@ -67,7 +71,7 @@ class ImageGalleryBlock extends BlockBase {
 		$columns_per_media = $this->getPropByMedia( 'columns' );
 
 		$columns_media_sizes = array(
-			'desktop' => "\n@media (min-width: 1023px) {\n",
+			'desktop' => "\n@media (min-width: 1024px) {\n",
 			'tablet'  => "\n@media (min-width: 768px) and (max-width: 1023px) {\n",
 			'mobile'  => "\n@media (max-width: 767px) {\n",
 		);
@@ -114,7 +118,7 @@ class ImageGalleryItemBlock extends BlockBase {
 		$id        = \kubio_wpml_get_translated_media_id( $this->getAttribute( 'id' ) );
 		$url       = $this->getAttribute( 'url', '' );
 
-		//https://mantis.iconvert.pro/view.php?id=51034 For some reason caption is array in this bug
+		//For some reason the caption can be an array
 		if ( $caption !== null && gettype( $caption ) !== 'string' ) {
 			$caption = null;
 		}
@@ -124,7 +128,8 @@ class ImageGalleryItemBlock extends BlockBase {
 
 		$link_classname = null;
 		$link           = null;
-		$src            = wp_get_attachment_image_url( $id, $size );
+		$attachment     = MediaUtils::getAttachmentDetails( $id );
+		$src            = $attachment ? wp_get_attachment_image_url( $id, $size ) : false;
 
 		if ( $link_type === 'lightbox' ) {
 			AssetsDependencyInjector::injectKubioFrontendStyleDependencies( 'fancybox' );
@@ -134,16 +139,16 @@ class ImageGalleryItemBlock extends BlockBase {
 		switch ( $link_type ) {
 			case 'lightbox':
 				$link_classname = 'lightbox';
-				$link           = wp_get_attachment_image_url( $id, 'full' );
+				$link           = $attachment ? $attachment['full_url'] : null;
 				break;
 
 			case 'link':
-				$link = get_attachment_link( $id );
+				$link = $attachment ? get_attachment_link( $id ) : null;
 				break;
 
 			case 'media':
 				// get the link to the media, not to the attachment page.
-				$link = wp_get_attachment_url( $id );
+				$link = $attachment ? $attachment['url'] : null;
 				break;
 
 			case 'none':
@@ -157,6 +162,19 @@ class ImageGalleryItemBlock extends BlockBase {
 			$link = $url;
 		}
 
+		// Both can hold the `url` attribute, which is a plain block attribute a
+		// contributor sets freely: it travels as attribute JSON rather than as
+		// markup, so WordPress' own filtering never sees it, and the element
+		// serializer only adds esc_attr(), which says nothing about the scheme.
+		// A rejected URL falls back to null so no attribute is emitted at all.
+		$link = empty( $link ) ? null : Utils::escapeUrl( $link );
+		$src  = empty( $src ) ? null : Utils::escapeUrl( $src );
+
+		// escapeUrl() returns an empty string for a scheme it refuses. Null
+		// leaves the attribute off the element instead of emitting an empty one.
+		$link = empty( $link ) ? null : $link;
+		$src  = empty( $src ) ? null : $src;
+
 		return array(
 			self::IMAGE_CONTAINER => array(
 				'className' => $image_classnames,
@@ -166,9 +184,10 @@ class ImageGalleryItemBlock extends BlockBase {
 				'className' => $link_classname,
 			),
 			self::IMAGE           => array(
-				'src'       => esc_url( $src ),
+				'src'       => $src,
 				'alt'       => esc_attr( $alt ),
-				'className' => array( esc_attr( 'wp-image-' . $id ) ),
+				// the wp image class makes WordPress query the attachment, so skip it for missing ones
+				'className' => $attachment ? array( esc_attr( 'wp-image-' . $id ) ) : array(),
 			),
 			self::IMAGE_OVERLAY   => array(),
 			self::CAPTION         => array(
@@ -191,7 +210,8 @@ class ImageGalleryItemBlock extends BlockBase {
 		$id               = $this->getAttribute( 'id' );
 		$captionAttribute = $this->getAttribute( 'caption' );
 		$showCaption      = Arr::get( $captionSettings, 'enabled', false );
-		$caption          = wp_get_attachment_caption( $id );
+		$attachment       = MediaUtils::getAttachmentDetails( $id );
+		$caption          = $attachment ? $attachment['caption'] : null;
 
 		//for images from predefined section we dont have an attachment so we look at the attribute for caption
 		$caption     = $caption ? $caption : $captionAttribute;

@@ -1,9 +1,9 @@
 #section-insert {
-	background-color: #ededed;
+	background-color: $gray-100;
 	font-size: 13px;
 	padding: 60px 0;
-	max-width: 100%; //https://mantis.iconvert.pro/view.php?id=51714
-	overflow: hidden; //https://mantis.iconvert.pro/view.php?id=51714
+	max-width: 100%;
+	overflow: hidden;
 	float: none; // some theme has float left for content
 	clear: both; // some theme has float left for content
 	margin-top: 0 !important;
@@ -25,6 +25,12 @@
 			max-width: 60px;
 		}
 
+		.hero-layout-more-options {
+			flex: 0 0 100%;
+			display: flex;
+			justify-content: center;
+		}
+
 		.hero-layout-preview-item {
 			height: 100px;
 			max-width: unset;
@@ -38,7 +44,7 @@
 			max-width: unset;
 
 			&:hover svg {
-				fill: #fff;
+				fill: $white;
 			}
 		}
 	}
@@ -76,7 +82,7 @@
 				background-color: #6d7882;
 
 				svg {
-					fill: #ffffff;
+					fill: $white;
 				}
 			}
 
@@ -89,25 +95,25 @@
 		}
 	}
 
+	// the core look: a white box with a light dashed outline ( the kubio canvas makes it a soft card, editor-style )
 	.insert-options-container {
 		width: 100%;
 		position: relative;
-		background-color: white;
-		border: 2px dotted #31b1df;
+		background-color: $white;
+		border: 1px dashed $gray-400;
+		border-radius: $radius-small;
 		padding: 40px 0;
 		max-width: min(1200px, 100%);
 		margin: auto;
 
 		.insert-options {
 			justify-content: center !important;
-			-webkit-box-pack: center !important;
 			gap: 10px;
 			flex-wrap: wrap;
 		}
 
 		.layout-structures {
 			justify-content: center !important;
-			-webkit-box-pack: center !important;
 			align-items: center;
 
 			&--hide-close {
@@ -123,6 +129,11 @@
 				font-size: 34px;
 				color: #d5dadf;
 				cursor: pointer;
+
+				svg {
+					display: block;
+					fill: currentColor;
+				}
 			}
 
 			.layout-structures-title {
@@ -185,8 +196,9 @@
 .kubio-front-page-suggestions {
 	width: 100%;
 	position: relative;
-	background-color: white;
-	border: 2px dotted #31b1df;
+	background-color: $white;
+	border: 1px dashed $gray-400;
+	border-radius: $radius-small;
 	padding: 0;
 	max-width: 1200px;
 	margin: auto auto 20px;
@@ -268,8 +280,8 @@
 			display: flex;
 			flex-direction: column;
 			flex-wrap: nowrap;
-			height: 230px;
-			width: 205px;
+			height: 240px;
+			width: 320px;
 		}
 
 		.kubio-front-page-preview-browser-bar {
@@ -286,7 +298,7 @@
 			width: 3px;
 			height: 3px;
 			margin-left: 7px;
-			background: #000;
+			background: $black;
 			border-radius: 100%;
 		}
 
@@ -295,7 +307,7 @@
 			height: calc(100% - 20px);
 			width: 100%;
 			position: relative;
-			background: #fff;
+			background: $white;
 			flex-grow: 1;
 			flex-basis: calc(100% - 20px);
 			flex-shrink: 0;

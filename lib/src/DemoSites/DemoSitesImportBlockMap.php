@@ -2,7 +2,11 @@
 
 namespace Kubio\DemoSites;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class DemoSitesImportBlockMap {
 

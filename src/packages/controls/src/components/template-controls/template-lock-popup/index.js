@@ -1,4 +1,3 @@
-import { wpVersionCompare } from '@kubio/utils';
 import { Popover } from '@wordpress/components';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
@@ -6,9 +5,7 @@ import classnames from 'classnames';
 import _ from 'lodash';
 import { TemplateLockControls } from '../template-lock-controls';
 import { TemplateLockModal } from '../template-lock-modal';
-
-// eslint-disable-next-line camelcase
-const isBelowWp6_3 = wpVersionCompare( '6.3.1', '<' );
+import { useMergeRefs } from '@wordpress/compose';
 
 const TemplateLockPopup = ( props ) => {
 	const {
@@ -22,7 +19,7 @@ const TemplateLockPopup = ( props ) => {
 		setIsWizardShown,
 		isWizardShown,
 		displayPopover = false,
-		isEditForAllProLocked = false,
+		containerRef = null,
 		...rest
 	} = props;
 
@@ -52,27 +49,23 @@ const TemplateLockPopup = ( props ) => {
 	}, [ onDragLeave, onDragEnter, onMouseOver, onMouseOut ] );
 
 	const anchor = useMemo( () => {
-		const extraProps = {};
-
-		if ( isBelowWp6_3 ) {
-			extraProps.ownerDocument = ref.current?.ownerDocument;
-		}
 		return {
 			contextElement: ref.current,
 			getBoundingClientRect() {
 				return ref.current?.getBoundingClientRect?.();
 			},
-			...extraProps,
 		};
 	}, [ ref.current ] );
 
 	const [ , setDummyState ] = useState();
 
 	//Force a refresh so popover has the ref
-	//https://mantis.iconvert.pro/view.php?id=51469
 	useEffect( () => {
+		// eslint-disable-next-line no-restricted-syntax -- not an id, a new value that forces a re-render
 		setDummyState( Math.random() );
 	}, [] );
+
+	const outerRefMerged = useMergeRefs( [ outerRef, containerRef ] );
 
 	return (
 		<div className="kubio-template-lock-popup__container">
@@ -95,21 +88,16 @@ const TemplateLockPopup = ( props ) => {
 					resize={ false }
 				>
 					<div
-						ref={ outerRef }
+						ref={ outerRefMerged }
 						className="template-lock-modal__outer"
 					>
 						<TemplateLockModal
-							title={
-								isEditForAllProLocked
-									? null
-									: __( 'Choose editing mode', 'kubio' )
-							}
+							title={ __( 'Choose editing mode', 'kubio' ) }
 						>
 							<TemplateLockControls
 								isWizardShown={ isWizardShown }
 								setIsWizardShown={ setIsWizardShown }
 								onClose={ onClose }
-								isEditForAllProLocked={ isEditForAllProLocked }
 								{ ...rest }
 							/>
 						</TemplateLockModal>

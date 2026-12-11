@@ -24,6 +24,7 @@ const elementsByName = {
 		internal: true,
 	},
 	[ ElementsEnum.LABELS ]: {
+		// translators: a style element: the labels, the texts shown with the form fields ( e.g. Name, Email )
 		label: __( 'Labels', 'kubio' ),
 		supports: {
 			styles: [ StylesEnum.TYPOGRAPHY, StylesEnum.SPACING ],
@@ -37,7 +38,7 @@ const elementsByName = {
 			states: [ 'normal', 'hover', 'focus' ],
 			filters: {
 				[ StylesEnum.TYPOGRAPHY ]: {
-					openedSidebar: 'document/general-settings/form-elements',
+					openedSidebar: [ 'general-style', 'form-elements' ],
 				},
 			},
 		},
@@ -49,7 +50,7 @@ const elementsByName = {
 			states: [ 'normal', 'hover' ],
 			filters: {
 				[ StylesEnum.TYPOGRAPHY ]: {
-					openedSidebar: 'document/general-settings/form-elements',
+					openedSidebar: [ 'general-style', 'form-elements' ],
 				},
 			},
 		},

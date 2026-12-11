@@ -4,7 +4,7 @@ import _ from 'lodash';
 import { getBlockCurrentData, getBlockDefault } from './index';
 
 const { mediasById } = Media;
-const { denormalizeComponents, normalizeStyle } = Utils;
+const { denormalizeComponents, normalizeStyle, keepWholeShadows } = Utils;
 
 const mergeProps = ( defaultProps, nodeProps ) => {
 	const result = defaultProps;
@@ -104,6 +104,29 @@ const mergeNormalizedStyle = function ( style, { states } ) {
 	return merged;
 };
 
+/**
+ * A background's layers are the desktop's on every device: a device keeps its own main background
+ * (image[0], merged over the desktop's field by field) and takes the desktop's layers (image[1..]) — a list a device
+ * held, written whole when a layer's field changed there, was merged index by index and kept a layer the desktop had
+ * deleted. Twin of StyleRender.php's withDesktopLayers.
+ *
+ * @param {Object} deviceStyle  a device's merged style of a state (changed in place)
+ * @param {Object} desktopStyle the desktop's merged style of that state
+ * @return {Object} deviceStyle
+ */
+const withDesktopLayers = ( deviceStyle, desktopStyle ) => {
+	const desktopList = desktopStyle?.background?.image;
+	const deviceList = deviceStyle?.background?.image;
+	if ( ! Array.isArray( deviceList ) || ! Array.isArray( desktopList ) ) {
+		return deviceStyle;
+	}
+	deviceStyle.background.image = [
+		deviceList[ 0 ] ?? desktopList[ 0 ],
+		...desktopList.slice( 1 ).map( ( layer ) => _.cloneDeep( layer ) ),
+	].filter( ( item ) => item !== undefined );
+	return deviceStyle;
+};
+
 const addState = ( normalizedStyle, state, merged = {} ) => {
 	const isNormal = state === 'normal';
 	const desktopNormalStyle = isNormal
@@ -114,7 +137,10 @@ const addState = ( normalizedStyle, state, merged = {} ) => {
 	_.set(
 		merged,
 		'desktop.' + state,
-		deepmergeAll( [ {}, desktopNormalStyle, desktopStateStyle ] )
+		keepWholeShadows(
+			deepmergeAll( [ {}, desktopNormalStyle, desktopStateStyle ] ),
+			[ desktopNormalStyle, desktopStateStyle ]
+		)
 	);
 
 	Object.keys( normalizedStyle ).forEach( ( mediaName ) => {
@@ -132,13 +158,24 @@ const addState = ( normalizedStyle, state, merged = {} ) => {
 		_.set(
 			merged,
 			statePath,
-			deepmergeAll( [
-				{},
-				desktopNormalStyle,
-				deviceNormalMergedStyle,
-				desktopStateStyle,
-				deviceStateStyle,
-			] )
+			withDesktopLayers(
+				keepWholeShadows(
+					deepmergeAll( [
+						{},
+						desktopNormalStyle,
+						deviceNormalMergedStyle,
+						desktopStateStyle,
+						deviceStateStyle,
+					] ),
+					[
+						desktopNormalStyle,
+						deviceNormalMergedStyle,
+						desktopStateStyle,
+						deviceStateStyle,
+					]
+				),
+				_.get( merged, 'desktop.' + state )
+			)
 		);
 	} );
 };

@@ -2,7 +2,11 @@
 
 namespace Kubio\Core;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Backup {
 
@@ -99,50 +103,54 @@ class Backup {
 	}
 
 
-	private function getBackupFolderRoot() {
-		$upload_dir  = wp_upload_dir();
-		$upload_path = untrailingslashit( $upload_dir['basedir'] );
+	/**
+	 * The backup file: the protected uploads/kubio/backups-<token> folder, named after the theme and the backup's random
+	 * identifier ( see Deactivation ). Only a write creates the folder.
+	 *
+	 * @return string|\WP_Error
+	 */
+	private function getBackupFilePath( $identifier, $create = false ) {
+		$folder = ProtectedUploads::getFolder( 'backups', $create );
 
-		return "{$upload_path}/kubio-site-backups";
+		if ( is_wp_error( $folder ) ) {
+			return $folder;
+		}
+
+		return $folder . '/' . sanitize_file_name( get_stylesheet() . '-' . $identifier ) . '.json';
 	}
 
-	private function getBackupFilePath( $identifier ) {
-		$theme       = get_stylesheet();
-		$upload_path = $this->getBackupFolderRoot();
-		$file_path   = "{$upload_path}/{$theme}/{$identifier }.ksb";
-		return $file_path;
+	/**
+	 * Where Kubio 2.9.6 and older wrote the backup file ( serialized ). Never read again: those backups are restored
+	 * from their copy in the database ( the option ), the file is only deleted.
+	 */
+	private function getLegacyBackupFilePath( $identifier ) {
+		$upload_dir = wp_upload_dir( null, false );
+		$theme      = get_stylesheet();
+
+		return untrailingslashit( $upload_dir['basedir'] ) . "/kubio-site-backups/{$theme}/{$identifier}.ksb";
 	}
 
 	private function maybeBackupFile( $identifier, $content ) {
+		$file_path = $this->getBackupFilePath( $identifier, true );
 
-		$file_path = $this->getBackupFilePath( $identifier );
-		if ( ! file_exists( dirname( $file_path ) ) ) {
-			if ( ! wp_mkdir_p( dirname( $file_path ) ) ) {
-				return false;
-			}
+		if ( is_wp_error( $file_path ) ) {
+			return false;
 		}
 
-		$htaccess_file = array( $this->getBackupFolderRoot() . '/.htaccess', dirname( $file_path ) . '/.htaccess' );
-
-		foreach ( $htaccess_file as $htaccess_file ) {
-			$htaccess_file = wp_normalize_path( $htaccess_file );
-			if ( ! file_exists( $htaccess_file ) ) {
-				file_put_contents( $htaccess_file, "Deny from all\n" );
-			}
-		}
-
-		return file_put_contents( $file_path, serialize( $content ) ) !== false;
+		return ProtectedUploads::putContents( $file_path, wp_json_encode( $content ) );
 	}
 
 	private function maybeGetContentFromFile( $identifier ) {
-
 		$file_path = $this->getBackupFilePath( $identifier );
+		$content   = is_wp_error( $file_path ) ? false : ProtectedUploads::getContents( $file_path );
 
-		if ( ! file_exists( $file_path ) || ! is_readable( $file_path ) ) {
+		if ( ! $content ) {
 			return new \WP_Error( 'kubio_backup_error' );
 		}
 
-		return unserialize( file_get_contents( $file_path ) );
+		$data = json_decode( $content, true );
+
+		return is_array( $data ) ? $data : new \WP_Error( 'kubio_backup_error' );
 	}
 
 	private function getBackupData( $identifier ) {
@@ -163,7 +171,13 @@ class Backup {
 
 	public function deleteBackup( $identifier ) {
 		delete_option( $this->getBackupKey( $identifier ) );
-		wp_delete_file( $this->getBackupFilePath( $identifier ) );
+
+		$file_path = $this->getBackupFilePath( $identifier );
+		if ( ! is_wp_error( $file_path ) ) {
+			wp_delete_file( $file_path );
+		}
+
+		wp_delete_file( $this->getLegacyBackupFilePath( $identifier ) );
 	}
 
 

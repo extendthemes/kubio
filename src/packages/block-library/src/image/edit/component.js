@@ -1,74 +1,48 @@
-import { LinkWrapper } from '@kubio/controls';
+import { LinkWrapper, PreviewPlaceholder } from '@kubio/controls';
 import {
 	BackgroundOverlay,
-	allowedRichTextFormats,
 	useActiveMedia,
 	useBlockElementProps,
+	useIsBlockPreview,
 	useRootElementContext,
 	withColibriDataAutoSave,
+	withDynamicStyles,
 	withStyledElements,
 } from '@kubio/core';
-import { useInheritedTextAlign } from '@kubio/global-data';
 import { getBlobByURL, isBlobURL, revokeBlobURL } from '@wordpress/blob';
 import {
-	BlockControls,
 	BlockIcon,
 	MediaPlaceholder,
-	MediaReplaceFlow,
 	MediaUpload,
 	MediaUploadCheck,
 	RichText,
 } from '@wordpress/block-editor';
 import { createBlock } from '@wordpress/blocks';
-import {
-	ToolbarButton,
-	ToolbarGroup,
-	withNotices,
-} from '@wordpress/components';
-import { compose, useViewportMatch } from '@wordpress/compose';
+import { withNotices } from '@wordpress/components';
+import { compose, usePrevious } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { crop, image as icon } from '@wordpress/icons';
+import { image as icon } from '@wordpress/icons';
 import classnames from 'classnames';
-import { cloneDeep, get, includes, omit, pick } from 'lodash';
+import { cloneDeep, pick } from 'lodash';
 import { createUpgradedEmbedBlock } from '../../embed/util';
 import { stylesMapper, useComputed } from '../component';
 import { ElementsEnum } from '../elements';
-import { LinkApi, getOuterAlignClasses } from './config';
-import {
-	ALLOWED_MEDIA_TYPES,
-	DEFAULT_SIZE_SLUG,
-	LINK_DESTINATION_ATTACHMENT,
-	LINK_DESTINATION_MEDIA,
-} from './constants';
+import { getOuterAlignClasses } from './config';
+import { ALLOWED_MEDIA_TYPES, DEFAULT_SIZE_SLUG } from './constants';
 import ImageEditor from './image-editor';
-import { ImageToolbar } from './toolbar';
 import useClientWidth from './use-client-width';
-
-export const pickRelevantMediaFiles = ( image ) => {
-	const imageProps = pick( image, [ 'alt', 'id', 'caption' ] );
-	imageProps.url =
-		get( image, [ 'sizes', DEFAULT_SIZE_SLUG, 'url' ] ) ||
-		get( image, [
-			'media_details',
-			'sizes',
-			DEFAULT_SIZE_SLUG,
-			'source_url',
-		] ) ||
-		image.url;
-	return imageProps;
-};
-
-/**
- * Is the URL a temporary blob URL? A blob URL is one that is used temporarily
- * while the image is being uploaded and will not have an id yet allocated.
- *
- * @param {number=} id  The id of the image.
- * @param {string=} url The url of the image.
- * @return {boolean} Is the URL a Blob URL
- */
-const isTemporaryImage = ( id, url ) => ! id && isBlobURL( url );
+import { defaultRichTextFormats } from '@kubio/format-library';
+import isEqual from 'react-fast-compare';
+import { useComputedEdit } from '../hooks/use-computed-edit';
+import { isTemporaryImage, useOnSelectImage } from '../hooks/use-image-editing';
 
 /**
  * Is the url for the image hosted externally. An externally hosted image has no
@@ -94,7 +68,17 @@ const Component = ( props ) => {
 		onReplace,
 		noticeUI,
 		noticeOperations,
+		imageEditing,
 	} = props;
+
+	const {
+		isEditingImage,
+		setIsEditingImage,
+		naturalSize: { naturalWidth, naturalHeight },
+		setNaturalSize,
+		beforeCroppingRef,
+		cropControlsSlot,
+	} = imageEditing;
 
 	const {
 		url,
@@ -105,7 +89,6 @@ const Component = ( props ) => {
 		maxHeight,
 		caption,
 		captionEnabled,
-		alt,
 		id,
 		sizeSlug,
 		link,
@@ -114,14 +97,6 @@ const Component = ( props ) => {
 		frameImageEnabledByMedia,
 	} = computed;
 
-	const linkApi = new LinkApi( { colibriLink: link } );
-
-	const { linkDestination } = linkApi.linkForGutenberg;
-
-	const isLargeViewport = useViewportMatch( 'medium' );
-	const isWideAligned = includes( [ 'wide', 'full' ], align );
-	const [ { naturalWidth, naturalHeight }, setNaturalSize ] = useState( {} );
-	const [ isEditingImage, setIsEditingImage ] = useState( false );
 	const imagePickerRef = useRef();
 	//only used when image has max-width/max-height
 	const [ editingImageSizes, setEditingImageSizes ] = useState(
@@ -131,17 +106,33 @@ const Component = ( props ) => {
 	let { clientWidth, calculateClientWidth } = useClientWidth( containerRef, [
 		align,
 	] );
-	const isResizable = ! isWideAligned && isLargeViewport;
+
 	const mediaUpload = useSelect( ( select ) => {
 		const { getSettings } = select( 'core/block-editor' );
 		return getSettings().mediaUpload;
 	} );
 
+	const dimensionsAndSlug = useMemo(
+		() => ( { maxWidth, maxHeight, sizeSlug } ),
+		[ maxWidth, maxHeight, sizeSlug ]
+	);
+
+	const prevDimensionsAndSlug = usePrevious( dimensionsAndSlug );
+
 	useEffect( () => {
+		if ( isEqual( dimensionsAndSlug, prevDimensionsAndSlug ) ) {
+			return;
+		}
+
 		if ( isEditingImage ) {
 			setIsEditingImage( false );
 		}
-	}, [ maxWidth, maxHeight, sizeSlug ] );
+	}, [
+		dimensionsAndSlug,
+		isEditingImage,
+		prevDimensionsAndSlug,
+		setIsEditingImage,
+	] );
 
 	function onUploadError( message ) {
 		noticeOperations.removeAllNotices();
@@ -172,70 +163,7 @@ const Component = ( props ) => {
 		};
 		setEditingImageSizes( sizes );
 	}
-	function onSelectImage( media ) {
-		if ( ! media || ! media.url ) {
-			dataHelper.setAttributes( {
-				url: '',
-				alt: '',
-				id: '',
-				title: '',
-				caption: '',
-			} );
-			return;
-		}
-
-		let mediaAttributes = pickRelevantMediaFiles( media );
-
-		// If the current image is temporary but an alt text was meanwhile
-		// written by the user, make sure the text is not overwritten.
-		if ( isTemporaryImage( id, url ) ) {
-			if ( alt ) {
-				mediaAttributes = omit( mediaAttributes, [ 'alt' ] );
-			}
-		}
-
-		// If a caption text was meanwhile written by the user,
-		// make sure the text is not overwritten by empty captions.
-		if ( caption && ! get( mediaAttributes, [ 'caption' ] ) ) {
-			mediaAttributes = omit( mediaAttributes, [ 'caption' ] );
-		}
-
-		let additionalAttributes;
-		// Reset the dimension attributes if changing to a different image.
-		if ( ! media.id || media.id !== id ) {
-			// if (withDataBinds.width.value) {
-			// 	withDataBinds.width.onReset();
-			// }
-			// if (withDataBinds.height.value) {
-			// 	withDataBinds.height.onReset();
-			// }
-
-			additionalAttributes = {
-				sizeSlug: DEFAULT_SIZE_SLUG,
-			};
-		} else {
-			// Keep the same url when selecting the same file, so "Image Size"
-			// option is not changed.
-			additionalAttributes = { url };
-		}
-
-		// Check if the image is linked to it's media.
-		if ( linkDestination === LINK_DESTINATION_MEDIA ) {
-			// Update the media link.
-			mediaAttributes.href = media.url;
-		}
-
-		// Check if the image is linked to the attachment page.
-		if ( linkDestination === LINK_DESTINATION_ATTACHMENT ) {
-			// Update the media link.
-			mediaAttributes.href = media.link;
-		}
-
-		dataHelper.setAttributes( {
-			...mediaAttributes,
-			...additionalAttributes,
-		} );
-	}
+	const onSelectImage = useOnSelectImage( dataHelper );
 
 	function onSelectURL( newURL ) {
 		if ( newURL !== url ) {
@@ -283,6 +211,7 @@ const Component = ( props ) => {
 	}, [ isTemp ] );
 
 	const isExternal = isExternalImage( id, url );
+	const isPreview = useIsBlockPreview();
 
 	useEffect( () => {
 		if ( isExternal && id ) {
@@ -319,58 +248,31 @@ const Component = ( props ) => {
 		if ( isSelected ) {
 			calculateClientWidth();
 		}
-	}, [ isSelected ] );
+	}, [ calculateClientWidth, isSelected ] );
 
-	function onImageError() {
-		// Check if there's an embed block that handles this URL.
-		const embedBlock = createUpgradedEmbedBlock( {
-			attributes: { url },
-		} );
-		if ( undefined !== embedBlock ) {
-			onReplace( embedBlock );
-		}
-	}
+	const onImageError = useCallback(
+		function () {
+			// Check if there's an embed block that handles this URL.
+			const embedBlock = createUpgradedEmbedBlock( {
+				attributes: { url },
+			} );
+			if ( undefined !== embedBlock ) {
+				onReplace( embedBlock );
+			}
+		},
+		[ onReplace, url ]
+	);
 
 	useEffect( () => {
 		if ( ! isSelected ) {
 			setIsEditingImage( false );
 		}
-	}, [ isSelected ] );
+	}, [ isSelected, setIsEditingImage ] );
 
 	const canEditImage = !! id && !! naturalWidth && !! naturalHeight;
 
-	function onStartCropping() {
-		computeImageSizes();
-		setIsEditingImage( true );
-	}
-	const controls = (
-		<>
-			<BlockControls>
-				{ !! canEditImage && ! isEditingImage && (
-					<ToolbarGroup>
-						<ToolbarButton
-							onClick={ onStartCropping }
-							icon={ crop }
-							label={ __( 'Crop', 'kubio' ) }
-						/>
-					</ToolbarGroup>
-				) }
-				{ ! isEditingImage && (
-					<ToolbarGroup>
-						<MediaReplaceFlow
-							mediaId={ id }
-							mediaURL={ url }
-							allowedTypes={ ALLOWED_MEDIA_TYPES }
-							accept="image/*"
-							onSelect={ onSelectImage }
-							onSelectURL={ onSelectURL }
-							onError={ onUploadError }
-						/>
-					</ToolbarGroup>
-				) }
-			</BlockControls>
-		</>
-	);
+	// measure the rendered image before the image editor replaces it
+	beforeCroppingRef.current = computeImageSizes;
 
 	const imagePicker = (
 		<MediaUploadCheck>
@@ -414,43 +316,30 @@ const Component = ( props ) => {
 	const activeMedia = useActiveMedia();
 	const frameImageEnabled = frameImageEnabledByMedia[ activeMedia ];
 
-	let img = useMemo(
-		() => (
-			// Disable reason: Image itself is not meant to be interactive, but
-			// should direct focus to block.
-			/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */
-			<>
-				<LinkWrapper link={ link }>
-					<StyledElements.FrameContainer
-						onDoubleClick={ openMediaPicker }
-					>
-						{ withDataBinds.overlayEnabled && overlay }
-						<StyledElements.Image
-							onError={ onImageError }
-							onLoad={ ( event ) => {
-								calculateClientWidth();
-								setNaturalSize(
-									pick( event.target, [
-										'naturalWidth',
-										'naturalHeight',
-									] )
-								);
-							} }
-						/>
-						{ frameImageEnabled && frameImage }
-					</StyledElements.FrameContainer>
-				</LinkWrapper>
-				{ imagePicker }
-			</>
-		),
-		/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events */
-		[
-			url,
-			withDataBinds.overlayEnabled,
-			frameImageEnabled,
-			overlayBackground,
-			withDataBinds.frameImage,
-		]
+	let img = (
+		<>
+			<LinkWrapper link={ link }>
+				<StyledElements.FrameContainer
+					onDoubleClick={ openMediaPicker }
+				>
+					{ withDataBinds.overlayEnabled && overlay }
+					<StyledElements.Image
+						onError={ onImageError }
+						onLoad={ ( event ) => {
+							calculateClientWidth();
+							setNaturalSize(
+								pick( event.target, [
+									'naturalWidth',
+									'naturalHeight',
+								] )
+							);
+						} }
+					/>
+					{ frameImageEnabled && frameImage }
+				</StyledElements.FrameContainer>
+			</LinkWrapper>
+			{ imagePicker }
+		</>
 	);
 
 	let imageWidthWithinContainer;
@@ -504,17 +393,15 @@ const Component = ( props ) => {
 				setIsEditingImage={ setIsEditingImage }
 				ownerDocument={ ownerDocument }
 				currentSlug={ sizeSlug }
+				cropControlsSlot={ cropControlsSlot }
 			/>
 		);
-	} else if ( ! isResizable || ! imageWidthWithinContainer ) {
 	}
-
 	const split = () => insertBlocksAfter( createBlock( 'core/paragraph' ) );
 	const captionProps = useBlockElementProps( ElementsEnum.CAPTION );
 	const onChange = withDataBinds.caption.onChange;
 	const imgWithControls = (
 		<>
-			{ controls }
 			<StyledElements.CaptionContainer>
 				{ img }
 				{ captionEnabled && (
@@ -526,20 +413,22 @@ const Component = ( props ) => {
 						onChange={ onChange }
 						inlineToolbar
 						__unstableOnSplitAtEnd={ split }
-						allowedFormats={ allowedRichTextFormats }
+						allowedFormats={ defaultRichTextFormats }
 					/>
 				) }
 			</StyledElements.CaptionContainer>
 		</>
 	);
 	return (
-		<>
-			<ImageToolbar computed={ computed } />
-			<StyledElements.Outer ref={ containerRef }>
-				{ url && imgWithControls }
-				{ mediaPlaceholder }
-			</StyledElements.Outer>
-		</>
+		<StyledElements.Outer ref={ containerRef }>
+			{ url && imgWithControls }
+			{ /* no upload buttons in a block preview */ }
+			{ ! url && isPreview ? (
+				<PreviewPlaceholder icon={ icon } />
+			) : (
+				mediaPlaceholder
+			) }
+		</StyledElements.Outer>
 	);
 };
 
@@ -567,65 +456,67 @@ const elementsMapperUI = ( { computed, isSelected, className } ) => {
 	};
 };
 
-const attributes = [
-	'url',
-	'alt',
-	'id',
-	'caption',
-	'captionEnabled',
-	'sizeSlug',
-	'link',
-];
-
-const useComputedEdit = ( dataHelper, ownProps ) => {
-	const defaultTextAlign = useInheritedTextAlign( dataHelper );
-	return useMemo( () => {
-		const alignOnChange = ( newAlign ) => {
-			const align = newAlign ? newAlign : 'none';
-
-			dataHelper.setAttribute( 'align', align );
-			dataHelper.setStyle( 'textAlign', align, {
-				styledComponent: ElementsEnum.OUTER,
-			} );
-		};
-
-		const withDataBinds = {
-			...dataHelper.useAttributes( attributes ),
-			overlayEnabled: dataHelper.getStyle(
-				'background.overlay.enabled',
-				false,
-				{ styledComponent: ElementsEnum.OVERLAY }
-			),
-
-			frameImage: dataHelper.getPropInMedia( 'frame' ),
-			useCustomDimensions: dataHelper.usePropPath(
-				'useCustomDimensions'
-			),
-			align: {
-				value: dataHelper.getAttribute( 'align', defaultTextAlign ),
-				onChange: alignOnChange,
-			},
-		};
-
-		return {
-			...dataHelper.getAttributes( attributes ),
-			maxWidth: dataHelper.getStyle( 'maxWidth', null, {
-				styledComponent: ElementsEnum.IMAGE,
-			} ),
-			maxHeight: dataHelper.getStyle( 'maxHeight', null, {
-				styledComponent: ElementsEnum.IMAGE,
-			} ),
-			withDataBinds,
-			frameImageEnabledByMedia: dataHelper.getPropByMedia(
-				'frame.enabled',
-				false
-			),
-		};
-	}, [ dataHelper, defaultTextAlign ] );
+// a picture whose width is a share of its column, per device — Kubio's frame is an inline-block that shrinks onto the
+// picture, so a % of it was the picture's own width. At 100% the frame is a block; under 100% the share is the
+// frame's (an inline-block) and the picture fills it, so the frame's decoration and overlay stay on the picture and
+// the text alignment places it. Where a device has a share under 100%, every device with a width says the frame's and
+// the picture's again (the picture's own width !important). Twin of index.php's mapDynamicStyleToElements; nothing
+// for a picture with no % width anywhere
+const frameOfWidths = ( dataHelper ) => {
+	const widths = dataHelper.getStyleByMedia(
+		'width',
+		{},
+		{ styledComponent: ElementsEnum.IMAGE }
+	);
+	const set = ( width ) =>
+		!! width &&
+		width.value !== undefined &&
+		width.value !== null &&
+		width.value !== '';
+	const share = ( width ) =>
+		set( width ) && width.unit === '%' && Number( width.value ) < 100;
+	const all = Object.values( widths );
+	if ( ! all.some( ( w ) => set( w ) && w.unit === '%' ) ) {
+		return {};
+	}
+	const under = all.some( share );
+	const frame = {};
+	const image = {};
+	for ( const [ media, width ] of Object.entries( widths ) ) {
+		if ( ! set( width ) ) {
+			continue;
+		}
+		const percent = width.unit === '%';
+		if ( ! under ) {
+			frame[ media ] = { display: percent ? 'block' : 'inline-block' };
+		} else if ( share( width ) ) {
+			frame[ media ] = {
+				display: 'inline-block',
+				width: { value: width.value, unit: '%' },
+			};
+			image[ media ] = {
+				width: { value: 100, unit: '%', important: true },
+			};
+		} else {
+			frame[ media ] = {
+				display: percent ? 'block' : 'inline-block',
+				// as wide as the picture ( not min( 100%, max-content ), which no browser takes )
+				width: { value: width.value, unit: width.unit },
+			};
+			image[ media ] = { width: { ...width, important: true } };
+		}
+	}
+	return Object.keys( image ).length
+		? {
+				[ ElementsEnum.FRAME_CONTAINER ]: frame,
+				[ ElementsEnum.IMAGE ]: image,
+		  }
+		: { [ ElementsEnum.FRAME_CONTAINER ]: frame };
 };
 
 const ImageCompose = compose(
 	withColibriDataAutoSave( [ useComputed, useComputedEdit ] ),
+	withDynamicStyles( frameOfWidths ),
 	withStyledElements( stylesMapper, elementsMapperUI ),
 	withNotices
 );

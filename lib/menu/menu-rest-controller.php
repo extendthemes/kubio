@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Kubio_Menu_Rest_Controller extends WP_REST_Controller {
 	public function __construct() {
 		$this->namespace = 'kubio/v1';

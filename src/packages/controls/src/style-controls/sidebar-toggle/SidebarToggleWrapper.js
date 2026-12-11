@@ -1,7 +1,7 @@
 import { InlineLabeledControl } from '../../components';
 import { noop } from 'lodash';
 import { Button, FormToggle } from '@wordpress/components';
-import { close, cog } from '@wordpress/icons';
+import { cog } from '@wordpress/icons';
 import { useState } from '@wordpress/element';
 import { ResetIcon } from '@kubio/icons';
 
@@ -62,45 +62,6 @@ const SidebarToggleWrapper = ( {
 					/>
 				) }
 			</div>
-			{ /*<div className={'kubio-popover-options-button__options-wrapper'}>*/ }
-			{ /*	{beforeOptionsButton && (*/ }
-			{ /*		<div*/ }
-			{ /*			className={*/ }
-			{ /*				'kubio-popover-options-button__options-item'*/ }
-			{ /*			}*/ }
-			{ /*		>*/ }
-			{ /*			{beforeOptionsButton}*/ }
-			{ /*		</div>*/ }
-			{ /*	)}*/ }
-
-			{ /*	<div className={'kubio-popover-options-button__options-item'}>*/ }
-			{ /*		<OptionsPopover*/ }
-			{ /*			toggable={toggable}*/ }
-			{ /*			toggleValue={enabled}*/ }
-			{ /*			onToggleChange={onToggleChange}*/ }
-			{ /*			popoverClass={popoverClass}*/ }
-			{ /*			position={position}*/ }
-			{ /*		>*/ }
-			{ /*			{popupContent}*/ }
-			{ /*		</OptionsPopover>*/ }
-			{ /*	</div>*/ }
-
-			{ /*	{showReset && (*/ }
-			{ /*		<div*/ }
-			{ /*			className={*/ }
-			{ /*				'kubio-popover-options-button__options-item'*/ }
-			{ /*			}*/ }
-			{ /*		>*/ }
-			{ /*			<Button*/ }
-			{ /*				inSmall*/ }
-			{ /*				icon={close}*/ }
-			{ /*				label={__('Reset', 'kubio')}*/ }
-			{ /*				className={'kubio-color-reset-button'}*/ }
-			{ /*				onClick={onReset}*/ }
-			{ /*			/>*/ }
-			{ /*		</div>*/ }
-			{ /*	)}*/ }
-			{ /*</div>*/ }
 		</InlineLabeledControl>
 	);
 };

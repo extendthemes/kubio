@@ -1,8 +1,20 @@
 <?php
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
+/**
+ * Strips the close comment and close php tags from a file header value ( a copy of core's private _cleanup_header_comment() ).
+ *
+ * @param string $str Header comment to clean up.
+ * @return string
+ */
+function kubio_cleanup_header_comment( $str ) {
+	return trim( preg_replace( '/\s*(?:\*\/|\?>).*/', '', $str ) );
+}
 
 function kubio_get_classic_theme_primary_templates() {
 
@@ -40,6 +52,7 @@ function kubio_get_classic_theme_templates( $template_type = 'page' ) {
 			}
 
 			if ( $file === 'single.php' && $template_type === 'post' ) {
+				// translators: the name of a theme template used for a single post ( single.php ), the template for one post, not "unmarried"
 				$post_templates['post']['single.php'] = __( 'Single', 'kubio' );
 			}
 
@@ -48,7 +61,7 @@ function kubio_get_classic_theme_templates( $template_type = 'page' ) {
 
 		$types = array( 'page' );
 		if ( preg_match( '|Template Post Type:(.*)$|mi', file_get_contents( $full_path ), $type ) ) {
-			$types = explode( ',', _cleanup_header_comment( $type[1] ) );
+			$types = explode( ',', kubio_cleanup_header_comment( $type[1] ) );
 		}
 
 		foreach ( $types as $type ) {
@@ -57,7 +70,7 @@ function kubio_get_classic_theme_templates( $template_type = 'page' ) {
 				$post_templates[ $type ] = array();
 			}
 
-			$post_templates[ $type ][ $file ] = _cleanup_header_comment( $header[1] );
+			$post_templates[ $type ][ $file ] = kubio_cleanup_header_comment( $header[1] );
 		}
 	}
 

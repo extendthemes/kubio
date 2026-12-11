@@ -10,7 +10,7 @@ const elementsByName = {
 		label: __( 'Main menu', 'kubio' ),
 		group: {
 			key: 'main-menu',
-			label: __( 'Main menu ', 'kubio' ),
+			label: __( 'Main menu', 'kubio' ),
 		},
 		supports: {
 			styles: [ StylesEnum.BACKGROUND, StylesEnum.BORDER ],

@@ -1,0 +1,490 @@
+{
+	"$comment": "Background patterns: a layer in the background wrapper drawn by a class (kubio-bgp-<id>) whose rule reads --kubio-bgp-<key> custom properties. A pattern's `css` uses {key} for var(--kubio-bgp-key); `defaults` are written into its rule, so a block keeps only what it changed. Params of type `option` become a class (kubio-bgp-<key>-<value>), every other one a custom property. bin/gen-bg-patterns.js writes block-library's _bg-patterns.scss from this file.",
+	"shared": [
+		{ "key": "opacity", "type": "range", "label": "Opacity", "min": 0, "max": 100, "step": 1, "unit": "%", "default": "100%" },
+		{
+			"key": "fade",
+			"type": "option",
+			"label": "Fade",
+			"default": "none",
+			"options": [
+				{ "value": "none", "label": "None" },
+				{ "value": "edges", "label": "To the edges" },
+				{ "value": "center", "label": "Out of the center" },
+				{ "value": "top", "label": "To the bottom" },
+				{ "value": "bottom", "label": "To the top" },
+				{ "value": "middle", "label": "A band across the middle" },
+				{ "value": "sides", "label": "Out of the middle, sideways" }
+			]
+		}
+	],
+	"fades": {
+		"edges": "radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%)",
+		"center": "radial-gradient(ellipse 60% 60% at 50% 50%, transparent 0%, #000 70%)",
+		"top": "linear-gradient(to bottom, #000 0%, transparent 100%)",
+		"bottom": "linear-gradient(to top, #000 0%, transparent 100%)",
+		"middle": "linear-gradient(to bottom, transparent 0%, #000 35%, #000 65%, transparent 100%)",
+		"sides": "linear-gradient(90deg, #000, transparent 45%, transparent 55%, #000)"
+	},
+	"motions": {
+		"drift": { "animation": "kubio-bgp-drift 18s ease-in-out infinite alternate", "keyframes": "from { transform: translateX(0); } to { transform: translateX(-50%); }" },
+		"spin": { "animation": "kubio-bgp-spin 60s linear infinite", "keyframes": "to { transform: rotate(1turn); }" },
+		"shift": { "animation": "kubio-bgp-shift 3s ease infinite alternate", "keyframes": "from { transform: translateX(0); } to { transform: translateX(-50%); }", "layer": { "width": "200%", "right": "auto" } },
+		"twinkle": { "animation": "kubio-bgp-twinkle 2s cubic-bezier(0.4, 0, 0.6, 1) infinite", "keyframes": "50% { opacity: calc(var(--kubio-bgp-opacity) * 0.5); }", "willChange": "opacity" }
+	},
+	"patterns": [
+		{
+			"id": "glow",
+			"label": "Glow",
+			"group": "light",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "x", "type": "range", "label": "Horizontal position", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "y", "type": "range", "label": "Vertical position", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "w", "type": "range", "label": "Width", "min": 10, "max": 200, "unit": "%" },
+				{ "key": "h", "type": "range", "label": "Height", "min": 10, "max": 200, "unit": "%" },
+				{ "key": "strength", "type": "range", "label": "Strength", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "reach", "type": "range", "label": "Reach", "min": 10, "max": 100, "unit": "%" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),1)", "x": "50%", "y": "0%", "w": "70%", "h": "60%", "strength": "45%", "reach": "65%" },
+			"css": {
+				"background-image": "radial-gradient(ellipse {w} {h} at {x} {y}, color-mix(in oklab, {c1} {strength}, transparent) 0%, transparent {reach})"
+			}
+		},
+		{
+			"id": "mesh",
+			"label": "Mesh",
+			"group": "light",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "First color" },
+				{ "key": "c2", "type": "color", "label": "Second color" },
+				{ "key": "c3", "type": "color", "label": "Third color" },
+				{ "key": "c4", "type": "color", "label": "Fourth color" },
+				{ "key": "c0", "type": "color", "label": "Under the spots" },
+				{ "key": "shape", "type": "option", "label": "Spots", "options": [ { "value": "ellipse", "label": "Ellipses" }, { "value": "circle", "label": "Circles" } ] },
+				{ "key": "strength", "type": "range", "label": "Strength", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "spread", "type": "range", "label": "Spread", "min": 10, "max": 100, "unit": "%" },
+				{ "key": "x1", "type": "range", "label": "Spot 1 across", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "y1", "type": "range", "label": "Spot 1 down", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "x2", "type": "range", "label": "Spot 2 across", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "y2", "type": "range", "label": "Spot 2 down", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "x3", "type": "range", "label": "Spot 3 across", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "y3", "type": "range", "label": "Spot 3 down", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "x4", "type": "range", "label": "Spot 4 across", "min": -20, "max": 120, "unit": "%" },
+				{ "key": "y4", "type": "range", "label": "Spot 4 down", "min": -20, "max": 120, "unit": "%" }
+			],
+			"defaults": { "c0": "transparent", "shape": "ellipse", "c1": "rgba(var(--kubio-color-1),1)", "c2": "rgba(var(--kubio-color-2),1)", "c3": "rgba(var(--kubio-color-3),1)", "c4": "rgba(var(--kubio-color-1),1)", "strength": "45%", "spread": "55%", "x1": "18%", "y1": "20%", "x2": "82%", "y2": "22%", "x3": "25%", "y3": "90%", "x4": "85%", "y4": "85%" },
+			"css": {
+				"background-image": "radial-gradient(at {x1} {y1}, color-mix(in oklab, {c1} {strength}, transparent) 0%, transparent {spread}), radial-gradient(at {x2} {y2}, color-mix(in oklab, {c2} {strength}, transparent) 0%, transparent {spread}), radial-gradient(at {x3} {y3}, color-mix(in oklab, {c3} {strength}, transparent) 0%, transparent {spread}), radial-gradient(at {x4} {y4}, color-mix(in oklab, {c4} {strength}, transparent) 0%, transparent {spread}), linear-gradient({c0}, {c0})"
+			},
+			"variants": {
+				"shape-circle": { "css": { "background-image": "radial-gradient(circle at {x1} {y1}, color-mix(in oklab, {c1} {strength}, transparent) 0%, transparent {spread}), radial-gradient(circle at {x2} {y2}, color-mix(in oklab, {c2} {strength}, transparent) 0%, transparent {spread}), radial-gradient(circle at {x3} {y3}, color-mix(in oklab, {c3} {strength}, transparent) 0%, transparent {spread}), radial-gradient(circle at {x4} {y4}, color-mix(in oklab, {c4} {strength}, transparent) 0%, transparent {spread}), linear-gradient({c0}, {c0})" } }
+			}
+		},
+		{
+			"id": "aurora",
+			"label": "Aurora",
+			"group": "light",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "First color" },
+				{ "key": "c2", "type": "color", "label": "Second color" },
+				{ "key": "angle", "type": "range", "label": "Angle", "min": 0, "max": 360, "unit": "deg" },
+				{ "key": "blur", "type": "range", "label": "Blur", "min": 0, "max": 160, "unit": "px" },
+				{ "key": "motion", "type": "option", "label": "Motion", "options": [ { "value": "drift", "label": "Drift" }, { "value": "none", "label": "None" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),1)", "c2": "rgba(var(--kubio-color-2),1)", "angle": "115deg", "blur": "70px", "motion": "drift", "opacity": "55%" },
+			"layer": { "top": "-20%", "bottom": "-20%", "left": "-20%", "right": "auto", "width": "280%" },
+			"css": {
+				"background-image": "linear-gradient({angle}, transparent 0%, {c1} 25%, {c2} 50%, {c1} 75%, transparent 100%)",
+				"background-size": "100% 100%",
+				"filter": "blur({blur})"
+			}
+		},
+		{
+			"id": "conic",
+			"label": "Conic",
+			"group": "light",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "First color" },
+				{ "key": "c2", "type": "color", "label": "Second color" },
+				{ "key": "c3", "type": "color", "label": "Third color" },
+				{ "key": "from", "type": "range", "label": "Start angle", "min": 0, "max": 360, "unit": "deg" },
+				{ "key": "blur", "type": "range", "label": "Blur", "min": 0, "max": 160, "unit": "px" },
+				{ "key": "motion", "type": "option", "label": "Motion", "options": [ { "value": "spin", "label": "Spin" }, { "value": "none", "label": "None" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),1)", "c2": "rgba(var(--kubio-color-2),1)", "c3": "rgba(var(--kubio-color-3),1)", "from": "0deg", "blur": "80px", "motion": "none", "opacity": "70%" },
+			"layer": { "inset": "-20%" },
+			"css": {
+				"background-image": "conic-gradient(from {from} at 50% 50%, {c1}, {c2}, {c3}, {c1})",
+				"filter": "blur({blur})"
+			}
+		},
+		{
+			"id": "wash",
+			"label": "Wash",
+			"group": "fill",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "From" },
+				{ "key": "c2", "type": "color", "label": "To" },
+				{ "key": "angle", "type": "range", "label": "Angle", "min": 0, "max": 360, "unit": "deg" },
+				{ "key": "mid", "type": "range", "label": "Middle", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "end", "type": "range", "label": "Second color from", "min": 1, "max": 100, "unit": "%" },
+				{ "key": "motion", "type": "option", "label": "Motion", "options": [ { "value": "none", "label": "None" }, { "value": "shift", "label": "Shift" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-5),1)", "c2": "rgba(var(--kubio-color-1),0.18)", "angle": "180deg", "mid": "60%", "end": "100%", "motion": "none" },
+			"css": {
+				"background-image": "linear-gradient({angle}, {c1} 0%, color-mix(in oklab, {c1}, {c2}) {mid}, {c2} {end})"
+			}
+		},
+		{
+			"id": "split",
+			"label": "Split",
+			"group": "fill",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "angle", "type": "range", "label": "Angle", "min": 0, "max": 360, "unit": "deg" },
+				{ "key": "at", "type": "range", "label": "Edge", "min": 0, "max": 100, "unit": "%" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "angle": "110deg", "at": "55%" },
+			"css": {
+				"background-image": "linear-gradient({angle}, {c1} 0%, {c1} {at}, transparent {at})"
+			}
+		},
+		{
+			"id": "vignette",
+			"label": "Vignette",
+			"group": "fill",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "x", "type": "range", "label": "Horizontal position", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "y", "type": "range", "label": "Vertical position", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "inner", "type": "range", "label": "Clear center", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "outer", "type": "range", "label": "Full color at", "min": 10, "max": 150, "unit": "%" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),0.65)", "x": "50%", "y": "50%", "inner": "20%", "outer": "90%" },
+			"css": {
+				"background-image": "radial-gradient(ellipse at {x} {y}, transparent {inner}, {c1} {outer})"
+			}
+		},
+		{
+			"id": "scrim",
+			"label": "Scrim",
+			"group": "fill",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "top", "type": "range", "label": "At the top", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "bottom", "type": "range", "label": "At the bottom", "min": 0, "max": 100, "unit": "%" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "top": "10%", "bottom": "40%" },
+			"css": {
+				"background-image": "linear-gradient(to bottom, color-mix(in oklab, {c1} {top}, transparent) 0%, transparent 50%, color-mix(in oklab, {c1} {bottom}, transparent) 100%)"
+			}
+		},
+		{
+			"id": "dots",
+			"label": "Dots",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "size", "type": "range", "label": "Dot size", "min": 0.5, "max": 8, "step": 0.5, "unit": "px" },
+				{ "key": "gap", "type": "range", "label": "Spacing", "min": 6, "max": 80, "unit": "px" },
+				{ "key": "motion", "type": "option", "label": "Motion", "options": [ { "value": "none", "label": "None" }, { "value": "twinkle", "label": "Twinkle" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "size": "1.5px", "gap": "24px", "opacity": "20%", "fade": "center", "motion": "none" },
+			"preview": { "gap": "8px" },
+			"css": {
+				"background-image": "radial-gradient(circle, {c1} {size}, transparent calc({size} + 0.5px))",
+				"background-size": "{gap} {gap}"
+			}
+		},
+		{
+			"id": "stars",
+			"label": "Stars",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "size", "type": "range", "label": "Star size", "min": 0.5, "max": 4, "step": 0.5, "unit": "px" },
+				{ "key": "scale", "type": "range", "label": "Spacing", "min": 40, "max": 800, "unit": "px" },
+				{ "key": "glow", "type": "range", "label": "Glow", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "motion", "type": "option", "label": "Motion", "options": [ { "value": "none", "label": "None" }, { "value": "twinkle", "label": "Twinkle" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "size": "1px", "scale": "330px", "glow": "30%", "opacity": "70%", "motion": "none" },
+			"preview": { "scale": "36px", "size": "0.5px" },
+			"css": {
+				"background-image": "radial-gradient(circle, {c1} 0, {c1} {size}, color-mix(in oklab, {c1} {glow}, transparent) calc({size} + 1px), transparent calc({size} * 4)), radial-gradient(circle, {c1} 0, {c1} calc({size} * 1.5), color-mix(in oklab, {c1} {glow}, transparent) calc({size} * 1.5 + 1px), transparent calc({size} * 6)), radial-gradient(circle, {c1} 0, {c1} {size}, color-mix(in oklab, {c1} {glow}, transparent) calc({size} + 1px), transparent calc({size} * 4)), radial-gradient(circle, {c1} 0, {c1} calc({size} * 2), color-mix(in oklab, {c1} {glow}, transparent) calc({size} * 2 + 1px), transparent calc({size} * 8))",
+				"background-size": "{scale} calc({scale} * 0.855), calc({scale} * 1.266) calc({scale} * 1.109), calc({scale} * 1.52) calc({scale} * 1.302), calc({scale} * 1.773) calc({scale} * 1.447)",
+				"background-position": "calc({scale} * 0.033) calc({scale} * 0.069), calc({scale} * 0.293) calc({scale} * 0.215), calc({scale} * 0.13) calc({scale} * 0.42), calc({scale} * 0.547) calc({scale} * 0.051)"
+			}
+		},
+		{
+			"id": "grid",
+			"label": "Grid",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "cell", "type": "range", "label": "Cell size", "min": 8, "max": 160, "unit": "px" },
+				{ "key": "line", "type": "range", "label": "Line width", "min": 1, "max": 6, "unit": "px" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "cell": "48px", "line": "1px", "opacity": "12%", "fade": "edges" },
+			"preview": { "cell": "12px" },
+			"css": {
+				"background-image": "linear-gradient(to right, {c1} {line}, transparent {line}), linear-gradient(to bottom, {c1} {line}, transparent {line})",
+				"background-size": "{cell} {cell}"
+			}
+		},
+		{
+			"id": "stripes",
+			"label": "Stripes",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "angle", "type": "range", "label": "Angle", "min": 0, "max": 180, "unit": "deg" },
+				{ "key": "width", "type": "range", "label": "Stripe width", "min": 1, "max": 40, "unit": "px" },
+				{ "key": "gap", "type": "range", "label": "Spacing", "min": 2, "max": 80, "unit": "px" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),1)", "angle": "45deg", "width": "1px", "gap": "22px", "opacity": "35%" },
+			"preview": { "gap": "6px" },
+			"css": {
+				"background-image": "repeating-linear-gradient({angle}, transparent 0px, transparent {gap}, {c1} {gap}, {c1} calc({gap} + {width}))"
+			}
+		},
+		{
+			"id": "rays",
+			"label": "Rays",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "x", "type": "range", "label": "Horizontal center", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "y", "type": "range", "label": "Vertical center", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "width", "type": "range", "label": "Ray width", "min": 0.1, "max": 10, "step": 0.1, "unit": "deg" },
+				{ "key": "period", "type": "range", "label": "Spacing", "min": 2, "max": 60, "unit": "deg" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),1)", "x": "50%", "y": "50%", "width": "0.4deg", "period": "15deg", "opacity": "50%", "fade": "edges" },
+			"preview": { "width": "2deg" },
+			"css": {
+				"background-image": "repeating-conic-gradient(from 0deg at {x} {y}, {c1} 0deg {width}, transparent {width} {period})"
+			}
+		},
+		{
+			"id": "blobs",
+			"label": "Blobs",
+			"group": "light",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "First color" },
+				{ "key": "c2", "type": "color", "label": "Second color" },
+				{ "key": "c3", "type": "color", "label": "Third color" },
+				{ "key": "blur", "type": "range", "label": "Blur", "min": 0, "max": 200, "unit": "px" },
+				{ "key": "x1", "type": "range", "label": "Blob 1 across", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "y1", "type": "range", "label": "Blob 1 down", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "r1", "type": "range", "label": "Blob 1 size", "min": 20, "max": 800, "unit": "px" },
+				{ "key": "x2", "type": "range", "label": "Blob 2 across", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "y2", "type": "range", "label": "Blob 2 down", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "r2", "type": "range", "label": "Blob 2 size", "min": 20, "max": 800, "unit": "px" },
+				{ "key": "x3", "type": "range", "label": "Blob 3 across", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "y3", "type": "range", "label": "Blob 3 down", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "r3", "type": "range", "label": "Blob 3 size", "min": 20, "max": 800, "unit": "px" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),0.45)", "c2": "rgba(var(--kubio-color-2),0.4)", "c3": "rgba(var(--kubio-color-3),0.35)", "blur": "80px", "x1": "21%", "y1": "25%", "r1": "240px", "x2": "79%", "y2": "36%", "r2": "220px", "x3": "54%", "y3": "82%", "r3": "260px" },
+			"preview": { "r1": "14px", "r2": "12px", "r3": "16px" },
+			"layer": {"inset": "-20%"},
+			"css": {
+				"background-image": "radial-gradient(circle {r1} at {x1} {y1}, {c1} 98%, transparent 100%), radial-gradient(circle {r2} at {x2} {y2}, {c2} 98%, transparent 100%), radial-gradient(circle {r3} at {x3} {y3}, {c3} 98%, transparent 100%)",
+				"filter": "blur({blur})"
+			}
+		},
+		{
+			"id": "rings",
+			"label": "Contours",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "line", "type": "range", "label": "Line width", "min": 1, "max": 8, "unit": "px" },
+				{ "key": "gap1", "type": "range", "label": "First rings' spacing", "min": 6, "max": 200, "unit": "px" },
+				{ "key": "x1", "type": "range", "label": "First center across", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "y1", "type": "range", "label": "First center down", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "gap2", "type": "range", "label": "Second rings' spacing", "min": 6, "max": 200, "unit": "px" },
+				{ "key": "x2", "type": "range", "label": "Second center across", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "y2", "type": "range", "label": "Second center down", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "shape", "type": "option", "label": "Shape", "options": [ { "value": "ellipse", "label": "Ellipses" }, { "value": "circle", "label": "Circles" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "line": "1px", "gap1": "10px", "x1": "15%", "y1": "110%", "gap2": "10px", "x2": "90%", "y2": "-15%", "shape": "ellipse", "opacity": "20%", "fade": "sides" },
+			"preview": { "gap1": "9px", "gap2": "7px" },
+			"css": {
+				"background-image": "repeating-radial-gradient(ellipse at {x1} {y1}, transparent 0, transparent calc({gap1} - {line} - 1px), {c1} calc({gap1} - {line}), transparent {gap1}), repeating-radial-gradient(ellipse at {x2} {y2}, transparent 0, transparent calc({gap2} - {line} - 1px), {c1} calc({gap2} - {line}), transparent {gap2})"
+			},
+			"variants": {
+				"shape-circle": {"css": {"background-image": "repeating-radial-gradient(circle at {x1} {y1}, transparent 0, transparent calc({gap1} - {line} - 1px), {c1} calc({gap1} - {line}), transparent {gap1}), repeating-radial-gradient(circle at {x2} {y2}, transparent 0, transparent calc({gap2} - {line} - 1px), {c1} calc({gap2} - {line}), transparent {gap2})"}}
+			}
+		},
+		{
+			"id": "circles",
+			"label": "Circles",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "line", "type": "range", "label": "Line width", "min": 1, "max": 8, "unit": "px" },
+				{ "key": "gap", "type": "range", "label": "Spacing", "min": 6, "max": 200, "unit": "px" },
+				{ "key": "count", "type": "range", "label": "Circles", "min": 1, "max": 30, "step": 1, "unit": "" },
+				{ "key": "x", "type": "range", "label": "Center across", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "y", "type": "range", "label": "Center down", "min": -50, "max": 150, "unit": "%" },
+				{ "key": "tail", "type": "range", "label": "Last circle's strength", "min": 0, "max": 100, "unit": "%" }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-1),1)", "line": "1px", "gap": "64px", "count": "8", "x": "85%", "y": "50%", "tail": "10%", "opacity": "40%" },
+			"preview": { "gap": "8px" },
+			"css": {},
+			"parts": {
+				"before": {
+					"background-image": "repeating-radial-gradient(circle at {x} {y}, transparent 0, transparent calc({gap} - {line} - 0.5px), {c1} calc({gap} - {line}), {c1} calc({gap} - 0.5px), transparent {gap})",
+					"mask-image": "radial-gradient(circle at {x} {y}, #000 calc({gap} - {line} - 1px), color-mix(in srgb, #000 {tail}, transparent) calc({gap} * {count}), transparent calc({gap} * {count} + 0.5px))"
+				}
+			}
+		},
+		{
+			"id": "hex",
+			"label": "Hexagons",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Color" },
+				{ "key": "size", "type": "range", "label": "Hexagon size", "min": 16, "max": 200, "unit": "px" },
+				{ "key": "weight", "type": "option", "label": "Lines", "options": [ { "value": "thin", "label": "Thin" }, { "value": "bold", "label": "Bold" } ] }
+			],
+			"defaults": { "c1": "rgba(var(--kubio-color-6),1)", "size": "60px", "weight": "thin", "opacity": "20%" },
+			"preview": { "size": "16px" },
+			"css": {},
+			"parts": {
+				"before": {
+					"background-color": "{c1}",
+					"mask-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,46 30,61 2,46 2,16' fill='none' stroke='black'/%3E%3C/svg%3E\")",
+					"mask-repeat": "repeat",
+					"mask-size": "{size} calc({size} * 52 / 60)"
+				}
+			},
+			"variants": {
+				"weight-bold": {"parts": {"before": {"mask-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='52'%3E%3Cpolygon points='30,1 58,16 58,46 30,61 2,46 2,16' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E\")"}}}
+			}
+		},
+		{
+			"id": "grain",
+			"label": "Grain",
+			"group": "pattern",
+			"params": [
+				{ "key": "scale", "type": "range", "label": "Grain size", "min": 40, "max": 640, "unit": "px" }
+			],
+			"defaults": { "scale": "160px", "opacity": "40%" },
+			"preview": { "scale": "80px" },
+			"css": {
+				"background-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+				"background-size": "{scale} {scale}"
+			}
+		},
+		{
+			"id": "linear",
+			"label": "Linear",
+			"group": "fill",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "First color" },
+				{ "key": "at1", "type": "range", "label": "First color at", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "c2", "type": "color", "label": "Second color" },
+				{ "key": "at2", "type": "range", "label": "Second color at", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "c3", "type": "color", "label": "Third color" },
+				{ "key": "at3", "type": "range", "label": "Third color at", "min": 0, "max": 100, "unit": "%" },
+				{ "key": "angle", "type": "range", "label": "Angle", "min": 0, "max": 360, "unit": "deg" },
+				{ "key": "ease", "type": "option", "label": "Eased", "options": [ { "value": "off", "label": "No" }, { "value": "on", "label": "Yes" } ] },
+				{ "key": "hue", "type": "option", "label": "Hue", "options": [ { "value": "short", "label": "Short way" }, { "value": "longer", "label": "Long way" } ] },
+				{ "key": "motion", "type": "option", "label": "Motion", "options": [ { "value": "none", "label": "None" }, { "value": "shift", "label": "Shift" } ] }
+			],
+			"defaults": {"c1": "rgba(var(--kubio-color-1),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-2),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-2),1)", "at3": "100%", "angle": "135deg", "ease": "off", "hue": "short", "motion": "none"},
+			"css": {
+				"--kubio-bgp-space": "in oklch",
+				"background-image": "linear-gradient({angle} var(--kubio-bgp-space), {c1} {at1}, {c2} {at2}, {c3} {at3})"
+			},
+			"variants": {
+				"ease-on": { "css": { "background-image": "linear-gradient({angle} var(--kubio-bgp-space), {c1} {at1}, color-mix(in oklab, {c1} 84.38%, {c2}) calc({at1} + ({at2} - {at1}) * 0.25), color-mix(in oklab, {c1} 50%, {c2}) calc({at1} + ({at2} - {at1}) * 0.5), color-mix(in oklab, {c1} 15.63%, {c2}) calc({at1} + ({at2} - {at1}) * 0.75), {c2} {at2}, color-mix(in oklab, {c2} 84.38%, {c3}) calc({at2} + ({at3} - {at2}) * 0.25), color-mix(in oklab, {c2} 50%, {c3}) calc({at2} + ({at3} - {at2}) * 0.5), color-mix(in oklab, {c2} 15.63%, {c3}) calc({at2} + ({at3} - {at2}) * 0.75), {c3} {at3})" } },
+				"hue-longer": { "css": { "--kubio-bgp-space": "in oklch longer hue" } }
+			}
+		},
+		{
+			"id": "shapes",
+			"label": "Shapes",
+			"group": "pattern",
+			"params": [
+				{ "key": "c1", "type": "color", "label": "Ring 1" },
+				{ "key": "x1", "type": "range", "label": "Ring 1 across", "min": 0, "max": 100, "unit": "" },
+				{ "key": "y1", "type": "range", "label": "Ring 1 down", "min": 0, "max": 100, "unit": "" },
+				{ "key": "s1", "type": "range", "label": "Ring 1 size", "min": 0, "max": 600, "unit": "px" },
+				{ "key": "c2", "type": "color", "label": "Ring 2" },
+				{ "key": "x2", "type": "range", "label": "Ring 2 across", "min": 0, "max": 100, "unit": "" },
+				{ "key": "y2", "type": "range", "label": "Ring 2 down", "min": 0, "max": 100, "unit": "" },
+				{ "key": "s2", "type": "range", "label": "Ring 2 size", "min": 0, "max": 600, "unit": "px" },
+				{ "key": "line", "type": "range", "label": "Rings' line", "min": 1, "max": 16, "unit": "px" },
+				{ "key": "c3", "type": "color", "label": "Dot" },
+				{ "key": "x3", "type": "range", "label": "Dot across", "min": 0, "max": 100, "unit": "" },
+				{ "key": "y3", "type": "range", "label": "Dot down", "min": 0, "max": 100, "unit": "" },
+				{ "key": "s3", "type": "range", "label": "Dot size", "min": 0, "max": 300, "unit": "px" },
+				{ "key": "c4", "type": "color", "label": "Triangle" },
+				{ "key": "x4", "type": "range", "label": "Triangle across", "min": 0, "max": 100, "unit": "" },
+				{ "key": "y4", "type": "range", "label": "Triangle down", "min": 0, "max": 100, "unit": "" },
+				{ "key": "w4", "type": "range", "label": "Triangle width", "min": 0, "max": 400, "unit": "px" },
+				{ "key": "h4", "type": "range", "label": "Triangle height", "min": 0, "max": 400, "unit": "px" },
+				{ "key": "c5", "type": "color", "label": "Square 1" },
+				{ "key": "x5", "type": "range", "label": "Square 1 across", "min": 0, "max": 100, "unit": "" },
+				{ "key": "y5", "type": "range", "label": "Square 1 down", "min": 0, "max": 100, "unit": "" },
+				{ "key": "s5", "type": "range", "label": "Square 1 size", "min": 0, "max": 400, "unit": "px" },
+				{ "key": "r5", "type": "range", "label": "Square 1 turn", "min": -180, "max": 180, "unit": "deg" },
+				{ "key": "k5", "type": "range", "label": "Square 1 corners", "min": 0, "max": 100, "unit": "px" },
+				{ "key": "c6", "type": "color", "label": "Square 2" },
+				{ "key": "x6", "type": "range", "label": "Square 2 across", "min": 0, "max": 100, "unit": "" },
+				{ "key": "y6", "type": "range", "label": "Square 2 down", "min": 0, "max": 100, "unit": "" },
+				{ "key": "s6", "type": "range", "label": "Square 2 size", "min": 0, "max": 400, "unit": "px" },
+				{ "key": "r6", "type": "range", "label": "Square 2 turn", "min": -180, "max": 180, "unit": "deg" },
+				{ "key": "k6", "type": "range", "label": "Square 2 corners", "min": 0, "max": 100, "unit": "px" }
+			],
+			"defaults": {
+				"c1": "rgba(var(--kubio-color-1),0.5)", "x1": "8", "y1": "13", "s1": "70px",
+				"c2": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 30%, rgba(var(--kubio-color-5),1))", "x2": "48", "y2": "85", "s2": "36px", "line": "2px",
+				"c3": "rgba(var(--kubio-color-1),0.6)", "x3": "55", "y3": "10", "s3": "24px",
+				"c4": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1))", "x4": "90", "y4": "20", "w4": "64px", "h4": "52px",
+				"c5": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1))", "x5": "15", "y5": "72", "s5": "44px", "r5": "20deg", "k5": "0px",
+				"c6": "rgba(var(--kubio-color-1),0.25)", "x6": "88", "y6": "78", "s6": "56px", "r6": "-12deg", "k6": "8px"
+			},
+			"preview": { "s1": "14px", "s2": "8px", "line": "1px", "s3": "6px", "w4": "12px", "h4": "10px", "s5": "9px", "s6": "11px", "k6": "2px" },
+			"css": {
+				"background-image": "radial-gradient(closest-side, transparent calc(100% - {line} - 0.5px), {c1} calc(100% - {line}), {c1} calc(100% - 0.5px), transparent 100%), radial-gradient(closest-side, transparent calc(100% - {line} - 0.5px), {c2} calc(100% - {line}), {c2} calc(100% - 0.5px), transparent 100%), radial-gradient(closest-side, {c3} calc(100% - 0.5px), transparent 100%), linear-gradient(to top left, {c4} 50%, transparent 50%), linear-gradient(to top right, {c4} 50%, transparent 50%)",
+				"background-size": "{s1} {s1}, {s2} {s2}, {s3} {s3}, calc({w4} / 2) {h4}, calc({w4} / 2) {h4}",
+				"background-position": "calc({x1} * 1%) calc({y1} * 1%), calc({x2} * 1%) calc({y2} * 1%), calc({x3} * 1%) calc({y3} * 1%), calc({x4} * 1%) calc({y4} * 1%), calc({x4} * 1% + {w4} / 2) calc({y4} * 1%)",
+				"background-repeat": "no-repeat"
+			},
+			"parts": {
+				"before": { "top": "calc({y5} * (100% - {s5}) / 100)", "left": "calc({x5} * (100% - {s5}) / 100)", "right": "auto", "bottom": "auto", "width": "{s5}", "height": "{s5}", "background-color": "{c5}", "border-radius": "{k5}", "transform": "rotate({r5})" },
+				"after": { "top": "calc({y6} * (100% - {s6}) / 100)", "left": "calc({x6} * (100% - {s6}) / 100)", "right": "auto", "bottom": "auto", "width": "{s6}", "height": "{s6}", "background-color": "{c6}", "border-radius": "{k6}", "transform": "rotate({r6})" }
+			}
+		}
+	],
+	"presets": [
+		{ "id": "hero", "label": "Hero", "description": "The accents in a soft diagonal", "group": "gradient", "pattern": "linear", "vars": {"angle": "135deg", "c1": "rgba(var(--kubio-color-1),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-2),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-2),1)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "duo", "label": "Duo", "description": "Accent to the second accent", "group": "gradient", "pattern": "linear", "vars": {"angle": "90deg", "c1": "rgba(var(--kubio-color-1),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-2),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-2),1)", "at3": "100%"}, "options": {"ease": "off", "hue": "short", "fade": "none"} },
+		{ "id": "triad", "label": "Triad", "description": "Through all three accents", "group": "gradient", "pattern": "linear", "vars": {"angle": "120deg", "c1": "rgba(var(--kubio-color-1),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-2),1)", "at2": "50%", "c3": "rgba(var(--kubio-color-3),1)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "depth", "label": "Depth", "description": "One hue from light to deep", "group": "gradient", "pattern": "linear", "vars": {"angle": "160deg", "c1": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 48%, rgba(var(--kubio-color-5),1))", "at1": "0%", "c2": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 50%, rgba(var(--kubio-color-6),1))", "at2": "100%", "c3": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 50%, rgba(var(--kubio-color-6),1))", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "sunrise", "label": "Sunrise", "description": "Turning the long way round the wheel", "group": "gradient", "pattern": "linear", "vars": {"angle": "100deg", "c1": "rgba(var(--kubio-color-1),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-3),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-3),1)", "at3": "100%"}, "options": {"ease": "off", "hue": "longer", "fade": "none"} },
+		{ "id": "subtle", "label": "Subtle", "description": "A quiet tint for page bands", "group": "gradient", "pattern": "linear", "vars": {"angle": "180deg", "c1": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 8%, rgba(var(--kubio-color-5),1))", "at1": "0%", "c2": "rgba(var(--kubio-color-5),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-5),1)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "glow", "label": "Glow", "description": "A halo of the accent from the top", "group": "gradient", "pattern": "glow", "vars": {"c1": "rgba(var(--kubio-color-1),0.35)", "x": "50%", "y": "0%", "w": "70.71%", "h": "141.42%", "strength": "100%", "reach": "70%"}, "options": {"fade": "none"} },
+		{ "id": "spotlight", "label": "Spotlight", "description": "Light from a corner", "group": "gradient", "pattern": "glow", "vars": {"c1": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 32%, rgba(var(--kubio-color-5),1))", "x": "15%", "y": "10%", "w": "120.21%", "h": "127.28%", "strength": "100%", "reach": "65%"}, "options": {"fade": "none"} },
+		{ "id": "glass", "label": "Glass", "description": "White light over a pane", "group": "gradient", "pattern": "linear", "vars": {"angle": "160deg", "c1": "rgba(255,255,255,0.55)", "at1": "0%", "c2": "rgba(255,255,255,0.08)", "at2": "55%", "c3": "rgba(255,255,255,0.2)", "at3": "100%"}, "options": {"ease": "off", "hue": "short", "fade": "none"} },
+		{ "id": "conic", "label": "Conic", "description": "A sweep around the center", "group": "gradient", "pattern": "conic", "vars": {"c1": "rgba(var(--kubio-color-1),1)", "c2": "rgba(var(--kubio-color-2),1)", "c3": "rgba(var(--kubio-color-3),1)", "from": "200deg", "blur": "0px", "opacity": "100%"}, "options": {"fade": "none", "motion": "none"} },
+		{ "id": "mesh", "label": "Mesh", "description": "Soft blobs of the accents over the surface", "group": "gradient", "pattern": "mesh", "vars": {"c0": "rgba(var(--kubio-color-5),1)", "strength": "100%", "c1": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-1),1) 48%, rgba(var(--kubio-color-5),1)) 85%, transparent)", "x1": "12%", "y1": "18%", "c2": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-2),1) 48%, rgba(var(--kubio-color-5),1)) 85%, transparent)", "x2": "85%", "y2": "12%", "c3": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-3),1) 32%, rgba(var(--kubio-color-5),1)) 85%, transparent)", "x3": "70%", "y3": "88%", "c4": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-1),1) 32%, rgba(var(--kubio-color-5),1)) 85%, transparent)", "x4": "20%", "y4": "90%", "spread": "51.25%"}, "options": {"fade": "none", "shape": "circle"} },
+		{ "id": "aurora", "label": "Aurora", "description": "A dark sky with drifting lights", "group": "gradient", "pattern": "mesh", "vars": {"c0": "rgba(var(--kubio-color-6),1)", "strength": "100%", "c1": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-1),1) 74%, rgba(var(--kubio-color-5),1)) 85%, transparent)", "x1": "20%", "y1": "30%", "c2": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-2),1) 74%, rgba(var(--kubio-color-5),1)) 85%, transparent)", "x2": "70%", "y2": "20%", "c3": "rgba(var(--kubio-color-3),0.85)", "x3": "55%", "y3": "80%", "c4": "transparent", "spread": "48.33%"}, "options": {"fade": "none", "shape": "circle"} },
+		{ "id": "scrim", "label": "Scrim", "description": "Fade to the surface, for text on pictures", "group": "gradient", "pattern": "linear", "vars": {"angle": "180deg", "c1": "rgba(var(--kubio-color-5),0.001)", "at1": "0%", "c2": "rgba(var(--kubio-color-5),0.475)", "at2": "50%", "c3": "rgba(var(--kubio-color-5),0.95)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "border", "label": "Border", "description": "The three accents at an angle", "group": "gradient", "pattern": "linear", "vars": {"angle": "135deg", "c1": "rgba(var(--kubio-color-1),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-2),1)", "at2": "50%", "c3": "rgba(var(--kubio-color-3),1)", "at3": "100%"}, "options": {"ease": "off", "hue": "short", "fade": "none"} },
+		{ "id": "paper", "label": "Paper", "description": "The card's surface into the quiet band", "group": "gradient", "pattern": "linear", "vars": {"angle": "180deg", "c1": "rgba(var(--kubio-color-5),1)", "at1": "0%", "c2": "color-mix(in oklab, rgba(var(--kubio-color-6),1) 4%, rgba(var(--kubio-color-5),1))", "at2": "100%", "c3": "color-mix(in oklab, rgba(var(--kubio-color-6),1) 4%, rgba(var(--kubio-color-5),1))", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "canvas", "label": "Canvas", "description": "The page into the card's surface", "group": "gradient", "pattern": "linear", "vars": {"angle": "180deg", "c1": "rgba(var(--kubio-color-5),1)", "at1": "0%", "c2": "rgba(var(--kubio-color-5),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-5),1)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "fog", "label": "Fog", "description": "Quiet at both ends, the surface between", "group": "gradient", "pattern": "linear", "vars": {"angle": "180deg", "c1": "color-mix(in oklab, rgba(var(--kubio-color-6),1) 4%, rgba(var(--kubio-color-5),1))", "at1": "0%", "c2": "rgba(var(--kubio-color-5),1)", "at2": "50%", "c3": "color-mix(in oklab, rgba(var(--kubio-color-6),1) 4%, rgba(var(--kubio-color-5),1))", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "mist", "label": "Mist", "description": "The surface turning to the accent's tint", "group": "gradient", "pattern": "linear", "vars": {"angle": "160deg", "c1": "rgba(var(--kubio-color-5),1)", "at1": "0%", "c2": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1))", "at2": "100%", "c3": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1))", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "ink", "label": "Ink", "description": "The dark band, a shade deeper at the foot", "group": "gradient", "pattern": "linear", "vars": {"angle": "180deg", "c1": "rgba(var(--kubio-color-6),1)", "at1": "0%", "c2": "color-mix(in oklab, rgba(var(--kubio-color-6),1) 90%, black)", "at2": "100%", "c3": "color-mix(in oklab, rgba(var(--kubio-color-6),1) 90%, black)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "tint", "label": "Tint", "description": "The accent's two palest steps", "group": "gradient", "pattern": "linear", "vars": {"angle": "135deg", "c1": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1))", "at1": "0%", "c2": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 8%, rgba(var(--kubio-color-5),1))", "at2": "100%", "c3": "color-mix(in oklab, rgba(var(--kubio-color-1),1) 8%, rgba(var(--kubio-color-5),1))", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "tint-2", "label": "Tint 2", "description": "The second accent's palest step into the surface", "group": "gradient", "pattern": "linear", "vars": {"angle": "135deg", "c1": "color-mix(in oklab, rgba(var(--kubio-color-2),1) 8%, rgba(var(--kubio-color-5),1))", "at1": "0%", "c2": "rgba(var(--kubio-color-5),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-5),1)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "tint-3", "label": "Tint 3", "description": "The third accent's palest step into the surface", "group": "gradient", "pattern": "linear", "vars": {"angle": "135deg", "c1": "color-mix(in oklab, rgba(var(--kubio-color-3),1) 8%, rgba(var(--kubio-color-5),1))", "at1": "0%", "c2": "rgba(var(--kubio-color-5),1)", "at2": "100%", "c3": "rgba(var(--kubio-color-5),1)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "dawn", "label": "Dawn", "description": "A faint light of the accent from the top", "group": "gradient", "pattern": "glow", "vars": {"c1": "rgba(var(--kubio-color-1),0.12)", "x": "50%", "y": "0%", "w": "70.71%", "h": "141.42%", "strength": "100%", "reach": "65%"}, "options": {"fade": "none"} },
+		{ "id": "wash", "label": "Wash", "description": "Two accents, barely there, from corner to corner", "group": "gradient", "pattern": "linear", "vars": {"angle": "135deg", "c1": "rgba(var(--kubio-color-1),0.09)", "at1": "0%", "c2": "transparent", "at2": "50%", "c3": "rgba(var(--kubio-color-2),0.09)", "at3": "100%"}, "options": {"ease": "on", "hue": "short", "fade": "none"} },
+		{ "id": "haze", "label": "Haze", "description": "Pale blobs of the accents over the surface", "group": "gradient", "pattern": "mesh", "vars": {"c0": "rgba(var(--kubio-color-5),1)", "strength": "100%", "c1": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-1),1) 16%, rgba(var(--kubio-color-5),1)) 70%, transparent)", "x1": "15%", "y1": "20%", "c2": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-2),1) 16%, rgba(var(--kubio-color-5),1)) 60%, transparent)", "x2": "85%", "y2": "25%", "c3": "color-mix(in oklab, color-mix(in oklab, rgba(var(--kubio-color-3),1) 16%, rgba(var(--kubio-color-5),1)) 60%, transparent)", "x3": "60%", "y3": "90%", "c4": "transparent", "spread": "53.33%"}, "options": {"fade": "none", "shape": "circle"} }
+	]
+}

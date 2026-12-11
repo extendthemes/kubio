@@ -59,7 +59,7 @@ const BordersAndRadiusControl = ( props ) => {
 	const onBorderRadiusReset = () => {
 		//some data will stil be present in the border after reset like top.radius = {}. But at publish refresh it gets
 		//cleaned up
-		each( radiusMap, ( path, side ) => {
+		each( radiusMap, ( path ) => {
 			onReset( path );
 		} );
 	};

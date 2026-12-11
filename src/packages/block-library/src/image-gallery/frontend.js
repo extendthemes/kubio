@@ -90,6 +90,7 @@
 						try {
 							masonry.data().masonry.layout();
 						} catch ( e ) {
+							// eslint-disable-next-line no-console
 							console.error( e );
 						}
 					}
@@ -105,7 +106,7 @@
 					}
 				} );
 				if ( images.length !== completed ) {
-					if ( document.readyState == 'complete' ) {
+					if ( document.readyState === 'complete' ) {
 						setTimeout( function () {
 							masonry.data().masonry.layout();
 						}, 10 );

@@ -1,5 +1,4 @@
 import { __ } from '@wordpress/i18n';
-import { addProTagToItems } from '@kubio/pro';
 
 const FADE_IN_VALUES = {
 	FADE_IN: 'fadeIn',
@@ -93,7 +92,7 @@ const FADING_OPTIONS = [
 	},
 ];
 
-const ZOOMING_OPTIONS = addProTagToItems( [
+const ZOOMING_OPTIONS = [
 	{ label: __( 'Zoom In', 'kubio' ), value: ZOOM_IN_VALUES.ZOOM_IN },
 	{
 		label: __( 'Zoom In Up', 'kubio' ),
@@ -111,9 +110,9 @@ const ZOOMING_OPTIONS = addProTagToItems( [
 		label: __( 'Zoom In Right', 'kubio' ),
 		value: ZOOM_IN_VALUES.ZOOM_IN_RIGHT,
 	},
-] );
+];
 
-const BACK_OPTIONS = addProTagToItems( [
+const BACK_OPTIONS = [
 	{
 		label: __( 'Back In Up', 'kubio' ),
 		value: BACK_IN_VALUES.BACK_IN_UP,
@@ -130,9 +129,9 @@ const BACK_OPTIONS = addProTagToItems( [
 		label: __( 'Back In Right', 'kubio' ),
 		value: BACK_IN_VALUES.BACK_IN_RIGHT,
 	},
-] );
+];
 
-const BOUNCING_OPTIONS = addProTagToItems( [
+const BOUNCING_OPTIONS = [
 	{
 		label: __( 'Bounce In', 'kubio' ),
 		value: BOUNCE_IN_VALUES.BOUNCE_IN,
@@ -153,9 +152,9 @@ const BOUNCING_OPTIONS = addProTagToItems( [
 		label: __( 'Bounce In Right', 'kubio' ),
 		value: BOUNCE_IN_VALUES.BOUNCE_IN_RIGHT,
 	},
-] );
+];
 
-const SLIDING_OPTIONS = addProTagToItems( [
+const SLIDING_OPTIONS = [
 	{
 		label: __( 'Slide In Up', 'kubio' ),
 		value: SLIDE_IN_VALUES.SLIDE_IN_UP,
@@ -172,9 +171,9 @@ const SLIDING_OPTIONS = addProTagToItems( [
 		label: __( 'Slide In Right', 'kubio' ),
 		value: SLIDE_IN_VALUES.SLIDE_IN_RIGHT,
 	},
-] );
+];
 
-const ROTATING_OPTIONS = addProTagToItems( [
+const ROTATING_OPTIONS = [
 	{
 		label: __( 'Rotate In', 'kubio' ),
 		value: ROTATE_IN_VALUES.ROTATE_IN,
@@ -195,9 +194,9 @@ const ROTATING_OPTIONS = addProTagToItems( [
 		label: __( 'Rotate In Up Right', 'kubio' ),
 		value: ROTATE_IN_VALUES.ROTATE_IN_UP_RIGHT,
 	},
-] );
+];
 
-const ATTENTION_SEEKERS_OPTIONS = addProTagToItems( [
+const ATTENTION_SEEKERS_OPTIONS = [
 	{
 		label: __( 'Bounce', 'kubio' ),
 		value: ATTENTION_SEEKERS_VALUES.BOUNCE,
@@ -242,24 +241,24 @@ const ATTENTION_SEEKERS_OPTIONS = addProTagToItems( [
 		label: __( 'Heart Beat', 'kubio' ),
 		value: ATTENTION_SEEKERS_VALUES.HEART_BEAT,
 	},
-] );
+];
 
-const LIGHT_SPEED_OPTIONS = addProTagToItems( [
+const LIGHT_SPEED_OPTIONS = [
 	{
 		label: __( 'Light Speed In', 'kubio' ),
 		value: LIGHT_SPEED_IN_VALUES.LIGHT_SPEED_IN,
 	},
-] );
+];
 
-const SPECIALS_OPTIONS = addProTagToItems( [
+const SPECIALS_OPTIONS = [
 	{ label: __( 'Roll In', 'kubio' ), value: SPECIALS_VALUES.ROLL_IN },
 	{
 		label: __( 'Jack In The Box', 'kubio' ),
 		value: SPECIALS_VALUES.JACK_IN_THE_BOX,
 	},
-] );
+];
 
-const FLIPPERS_OPTIONS = addProTagToItems( [
+const FLIPPERS_OPTIONS = [
 	{
 		label: __( 'Flip In X', 'kubio' ),
 		value: FLIP_IN_VALUES.FLIP_IN_X,
@@ -268,7 +267,7 @@ const FLIPPERS_OPTIONS = addProTagToItems( [
 		label: __( 'Flip In Y', 'kubio' ),
 		value: FLIP_IN_VALUES.FLIP_IN_Y,
 	},
-] );
+];
 
 const EFFECT_TYPE_OPTIONS = [
 	{

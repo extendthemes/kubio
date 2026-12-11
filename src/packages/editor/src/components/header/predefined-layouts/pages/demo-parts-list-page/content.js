@@ -2,9 +2,7 @@ import { ModalLayout } from '../../modal-layout';
 // import { PagesList } from './pages-list';
 import { PagesList } from './pages-list-virtualized';
 import { useDemoSitesData, useFilteredList } from '../../contexts';
-import { useCallback, useMemo, useState } from '@wordpress/element';
-import { FreeProSeparator, FreeProToggle, freeProValues } from '../../common';
-import { __ } from '@wordpress/i18n';
+import { useCallback } from '@wordpress/element';
 
 const Content = () => {
 	const { onSelectDemo } = useDemoSitesData();

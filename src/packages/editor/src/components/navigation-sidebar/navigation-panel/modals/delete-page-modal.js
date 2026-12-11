@@ -1,7 +1,6 @@
 import {
 	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	Button,
-	ButtonGroup,
 	Modal,
 } from '@wordpress/components';
 import { sprintf, __ } from '@wordpress/i18n';
@@ -21,11 +20,11 @@ const DeletePageModal = ( { post, onCloseModal } ) => {
 
 	return (
 		<Modal
-			title={
-				__( 'Delete ', 'kubio' ) +
-				post?.title?.raw +
-				__( ' page?', 'kubio' )
-			}
+			title={ sprintf(
+				// translators: %s: the page title
+				__( 'Delete %s page?', 'kubio' ),
+				post?.title?.raw
+			) }
 			onRequestClose={ ( event ) => {
 				event.stopPropagation();
 				onCloseModal();
@@ -54,14 +53,14 @@ const DeletePageModal = ( { post, onCloseModal } ) => {
 					'kubio'
 				) }
 			</p>
-			<ButtonGroup className={ 'h-template-part-modal__button-group' }>
+			<div className={ 'h-template-part-modal__button-group' }>
 				<Button isLink onClick={ onCloseModal }>
 					{ __( 'Cancel', 'kubio' ) }
 				</Button>
 				<Button isPrimary onClick={ onClickDelete }>
 					{ __( 'Delete', 'kubio' ) }
 				</Button>
-			</ButtonGroup>
+			</div>
 		</Modal>
 	);
 };
@@ -77,11 +76,14 @@ const deletePage = ( post, createErrorNotice, createSuccessNotice ) => {
 			parseInt( id )
 		);
 
-		createSuccessNotice( postTitle + __( ' moved to trash!', 'kubio' ) );
+		createSuccessNotice(
+			// translators: %s: the page title
+			sprintf( __( '%s moved to trash!', 'kubio' ), postTitle )
+		);
 	} catch ( e ) {
 		createErrorNotice(
 			sprintf(
-				//translators: %s is the name of item that was not saved
+				//translators: %s - the name of the item that was not saved ( a block preset, a page )
 				__( 'An error occurred. %s was not saved', 'kubio' ),
 				postTitle
 			)

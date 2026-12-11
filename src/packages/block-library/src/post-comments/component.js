@@ -21,7 +21,7 @@ const Component = ( props ) => {
 
 	return (
 		<StyledElements.CommentsContainer>
-			<Background />
+			{ Background }
 			<ServerSideRender
 				block={ metadata.name }
 				urlQueryArgs={ { post_id: postId } }

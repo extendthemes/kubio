@@ -12,7 +12,7 @@ const settings = extendBlockMeta( metadata, {
 	title: __( 'Tabs', 'kubio' ),
 	keywords: [ __( 'tab', 'kubio' ) ],
 	icon: BlockIcons.Tab,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

@@ -1,4 +1,5 @@
 {
+  "apiVersion": 3,
   "name": "kubio/navigation",
   "title": "Navigation",
   "description": "If you've accidentally removed your navigation, you can re-add a navigation to your page with this block. The navigation block has 5 available layouts.",

@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/post-featured-image",
 	"category": "kubio-blog-components",
 	"attributes": {

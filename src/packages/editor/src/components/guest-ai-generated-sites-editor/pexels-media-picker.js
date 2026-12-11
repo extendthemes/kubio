@@ -9,17 +9,15 @@ import {
 	FormToggle,
 	Modal,
 	Notice,
-	withFilters,
 } from '@wordpress/components';
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
-import { __, sprintf } from '@wordpress/i18n';
+import { useCallback, useRef, useState } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import classNames from 'classnames';
 import _ from 'lodash';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import {
 	getImageSizeIsNotOverFullHd,
 	getIsValidUrlForGeneratedSitesEditor,
-	getLoadedImgTagForUrl,
 	addImageSizeDataToPexelsUrl,
 } from './utils';
 import {
@@ -33,10 +31,10 @@ const VideoPreview = ( { url } ) => {
 };
 
 const ImagePreview = ( { url, onError, onLoad } ) => {
-	// eslint-disable-next-line jsx-a11y/alt-text
 	return (
 		<img
 			src={ url }
+			alt=""
 			onError={ () => onError( 'image' ) }
 			onLoad={ onLoad }
 		/>
@@ -51,22 +49,20 @@ const PexelsMediaPicker = ( {
 	type = 'image',
 	showButton = false,
 	showRemoveButton = false,
-	buttonLabel = __( 'Change background image', 'kubio' ),
+	buttonLabel = __( 'Change image', 'kubio' ),
 	removeButtonLabel = __( 'Remove image', 'kubio' ),
 	label,
 	withReset = false,
 	toggable = false,
 	toggleValue = false,
 	updateToggleValue = _.noop,
-	isProOnly = false,
 	mediaId,
-	upgradeUrlArgs = {},
 
 	...otherProps
 } ) => {
 	const [ showInputModal, setShowInputModal ] = useState( false );
 	const [ validationError, setValidationError ] = useState();
-	const [ errorOnType, setErrorOnType ] = useState( '' );
+	const [ , setErrorOnType ] = useState( '' );
 	const [ isBusy, setIsBusy ] = useState( false );
 	if ( urlProp && ! value ) {
 		value = urlProp;
@@ -88,13 +84,13 @@ const PexelsMediaPicker = ( {
 	const clearErrorOnType = () => {
 		setErrorOnType( '' );
 	};
-	const onGetValidationErrorMessage = async ( url ) => {
-		const isValid = getIsValidUrlForGeneratedSitesEditor( url );
+	const onGetValidationErrorMessage = async ( urlToValidate ) => {
+		const isValid = getIsValidUrlForGeneratedSitesEditor( urlToValidate );
 		if ( ! isValid ) {
 			return 'Image url is invalid, only image from pexels are allowed';
 		}
 		const imageSizeIsNotOverFullHd =
-			await getImageSizeIsNotOverFullHd( url );
+			await getImageSizeIsNotOverFullHd( urlToValidate );
 		if ( ! imageSizeIsNotOverFullHd ) {
 			return 'Image size is over full hd. Reduce the image size';
 		}
@@ -154,11 +150,6 @@ const PexelsMediaPicker = ( {
 										<FormToggle
 											checked={ toggleValue }
 											onChange={ ( newValue ) => {
-												if ( isProOnly ) {
-													setShowInputModal( true );
-													return;
-												}
-
 												onToggleChange( newValue );
 											} }
 										/>
@@ -277,7 +268,10 @@ const PexelsMediaPicker = ( {
 							onClick={ onUpdatePexelsUrl }
 							isBusy={ isBusy }
 						>
-							{ __( 'Update', 'kubio' ) }
+							{
+								// translators: verb: update an existing item ( replace a saved block preset, or the current image with the one picked from the gallery )
+								__( 'Update', 'kubio' )
+							}
 						</Button>
 					</div>
 				</Modal>
@@ -286,14 +280,12 @@ const PexelsMediaPicker = ( {
 	);
 };
 
-const withPexelsMediaPicker = createHigherOrderComponent(
-	( MediaPicker ) => ( props ) => {
-		if ( props?.type === 'video' ) {
-			return <></>;
-		}
-
-		return <PexelsMediaPicker { ...props } />;
+const withPexelsMediaPicker = createHigherOrderComponent( () => ( props ) => {
+	if ( props?.type === 'video' ) {
+		return <></>;
 	}
-);
+
+	return <PexelsMediaPicker { ...props } />;
+} );
 
 export { withPexelsMediaPicker };

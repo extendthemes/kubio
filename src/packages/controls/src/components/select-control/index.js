@@ -12,6 +12,8 @@ const GutentagSelectControl = ( {
 	allowReset,
 	resetIcon = ResetIcon,
 	resetLabel = __( 'Reset', 'kubio' ),
+	// shown after the select, before the reset ( e.g. the cog of the custom position )
+	afterControl = null,
 	...props
 } ) => {
 	const showLabel = !! label;
@@ -31,6 +33,7 @@ const GutentagSelectControl = ( {
 		>
 			{ showLabel && (
 				<BaseControl.VisualLabel className="kubio-select-control__label">
+					{ /* eslint-disable-next-line jsx-a11y/label-has-associated-control -- a visual label, the select button gets the same text as aria-label */ }
 					<label className="components-input-control__label">
 						<span className="components-input-control__label__content">
 							{ label }
@@ -44,6 +47,12 @@ const GutentagSelectControl = ( {
 				label={ label }
 				className="kubio-select-control__control"
 			/>
+
+			{ !! afterControl && (
+				<div className="kubio-select-control__after">
+					{ afterControl }
+				</div>
+			) }
 
 			{ allowReset && (
 				<Button

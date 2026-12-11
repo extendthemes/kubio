@@ -14,7 +14,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'page title', 'kubio' ), __( 'title', 'kubio' ) ],
 	icon: BlockIcons.PageTitle,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

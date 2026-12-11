@@ -5,6 +5,7 @@ import { isString } from 'lodash';
 import { AncestorContext } from '../../context';
 import { addKubioProps } from '../blocks';
 import { hasKubioSupport } from '@kubio/utils';
+import { useIsBlockPreview } from '../use-is-block-preview';
 
 function normalizeBlockType( blockTypeOrName ) {
 	if ( isString( blockTypeOrName ) ) {
@@ -39,7 +40,9 @@ const AncestorContextProvider = ( { BlockListBlock, ...props } ) => {
 const BlockListBlockColibri = compose( [
 	createHigherOrderComponent( ( BlockListBlock ) => {
 		return ( props ) => {
-			if ( ! hasKubioSupport( props.name ) ) {
+			const isBlockPreview = useIsBlockPreview();
+
+			if ( ! hasKubioSupport( props.name ) || isBlockPreview ) {
 				return <BlockListBlock { ...props } />;
 			}
 

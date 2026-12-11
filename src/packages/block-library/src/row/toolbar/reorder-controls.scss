@@ -1,18 +1,4 @@
-.kubio-reorder-controls-toolbar {
-
-  .kubio-toolbar-reorder-controls {
-	border-right: 1px solid #1e1e1e;
-  }
-
-  //for when the toolbar si on top. All the other separators are this color
-  &.is-fixed {
-	.kubio-toolbar-reorder-controls {
-	  border-right: 1px solid #e0e0e0;
-	}
-  }
-  //desktop
-
-}
+// the movers sit in the lead region of the toolbar, the region draws the separator
 
 .kubio-reorder-controls-toolbar {
   &.kubio-on--mobile,

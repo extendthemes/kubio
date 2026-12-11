@@ -7,14 +7,17 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Utils as CoreUtils;
 use Kubio\Flags;
 
-use function _\concat;
-use function _\uniq;
 use function array_merge;
 use function count;
 use function is_array;
 use function is_string;
 use function str_contains;
 use function str_replace;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 #[\AllowDynamicProperties]
 class ElementStyleStateRender {
 
@@ -49,7 +52,9 @@ class ElementStyleMediaRender {
 		$this->desktopMediaRender = $desktopMediaRender;
 
 		if ( $desktopMediaRender ) {
+			$ownStyle   = $mediaStyle;
 			$mediaStyle = LodashBasic::mergeSkipSeqArray( array(), $desktopMediaRender->style, $mediaStyle );
+			$mediaStyle = static::withDesktopLayers( $mediaStyle, $desktopMediaRender->style, $ownStyle );
 		}
 
 		$defaultStyle = LodashBasic::get(
@@ -63,7 +68,7 @@ class ElementStyleMediaRender {
 				$mergedStyle =
 					$stateName === self::DEFAULT_STATE
 						? $stateStyle
-						: LodashBasic::merge( array(), $defaultStyle, $stateStyle );
+						: LodashBasic::mergeStyles( array(), $defaultStyle, $stateStyle );
 				if ( is_array( $mergedStyle ) && count( $mergedStyle ) ) {
 					$this->byState[ $stateName ] = new ElementStyleStateRender(
 						$stateName,
@@ -72,6 +77,40 @@ class ElementStyleMediaRender {
 				}
 			}
 		}
+	}
+
+	/**
+	 * A background's layers are the desktop's on every device: a device keeps its own main background
+	 * (image[0], merged over the desktop's field by field) and takes the desktop's layers (image[1..]). Merged as a
+	 * sequential array, a device's list replaced the desktop's whole: one written there when a layer's field changed kept
+	 * a layer the desktop later deleted, one holding only its main image (its position moved there) dropped every layer.
+	 * Its type stays its own (None, a video: no layers drawn). Twin of withDesktopLayers in core/src/utils/merge.js.
+	 */
+	public static function withDesktopLayers( $merged, $desktop, $own ) {
+		if ( ! is_array( $merged ) ) {
+			return $merged;
+		}
+		foreach ( $merged as $state => $style ) {
+			$desktopList = LodashBasic::get( $desktop, array( $state, 'background', 'image' ) );
+			$ownList     = LodashBasic::get( $own, array( $state, 'background', 'image' ) );
+			// a device without a list of its own has the desktop's already
+			if ( ! is_array( $desktopList ) || ! is_array( $ownList ) ) {
+				continue;
+			}
+			$desktopList = array_values( $desktopList );
+			$ownList     = array_values( $ownList );
+			$main        = isset( $desktopList[0] ) && is_array( $desktopList[0] ) ? $desktopList[0] : array();
+			if ( isset( $ownList[0] ) && is_array( $ownList[0] ) ) {
+				$main = LodashBasic::merge( $main, $ownList[0] );
+			}
+			$list = array_slice( $desktopList, 1 );
+			// the main background keeps its place (an empty one too: the layers stay layers)
+			if ( isset( $desktopList[0] ) || isset( $ownList[0] ) ) {
+				array_unshift( $list, $main );
+			}
+			$merged[ $state ]['background']['image'] = $list;
+		}
+		return $merged;
 	}
 
 	public function toCss( $options = null ) {
@@ -104,7 +143,7 @@ class ElementStyleRender {
 	private $name;
 
 	private function getOrderedKeys( $byMedias ) {
-		return uniq( concat( array( 'desktop' ), array_keys( $byMedias ) ) );
+		return LodashBasic::uniq( LodashBasic::concat( array( 'desktop' ), array_keys( $byMedias ) ) );
 	}
 
 	public function __construct( $name, $style ) {
@@ -199,7 +238,7 @@ class AncestorsStyleRender {
 	private $context         = array();
 
 	private function getOrderedAncestors( $ancestors ) {
-		return uniq( concat( array( 'default' ), array_keys( $ancestors ) ) );
+		return LodashBasic::uniq( LodashBasic::concat( array( 'default' ), array_keys( $ancestors ) ) );
 	}
 
 	public function __construct( $style, $context = array() ) {
@@ -222,7 +261,7 @@ class AncestorsStyleRender {
 			);
 
 			if ( $ancestorName !== 'default' ) {
-				$normalized = LodashBasic::mergeSkipSeqArray( array(), $defaultNormalizedStyle, $normalized );
+				$normalized = $this->mergeDefaultUnderAncestor( $defaultNormalizedStyle, $normalized );
 			} else {
 				$defaultNormalizedStyle = $normalized;
 			}
@@ -232,6 +271,38 @@ class AncestorsStyleRender {
 				$normalized
 			);
 		}
+	}
+
+	/**
+	 * Merges the default ( normal ) style under an ancestor ( sticky ) style, per element and media.
+	 *
+	 * The default style comes in with every device already holding the desktop values ( DataHelper::addState ),
+	 * so a device is merged as: default device < ancestor desktop < ancestor device. A sticky desktop value
+	 * then wins over a normal tablet value, like the CSS selectors do in the editor canvas.
+	 *
+	 * @param array $defaultStyle  normalized default style, by element and media.
+	 * @param array $ancestorStyle normalized ancestor style, by element and media.
+	 * @return array
+	 */
+	private function mergeDefaultUnderAncestor( $defaultStyle, $ancestorStyle ) {
+		$merged = array();
+		foreach ( array_unique( array_merge( array_keys( (array) $defaultStyle ), array_keys( (array) $ancestorStyle ) ) ) as $elementName ) {
+			$defaultElement  = LodashBasic::get( $defaultStyle, array( $elementName ), array() );
+			$ancestorElement = LodashBasic::get( $ancestorStyle, array( $elementName ), array() );
+			$ancestorDesktop = LodashBasic::get( $ancestorElement, array( 'desktop' ), array() );
+			foreach ( array_unique( array_merge( array_keys( (array) $defaultElement ), array_keys( (array) $ancestorElement ) ) ) as $mediaName ) {
+				$mediaStyle = LodashBasic::get( $defaultElement, array( $mediaName ), array() );
+				if ( $mediaName !== 'desktop' ) {
+					$mediaStyle = LodashBasic::mergeSkipSeqArray( $mediaStyle, $ancestorDesktop );
+				}
+				$merged[ $elementName ][ $mediaName ] = LodashBasic::mergeSkipSeqArray(
+					$mediaStyle,
+					LodashBasic::get( $ancestorElement, array( $mediaName ), array() )
+				);
+			}
+		}
+
+		return $merged;
 	}
 
 	public function toCss( $composeSelector = null, $styleType = 'shared' ) {
@@ -428,6 +499,62 @@ class StyleRender {
 		return $statesByElement;
 	}
 
+	/**
+	 * A part sticking at the top stops under a stuck navigation: its Top offset plus `--kubio-sticky-navigation-height`
+	 * (how far down the screen the stuck bar reaches, written by the navigation's frontend script; 0 when none is
+	 * stuck). At 0 it slid under the site's fixed bar. Twin of style-manager's `underStuckNavigation`.
+	 */
+	public static function underStuckNavigation( $top ) {
+		$own   = is_array( $top ) ? $top : array();
+		$value = is_array( $top ) ? ( $top['value'] ?? null ) : $top;
+		if ( $value === null || $value === '' ) {
+			return $top;
+		}
+		$css = trim( (string) $value );
+		if ( ! preg_match( '/^(calc|clamp|min|max|var|env)\(/i', $css ) && ! preg_match( '/[a-z%)]$/i', $css ) ) {
+			$css .= ( isset( $own['unit'] ) && $own['unit'] !== '' ) ? $own['unit'] : 'px';
+		}
+		return array_merge(
+			$own,
+			array(
+				'value' => "calc(var(--kubio-sticky-navigation-height, 0px) + {$css})",
+				'unit'  => '',
+			)
+		);
+	}
+
+	/**
+	 * A position prop's offsets into the style of the element the block places (CoreUtils::positionElementName), at
+	 * each device where it is positioned (not `static`). Twin of style-manager's `Utils.withPositionStyle`.
+	 */
+	public static function withPositionStyle( $style, $props, $styledElementsByName ) {
+		$element = CoreUtils::positionElementName( $styledElementsByName );
+		if ( ! $element || ! is_array( $props ) ) {
+			return $style;
+		}
+		foreach ( CoreUtils::positionByMedia( $props ) as $media => $position ) {
+			$leaf = array();
+			if ( isset( $position['type'] ) && $position['type'] !== 'static' ) {
+				foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
+					if ( isset( $position[ $side ] ) ) {
+						$leaf[ $side ] = $position[ $side ];
+					}
+				}
+			}
+			if ( ! $leaf ) {
+				continue;
+			}
+			if ( $position['type'] === 'sticky' && isset( $leaf['top'] ) ) {
+				$leaf['top'] = static::underStuckNavigation( $leaf['top'] );
+			}
+			$style   = is_array( $style ) ? $style : array();
+			$path    = $media === 'desktop' ? array( 'descendants', $element ) : array( 'descendants', $element, 'media', $media );
+			$current = LodashBasic::get( $style, $path, array() );
+			LodashBasic::set( $style, $path, array_merge( is_array( $current ) ? $current : array(), $leaf ) );
+		}
+		return $style;
+	}
+
 	public static function normalizeData(
 		$mainAttr,
 		$styledElementsByName,
@@ -451,6 +578,13 @@ class StyleRender {
 				$styledElementsByName[ $elementName ] = array();
 			}
 		}
+
+		// a block's position prop: its offsets are the style of the element it places, shared from `props`, local from
+		// `_props` (its kind is a class: BlockBase::mapPropsToElementsWithDefaults)
+		foreach ( array( 'shared', 'local' ) as $type ) {
+			$model['style'][ $type ] = self::withPositionStyle( $model['style'][ $type ], $model['props'][ $type ], $styledElementsByName );
+		}
+
 		return array(
 			'model'                => $model,
 			'styledElementsByName' => $styledElementsByName,
@@ -719,6 +853,34 @@ class StyleRender {
 		return $type . '-' . $this->model->id;
 	}
 
+	/**
+	 * The block's own CSS (`kubio.css`: element => rules, see CustomCss), each element's rules inside the selector Kubio's
+	 * own rules for it use, with this instance's class (`style-local-<id>-<element>`): as specific as them and printed
+	 * after them, so it wins; nested `&…` and `@media` reach this instance only. What can't be printed is left out.
+	 *
+	 * @param mixed $cssByElement
+	 * @return string[]
+	 */
+	public function customCss( $cssByElement ) {
+		$rules = array();
+		if ( ! is_array( $cssByElement ) ) {
+			return $rules;
+		}
+		$elements = $this->getStyledElementsNames();
+		foreach ( $cssByElement as $element => $css ) {
+			$css = CustomCss::clean( $css );
+			if ( '' === $css || ! in_array( $element, $elements, true ) ) {
+				continue;
+			}
+			$selector = '';
+			foreach ( $this->composeSelector( self::$prefixSelectorsByType['local'], 'local', 'default', $element, 'normal' ) as $part ) {
+				$selector = self::composeSelectors( $selector, $part );
+			}
+			$rules[] = $selector . '{' . $css . '}';
+		}
+		return $rules;
+	}
+
 	public static function renderJssToCss( $jss, $inherited_selector = '' ) {
 		$result     = '';
 		$nested     = array();
@@ -778,10 +940,10 @@ class StyleRender {
 		$inherited_selectors = explode( ',', $inherited_selector_str );
 
 		foreach ( $inherited_selectors as $inherited_selector ) {
-			$inherited_selector = \_\trim( $inherited_selector );
+			$inherited_selector = trim( $inherited_selector, ' ' );
 
 			foreach ( $selectors as $selector ) {
-				$selector      = \_\trim( $selector );
+				$selector      = trim( $selector, ' ' );
 				$is_compounded = strpos( $selector, '&' ) !== false;
 
 				if ( $is_compounded ) {
@@ -801,21 +963,24 @@ class StyleRender {
 				}
 			}
 		}
-		$selector_parts = array_map(function($part) {
-			$bodySelector = '@body';
-			if(!str_contains($part, $bodySelector)) {
+		$selector_parts = array_map(
+			function ( $part ) {
+				$bodySelector = '@body';
+				if ( ! str_contains( $part, $bodySelector ) ) {
+					return $part;
+				}
+				$newRootSelector = 'body:not(.extra-1)';
+				$part            = str_replace( $bodySelector, '', $part );
+
+				//only apply the body changes to the new users to not have issues with backward compatability
+				if ( Flags::getSetting( 'enableTypographyBodySelector' ) ) {
+					$part = str_replace( '#kubio', $newRootSelector, $part );
+				}
+
 				return $part;
-			}
-			$newRootSelector = 'body:not(.extra-1)';
-			$part = str_replace($bodySelector, "", $part);
-
-			//only apply the body changes to the new users to not have issues with backward compatability
-			if(Flags::getSetting( 'enableTypographyBodySelector')) {
-				$part = str_replace("#kubio", $newRootSelector, $part);
-			}
-
-			return $part;
-		}, $selector_parts);
+			},
+			$selector_parts
+		);
 
 		return join( ',', LodashBasic::uniq( $selector_parts ) );
 	}

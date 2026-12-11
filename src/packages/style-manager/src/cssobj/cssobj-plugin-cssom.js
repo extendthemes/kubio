@@ -4,8 +4,7 @@
  */
 
 import { assign, isString, objGetObj, random } from 'cssobj-helper';
-import { difference, isEmpty, kebabCase, last, noop } from 'lodash';
-import isEqual from 'react-fast-compare';
+import { isEmpty, kebabCase, last, noop } from 'lodash';
 
 window.requestIdleCallback =
 	window.requestIdleCallback ||
@@ -67,6 +66,11 @@ const kebabCaseProp = ( prop ) => {
 		return prop;
 	}
 
+	// a vendor-prefixed property written as CSS (`-webkit-background-clip`) keeps its leading dash: kebabCase drops it
+	if ( /^-[a-z]+-/.test( prop ) ) {
+		return prop;
+	}
+
 	return prop.startsWith( '--' )
 		? `--${ kebabCase( prop ) }`
 		: kebabCase( prop );
@@ -106,17 +110,6 @@ const stringifyRule = ( rule ) => {
 	return `${ selText }{${ propsString }}`;
 };
 
-const getCSSStyleDeclarationSetProperties = ( style ) => {
-	let i = 0;
-	const rules = [];
-	while ( style[ i ] ) {
-		rules.push( style[ i ] );
-		i++;
-	}
-
-	return rules;
-};
-
 const nodesToRules = ( node ) => {
 	const { children, selText, prop } = node;
 	let result = [];
@@ -127,7 +120,6 @@ const nodesToRules = ( node ) => {
 				return acc;
 			}
 
-			// const propValue = prop[ key ].pop();
 			const propValue = last( prop[ key ] );
 
 			if ( propValue !== '' && propValue !== undefined ) {

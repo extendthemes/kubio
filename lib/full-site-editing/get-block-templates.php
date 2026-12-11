@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Retrieves a list of unified template objects based on a query.
  *
@@ -118,5 +122,6 @@ function kubio_get_block_templates( $query = array(), $template_type = 'wp_templ
 	 * }
 	 * @param string $template_type wp_template or wp_template_part.
 	 */
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter
 	return apply_filters( 'get_block_templates', $query_result, $query, $template_type );
 }

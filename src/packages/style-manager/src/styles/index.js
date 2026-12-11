@@ -20,6 +20,11 @@ import size from './size';
 import multipleImage from './multiple-image';
 import gap from './gap';
 import justifyContent from './justify-content';
+import { filter, backdropFilter } from './filter';
+import mask from './mask';
+import position from './position';
+import zIndex from './z-index';
+import aspectRatio from './aspect-ratio';
 
 export { BackgroundImage };
 export { typographyConfig } from './typography';
@@ -47,4 +52,10 @@ export default {
 	multipleImage,
 	gap,
 	justifyContent,
+	filter,
+	backdropFilter,
+	mask,
+	position,
+	zIndex,
+	aspectRatio,
 };

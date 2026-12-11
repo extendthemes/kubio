@@ -1,4 +1,3 @@
-import { useEffect, useRef } from '@wordpress/element';
 import clsx from 'clsx';
 
 const WizardControl = ( { className, error, children } ) => {
@@ -16,6 +15,7 @@ const WizardControl = ( { className, error, children } ) => {
 };
 
 const WizardControlLabel = ( { children } ) => {
+	// eslint-disable-next-line jsx-a11y/label-has-associated-control -- a visual label for the step, the control is a sibling
 	return <label>{ children }</label>;
 };
 

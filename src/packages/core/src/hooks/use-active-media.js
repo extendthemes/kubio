@@ -2,55 +2,36 @@ import { STORE_KEY } from '@kubio/constants';
 import { deviceToMedia } from '@kubio/utils';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useState,
-} from '@wordpress/element';
-import { noop } from 'lodash';
+import { useIsBlockPreview } from './use-is-block-preview';
+
+/**
+ * The device previewed: the Kubio editor's own, otherwise core/editor's ( the edit-post / edit-site selectors are
+ * deprecated since WP 6.5 ).
+ *
+ * @param {Function} registrySelect The registry `select`.
+ * @return {string} Desktop, Tablet or Mobile.
+ */
+const getPreviewDeviceType = ( registrySelect ) => {
+	const kubioStore = registrySelect( STORE_KEY );
+	if ( kubioStore?.__experimentalGetPreviewDeviceType ) {
+		return kubioStore.__experimentalGetPreviewDeviceType();
+	}
+
+	return registrySelect( 'core/editor' )?.getDeviceType?.();
+};
 
 const getActiveMediaFromRegistry = ( registrySelect ) => {
-	// use the appropriate store depending where the page is opened
-	const store =
-		registrySelect( STORE_KEY ) ||
-		registrySelect( 'core/edit-post' ) ||
-		registrySelect( 'core/edit-site' );
-	return deviceToMedia(
-		store?.__experimentalGetPreviewDeviceType() || 'desktop'
-	);
+	return deviceToMedia( getPreviewDeviceType( registrySelect ) || 'desktop' );
 };
 
 const useActiveMedia = () => {
-	return useSelect( ( select ) => {
+	const isBlockPreview = useIsBlockPreview();
+
+	const editorMedia = useSelect( ( select ) => {
 		return getActiveMediaFromRegistry( select );
 	}, [] );
-};
 
-const useMediaEffect = ( callback = noop, deps = [] ) => {
-	const currentMedia = useActiveMedia();
-	const [ media, setMedia ] = useState( currentMedia );
-
-	const effectFunction = useCallback( () => {
-		if ( media !== currentMedia ) {
-			return callback( currentMedia );
-		}
-	}, [ media, setMedia, currentMedia ] );
-
-	useEffect( effectFunction, [ ...deps ] );
-};
-
-const useMediaLayoutEffect = ( callback = noop, deps = [] ) => {
-	const currentMedia = useActiveMedia();
-	const [ media, setMedia ] = useState( currentMedia );
-
-	const effectFunction = useCallback( () => {
-		if ( media !== currentMedia ) {
-			return callback( currentMedia );
-		}
-	}, [ media, setMedia, currentMedia ] );
-
-	useLayoutEffect( effectFunction, [ ...deps ] );
+	return isBlockPreview ? 'desktop' : editorMedia;
 };
 
 const withActiveMedia = () =>
@@ -65,9 +46,8 @@ const withActiveMedia = () =>
 	);
 
 export {
-	useActiveMedia,
-	useMediaEffect,
-	useMediaLayoutEffect,
-	withActiveMedia,
 	getActiveMediaFromRegistry,
+	getPreviewDeviceType,
+	useActiveMedia,
+	withActiveMedia,
 };

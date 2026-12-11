@@ -1,36 +1,76 @@
-/**
- * External dependencies
- */
-import classnames from 'classnames';
-
-/**
- * WordPress dependencies
- */
-import { __unstableGetBlockProps as getBlockProps } from '@wordpress/blocks';
-import { useDisabled, useMergeRefs } from '@wordpress/compose';
+import clsx from 'clsx';
 import { useContext } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { inertValue } from '@wordpress/react-inert-value';
+import { __unstableGetBlockProps as getBlockProps } from '@wordpress/blocks';
+import { useMergeRefs, useDisabled, useRefEffect } from '@wordpress/compose';
+import { useDispatch } from '@wordpress/data';
 import warning from '@wordpress/warning';
-
-/**
- * Internal dependencies
- */
-import { canBindBlock } from '../../../utils/block-bindings';
+import useMovingAnimation from '../../use-moving-animation';
+import { store as blockEditorStore } from '../../../store';
+import { PrivateBlockContext } from '../private-block-context';
+import { useFocusFirstElement } from './use-focus-first-element';
+import { useIsHovered } from './use-is-hovered';
 import {
 	blockBindingsKey,
 	useBlockEditContext,
 } from '../../block-edit/context';
-import { useFlashEditableBlocks } from '../../use-flash-editable-blocks';
-import useMovingAnimation from '../../use-moving-animation';
-import { PrivateBlockContext } from '../private-block-context';
-import { useBlockRefProvider } from './use-block-refs';
-import { useFocusFirstElement } from './use-focus-first-element';
 import { useFocusHandler } from './use-focus-handler';
+import { useRegisterBlockEventHandlers } from './use-register-block-event-handlers';
+import { useEventHandlers } from './use-selected-block-event-handlers';
+import { useBlockRefProvider } from './use-block-refs';
 import { useIntersectionObserver } from './use-intersection-observer';
-import { useIsHovered } from './use-is-hovered';
+// kubio: Kubio's navigation mode ( a click in the selected block exits it )
 import { useNavModeExit } from './use-nav-mode-exit';
 import { useScrollIntoView } from './use-scroll-into-view';
-import { useEventHandlers } from './use-selected-block-event-handlers';
+import { useFlashEditableBlocks } from '../../use-flash-editable-blocks';
+import { useFirefoxDraggableCompatibility } from './use-firefox-draggable-compatibility';
+import { useBlockVisibility } from '../../block-visibility/';
+
+/**
+ * Returns a ref that inserts a ghost block when the user enters it: the
+ * same block object the ghost has rendered from all along, so nothing
+ * about the element changes. Native listeners, so blocks' own handlers
+ * are never clashed with.
+ *
+ * @param {string}  rootClientId The block's root client ID.
+ * @param {?Object} ghostBlock   The ghost block object, while not inserted.
+ *
+ * @return {Function} Ref effect for the block element.
+ */
+function useGhostMaterialize( rootClientId, ghostBlock ) {
+	const { insertBlocks } = useDispatch( blockEditorStore );
+
+	return useRefEffect(
+		( element ) => {
+			if ( ! ghostBlock ) {
+				return;
+			}
+			function remove() {
+				element.removeEventListener( 'pointerdown', materialize, true );
+				element.removeEventListener( 'focusin', materialize, true );
+			}
+			function materialize() {
+				// One gesture fires both events; insert once.
+				remove();
+				// Update the selection: the ghost is empty, so the caret
+				// can only be at its start, and the undo level records it.
+				insertBlocks(
+					[ ghostBlock ],
+					undefined,
+					rootClientId,
+					true,
+					0
+				);
+			}
+			element.addEventListener( 'pointerdown', materialize, true );
+			element.addEventListener( 'focusin', materialize, true );
+			return remove;
+		},
+		[ ghostBlock, rootClientId, insertBlocks ]
+	);
+}
+
 /**
  * This hook is used to lightly mark an element as a block element. The element
  * should be the outermost element of a block. Call this hook and pass the
@@ -48,13 +88,13 @@ import { useEventHandlers } from './use-selected-block-event-handlers';
  *
  * export default function Edit() {
  *
- *   const blockProps = useBlockProps(
+ *   const blockProps = useBlockProps( {
  *     className: 'my-custom-class',
  *     style: {
  *       color: '#222222',
  *       backgroundColor: '#eeeeee'
  *     }
- *   )
+ *   } )
  *
  *   return (
  *	    <div { ...blockProps }>
@@ -86,7 +126,6 @@ export function useBlockProps( props = {}, { __unstableIsHtml } = {} ) {
 		blockTitle,
 		isSelected,
 		isSubtreeDisabled,
-		isOutlineEnabled,
 		hasOverlay,
 		initialPosition,
 		blockEditingMode,
@@ -96,50 +135,89 @@ export function useBlockProps( props = {}, { __unstableIsHtml } = {} ) {
 		isReusable,
 		isDragging,
 		hasChildSelected,
-		removeOutline,
-		isBlockMovingMode,
-		canInsertMovingBlock,
 		isEditingDisabled,
 		hasEditableOutline,
-		isTemporarilyEditingAsBlocks,
+		isEditingContentOnlySection,
 		defaultClassName,
-		templateLock,
+		isSectionBlock,
+		isWithinSectionBlock,
+		canMove,
+		// kubio: the natural drag
+		isNaturalDrag,
+		blockVisibility,
+		deviceType,
+		viewportSettings,
+		ariaLabel,
+		ghostBlock,
+		rootClientId,
 	} = useContext( PrivateBlockContext );
+	const ghostRef = useGhostMaterialize( rootClientId, ghostBlock );
 
+	useRegisterBlockEventHandlers( clientId, wrapperProps );
+
+	const defaultViewRef = useRefEffect( ( element ) => {
+		if ( element ) {
+			const { ownerDocument } = element;
+			const { defaultView } = ownerDocument;
+			defaultViewRef.current = defaultView;
+		}
+	}, [] );
+
+	// kubio: the kubio text domain
 	const blockLabel = sprintf(
 		// translators: %s: Type of block (i.e. Text, Image etc)
 		__( 'Block: %s', 'kubio' ),
 		blockTitle
 	);
 	const htmlSuffix = mode === 'html' && ! __unstableIsHtml ? '-visual' : '';
+	const ffDragRef = useFirefoxDraggableCompatibility();
+	const isHoverEnabled = ! isWithinSectionBlock;
 	const mergedRefs = useMergeRefs( [
 		props.ref,
+		ghostRef,
+		defaultViewRef,
 		useFocusFirstElement( { clientId, initialPosition } ),
 		useBlockRefProvider( clientId ),
 		useFocusHandler( clientId ),
-		useEventHandlers( { clientId, isSelected } ),
+		// kubio: the natural drag
+		useEventHandlers( {
+			clientId,
+			isSelected,
+			isMultiSelected,
+			isNaturalDrag,
+		} ),
+		// kubio: Kubio's navigation mode
 		useNavModeExit( clientId ),
-		useIsHovered( { isEnabled: isOutlineEnabled } ),
+		useIsHovered( { isEnabled: isHoverEnabled } ),
 		useIntersectionObserver(),
 		useMovingAnimation( { triggerAnimationOnChange: index, clientId } ),
 		useDisabled( { isDisabled: ! hasOverlay } ),
 		useFlashEditableBlocks( {
 			clientId,
-			isEnabled: name === 'core/block' || templateLock === 'contentOnly',
+			isEnabled: isSectionBlock,
 		} ),
 		useScrollIntoView( { isSelected } ),
+		// kubio: only the natural drag makes the block draggable
+		canMove && isNaturalDrag ? ffDragRef : undefined,
 	] );
 
 	const blockEditContext = useBlockEditContext();
 	const hasBlockBindings = !! blockEditContext[ blockBindingsKey ];
-	const bindingsStyle =
-		hasBlockBindings && canBindBlock( name )
-			? {
-					'--wp-admin-theme-color': 'var(--wp-block-synced-color)',
-					'--wp-admin-theme-color--rgb':
-						'var(--wp-block-synced-color--rgb)',
-			  }
-			: {};
+	const bindingsStyle = hasBlockBindings
+		? {
+				'--wp-admin-theme-color': 'var(--wp-block-synced-color)',
+				'--wp-admin-theme-color--rgb':
+					'var(--wp-block-synced-color--rgb)',
+			}
+		: {};
+
+	// Use block visibility hook with data from context to avoid extra subscription.
+	const { isBlockCurrentlyHidden } = useBlockVisibility( {
+		blockVisibility,
+		deviceType,
+		viewportSettings,
+		view: defaultViewRef.current,
+	} );
 
 	// Ensures it warns only inside the `edit` implementation for the block.
 	if ( blockApiVersion < 2 && clientId === blockEditContext.clientId ) {
@@ -160,17 +238,27 @@ export function useBlockProps( props = {}, { __unstableIsHtml } = {} ) {
 
 	return {
 		tabIndex: blockEditingMode === 'disabled' ? -1 : 0,
+		// kubio: the block itself is draggable with the natural drag only; Kubio's drag is the toolbar drag handle
+		draggable:
+			canMove && ! hasChildSelected && isNaturalDrag ? true : undefined,
 		...wrapperProps,
 		...props,
 		ref: mergedRefs,
 		id: `block-${ clientId }${ htmlSuffix }`,
 		role: 'document',
-		'aria-label': blockLabel,
+		// kubio: the kubio text domain
+		'aria-label':
+			ariaLabel ??
+			( clientId === ghostBlock?.clientId
+				? __( 'Add default block', 'kubio' )
+				: undefined ) ??
+			props[ 'aria-label' ] ??
+			blockLabel,
 		'data-block': clientId,
 		'data-type': name,
 		'data-title': blockTitle,
-		inert: isSubtreeDisabled ? 'true' : undefined,
-		className: classnames(
+		inert: inertValue( isSubtreeDisabled ),
+		className: clsx(
 			'block-editor-block-list__block',
 			{
 				// The wp-block className is important for editor styles.
@@ -179,18 +267,16 @@ export function useBlockProps( props = {}, { __unstableIsHtml } = {} ) {
 				'is-selected': isSelected,
 				'is-highlighted': isHighlighted,
 				'is-multi-selected': isMultiSelected,
+				'is-movable-multi-selected': isMultiSelected && canMove,
 				'is-partially-selected': isPartiallySelected,
 				'is-reusable': isReusable,
 				'is-dragging': isDragging,
 				'has-child-selected': hasChildSelected,
-				'remove-outline': removeOutline,
-				'is-block-moving-mode': isBlockMovingMode,
-				'can-insert-moving-block': canInsertMovingBlock,
 				'is-editing-disabled': isEditingDisabled,
 				'has-editable-outline': hasEditableOutline,
 				'has-negative-margin': hasNegativeMargin,
-				'is-content-locked-temporarily-editing-as-blocks':
-					isTemporarilyEditingAsBlocks,
+				'is-editing-content-only-section': isEditingContentOnlySection,
+				'is-block-hidden': isBlockCurrentlyHidden,
 			},
 			className,
 			props.className,

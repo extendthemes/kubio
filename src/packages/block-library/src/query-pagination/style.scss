@@ -32,9 +32,9 @@
 		}
 
 	  	&:hover {
-		  	border-color: #007CBA;
-		  	color: #007CBA;
-		  	background-color: #E5F1F8 !important;
+		  	border-color: var(--wp-admin-theme-color);
+		  	color: var(--wp-admin-theme-color);
+		  	background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1) !important;
 		}
 	}
 }

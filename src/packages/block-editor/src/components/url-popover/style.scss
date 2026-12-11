@@ -1,5 +1,3 @@
-
-
 .block-editor-url-popover__additional-controls {
 	border-top: $border-width solid $gray-900;
 	padding: $grid-unit-10 $grid-unit-10;
@@ -47,6 +45,11 @@
 	border-top: $border-width solid $gray-900;
 }
 
+.block-editor-url-popover__link-container-content {
+	display: flex;
+	align-items: center;
+}
+
 .block-editor-url-popover__link-editor,
 .block-editor-url-popover__link-viewer {
 	display: flex;
@@ -64,17 +67,15 @@
 	min-width: 150px;
 	// Avoids the popover from growing too wide when the URL is long.
 	// See https://github.com/WordPress/gutenberg/issues/58599
-	max-width: $modal-min-width;
-
-	&.has-invalid-link {
-		color: $alert-red;
-	}
+	// TODO: Replace with a --wpds-dimension-surface-width-* token.
+	max-width: 350px;
 }
 
 .block-editor-url-popover__expand-on-click {
 	display: flex;
 	align-items: center;
-	min-width: $modal-min-width;
+	// TODO: Replace with a --wpds-dimension-surface-width-* token.
+	min-width: 350px;
 	white-space: nowrap;
 
 	.text {

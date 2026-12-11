@@ -8,7 +8,7 @@ import {
 	walkBlocks,
 } from '@kubio/utils';
 import apiFetch from '@wordpress/api-fetch';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import { GutentagSelectControl } from '@kubio/controls';
 import { Button } from '@wordpress/components';
 import { getGetTemplatePartBlocks, isPro } from './utils';
@@ -164,7 +164,11 @@ const UpdateModalContent = memo( () => {
 				const snippetResponse = res?.data;
 				if ( snippetResponse.status === 'success' ) {
 					createSuccessNotice(
-						state.name + __( ' saved successfully!', 'kubio' )
+						sprintf(
+							// translators: %s - the name of the item that was saved ( a block preset, a page )
+							__( '%s saved successfully!', 'kubio' ),
+							state.name
+						)
 					);
 					const snippet = snippetResponse.body;
 					const snippetBlock = snippet?.component;
@@ -176,18 +180,26 @@ const UpdateModalContent = memo( () => {
 					onClose();
 				} else {
 					createErrorNotice(
-						__( 'An error occurred. ', 'kubio' ) +
-							state.name +
-							__( ' was not saved!', 'kubio' )
+						sprintf(
+							// translators: %s - the name of the item that was not saved ( a block preset, a page )
+							__(
+								'An error occurred. %s was not saved!',
+								'kubio'
+							),
+							state.name
+						)
 					);
 				}
 			} )
 			.catch( ( e ) => {
+				// eslint-disable-next-line no-console
 				console.error( e );
 				createErrorNotice(
-					__( 'An error occurred. ', 'kubio' ) +
-						state.name +
-						__( ' was not saved!', 'kubio' )
+					sprintf(
+						// translators: %s - the name of the item that was not saved ( a block preset, a page )
+						__( 'An error occurred. %s was not saved!', 'kubio' ),
+						state.name
+					)
 				);
 			} );
 	};

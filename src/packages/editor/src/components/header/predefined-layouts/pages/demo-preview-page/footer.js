@@ -1,17 +1,15 @@
 import { memo, useCallback, useMemo, useState } from '@wordpress/element';
 import { ModalLayout } from '../../modal-layout';
-import { Button, Tooltip } from '@wordpress/components';
+import { Button } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { useDemoPartsImport } from './demo-part-importer';
 
-import { whatToImportValues, whatToImportOptions } from '../../config';
+import { whatToImportValues } from '../../config';
 import _ from 'lodash';
-import { ProCheckboxControl, ProRadioControl } from '@kubio/controls';
 import { ProItem, ProModalTextContext } from '@kubio/pro';
 import { useDemoPartsList } from './use-demo-parts-list';
 import { useDemoSitesData } from '../../contexts';
 import { useCheckDisabledImport } from './use-check-disabled-import';
-import { PredefinedLayoutsInnerModal } from '../../common';
 import classnames from 'classnames';
 import { useSelect } from '@wordpress/data';
 import { ImportPopup } from './import-popup';
@@ -30,7 +28,6 @@ const Footer = memo( () => {
 	const {
 		importDemoPart,
 		isImporting,
-		whatToImport,
 		setWhatToImport,
 		// whereToApplyChanges,This header comes with a different color scheme
 		// setWhereToApplyChanges,
@@ -45,9 +42,8 @@ const Footer = memo( () => {
 
 		//when you navigate directly to a template the getPage() function does not return a context.
 		const templateId = getTemplateId();
-		const isClassicTemplate = ! templateId;
 		return {
-			isClassicTemplate,
+			isClassicTemplate: ! templateId,
 		};
 	} );
 
@@ -57,9 +53,9 @@ const Footer = memo( () => {
 		selectedDemoPartIsTemplate && isClassicTemplate;
 
 	const isFreeBuild = useMemo( () => {
-		let isFreeBuild = true;
+		let isFree = true;
 
-		return isFreeBuild;
+		return isFree;
 	}, [] );
 
 	const showProBadgeForPageImport = isFreeBuild && demoPartIsPro;

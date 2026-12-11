@@ -117,7 +117,8 @@ const GenerateSectionModal = ( {
 				</Flex>
 			}
 			isDismissible={ false }
-			onRequestClose={ () => {} }
+			// Esc closes it like the close button ( the modal fades out before this, a no-op brought it back )
+			onRequestClose={ () => setVisible( false ) }
 			shouldCloseOnClickOutside={ false }
 		>
 			<Flex

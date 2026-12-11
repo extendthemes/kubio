@@ -3,6 +3,7 @@ import {
 	Button,
 	FlexBlock,
 	FlexItem,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalText as Text,
 } from '@wordpress/components';
 import { useInstanceId } from '@wordpress/compose';
@@ -37,7 +38,7 @@ export default function BoxControl( {
 	inputProps = defaultInputProps,
 	onChange = noop,
 	onReset = noop,
-	onChangeShowVisualizer = noop,
+	// translators: default label of the control that sets the four sides of a box ( margin, padding or radius ), not a container box
 	label = __( 'Box Control', 'kubio' ),
 	values: valuesProp = {},
 	isRadius,
@@ -148,11 +149,18 @@ export default function BoxControl( {
 				</FlexItem>
 				{ isLinked && (
 					<FlexBlock className={ 'kubio-spacing-box-container' }>
-						<AllInputControl { ...inputControlProps } />
+						<AllInputControl
+							{ ...inputControlProps }
+							isRadius={ isRadius }
+						/>
 					</FlexBlock>
 				) }
-				{ ! isLinked && <InputControls { ...inputControlProps } /> }
-
+				{ ! isLinked && (
+					<InputControls
+						{ ...inputControlProps }
+						isRadius={ isRadius }
+					/>
+				) }
 				<FlexItem>
 					<Button
 						isSmall

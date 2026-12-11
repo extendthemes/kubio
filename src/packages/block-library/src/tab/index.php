@@ -9,6 +9,10 @@ use Kubio\Core\Registry;
 use Kubio\Core\StyleManager\DynamicStyles;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class TabBlock extends BlockBase {
 
 	const OUTER   = 'outer';
@@ -168,6 +172,9 @@ class TabNavigationItemBlock extends BlockBase {
 		$iconName   = LodashBasic::get( $this->block_context, 'iconName' );
 		$arrayIndex = LodashBasic::get( $this->block_context, 'arrayIndex' );
 		$link       = sprintf( '#%s', LodashBasic::get( $this->block_context, 'slug' ) );
+		if(empty($title)) {
+			$title = '';
+		}
 		return array(
 			self::LINK => array(
 				'href'      => esc_url( $link ),

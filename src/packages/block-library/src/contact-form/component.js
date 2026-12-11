@@ -6,23 +6,19 @@ import {
 	withIsSelected,
 	withStyledElements,
 } from '@kubio/core';
-import {
-	useCallback,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from '@wordpress/element';
+import { useEffect, useMemo, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
 import { EditorShortcode } from '../common/components/editor-shortcode';
 import { updateFieldsPreviewValue } from '../common/form-block';
 import { FormPlaceholder } from './components/form-placeholder';
-import { FORM_TYPES, getFormType } from './config';
+import { FORM_TYPES, getFormType, properties } from './config';
 import { ElementsEnum } from './elements';
 
+const noticesValues = properties.notices.values;
+
 const noticesMessages = {
-	error: __( 'This is a error preview text.', 'kubio' ),
+	error: __( 'This is an error preview text.', 'kubio' ),
 	info: __( 'This is a info preview text.', 'kubio' ),
 	success: __( 'This is a success preview text.', 'kubio' ),
 };
@@ -111,7 +107,35 @@ const useComputed = ( dataHelper ) => {
 		return getFormType( shortcode );
 	}, [ shortcode ] );
 
+	// sample messages under the required fields, for the "Field errors" notice state
+	const removeSampleFieldErrors = ( nodeDom, className ) => {
+		nodeDom
+			.querySelectorAll( `.${ className }.kubio-sample-field-error` )
+			.forEach( ( node ) => node.remove() );
+	};
+
+	const addSampleFieldErrors = ( nodeDom, className ) => {
+		nodeDom
+			.querySelectorAll( '[aria-required=true]' )
+			.forEach( ( input ) => {
+				const errorSpan = document.createElement( 'span' );
+				errorSpan.innerText = __( 'Validation error sample', 'kubio' );
+				errorSpan.classList.add(
+					className,
+					'kubio-sample-field-error'
+				);
+				input.parentNode.appendChild( errorSpan );
+			} );
+	};
+
 	const swapCF7NoticeState = ( nodeDom, newState ) => {
+		removeSampleFieldErrors( nodeDom, 'wpcf7-not-valid-tip' );
+		if ( newState === noticesValues.FIELD_ERRORS ) {
+			addSampleFieldErrors( nodeDom, 'wpcf7-not-valid-tip' );
+			// the form message of an invalid form shows too
+			newState = noticesValues.ERROR;
+		}
+
 		const notice = nodeDom.querySelector( '.wpcf7-response-output' );
 		if ( ! notice ) {
 			return;
@@ -148,16 +172,14 @@ const useComputed = ( dataHelper ) => {
 		}
 	};
 
-	const removeForminatorValidationErrors = ( nodeDom ) => {
-		const requiredInputs = nodeDom.querySelectorAll(
-			'.forminator-error-message'
-		);
-		Array.prototype.forEach.call( requiredInputs, function ( node ) {
-			node.parentNode.removeChild( node );
-		} );
-	};
-
 	const swapForminatorNoticeState = ( nodeDom, newState ) => {
+		removeSampleFieldErrors( nodeDom, 'forminator-error-message' );
+		if ( newState === noticesValues.FIELD_ERRORS ) {
+			addSampleFieldErrors( nodeDom, 'forminator-error-message' );
+			// the form message of an invalid form shows too
+			newState = noticesValues.ERROR;
+		}
+
 		const notice = nodeDom.querySelector( '.forminator-response-message' );
 		if ( ! notice ) {
 			return;
@@ -174,20 +196,6 @@ const useComputed = ( dataHelper ) => {
 
 		if ( noticesMessages[ newState ] ) {
 			notice.innerText = noticesMessages[ newState ];
-		}
-
-		removeForminatorValidationErrors( nodeDom );
-
-		if ( newState === 'error' ) {
-			const requiredInputs = nodeDom.querySelectorAll(
-				'[aria-required=true]'
-			);
-			requiredInputs.forEach( ( input ) => {
-				const errorSpan = document.createElement( 'span' );
-				errorSpan.innerText = __( 'Validation error sample', 'kubio' );
-				errorSpan.classList.add( 'forminator-error-message' );
-				input.parentNode.appendChild( errorSpan );
-			} );
 		}
 	};
 

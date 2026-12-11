@@ -1,5 +1,8 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_woocommerce_basic_settings( $settings ) {
 
@@ -22,6 +25,11 @@ function kubio_woocommerce_basic_settings( $settings ) {
 
 	foreach ( $wc_pages['pagesIds'] as $page => $page_id ) {
 		$wc_pages['pagesUrls'][ $page ] = get_permalink( $page_id );
+	}
+
+	// the store settings screen ( store-settings.php, loaded with the Kubio WooCommerce support )
+	if ( function_exists( 'kubio_woocommerce_store_settings_editor_data' ) ) {
+		$wc_pages['storeSettings'] = kubio_woocommerce_store_settings_editor_data();
 	}
 
 	$settings['kubioBasicWooCommerce'] = isset( $settings['kubioBasicWooCommerce'] ) ? $settings['kubioBasicWooCommerce'] : array();

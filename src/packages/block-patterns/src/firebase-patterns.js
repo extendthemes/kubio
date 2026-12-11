@@ -3,13 +3,16 @@ import { getBlocksByName, getNamesOfBlocks } from '@kubio/block-library';
 import { composeBlockWithStyle } from '@kubio/core';
 import { isFreeVersion } from '@kubio/pro';
 import {
+	defaultAssetURL,
+	ensureBlockStyleRefs,
 	refreshBlockStyleRefs,
 	kubioCloneDeep,
 	removeUnregisteredBlocksFromTemplate,
 } from '@kubio/utils';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import _, { isString } from 'lodash';
 import {
+	defineLazyContent,
 	registerBlockPreset,
 	registerPattern,
 	registerPatternCategory,
@@ -188,6 +191,7 @@ const addBlankPattern = ( patterns, patternCategories ) => {
 	const blankCategoryValue = 'kubio-content/blank';
 	const fromColibri = true;
 	const blankCategory = {
+		// translators: a category of section patterns: empty, blank sections to start from, as in a blank page
 		label: __( 'Blank', 'kubio' ),
 		name: blankCategoryValue,
 	};
@@ -198,7 +202,7 @@ const addBlankPattern = ( patterns, patternCategories ) => {
 		title: __( 'Blank section', 'kubio' ),
 		categories: [ blankCategoryValue ],
 		description: __( 'Blank section', 'kubio' ),
-		screenshot: 'https://content.colibriwp.com/screenshots/blank.png',
+		screenshot: defaultAssetURL( 'blank-section.svg' ),
 		fromColibri,
 		fromFirebase: true,
 		isProOnFree: false,
@@ -269,7 +273,100 @@ const wooCategoriesSlugs = [
 	'kubio-content/products',
 ];
 
-const initFirebaseData = ( variationsOnly = false ) => {
+const previewedAllowedCategoriesSlug = [
+	'kubio-content/hero-accent',
+	'kubio-content/about',
+	'kubio-content/features',
+	'kubio-content/content',
+	'kubio-content/cta',
+	'kubio-content/blog',
+	'kubio-content/counters',
+	'kubio-content/portfolio',
+	'kubio-content/photo-gallery',
+	'kubio-content/testimonials',
+	'kubio-content/clients',
+	'kubio-content/team',
+	'kubio-content/contact',
+	'kubio-content/f.a.q.',
+	'kubio-content/pricing',
+	'kubio-header/inner-headers',
+	'kubio-header/headers',
+	'kubio-footer/footers',
+];
+
+const generatePlaceholderContent = ( template, templateCategory ) => {
+	const placeHolderAttrs = {
+		isPlaceholder: true,
+		placeholderId: template.id,
+		// the card the placeholder shows ( section-placeholder ): the section's screenshot
+		screenshot: template.screenshot,
+		category: templateCategory,
+		name: sprintf(
+			// translators: %s is the section or category name.
+			__( 'PRO %s preview', 'kubio' ),
+			( template.category || __( 'section', 'kubio' ) ).toLowerCase()
+		),
+	};
+
+	let content = [
+		NamesOfBlocks.SECTION,
+		{
+			attrs: placeHolderAttrs,
+		},
+		[],
+	];
+
+	const isHeader = template.component === NamesOfBlocks.HEADER;
+	const isFooter = template.component === NamesOfBlocks.FOOTER;
+
+	if ( isHeader ) {
+		content = [
+			NamesOfBlocks.HEADER,
+			{},
+			[
+				[
+					NamesOfBlocks.HERO,
+					{
+						attrs: {
+							isPlaceholder: true,
+							placeholderId: template.id,
+							screenshot: template.screenshot,
+							category: templateCategory,
+							name: __( 'PRO Header preview', 'kubio' ),
+						},
+					},
+					[],
+				],
+			],
+		];
+	}
+
+	if ( isFooter ) {
+		content = [
+			NamesOfBlocks.FOOTER,
+			{},
+			[
+				[
+					NamesOfBlocks.SECTION,
+					{
+						attrs: {
+							isPlaceholder: true,
+							placeholderId: template.id,
+							screenshot: template.screenshot,
+							category: templateCategory,
+							name: __( 'PRO Footer preview', 'kubio' ),
+						},
+					},
+					[],
+				],
+			],
+		];
+	}
+
+	return content;
+};
+
+const initFirebaseData = () => {
 	initAdminStore( async ( props, remoteCategories = [], tags = [] ) => {
 		const { sections, headers, footers, presets, cloudDefaults } = props;
 
@@ -280,10 +377,6 @@ const initFirebaseData = ( variationsOnly = false ) => {
 			blocksWithDefaultVariation.forEach( registerDefaultVariations );
 			signalVariationsRegistrationsReady();
 		}, 200 );
-
-		if ( variationsOnly ) {
-			return;
-		}
 
 		const templates = []
 			.concat( sections, headers, footers )
@@ -307,19 +400,9 @@ const initFirebaseData = ( variationsOnly = false ) => {
 
 			categorySlugsUsedInSections[ templateCategory ] = true;
 
-			let content = _.isString( template.value )
-				? JSON.parse( template.value )
-				: template.value;
+			const isPRO = template?.isPro;
 
-			content = removeUnregisteredBlocksFromTemplate( content );
-
-			let isRestricted;
-			/**
-			 *
-			 * De pus deasupra la header un panel in plus sa arate preseturi de color scheme/ typography unde doar selectezi presetul.
-			 * La typography schimba toate font family etc...
-			 */
-			isRestricted = isProFromCloud( template );
+			const isProOnFree = isProFromCloud( template );
 
 			const extraData = {};
 			if ( template?.context ) {
@@ -349,8 +432,8 @@ const initFirebaseData = ( variationsOnly = false ) => {
 				description: 'Placeholder',
 				screenshot: template.screenshot,
 				fromFirebase: true,
-				isProPattern: template?.isPro,
-				isProOnFree: isRestricted,
+				isProPattern: isPRO,
+				isProOnFree,
 				isGutentagPattern: true,
 				publicTags,
 				internalTags: getInternalTags( template ),
@@ -358,7 +441,6 @@ const initFirebaseData = ( variationsOnly = false ) => {
 				categoryCloudId: template?.categoryId,
 				fromColibri: true,
 				pairCloudPresetId: template.snippetPairId,
-				content,
 				...extraData,
 			};
 			pattern = applyFilters(
@@ -366,7 +448,41 @@ const initFirebaseData = ( variationsOnly = false ) => {
 				pattern
 			);
 
-			return pattern;
+			// the content is parsed only when it is used ( preview / insert ), not for all the patterns on load
+			const resolveContent = () => {
+				let content = null;
+
+				if ( isProOnFree ) {
+					// allow placeholder insertion for previewed categories
+					if (
+						previewedAllowedCategoriesSlug.includes(
+							templateCategory
+						)
+					) {
+						content = generatePlaceholderContent(
+							template,
+							templateCategory
+						);
+					}
+				} else {
+					content = _.isString( template.value )
+						? JSON.parse( template.value )
+						: template.value;
+
+					content = removeUnregisteredBlocksFromTemplate( content );
+				}
+
+				// some cloud / theme snippets have Kubio blocks without a styleRef or a hash
+				content = ensureBlockStyleRefs( content );
+
+				return applyFilters(
+					'kubio.firebasePatterns.patternContent',
+					content,
+					pattern
+				);
+			};
+
+			return defineLazyContent( pattern, resolveContent );
 		} );
 
 		let patternCategories = [];

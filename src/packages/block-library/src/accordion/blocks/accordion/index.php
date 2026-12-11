@@ -7,6 +7,9 @@ use Kubio\Core\Registry;
 use Kubio\Core\StyleManager\DynamicStyles;
 use Kubio\Core\Utils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class AccordionBlock extends BlockBase {
 

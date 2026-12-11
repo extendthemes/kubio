@@ -1,12 +1,4 @@
-import {
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalRadio as Radio,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalRadioGroup as RadioGroup,
-	BaseControl,
-	Button,
-	Tooltip,
-} from '@wordpress/components';
+import { BaseControl, Button, Tooltip } from '@wordpress/components';
 import { Icon } from '@wordpress/icons';
 import { ResetIcon } from '@kubio/icons';
 import { __ } from '@wordpress/i18n';
@@ -14,24 +6,11 @@ import { UNSET_VALUE } from '@kubio/constants';
 import _, { isArray } from 'lodash';
 import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import classnames from 'classnames';
-import {
-	ProBadge,
-	proItemOnFreeClass,
-	proItemOnFree,
-	useProModal,
-} from '@kubio/pro';
+import { Radio, RadioGroup } from '../radio-group';
 
 const RadioGroupItem = ( item ) => {
-	const {
-		icon,
-		value,
-		label,
-		tooltip,
-		disabledOptions,
-		utmSource = 'group',
-	} = item;
-	const [ ProModal, showProModal ] = useProModal();
-	const disabled = item?.isProOnFree || disabledOptions.includes( value );
+	const { icon, value, label, tooltip, disabledOptions } = item;
+	const disabled = disabledOptions.includes( value );
 
 	if ( icon ) {
 		icon.key = icon.key || `${ value }-icon`;
@@ -47,38 +26,21 @@ const RadioGroupItem = ( item ) => {
 	const onClick = ( e ) => {
 		if ( disabled ) {
 			e.preventDefault();
-			if ( item?.isProOnFree ) {
-				showProModal( true, `block-pro-modal-radio-${ value }` );
-			}
 		}
 	};
 
 	const radio = (
 		<Radio
 			value={ value }
-			className={ classnames(
-				{
-					'kubio-streched-radio--disabled':
-						disabledOptions.includes( value ) ||
-						proItemOnFree( item ),
-					'radio-disabled': disabled,
-				},
-				proItemOnFreeClass( item )
-			) }
+			className={ classnames( {
+				'kubio-streched-radio--disabled': disabled,
+				'radio-disabled': disabled,
+			} ) }
 			onClick={ onClick }
 		>
 			<>
 				{ icon && <Icon icon={ icon } /> }
 				{ ! icon && <span>{ label }</span> }
-				{ item?.isProOnFree && (
-					<>
-						<ProBadge item={ item } />
-						<ProModal
-							id={ `block-pro-modal-radio-${ value }` }
-							urlArgs={ { source: utmSource, content: value } }
-						/>
-					</>
-				) }
 			</>
 		</Radio>
 	);
@@ -97,7 +59,8 @@ const ToggleGroupBase = ( props ) => {
 		onChange,
 		label,
 		className,
-		utmSource = 'group',
+		// from withColibriPath ( ToggleGroupWithPath ), not a prop of the group: it ended up on the DOM
+		styledComponent,
 		...rest
 	} = props;
 
@@ -111,32 +74,26 @@ const ToggleGroupBase = ( props ) => {
 	}, [ checked ] );
 
 	const handleOnChange = useCallback( ( item ) => {
-		if ( proItemOnFree( item ) ) {
-			return;
-		}
 		setValue( item );
 		onChangeRef.current( item );
 	}, [] );
-	const style = {
-		'--nr-of-children': options.length,
-	};
+
 	return (
 		<>
 			<RadioGroup
 				{ ...rest }
-				accessibilityLabel={ label }
+				label={ label }
 				className={ classnames(
-					'kubio-streched-radio-group ' + className
+					'kubio-streched-radio-group',
+					className
 				) }
 				checked={ value }
 				onChange={ handleOnChange }
-				style={ style }
 			>
 				{ options.map( ( option ) => (
 					<RadioGroupItem
 						key={ option.value }
 						{ ...option }
-						utmSource={ utmSource }
 						disabledOptions={ disabledOptions }
 					/>
 				) ) }
@@ -168,20 +125,17 @@ const ToggleGroup = ( props ) => {
 		options,
 		disabledOptions = [],
 		resetOnLabel = false,
-		utmSource = 'content',
+		// on the label's line, on the right ( e.g. a cog with more settings )
+		afterLabel = null,
 		...rest
 	} = props;
-
-	const disabledValues = options
-		.filter( ( option ) => option.isProOnFree )
-		.map( ( option ) => option.value );
 
 	const onResetDefault = () => {
 		onChange( UNSET_VALUE );
 	};
 
 	const onToggleChange = ( newValue ) => {
-		if ( newValue === value || disabledValues.includes( newValue ) ) {
+		if ( newValue === value ) {
 			return;
 		}
 		if ( falseySetterMappedValues.includes( newValue ) ) {
@@ -223,6 +177,7 @@ const ToggleGroup = ( props ) => {
 				{ allowReset && resetOnLabel && (
 					<ResetButton onReset={ onReset } />
 				) }
+				{ afterLabel }
 			</div>
 			<div className="kubio-horizontal-align-container">
 				<ToggleGroupBase
@@ -232,7 +187,6 @@ const ToggleGroup = ( props ) => {
 					options={ mappedOptions }
 					disabledOptions={ disabledOptions }
 					onChange={ onToggleChange }
-					utmSource={ utmSource }
 				/>
 				{ allowReset && ! resetOnLabel && (
 					<ResetButton onReset={ onReset } />

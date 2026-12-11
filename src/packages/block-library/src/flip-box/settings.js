@@ -6,7 +6,7 @@ import { BlockIcons } from '@kubio/icons';
 const settings = extendBlockMeta( metadata, {
 	title: __( 'Flip Box', 'kubio' ),
 	icon: BlockIcons.FlipBox,
-	apiVersion: 2,
+	apiVersion: 3,
 	isPro: true,
 } );
 

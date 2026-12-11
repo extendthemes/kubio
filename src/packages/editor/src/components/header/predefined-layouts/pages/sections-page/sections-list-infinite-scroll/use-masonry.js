@@ -49,7 +49,9 @@ const useMasonry = ( { containerRef } ) => {
 		const items = Array.from( containerNode.children ).filter(
 			( node ) =>
 				! node.hasAttribute( loadedMasonryAttributeName ) &&
-				node.querySelector( 'img' ).hasAttribute( 'data-is-loaded' )
+				node
+					.querySelector( 'img,[data-custom-section-preview]' )
+					.hasAttribute( 'data-is-loaded' )
 		);
 		const nodeWithGridSize = containerRef.current;
 		const currentContainerHeight = containerNode.offsetHeight;

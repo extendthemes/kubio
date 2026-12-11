@@ -79,12 +79,13 @@ const parseHolders = ( typography, parser, options ) => {
 
 			const initialSelector = selector;
 			if ( selector === 'a' && isGlobalStyle ) {
-				selector = 'a:not([class*=wp-block-button])';
+				selector = 'a:not(.wp-block-button):not(.wp-element-button)';
 			}
 
 			let selectorParts = [];
 			const wpLinkSelector =
-				'.wp-element-button:not([class*=wp-block-button])';
+				'.wp-element-button:not(.wp-block-button):where(:not(.wp-block-button__link))';
+
 			if ( isGlobalStyle ) {
 				selectorParts = [
 					selector === 'p' ? '[data-kubio]' : false,
@@ -159,6 +160,22 @@ export default createGroup( {
 		);
 
 		const nodeTypo = getTypographyCss( nodeTypography );
+		// Words balanced or kept from a lone last word (`text-wrap: balance`, `pretty`) where the block is its own
+		// editable words (a heading, a text): Chrome may keep a line of its own, under the last, for the outline layer
+		// every block of the editor holds (an absolute `::after`), a line too many the page hasn't — `pretty` where the
+		// last line is nearly full. Drawn as a table across its column, the words break the same and no line is added.
+		// (The editor's alone: the page's CSS is PHP's.)
+		if (
+			nodeTypography.wrap === 'balance' ||
+			nodeTypography.wrap === 'pretty'
+		) {
+			Object.assign( nodeTypo, { display: 'table', width: '100%' } );
+		}
+		// No wrap: the heading's editor CSS sets `white-space: normal !important` ( over the rich text's pre-wrap ),
+		// and `white-space` sets `text-wrap-mode` too, so the lines would wrap again in the editor alone.
+		if ( nodeTypography.wrap === 'nowrap' ) {
+			nodeTypo.textWrapMode = 'nowrap !important';
+		}
 		return LodashBasic.merge( nodeTypo, holdersTypo );
 	},
 	default: {},

@@ -1,17 +1,18 @@
 @include c(button) {
 	@include e(outer) {
 		display: inline-flex;
-		// vertical-align: middle;
+		vertical-align: top;
 	}
 
 	@include e(link) {
 		display: inline-flex;
 		align-items: center;
-	  	cursor: pointer;
+		cursor: pointer;
+
 		//justify-content: center;
-	  svg {
-		transform: translateY(1px);
-	  }
+		svg {
+			transform: translateY(1px);
+		}
 	}
 
 	@include e(inner) {
@@ -20,25 +21,27 @@
 	}
 
 	@include e(icon) {
-	  flex-shrink: 0;
+		flex-shrink: 0;
 	}
 
 	@include e(text) {
-		&:empty{
+		&:empty {
 			display: none;
 		}
 	}
 
 	@include e(inline-fancybox) {
-		&:empty{
+		&:empty {
 			display: none;
 			visibility: hidden;
 		}
 	}
 
 }
+
 .kubio-recommendation-lightbox__inner-content {
 	.wpcf7 {
+
 		input:not([type='file']):not([type='radio']):not([type='checkbox']):not([type='submit']),
 		select,
 		textarea {

@@ -2,22 +2,19 @@ import {
 	CustomHeightControl,
 	CustomWidthControl,
 	HorizontalTextAlignControlWithPath,
+	KubioPanelBody,
 	ToggleGroup,
 	UIUtils,
 	VerticalAlignControlWithPath,
-	KubioPanelBody,
 } from '@kubio/controls';
-import {
-	useGroupDispatch,
-	withComputedData,
-	useDataHelperPathForStyle,
-} from '@kubio/core';
+import { useDataHelperPathForStyle, withComputedData } from '@kubio/core';
 import { columnWidth as columnWidthType } from '@kubio/style-manager';
 import { compose } from '@wordpress/compose';
-import { __ } from '@wordpress/i18n';
 import { useMemo } from '@wordpress/element';
+import { __ } from '@wordpress/i18n';
 import { ColumnElementsEnum } from '../../elements';
 import { getConvertedColumnWidthByMedia } from '../../utils';
+import { noop } from 'lodash';
 
 const ColumnWidthTypes = columnWidthType.ColumnWidthTypes;
 
@@ -25,6 +22,16 @@ const dynamicWidthTypes = [
 	ColumnWidthTypes.FLEX_GROW,
 	ColumnWidthTypes.FIT_TO_CONTENT,
 ];
+
+// the content vertical position, in the layout panel and the query loop item toolbar
+export const ColumnVerticalAlignControl = () => (
+	<VerticalAlignControlWithPath
+		path="layout.verticalAlign"
+		type="prop"
+		media={ 'current' }
+		label={ __( 'Content vertical position', 'kubio' ) }
+	/>
+);
 
 const LayoutSection_ = ( { computed, onlyEqualWidth = false } ) => {
 	return (
@@ -49,12 +56,7 @@ const LayoutSection_ = ( { computed, onlyEqualWidth = false } ) => {
 				{ ...computed?.heightProps }
 			/>
 
-			<VerticalAlignControlWithPath
-				path="layout.verticalAlign"
-				type="prop"
-				media={ 'current' }
-				label={ __( 'Content vertical position', 'kubio' ) }
-			/>
+			<ColumnVerticalAlignControl />
 
 			<HorizontalTextAlignControlWithPath
 				path="textAlign"
@@ -81,8 +83,15 @@ const LayoutSection = compose( [
 			}
 		);
 
-		const widthProps = useMemo(
-			() => ( {
+		const widthProps = useMemo( () => {
+			if ( ! rowDataHelper ) {
+				return {
+					equalWidth: false,
+					onEqualWidthChange: noop,
+				};
+			}
+
+			return {
 				equalWidth: rowDataHelper.getProp( 'layout.equalWidth' ),
 				onEqualWidthChange: ( hasEqualWidths, newType ) => {
 					const newWidths = getConvertedColumnWidthByMedia(
@@ -128,9 +137,8 @@ const LayoutSection = compose( [
 						);
 					} );
 				},
-			} ),
-			[ rowDataHelper ]
-		);
+			};
+		}, [ clientId, rowDataHelper ] );
 
 		const heightProps = useDataHelperPathForStyle(
 			dataHelper,

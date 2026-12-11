@@ -1,32 +1,19 @@
 /**
  * WordPress dependencies
  */
-import {
-	useState,
-	useCallback,
-	useMemo,
-	useRef,
-	useEffect,
-} from '@wordpress/element';
 import { VisuallyHidden } from '@wordpress/components';
+import { useCallback, useMemo, useRef, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
-import { useSelect } from '@wordpress/data';
 import { ClassicThemeCreateTemplateModal } from './classic-theme-create-template-modal';
 /**
  * Internal dependencies
  */
-import Tips from './tips';
-import InserterSearchForm from './search-form';
-import BlockTypesTab from './block-types-tab';
-import BlockPatternsTabs from './block-patterns-tab';
-import ReusableBlocksTab from './reusable-blocks-tab';
-import InserterSearchResults from './search-results';
-import useInsertionPoint from './hooks/use-insertion-point';
-import InserterTabs from './tabs';
-import { store as blockEditorStore } from '../../store';
-import { first, isString } from 'lodash';
-import BlockGutentagSectionsTabs from './block-gutentag-sections-tab';
 import { KubioSectionsTagsSlotFill } from '@kubio/utils';
+import BlockTypesTab from './block-types-tab';
+import useInsertionPoint from './hooks/use-insertion-point';
+import InserterSearchForm from './search-form';
+import InserterSearchResults from './search-results';
+import Tips from './tips';
 
 function InserterMenu( {
 	rootClientId,
@@ -41,8 +28,6 @@ function InserterMenu( {
 	ownerDocument,
 } ) {
 	const [ filterValue, setFilterValue ] = useState( '' );
-	const [ selectedPatternCategory, setSelectedPatternCategory ] =
-		useState( null );
 
 	const [
 		destinationRootClientId,
@@ -58,60 +43,6 @@ function InserterMenu( {
 		shouldSelectBlock,
 		ownerDocument,
 	} );
-	const {
-		showPatterns,
-		hasReusableBlocks,
-		patternsInserterArea,
-		showGutentagSectionsTab,
-	} = useSelect(
-		( select ) => {
-			const { getSettings, __experimentalGetAllowedPatterns } =
-				select( blockEditorStore );
-
-			const openedInserter = select(
-				// use literal store name to avoid circular dependencies
-				'kubio/edit-site'
-			).getOpenedInserter();
-
-			let patternsInserterAreaValue = 'content';
-
-			if ( isString( openedInserter ) ) {
-				if ( openedInserter.indexOf( 'pattern-inserter/' ) !== -1 ) {
-					patternsInserterAreaValue = openedInserter.replace(
-						'pattern-inserter/',
-						''
-					);
-				}
-
-				if ( patternsInserterAreaValue.indexOf( '-blocks' ) !== -1 ) {
-					patternsInserterAreaValue =
-						patternsInserterAreaValue.replace( '-blocks', '' );
-				}
-
-				if (
-					patternsInserterAreaValue.indexOf( 'post-content' ) !== -1
-				) {
-					patternsInserterAreaValue = 'content';
-				}
-			}
-
-			return {
-				showPatterns:
-					! destinationRootClientId ||
-					!! __experimentalGetAllowedPatterns(
-						destinationRootClientId
-					).length,
-				hasReusableBlocks:
-					!! getSettings().__experimentalReusableBlocks?.length,
-				patternsInserterArea: patternsInserterAreaValue,
-				showGutentagSectionsTab:
-					isString( openedInserter ) &&
-					openedInserter !== 'block-inserter' &&
-					openedInserter.indexOf( 'blocks' ) === -1,
-			};
-		},
-		[ destinationRootClientId ]
-	);
 
 	const onInsert = useCallback(
 		( blocks, meta, shouldForceFocusBlock ) => {
@@ -120,21 +51,6 @@ function InserterMenu( {
 			}
 
 			onInsertBlocks( blocks, meta, shouldForceFocusBlock );
-			onSelect();
-		},
-		[ onInsertBlocks, onSelect ]
-	);
-
-	const onInsertPattern = useCallback(
-		( blocks, pattern ) => {
-			const area =
-				first( pattern?.name?.split( '/' ) )?.replace( 'kubio-', '' ) ||
-				'content';
-			onInsertBlocks( blocks, {
-				patternName: pattern?.name || pattern,
-				pattern,
-				area,
-			} );
 			onSelect();
 		},
 		[ onInsertBlocks, onSelect ]
@@ -153,14 +69,7 @@ function InserterMenu( {
 		[ onToggleInsertionPoint, rootClientId ]
 	);
 
-	const onClickPatternCategory = useCallback(
-		( patternCategory ) => {
-			setSelectedPatternCategory( patternCategory );
-		},
-		[ setSelectedPatternCategory ]
-	);
-
-	const showBlockDirectory = KUBIO_ENV.IS_PRO;
+	let showBlockDirectory = false;
 
 	const blocksTab = useMemo( () => {
 		if ( filterValue ) {
@@ -218,81 +127,8 @@ function InserterMenu( {
 		shouldSelectBlock,
 	] );
 
-	const patternsTab = useMemo(
-		() => (
-			<BlockPatternsTabs
-				rootClientId={ destinationRootClientId }
-				onInsert={ onInsertPattern }
-				onClickCategory={ onClickPatternCategory }
-				selectedCategory={ selectedPatternCategory }
-			/>
-		),
-		[
-			destinationRootClientId,
-			onInsertPattern,
-			onClickPatternCategory,
-			selectedPatternCategory,
-		]
-	);
-
-	const gutentagSectionsTab = useMemo(
-		() => (
-			<BlockGutentagSectionsTabs
-				rootClientId={ destinationRootClientId }
-				onInsert={ onInsertPattern }
-				filterValue={ filterValue }
-				area={ patternsInserterArea }
-			/>
-		),
-		[
-			destinationRootClientId,
-			onInsertPattern,
-			filterValue,
-			patternsInserterArea,
-		]
-	);
-
 	const mainAreaRef = useRef();
-	const reusableBlocksTab = useMemo(
-		() => (
-			<ReusableBlocksTab
-				rootClientId={ destinationRootClientId }
-				onInsert={ onInsert }
-				onHover={ onHover }
-			/>
-		),
-		[ destinationRootClientId, onInsert, onHover ]
-	);
-	const [ currentTabName, setCurrentTabName ] = useState();
 
-	const getCurrentTab = useCallback(
-		( tab ) => {
-			if ( currentTabName !== tab.name ) {
-				setCurrentTabName( tab.name );
-			}
-			if ( tab.name === 'blocks' ) {
-				return blocksTab;
-			} else if ( tab.name === 'kubio-sections' ) {
-				return gutentagSectionsTab;
-			} else if ( tab.name === 'patterns' ) {
-				return patternsTab;
-			}
-			return reusableBlocksTab;
-		},
-		[
-			currentTabName,
-			reusableBlocksTab,
-			blocksTab,
-			gutentagSectionsTab,
-			patternsTab,
-		]
-	);
-
-	const initialTabName = useMemo(
-		() => ( showGutentagSectionsTab ? 'kubio-sections' : 'blocks' ),
-		[ showGutentagSectionsTab ]
-	);
-	const [ activeTab, setActiveTab ] = useState( initialTabName );
 	const {
 		showCreateTemplateModal,
 		onCloseTemplateModal,
@@ -301,13 +137,6 @@ function InserterMenu( {
 		patternRootClientId,
 		...restTemplatePartsParam
 	} = createTemplateParams;
-
-	//When changing the active tab scroll back to top
-	useEffect( () => {
-		if ( mainAreaRef?.current?.scrollTop ) {
-			mainAreaRef.current.scrollTop = 0;
-		}
-	}, [ activeTab ] );
 
 	return (
 		<div className="block-editor-inserter__menu">
@@ -329,14 +158,7 @@ function InserterMenu( {
 						placeholder={ __( 'Search', 'kubio' ) }
 					/>
 					<KubioSectionsTagsSlotFill.Slot />
-					<InserterTabs
-						showPatterns={ showPatterns }
-						showReusableBlocks={ hasReusableBlocks }
-						initialTabName={ activeTab }
-						onSelect={ setActiveTab }
-					>
-						{ getCurrentTab }
-					</InserterTabs>
+					{ blocksTab }
 				</div>
 			</div>
 			{ showCreateTemplateModal && (

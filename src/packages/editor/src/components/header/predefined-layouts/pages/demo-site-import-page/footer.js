@@ -1,16 +1,14 @@
+import { Button } from '@wordpress/components';
 import { memo, useCallback, useMemo } from '@wordpress/element';
-import { ModalLayout } from '../../modal-layout';
-import { Button, Tooltip } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-
-import _ from 'lodash';
+import { ModalLayout } from '../../modal-layout';
 
 import { ProItem } from '@kubio/pro';
 
-import { useDemoSitesData } from '../../contexts';
 import { useSelect } from '@wordpress/data';
+import { useDemoSitesData } from '../../contexts';
 
-import { useResetUndoStack, useUnloadStoreEntities } from '@kubio/core';
+import { useUnloadStoreEntities } from '@kubio/core';
 
 const Footer = memo( () => {
 	const { currentDemoSite, setShowDemoSiteImportPage } = useDemoSitesData();
@@ -24,17 +22,15 @@ const Footer = memo( () => {
 	}, [] );
 
 	const resetEntities = useUnloadStoreEntities();
-	const resetUndoStack = useResetUndoStack();
 
 	const onResetPage = useCallback( () => {
 		resetEntities();
-		resetUndoStack();
-	}, [ resetEntities, resetUndoStack ] );
+	}, [ resetEntities ] );
 
 	const isFreeBuild = useMemo( () => {
-		let isFreeBuild = true;
+		let isFree = true;
 
-		return isFreeBuild;
+		return isFree;
 	}, [] );
 
 	const showProBadgeForFullSiteImport = isFreeBuild && currentDemoSite?.isPro;

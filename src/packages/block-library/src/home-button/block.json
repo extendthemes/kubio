@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/home-button",
 	"category": "kubio-site-data",
 	"supports": {

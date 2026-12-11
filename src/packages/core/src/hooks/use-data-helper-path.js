@@ -1,4 +1,4 @@
-import { useRef, useMemo, useCallback } from '@wordpress/element';
+import { useRef, useCallback } from '@wordpress/element';
 import isEqual from 'react-fast-compare';
 import { WithDataPathTypes } from '../common';
 

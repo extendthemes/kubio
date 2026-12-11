@@ -5,20 +5,36 @@ import {
 	SeparatorHorizontalLine,
 	TextareaControlWithPath,
 } from '@kubio/controls';
+import { ProMoreOptions, withCurrentOption } from '@kubio/pro';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { properties } from '../../../config';
 import { __ } from '@wordpress/i18n';
 
 const Component_ = ( { computed } ) => {
-	const { typeAnimationIsType } = computed;
+	const { typeAnimationIsType, typeAnimation } = computed;
 
 	return (
 		<>
 			<SelectControlWithPath
-				label={ __( 'Type animation', 'kubio' ) }
+				label={
+					// translators: the typing animation of the heading ( text typed out letter by letter ), not font type
+					__( 'Type animation', 'kubio' )
+				}
 				type={ WithDataPathTypes.PROP }
 				path="fancy.typeAnimation"
-				options={ properties.typeAnimationOptions }
+				options={ withCurrentOption(
+					properties.typeAnimationOptions,
+					typeAnimation
+				) }
+				footer={
+					<ProMoreOptions
+						label={ __( 'More effects in PRO', 'kubio' ) }
+						urlArgs={ {
+							source: 'heading',
+							content: 'rotate-effects',
+						} }
+					/>
+				}
 			/>
 
 			<SeparatorHorizontalLine />
@@ -67,7 +83,7 @@ const computed = ( dataHelper ) => {
 	const typeAnimationIsType =
 		typeAnimation === properties.typeAnimationValues.TYPE;
 
-	return { typeAnimationIsType };
+	return { typeAnimationIsType, typeAnimation };
 };
 const Component = withComputedData( computed )( Component_ );
 export default Component;

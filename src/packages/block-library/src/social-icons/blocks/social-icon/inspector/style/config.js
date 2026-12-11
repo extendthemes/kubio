@@ -22,6 +22,9 @@ const stateToggle = {
 const objectColorIcons = [
 	{ name: 'facebook', color: 'rgb(59,89,152)' },
 	{ name: 'twitter', color: 'rgb(29,161,242)' },
+	// X's logo ( font-awesome )
+	{ name: 'twitter-x', color: 'rgb(0,0,0)' },
+	{ name: 'square-x-twitter', color: 'rgb(0,0,0)' },
 	{ name: 'linkedin', color: 'rgb(0,119,181)' },
 	{ name: 'youtube', color: 'rgb(255,0,0)' },
 	{ name: 'whatsapp', color: 'rgb(37,211,102)' },

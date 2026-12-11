@@ -1,5 +1,4 @@
 import { ModalLayout } from '../../../modal-layout';
-import { __ } from '@wordpress/i18n';
 import { useDemoSitesData } from '../../../contexts';
 import { memo } from '@wordpress/element';
 import { ImportContent } from './import-content';

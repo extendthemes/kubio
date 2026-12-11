@@ -1,0 +1,14 @@
+.kubio-site-navigation-structure-panel {
+    &.is-hidden {
+        position: fixed !important;
+        z-index: -10000 !important;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+@import 'sections-list/style';
+@import 'blog-import/style';
+@import "page-settings/style";
+@import "contact-settings/style";

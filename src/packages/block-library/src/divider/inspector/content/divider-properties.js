@@ -1,4 +1,3 @@
-import { useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import {
 	HorizontalTextAlignControlWithPath,
@@ -6,44 +5,56 @@ import {
 	InlineLabeledControl,
 	ToggleControl,
 	KubioPanelBody,
+	SeparatorHorizontalLine,
 } from '@kubio/controls';
+import { BaseControl } from '@wordpress/components';
 import { ElementsEnum } from '../../elements';
-import { withColibriDataAutoSave, WithDataPathTypes } from '@kubio/core';
+import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { dividerTypes } from '../../config';
 
-const Panel = ( { computed, ...rest } ) => {
-	const { dividerType, setDividerType } = computed;
+const IconControls = ( { computed, inToolbar = false } ) => {
+	const { withIcon, setWithIcon } = computed;
 
-	const [ withIcon, setWithIcon ] = useState(
-		dividerType === dividerTypes.ICON
+	const iconPicker = (
+		<IconPickerWithPath
+			path="iconName"
+			type={ WithDataPathTypes.ATTRIBUTE }
+		/>
 	);
 
-	const IconPicker = ( props ) => {
-		if ( props.dividerType === dividerTypes.ICON ) {
-			return (
-				<IconPickerWithPath
-					path="iconName"
-					type={ WithDataPathTypes.ATTRIBUTE }
-				/>
-			);
-		}
-		return '';
-	};
+	return (
+		<>
+			<InlineLabeledControl label={ __( 'With icon', 'kubio' ) }>
+				<ToggleControl value={ withIcon } onChange={ setWithIcon } />
+			</InlineLabeledControl>
+			{ withIcon && ! inToolbar && iconPicker }
+			{ withIcon && inToolbar && (
+				<>
+					<SeparatorHorizontalLine />
+					<BaseControl>{ iconPicker }</BaseControl>
+				</>
+			) }
+		</>
+	);
+};
 
-	const handleIconToggle = ( value ) => {
-		setWithIcon( value );
-		setDividerType( value ? dividerTypes.ICON : dividerTypes.LINE );
-	};
+const useIconComputed = ( dataHelper ) => ( {
+	withIcon: dataHelper.getProp( 'type' ) === dividerTypes.ICON,
+	setWithIcon: ( value ) =>
+		dataHelper.setProp(
+			'type',
+			value ? dividerTypes.ICON : dividerTypes.LINE
+		),
+} );
 
+// The "With icon" switch and the icon picker, shared by the inspector and the
+// block toolbar. Both read the `type` prop, so they always show the same state.
+const DividerIconControls = withComputedData( useIconComputed )( IconControls );
+
+const Panel = () => {
 	return (
 		<KubioPanelBody title={ __( 'Divider Properties', 'kubio' ) }>
-			<InlineLabeledControl label={ __( 'With icon', 'kubio' ) }>
-				<ToggleControl
-					value={ withIcon }
-					onChange={ handleIconToggle }
-				/>
-			</InlineLabeledControl>
-			<IconPicker dividerType={ dividerType } />
+			<DividerIconControls />
 			<HorizontalTextAlignControlWithPath
 				path="textAlign"
 				type={ WithDataPathTypes.STYLE }
@@ -53,13 +64,5 @@ const Panel = ( { computed, ...rest } ) => {
 	);
 };
 
-const computed = ( dataHelper ) => {
-	return {
-		dividerType: dataHelper.getProp( 'type' ),
-		setDividerType: ( value ) => dataHelper.setProp( 'type', value ),
-	};
-};
-
-const PanelWithData = withColibriDataAutoSave( computed )( Panel );
-
-export default PanelWithData;
+export { DividerIconControls };
+export default Panel;

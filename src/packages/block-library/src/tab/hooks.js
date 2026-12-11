@@ -1,4 +1,4 @@
-import { useSelect, select as rootSelect } from '@wordpress/data';
+import { select as rootSelect } from '@wordpress/data';
 import _ from 'lodash';
 import NamesOfBlocks from '../blocks-list';
 

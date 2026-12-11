@@ -5,6 +5,10 @@ use Kubio\Core\Element;
 use Kubio\Core\ElementBase;
 use function array_push;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BackgroundOverlay extends ElementBase {
 	const SHAPE_NONE = 'none';
 

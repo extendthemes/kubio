@@ -1,9 +1,11 @@
 #kubio {
+
 	&,
 	body {
 		max-width: 100%;
 		position: relative;
 	}
+
 	body {
 		overflow-x: hidden !important;
 	}
@@ -89,5 +91,17 @@
 	// siteground fix emoji
 	img.emoji {
 		height: 1em;
+	}
+
+	summary {
+		display: list-item;
+		/* Ensures the marker has a place to live */
+		list-style: disclosure-closed;
+		/* Restores the default triangle */
+	}
+
+	details[open] summary {
+		list-style: disclosure-open;
+		/* Changes the triangle when open */
 	}
 }

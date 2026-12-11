@@ -77,7 +77,6 @@ const CustomWidthControl = ( props ) => {
 		label = 'Width type',
 		value = {},
 		equalWidth = true,
-		options,
 		onChange,
 		onEqualWidthChange,
 	} = props;

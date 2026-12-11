@@ -1,7 +1,11 @@
 <?php
 
 use Kubio\Core\Utils;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 add_filter(
 	'template_include',

@@ -3,6 +3,10 @@
 
 use Kubio\Core\EditInKubioCustomizerPanel;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_customizer_add_edit_page_in_kubio( $wp_customize ) {
 
 	$wp_customize->add_panel(

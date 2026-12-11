@@ -6,6 +6,10 @@ use function file_get_contents;
 use function json_decode;
 use const KUBIO_ROOT_DIR;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Config {
 	public static $name = 'kubio';
 

@@ -1,35 +1,26 @@
 import { LinkWrapper } from '@kubio/controls';
 import {
-	allowedRichTextFormats,
 	useBlockElementProps,
-	useDebounce,
 	useUndoTrapDispatch,
 	withColibriDataAutoSave,
 	withDispatchWpBLock,
 	withIsSelected,
 	withStyledElements,
 } from '@kubio/core';
+import { defaultRichTextFormats, linkFormat } from '@kubio/format-library';
 import { useInheritedTextAlign } from '@kubio/global-data';
 import { RichText, useBlockProps } from '@wordpress/block-editor';
 import { compose } from '@wordpress/compose';
-import { useCallback, useEffect, useMemo } from '@wordpress/element';
+import { useCallback, useEffect, useMemo, useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import _ from 'lodash';
 import { onReplaceFactory } from '../text/on-replace-factory';
-import { onSplitFactory } from '../text/on-split-factory';
 import { getFancyHtml } from './computed';
 import { getTagName, getTagNameLevel } from './config';
 import { ElementsEnum } from './elements';
-import { HeadingToolbar } from './toolbar';
 import { withFancyTitle } from './with-fancy-title';
 
-const allowedFormats = [
-	...allowedRichTextFormats,
-	'core/link',
-	'core/code',
-	'core/image',
-	'kubio/font-family-weight',
-];
+const allowedFormats = [ ...defaultRichTextFormats, linkFormat.name ];
 
 const HeadingComponent = ( props ) => {
 	const {
@@ -41,13 +32,12 @@ const HeadingComponent = ( props ) => {
 		children,
 		showRichText = true,
 		fancyOnMouseEnter = _.noop,
-		fancyOnMouseLeave = _.noop,
+		fancyOnMouseMove = _.noop,
 		attributes,
 		clientId,
+		isSelected,
 	} = props;
 	const {
-		tagName,
-		textAlign,
 		content,
 		link,
 		htmlContent,
@@ -56,10 +46,17 @@ const HeadingComponent = ( props ) => {
 		level,
 	} = computed;
 
+	const richTextRef = useRef( null );
+
+	// the block's styleRef on its element ( like the WrapperStyledElement blocks ): the style manager orders the shared
+	// rules by the document order of data-kubio-style-ref
 	const blockProps = useBlockProps( {
-		...useBlockElementProps( ElementsEnum.TEXT, { 'data-kubio': name } ),
+		...useBlockElementProps( ElementsEnum.TEXT, {
+			'data-kubio': name,
+			'data-kubio-style-ref': attributes?.kubio?.styleRef,
+		} ),
 		onMouseEnter: fancyOnMouseEnter,
-		onMouseLeave: fancyOnMouseLeave,
+		onMouseMove: fancyOnMouseMove,
 	} );
 
 	const applyUndoTrap = useUndoTrapDispatch();
@@ -71,16 +68,10 @@ const HeadingComponent = ( props ) => {
 					new Promise( ( resolve ) => {
 						headerType.onChange( level );
 						setTimeout( resolve, 10 ); // delay the resolve to allow the store change
-					} ),
-				{ silent: true }
+					} )
 			);
 		}
-	}, [] );
-
-	const onSplit = useMemo(
-		() => onSplitFactory( { attributes, name, clientId } ),
-		[ attributes, name, clientId ]
-	);
+	}, [ applyUndoTrap, headerType, level, shouldUpdateHeaderAttribute ] );
 
 	const onReplace = useMemo(
 		() => onReplaceFactory( { attributes, name, clientId } ),
@@ -89,32 +80,60 @@ const HeadingComponent = ( props ) => {
 
 	const onRemove = useCallback( () => onReplace( [] )(), [ onReplace ] );
 
+	let richContent = null;
+
+	if ( ! isDynamicContent ) {
+		let richContentBlockProps = {
+			onChange: content.onChange,
+			onMerge: mergeBlocks,
+			onRemove,
+			value: content.value,
+			tagName: 'div',
+			placeholder: __( 'Write heading…', 'kubio' ),
+			allowedFormats,
+		};
+
+		richContentBlockProps = showRichText
+			? richContentBlockProps
+			: {
+					...richContentBlockProps,
+					style: { display: 'none' },
+			  };
+
+		richContent = (
+			<RichText
+				ref={ richTextRef }
+				identifier="content"
+				{ ...richContentBlockProps }
+			/>
+		);
+	}
+
+	useEffect( () => {
+		if ( isDynamicContent || ! isSelected ) {
+			return;
+		}
+
+		if ( showRichText && richTextRef.current ) {
+			richTextRef.current.focus();
+		}
+	}, [ showRichText, isDynamicContent, isSelected ] );
+
 	return (
 		<>
-			<HeadingToolbar computed={ computed } />
 			<LinkWrapper className={ 'd-block h-link' } link={ link }>
-				{ ! showRichText && (
-					<StyledElements.Text
-						{ ...blockProps }
-						dangerouslySetInnerHTML={ { __html: htmlContent } }
-					/>
-				) }
 				{ isDynamicContent && children }
-				{ showRichText && ! isDynamicContent && (
-					<RichText
-						identifier="content"
-						tagName={ tagName }
-						{ ...blockProps }
-						style={ null }
-						value={ content.value }
-						onChange={ content.onChange }
-						onMerge={ mergeBlocks }
-						onSplit={ onSplit }
-						onRemove={ onRemove }
-						placeholder={ __( 'Write heading…', 'kubio' ) }
-						textAlign={ textAlign.value }
-						allowedFormats={ allowedFormats }
-					/>
+				{ ! isDynamicContent && (
+					<StyledElements.Text { ...blockProps }>
+						{ ! showRichText && (
+							<div
+								dangerouslySetInnerHTML={ {
+									__html: htmlContent,
+								} }
+							/>
+						) }
+						{ richContent }
+					</StyledElements.Text>
 				) }
 			</LinkWrapper>
 		</>
@@ -178,8 +197,6 @@ const useComputed = ( dataHelper, ownProps ) => {
 		textAlign: dataHelper.useStylePath( 'textAlign', {}, defaultTextAlign ),
 		shouldUpdateHeaderAttribute: tagLevelProp !== parseInt( tagLevelProp ),
 		level: getTagNameLevel( dataHelper ),
-		shouldUpdateFancyRotatingWords:
-			fancyRotatingWords.value === 'beautifulnamazingnimpressive',
 		fancyRotatingWords,
 	};
 };

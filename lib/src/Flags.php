@@ -2,7 +2,11 @@
 
 namespace Kubio;
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class Flags {
 	private static $instance = null;
@@ -166,6 +170,12 @@ class Flags {
 	public static function setSetting( $path, $value ) {
 		$settings = static::getSettings( true );
 		Arr::set( $settings, $path, $value );
+		static::setSettings( $settings );
+	}
+
+	public static function deleteSetting( $path ) {
+		$settings = static::getSettings( true );
+		Arr::forget( $settings, $path );
 		static::setSettings( $settings );
 	}
 

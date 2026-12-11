@@ -18,7 +18,6 @@ class NestableItem extends Component {
 			index,
 			collapsable,
 			itemsNo,
-			active = false,
 			isActive = noop,
 		} = this.props;
 		const { dragItem, renderItem, handler, childrenProp } = options;
@@ -96,7 +95,9 @@ class NestableItem extends Component {
 			className: 'nestable-item-container',
 		} );
 
-		if ( ! content ) return null;
+		if ( ! content ) {
+			return null;
+		}
 
 		return (
 			<li { ...itemProps }>

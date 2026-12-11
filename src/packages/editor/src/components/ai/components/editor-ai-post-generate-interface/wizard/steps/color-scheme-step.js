@@ -2,7 +2,7 @@ import {
 	ColorSchemeItem,
 	useColorSchemeData,
 	PresetList,
-} from '../../../../../sidebar/areas/style-presets/color-scheme-presets';
+} from '../../../../../navigation-sidebar/navigation-general-style/style-presets/color-scheme-presets';
 import { __, sprintf } from '@wordpress/i18n';
 import { useMemo } from '@wordpress/element';
 import { getColorPalettesAreEqual } from '@kubio/utils';

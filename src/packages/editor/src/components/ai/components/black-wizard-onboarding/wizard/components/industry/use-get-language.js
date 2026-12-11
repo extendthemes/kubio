@@ -1,5 +1,5 @@
 import { getBackendData } from '@kubio/utils';
-import { useState, useEffect, useMemo } from '@wordpress/element';
+import { useEffect, useMemo } from '@wordpress/element';
 import { getContentLanguages } from '@kubio/ai';
 import _ from 'lodash';
 

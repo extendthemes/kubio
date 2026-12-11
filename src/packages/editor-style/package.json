@@ -1,0 +1,9 @@
+{
+    "name": "@kubio/editor-style",
+    "version": "1.0.0",
+    "description": "The Kubio editor look ( soft design and the kubio purple ) on top of the core-like base styles. Loaded only in the Kubio editor, on the page and in the canvas iframe.",
+    "author": "Extend Themes",
+    "license": "GPL-3.0-or-later",
+    "main": "build/index.js",
+    "module": "build-module/index.js"
+}

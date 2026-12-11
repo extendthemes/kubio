@@ -6,6 +6,10 @@ namespace Kubio\Core\StyleManager\Props;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\StyleManager\ParserUtils;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class ColumnWidth extends PropertyBase {
 	public function parse( $value, $options ) {
 		$mergedValue = (object) $this->valueWithDefault( $value );

@@ -1,0 +1,19 @@
+.kubio-post-featured-image-toolbar-popover {
+	.kubio-toolbar-popover-content {
+
+		> *:not(.extra-1):not(.extra-2) {
+			width: 100%;
+			margin-top: 0;
+		}
+
+		> :last-child {
+			margin-bottom: 0;
+		}
+
+		.kubio-select-control {
+			.components-base-control__field {
+				margin-bottom: 0;
+			}
+		}
+	}
+}

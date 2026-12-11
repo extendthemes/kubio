@@ -1,10 +1,10 @@
 import {
 	HorizontalTextAlignControlWithPath,
 	ToggleControl,
+	KubioPanelBody,
 } from '@kubio/controls';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import { useInheritedTextAlign } from '@kubio/global-data';
-import { PanelBody } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { ElementsEnum } from '../../elements';
@@ -29,7 +29,7 @@ const TextProperties_ = ( {
 	const isMultipleSelected = hasMultiSelection();
 
 	return (
-		<PanelBody title={ title }>
+		<KubioPanelBody title={ title }>
 			{ ! isMultipleSelected && (
 				<>
 					<HorizontalTextAlignControlWithPath
@@ -43,7 +43,10 @@ const TextProperties_ = ( {
 
 					{ showLead && (
 						<ToggleControl
-							label={ __( 'Lead', 'kubio' ) }
+							label={
+								// translators: a toggle that styles the paragraph as a "lead" paragraph: an intro paragraph set larger than the body text, not a sales lead
+								__( 'Lead', 'kubio' )
+							}
 							onChange={ handleLeadToggle }
 							value={ isLead }
 						/>
@@ -51,7 +54,10 @@ const TextProperties_ = ( {
 
 					{ showDropCap && (
 						<ToggleControl
-							label={ __( 'Drop cap', 'kubio' ) }
+							label={
+								// translators: a toggle: the drop cap, a large decorative first letter of the paragraph
+								__( 'Drop cap', 'kubio' )
+							}
 							onChange={ handleDropCapToggle }
 							value={ dropCap }
 						/>
@@ -59,7 +65,7 @@ const TextProperties_ = ( {
 				</>
 			) }
 			{ atEndOfTextProperties }
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 

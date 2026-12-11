@@ -6,9 +6,9 @@ import {
 	useCallback,
 	useEffect,
 } from '@wordpress/element';
-import shortid from 'shortid';
 import { Spinner } from '@wordpress/components';
 import { SuggestionsInput } from '@kubio/controls';
+import { generateId } from '@kubio/utils';
 
 const multiPageDefaultIndustries = [
 	_x( 'Agency', 'business industry', 'kubio' ),
@@ -21,63 +21,6 @@ const multiPageDefaultIndustries = [
 	_x( 'Event', 'business industry', 'kubio' ),
 	_x( 'SaaS', 'business industry', 'kubio' ),
 	_x( 'Restaurant', 'business industry', 'kubio' ),
-];
-
-//https://storeleads.app/reports/woocommerce#topcategories
-const shopIndustries = [
-	_x( 'Department Stores', 'shop industry', 'kubio' ),
-	_x( 'Beauty, Cosmetics & Fragrances Store', 'shop industry', 'kubio' ),
-	_x( 'Clothing Stores', 'shop industry', 'kubio' ),
-	_x( 'Shoes Stores', 'shop industry', 'kubio' ),
-	_x( 'Furniture Stores', 'shop industry', 'kubio' ),
-	_x( 'Electronics Stores', 'shop industry', 'kubio' ),
-	_x( 'Restaurant', 'shop industry', 'kubio' ),
-	_x( 'Pastry', 'shop industry', 'kubio' ),
-	_x( 'Nutrition', 'shop industry', 'kubio' ),
-	_x( 'Sporting Goods Stores', 'shop industry', 'kubio' ),
-	_x( 'Hotels & Accommodations', 'shop industry', 'kubio' ),
-	_x( 'Auto Parts Stores', 'shop industry', 'kubio' ),
-	_x( 'Arts & Crafts Stores', 'shop industry', 'kubio' ),
-	_x( 'Book Stores', 'shop industry', 'kubio' ),
-	_x( 'Flower Stores', 'shop industry', 'kubio' ),
-];
-
-//https://www.wix.com/blog/types-of-blogs
-//https://www.wix.com/blog/blog-niche-ideas
-const blogIndustries = [
-	_x( 'Food and drink', 'blog industry', 'kubio' ),
-	_x( 'Travel', 'blog industry', 'kubio' ),
-	_x( 'Health and fitness', 'blog industry', 'kubio' ),
-	_x( 'Lifestyle and hobbies', 'blog industry', 'kubio' ),
-	_x( 'Fashion and beauty', 'blog industry', 'kubio' ),
-	_x( 'Photography', 'blog industry', 'kubio' ),
-	_x( 'Personal', 'blog industry', 'kubio' ),
-	_x( 'DIY', 'blog industry', 'kubio' ),
-	_x( 'Parenting', 'blog industry', 'kubio' ),
-	_x( 'Music', 'blog industry', 'kubio' ),
-	_x( 'Business', 'blog industry', 'kubio' ),
-	_x( 'Art and design', 'blog industry', 'kubio' ),
-	_x( 'Book and writing', 'blog industry', 'kubio' ),
-	_x( 'Finance', 'blog industry', 'kubio' ),
-	_x( 'Interior design', 'blog industry', 'kubio' ),
-	_x( 'Sports', 'blog industry', 'kubio' ),
-	_x( 'News', 'blog industry', 'kubio' ),
-	_x( 'Movie', 'blog industry', 'kubio' ),
-	_x( 'Religion', 'blog industry', 'kubio' ),
-	_x( 'Political', 'blog industry', 'kubio' ),
-	_x( 'Marketing ', 'blog industry', 'kubio' ),
-	_x( 'Sales', 'blog industry', 'kubio' ),
-	_x( 'Design and development', 'blog industry', 'kubio' ),
-	_x( 'Technology', 'blog industry', 'kubio' ),
-	_x( 'Education', 'blog industry', 'kubio' ),
-	_x( 'Entertainment', 'blog industry', 'kubio' ),
-	_x( 'Travel', 'blog industry', 'kubio' ),
-	_x( 'Relationships', 'blog industry', 'kubio' ),
-	_x( 'Gaming', 'blog industry', 'kubio' ),
-	_x( 'Science and medicine', 'blog industry', 'kubio' ),
-	_x( 'Home ownership', 'blog industry', 'kubio' ),
-	_x( 'Pets', 'blog industry', 'kubio' ),
-	_x( 'Your own journey', 'blog industry', 'kubio' ),
 ];
 
 const cachedResultsBySearch = {};
@@ -158,7 +101,7 @@ const IndustrySuggestionsInput = ( {
 			clearTimeout( debounceFetchTimeoutRef.current );
 			debounceFetchTimeoutRef.current = setTimeout( async () => {
 				try {
-					const currentReqId = shortid.generate();
+					const currentReqId = generateId();
 					currentRequestRef.current = currentReqId;
 					const url = sprintf(
 						fetchURL,
@@ -184,10 +127,9 @@ const IndustrySuggestionsInput = ( {
 					if ( currentReqId === currentRequestRef.current ) {
 						setOptions( nextOptions );
 						cachedResultsBySearch[ nextValue ] = nextOptions;
-					} else {
-						console.warn( 'Request is outdated' );
 					}
 				} catch ( e ) {
+					// eslint-disable-next-line no-console
 					console.error( e );
 				} finally {
 					setIsLoading( false );

@@ -15,6 +15,8 @@ const Panel = ( {
 	imageOptions,
 	imageSizeOptions,
 	posterSlugOptions,
+	withPicker = true,
+	withSettings = true,
 } ) => {
 	const { showPosterImage, playAction } = computed;
 
@@ -24,34 +26,46 @@ const Panel = ( {
 
 	return (
 		<>
-			<MediaPicker
-				showButton
-				buttonLabel={ __( 'Change poster image', 'kubio' ) }
-				mediaType={ 'image' }
-				withReset
-				label={ __( 'Poster image', 'kubio' ) }
-				{ ...imageOptions }
-			/>
-			{ imageSizeOptions.length > 0 && (
-				<GutentagSelectControl
-					label={ __( 'Dimension', 'kubio' ) }
-					options={ imageSizeOptions }
-					{ ...posterSlugOptions }
+			{ withPicker && (
+				<MediaPicker
+					showButton
+					buttonLabel={ __( 'Change poster image', 'kubio' ) }
+					mediaType={ 'image' }
+					withReset
+					label={
+						// translators: the poster image of the video: the picture shown before the video is played ( preview thumbnail ), not a printed poster
+						__( 'Poster image', 'kubio' )
+					}
+					{ ...imageOptions }
 				/>
 			) }
+			{ withSettings && (
+				<>
+					{ imageSizeOptions.length > 0 && (
+						<GutentagSelectControl
+							label={ __( 'Dimension', 'kubio' ) }
+							options={ imageSizeOptions }
+							{ ...posterSlugOptions }
+						/>
+					) }
 
-			<ToggleControlWithPath
-				label={ __( 'Open in lightbox', 'kubio' ) }
-				type={ WithDataPathTypes.ATTRIBUTE }
-				path="posterImage.lightbox"
-			/>
+					<ToggleControlWithPath
+						label={ __( 'Open in lightbox', 'kubio' ) }
+						type={ WithDataPathTypes.ATTRIBUTE }
+						path="posterImage.lightbox"
+					/>
 
-			<ToggleGroup
-				label={ __( 'Play action', 'kubio' ) }
-				options={ properties.posterPlayActionOptions }
-				value={ playAction.value }
-				onChange={ playAction.onChange }
-			/>
+					<ToggleGroup
+						label={
+							// translators: what happens when the visitor clicks the video poster image: the action to start playing the video
+							__( 'Play action', 'kubio' )
+						}
+						options={ properties.posterPlayActionOptions }
+						value={ playAction.value }
+						onChange={ playAction.onChange }
+					/>
+				</>
+			) }
 		</>
 	);
 };

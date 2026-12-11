@@ -1,15 +1,11 @@
 import { __ } from '@wordpress/i18n';
 import {
 	BaseControl,
-	Button,
 	Flex,
 	FlexBlock,
-	FlexItem,
 	SelectControl,
-	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
-	__experimentalInputControl as InputControl,
 } from '@wordpress/components';
-import { BlockPlaceholder, GutentagSelectControl } from '@kubio/controls';
+import { BlockPlaceholder } from '@kubio/controls';
 import { BlockIcons } from '@kubio/icons';
 import classnames from 'classnames';
 import { useSidebarsList } from '../hooks/use-sidebars-list';

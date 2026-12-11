@@ -1,11 +1,12 @@
 import { SearchForm } from './component';
-import { withPropsChecker } from '@kubio/core';
 import { Content } from './inspector/content';
 import { Style } from './inspector/style';
+import { Toolbar } from './toolbar';
 
 function SearchFormEdit( props ) {
 	return (
 		<>
+			<Toolbar />
 			<Content />
 			<Style { ...props } />
 			<SearchForm { ...props } />
@@ -13,4 +14,4 @@ function SearchFormEdit( props ) {
 	);
 }
 
-export default withPropsChecker( SearchFormEdit );
+export default SearchFormEdit;

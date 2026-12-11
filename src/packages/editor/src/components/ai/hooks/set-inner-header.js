@@ -1,5 +1,5 @@
 import { getNamesOfBlocks } from '@kubio/block-library';
-import _, { castArray, cloneDeep, get, isEmpty, transform } from 'lodash';
+import _, { castArray, get, isEmpty } from 'lodash';
 import {
 	generateSectionBlocks,
 	updateBlocksAfterAiGeneratedContent,
@@ -7,7 +7,7 @@ import {
 import { transformTemplateToBlocks } from '../utils/transform-template-to-block';
 // eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 import { __unstableSerializeAndClean, parse } from '@wordpress/blocks';
-import { dispatch, select, resolveSelect } from '@wordpress/data';
+import { dispatch, resolveSelect } from '@wordpress/data';
 import { Log } from '@kubio/log';
 import { transformBlockToTemplate, kubioCloneDeep } from '@kubio/utils';
 import { applyFilters } from '@wordpress/hooks';

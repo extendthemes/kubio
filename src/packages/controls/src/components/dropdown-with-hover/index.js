@@ -8,15 +8,11 @@ import {
 	useMemo,
 } from '@wordpress/element';
 import classnames from 'classnames';
-import { wpVersionCompare } from '@kubio/utils';
 
 const preventDefault = ( e ) => {
 	e.stopPropagation();
 	e.preventDefault();
 };
-
-// eslint-disable-next-line camelcase
-const isLessThan6_4 = wpVersionCompare( '6.4', '<' );
 
 const DropdownWithHover = forwardRef(
 	(
@@ -79,17 +75,8 @@ const DropdownWithHover = forwardRef(
 					getBoundingClientRect() {
 						return toggleButtonRef.current?.getBoundingClientRect?.();
 					},
-					// eslint-disable-next-line camelcase
-					contextElement: isLessThan6_4
-						? undefined
-						: toggleButtonRef.current,
-					// eslint-disable-next-line camelcase
-					...( isLessThan6_4
-						? {
-								ownerDocument:
-									toggleButtonRef.current?.ownerDocument,
-						  }
-						: { ownerDocument: top.document } ),
+					contextElement: toggleButtonRef.current,
+					ownerDocument: top.document,
 				},
 				...popoverProps,
 				className: classnames(

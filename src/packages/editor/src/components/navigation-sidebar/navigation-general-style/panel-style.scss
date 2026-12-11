@@ -1,0 +1,123 @@
+@import "./style-presets/style";
+
+.kubio-site-navigation-panel--general-style {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    // the typography presets ( the Typography screen )
+    .kubio-style-preset-list__container {
+        padding-bottom: 8px;
+    }
+}
+
+// Design > Quick styles: the AI onboarding color scheme and typography tiles ( dark there ) on the light panel
+.kubio-quick-styles {
+    --hover-color: var(--wp-admin-theme-color);
+    --border-radius: 8px;
+    --heading-color: #{$gray-900};
+    // the first row label as far under the QUICK STYLES title as the first Site design row ( 12px )
+    padding: 11px 12px 12px;
+
+    // the row label, a View all link on its right
+    .kubio-quick-styles__label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 8px;
+        color: $gray-700;
+        font-size: 12px;
+    }
+
+    .kubio-quick-styles__label:not(:first-child) {
+        margin-top: 16px;
+    }
+
+    .components-button.kubio-quick-styles__view-all {
+        height: auto;
+        padding: 0;
+        font-size: 12px;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .kubio-black-wizard-onboarding__color-scheme__list,
+    .kubio-black-wizard-onboarding__typography__list {
+        gap: 6px;
+    }
+
+    // a light outline on every tile, the theme color on the selected one ( the dark onboarding outlines only that )
+    .kubio-black-wizard-onboarding__color-scheme__item,
+    .kubio-black-wizard-onboarding__typography__item {
+        padding: 2px;
+        border-color: var(--kubio-soft-line, #{$gray-300});
+
+        &:hover,
+        &--active {
+            border-color: var(--wp-admin-theme-color);
+        }
+
+        &--active {
+            box-shadow: 0 0 0 1px var(--wp-admin-theme-color);
+        }
+    }
+
+    .kubio-black-wizard-onboarding__typography__item__background {
+        background: var(--kubio-soft-fill-hover, #{$gray-100});
+        padding: 8px 4px;
+    }
+}
+
+
+// the AI tile, the last of the color schemes: built like a color scheme tile ( the light outline, 2px inside it the
+// swatch area ), the area tinted orange like Try PRO Online ( the AI special color )
+.kubio-quick-styles .components-button.kubio-quick-styles__ai {
+    --kubio-quick-styles-ai-rgb: 235, 116, 66;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 36px;
+    padding: 2px;
+    border: 1px solid var(--kubio-soft-line, #{$gray-300});
+    border-radius: var(--border-radius);
+    background-color: rgba(var(--kubio-quick-styles-ai-rgb), 0.1);
+    background-clip: content-box;
+    color: rgb(var(--kubio-quick-styles-ai-rgb));
+    box-shadow: none;
+    transition: border-color 0.3s ease-in-out;
+
+    svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
+    }
+
+    // the PRO badge ( free version ): out over the tile's top right corner
+    .kubio-pro-item__badge {
+        top: -4px;
+        right: -12px;
+    }
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+        border-color: rgb(var(--kubio-quick-styles-ai-rgb));
+        background-color: rgba(var(--kubio-quick-styles-ai-rgb), 0.16);
+        color: rgb(var(--kubio-quick-styles-ai-rgb));
+        box-shadow: none;
+    }
+
+    // generating: moving stripes in the tinted area
+    &.is-busy,
+    &.is-busy:hover {
+        border-color: rgb(var(--kubio-quick-styles-ai-rgb));
+        background-color: rgba(var(--kubio-quick-styles-ai-rgb), 0.1);
+        background-image: linear-gradient(-45deg, transparent 33%, rgba(var(--kubio-quick-styles-ai-rgb), 0.14) 33%, rgba(var(--kubio-quick-styles-ai-rgb), 0.14) 70%, transparent 70%);
+        background-size: 100px 100%;
+        background-clip: content-box;
+        color: rgb(var(--kubio-quick-styles-ai-rgb));
+        opacity: 1;
+    }
+}

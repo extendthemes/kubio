@@ -1,7 +1,11 @@
 <?php
 namespace Kubio\Ai;
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 use Kubio\Core\Importer;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class KubioImageSearch {
 	public function search( $request, $settings = array() ) {

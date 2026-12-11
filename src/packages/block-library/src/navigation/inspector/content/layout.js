@@ -9,24 +9,25 @@ import {
 	ToggleControl,
 	ToggleGroup,
 	ToggleGroupWithPath,
+	KubioPanelBody,
 } from '@kubio/controls';
 import {
 	DataHelperDefaultOptionsContext,
 	WithDataPathTypes,
 	useAncestorContext,
 	useDataHelperDefaultOptionsContext,
-	useGroupDispatch,
 	withComputedData,
 	withObserveOtherBlocks,
 } from '@kubio/core';
-import { walkBlocks } from '@kubio/utils';
-import { Button, PanelBody } from '@wordpress/components';
+import { ProMoreOptions } from '@kubio/pro';
+import { findBlockByName, generateId, walkBlocks } from '@kubio/utils';
+import { Button } from '@wordpress/components';
 import { compose } from '@wordpress/compose';
 import {
+	dispatch as rootDispatch,
+	select as rootSelect,
 	useDispatch,
 	useSelect,
-	select as rootSelect,
-	dispatch as rootDispatch,
 } from '@wordpress/data';
 import { useMemo } from '@wordpress/element';
 import { applyFilters } from '@wordpress/hooks';
@@ -58,51 +59,18 @@ import {
 	updateStickyLayoutType,
 } from '../../config/utils';
 import { useFrontPageNavigation } from './use-front-page-navigation';
-import { findBlockByName } from '@kubio/utils';
-import shortid from 'shortid';
 
 const blockEditorStore = 'core/block-editor';
 
-const StickySettings = ( { startAfter, layoutType, animation } ) => {
-	const showAnimation = startAfter.value === StickyStartAtValues.AFTER_HERO;
-	return (
-		<>
-			<GutentagSelectControl
-				label={ __( 'Show sticky nav', 'kubio' ) }
-				options={ stickyStartAtItemsOptions }
-				{ ...startAfter }
-			/>
+let StickyOnScroll = () => null;
 
-			<GutentagSelectControl
-				label={ __( 'Sticky navigation layout', 'kubio' ) }
-				options={ NavLayoutsStickyOptions }
-				{ ...layoutType }
-			/>
 
-			{ showAnimation && (
-				<div className="navigation_animation_container">
-					<GutentagSelectControl
-						label={ __( 'Animation', 'kubio' ) }
-						options={ animationConfig.items }
-						{ ...animation }
-					/>
-					{ animation.value !== animationNameValues.NONE && (
-						<RangeWithPath
-							path="animation.duration.value"
-							max={ 2 }
-							step={ 0.1 }
-							style={ NavigationElementsEnum.NAVIGATION }
-							type={ WithDataPathTypes.STYLE }
-							label={ __( 'Animation duration', 'kubio' ) }
-						/>
-					) }
-				</div>
-			) }
-		</>
-	);
-};
-
-const LayoutSection_ = ( { computed, dataHelper } ) => {
+const LayoutSection_ = ( {
+	computed,
+	dataHelper,
+	withPanel = true,
+	withContainerWidth = true,
+} ) => {
 	const {
 		layoutTypeProps,
 		showTopBar,
@@ -120,11 +88,8 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 	const { showCopyFrontpage, onCopyFrontNavigationChange } =
 		useFrontPageNavigation( dataHelper );
 
-	return (
-		<PanelBody
-			title={ __( 'Layout structure', 'kubio' ) }
-			className={ 'kubio-section-layout-panel' }
-		>
+	const content = (
+		<>
 			<DataHelperDefaultOptionsContext.Provider value={ defaultsValue }>
 				{ showCopyFrontpage && (
 					<>
@@ -144,21 +109,15 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 					label={ __( 'Navigation layout', 'kubio' ) }
 					{ ...layoutTypeProps }
 				/>
+				<ProMoreOptions
+					label={ __( 'More navigation layouts in PRO', 'kubio' ) }
+					urlArgs={ { source: 'navigation', content: 'layouts' } }
+				/>
 				<SeparatorHorizontalLine />
 
-				<PopoverOptionsButton
-					isProOnly={ true }
-					label={ __( 'Stick on scroll', 'kubio' ) }
-					toggable={ true }
-					position={ 'middle right' }
-					onToggleChange={ sticky.onChange }
-					enabled={ !! sticky.value }
-					popoverWidth={ 300 }
-					popupContent={ <StickySettings { ...stickyOptions } /> }
-					upgradeUrlArgs={ {
-						source: 'navigation',
-						content: 'sticky',
-					} }
+				<StickyOnScroll
+					sticky={ sticky }
+					stickyOptions={ stickyOptions }
 				/>
 
 				<ToggleControl
@@ -171,14 +130,18 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 					{ ...showTopBar }
 				/>
 
-				<SeparatorHorizontalLine />
+				{ !! withContainerWidth && (
+					<>
+						<SeparatorHorizontalLine />
 
-				<ToggleGroupWithPath
-					options={ widthTypesOptions }
-					label={ __( 'Container width', 'kubio' ) }
-					type="prop"
-					path="width"
-				/>
+						<ToggleGroupWithPath
+							options={ widthTypesOptions }
+							label={ __( 'Container width', 'kubio' ) }
+							type="prop"
+							path="width"
+						/>
+					</>
+				) }
 
 				{ showTopBar.value && (
 					<ToggleGroup
@@ -194,7 +157,20 @@ const LayoutSection_ = ( { computed, dataHelper } ) => {
 				type="style"
 				style={ NavigationElementsEnum.NAVIGATION_SECTION }
 			/>
-		</PanelBody>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Layout structure', 'kubio' ) }
+			className={ 'kubio-section-layout-panel' }
+		>
+			{ content }
+		</KubioPanelBody>
 	);
 };
 const noAncestorOptions = { ancestor: '' };
@@ -205,7 +181,6 @@ const useComputed = ( dataHelper ) => {
 	const isAIEnabled = useSelect( ( select ) => {
 		return select( STORE_KEY )?.isAICapabilityEnabled() || false;
 	}, [] );
-	const applyGroupDispatch = useGroupDispatch();
 	const { insertBlock, removeBlock } = useDispatch( blockEditorStore );
 	const stickyValue = dataHelper.getProp(
 		'sticky',
@@ -230,7 +205,7 @@ const useComputed = ( dataHelper ) => {
 			'style.ancestor.sticky.descendants.text.typography.color',
 			'rgba(var(--kubio-color-6),1)'
 		);
-		_.set( kubioAttribute, 'hash', shortid() );
+		_.set( kubioAttribute, 'hash', generateId() );
 		const { updateBlockAttributes } = rootDispatch( 'core/block-editor' );
 		updateBlockAttributes( logo?.clientId, {
 			kubio: kubioAttribute,
@@ -279,6 +254,8 @@ const useComputed = ( dataHelper ) => {
 	const { replaceInnerBlocks } = useDispatch( blockEditorStore );
 
 	const layoutType = detectLayoutType( dataHelper );
+	let layoutColumns = 3;
+	layoutColumns = 2;
 	const layoutOptions = useMemo( () => {
 		let options = NavLayoutsOptions;
 		if ( layoutType !== NavLayoutsEnum.CUSTOM ) {
@@ -286,14 +263,14 @@ const useComputed = ( dataHelper ) => {
 				( option ) => option.value !== NavLayoutsEnum.CUSTOM
 			);
 		}
-		options = insertDummyItems( options );
+		options = insertDummyItems( options, layoutColumns );
 		return options;
-	}, [ layoutType ] );
+	}, [ layoutType, layoutColumns ] );
 
 	const layoutTypeProps = {
 		value: layoutType,
 		onChange: ( value ) => {
-			applyGroupDispatch( () =>
+			dataHelper.group( () =>
 				updateLayoutType( value, dataHelper, {
 					replaceInnerBlocks,
 					removeBlock,
@@ -302,6 +279,7 @@ const useComputed = ( dataHelper ) => {
 			);
 		},
 		options: layoutOptions,
+		columns: layoutColumns,
 	};
 
 	const stickyLayoutType = detectLayoutType(

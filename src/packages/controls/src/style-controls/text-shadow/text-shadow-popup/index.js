@@ -2,9 +2,8 @@ import { __ } from '@wordpress/i18n';
 import { types } from '@kubio/style-manager';
 import _, { merge } from 'lodash';
 import {
-	Button,
 	FormToggle,
-	Popover,
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalNumberControl as NumberControl,
 } from '@wordpress/components';
 import classnames from 'classnames';
@@ -14,7 +13,6 @@ import {
 	PreviewBoxControl,
 } from '../../../components';
 import { TextShadowPresetsControl } from '../text-shadow-presets/presets-control';
-import { moreHorizontal } from '@wordpress/icons';
 import { useRef, useState, useEffect } from '@wordpress/element';
 
 const { textShadow } = types.props;
@@ -22,11 +20,7 @@ const { textShadow } = types.props;
 const defaultValue = textShadow.default;
 
 const TextShadowControlPopup = ( props ) => {
-	const {
-		value: currentValue_ = {},
-		onChange = _.noop,
-		onReset = _.noop,
-	} = props;
+	const { value: currentValue_ = {}, onChange = _.noop } = props;
 
 	const mergedValue = merge(
 		{ normalEnabled: false, hoverEnabled: false },
@@ -34,17 +28,15 @@ const TextShadowControlPopup = ( props ) => {
 		currentValue_
 	);
 
-	const { enabled, normalEnabled, hoverEnabled } = mergedValue;
+	const { enabled } = mergedValue;
 	const [ localToggleValue, setToggleValue ] = useState( enabled );
 	const previewBoxControlRef = useRef();
 
 	useEffect( () => {
-		if ( props.state === '' || ! props.state ) {
-			setToggleValue( normalEnabled );
-		} else {
-			setToggleValue( hoverEnabled );
+		if ( enabled !== localToggleValue ) {
+			setToggleValue( enabled );
 		}
-	}, [ props.state ] );
+	}, [ enabled ] );
 
 	const closePopup = () => {
 		try {
@@ -73,12 +65,6 @@ const TextShadowControlPopup = ( props ) => {
 
 	const toggleChange = ( value ) => {
 		updateValue( 'enabled', value );
-
-		if ( props.state === '' || ! props.state ) {
-			updateValue( 'normalEnabled', value );
-		} else {
-			updateValue( 'hoverEnabled', value );
-		}
 	};
 
 	const textStyle = {

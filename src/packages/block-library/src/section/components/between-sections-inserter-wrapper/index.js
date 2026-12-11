@@ -1,17 +1,22 @@
-import { applyFilters } from '@wordpress/hooks';
+import { useThrottle } from '@wordpress/compose';
 import { useSelect } from '@wordpress/data';
-import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
-import { wpVersionCompare } from '@kubio/utils';
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
+import { applyFilters } from '@wordpress/hooks';
 import classnames from 'classnames';
 
 const BetweenSectionsInserterFallback = () => <></>;
-const wpOverThen6_1 = wpVersionCompare('6.2', '>=');
-const BetweenSectionsInserterWrapper = ({ isHovered, clientId }) => {
-	const isDefaultEditor = useSelect((select) => {
-		return !(select('kubio/edit-site') || false);
-	}, []);
+const BetweenSectionsInserterWrapper = ( { isHovered, clientId } ) => {
+	const isDefaultEditor = useSelect( ( select ) => {
+		return ! ( select( 'kubio/edit-site' ) || false );
+	}, [] );
 
-	if (isDefaultEditor) {
+	if ( isDefaultEditor ) {
 		return <></>;
 	}
 
@@ -23,194 +28,273 @@ const BetweenSectionsInserterWrapper = ({ isHovered, clientId }) => {
 			>
 				<InserterSide
 					area="top"
-					clientId={clientId}
-					isHovered={isHovered}
+					clientId={ clientId }
+					isHovered={ isHovered }
 				/>
 				<InserterSide
 					area="bottom"
-					clientId={clientId}
-					isHovered={isHovered}
+					clientId={ clientId }
+					isHovered={ isHovered }
 				/>
 			</dialog>
 		</>
 	);
 };
 
-const InserterSide = ({ area, clientId, isHovered: sectionIsHovered }) => {
+const InserterSide = ( { area, clientId, isHovered: sectionIsHovered } ) => {
 	const BetweenSectionsInserter = applyFilters(
 		'kubio.BetweenSectionsInserter',
 		BetweenSectionsInserterFallback
 	);
 
-	const dropdownRef = useRef();
 	const nodeInSectionRef = useRef();
 
 	const { detectionAreaIsHovered, setDetectionAreaIsHovered } =
-		useDetectionAreaIsHovered({
+		useDetectionAreaIsHovered( {
 			nodeInSectionRef,
 			area,
 			sectionIsHovered,
-		});
+		} );
 
-	const [, setDummyState] = useState();
-	useEffect(() => {
-		setDummyState(Math.random());
-	}, []);
+	const [ , setDummyState ] = useState();
+	useEffect( () => {
+		// eslint-disable-next-line no-restricted-syntax
+		setDummyState( Math.random() );
+	}, [] );
 
-	const [dropdownIsOpened, setDropdownIsOpened] = useState(false);
-	const [buttonIsHovered, setButtonIsHovered] = useState(false);
-	const [actionStarted, setActionStarted] = useState(false);
-	const onOpenDropdown = useCallback(() => {
-		setDropdownIsOpened(true);
-	}, []);
-	const onCloseDropdown = useCallback(() => {
-		setDropdownIsOpened(false);
-	}, []);
+	const [ dropdownIsOpened, setDropdownIsOpened ] = useState( false );
+	const [ buttonIsHovered, setButtonIsHovered ] = useState( false );
+	const [ actionStarted, setActionStarted ] = useState( false );
+	const onOpenDropdown = useCallback( () => {
+		setDropdownIsOpened( true );
+	}, [] );
+	const onCloseDropdown = useCallback( () => {
+		setDropdownIsOpened( false );
+	}, [] );
 	const showButton =
 		detectionAreaIsHovered ||
 		buttonIsHovered ||
 		dropdownIsOpened ||
 		actionStarted;
 
-	const onActionStarted = useCallback(() => {
-		setActionStarted(true);
-	}, []);
+	const onActionStarted = useCallback( () => {
+		setActionStarted( true );
+	}, [] );
 
-	const onActionEnded = useCallback(() => {
-		setActionStarted(false);
-		setDetectionAreaIsHovered(false);
-	}, []);
+	const onActionEnded = useCallback( () => {
+		setActionStarted( false );
+		setDetectionAreaIsHovered( false );
+	}, [ setDetectionAreaIsHovered ] );
 	const insertBefore = area === 'top';
+
+	const buttonWrapperRef = useRef();
+	const isUnderToolbar = useIsUnderBlockToolbar(
+		buttonWrapperRef,
+		showButton,
+		clientId
+	);
 
 	return (
 		<>
-			{showButton && (
+			{ showButton && (
 				<div
-					className={classnames(
-						`kubio-section-between-sections-inserter-wrapper kubio-section-between-sections-inserter-wrapper--${area}`
-					)}
+					ref={ buttonWrapperRef }
+					className={ classnames(
+						`kubio-section-between-sections-inserter-wrapper kubio-section-between-sections-inserter-wrapper--${ area }`,
+						{ 'is-under-toolbar': isUnderToolbar }
+					) }
 				>
 					<div className="kubio-section-between-sections-inserter__line" />
 					<BetweenSectionsInserter
-						insertBefore={insertBefore}
-						sectionClientId={clientId}
-						onMouseOver={() => setButtonIsHovered(true)}
-						onMouseOut={() => setButtonIsHovered(false)}
-						onDropdownOpen={onOpenDropdown}
-						onDropdownClose={onCloseDropdown}
-						onActionStarted={onActionStarted}
-						onActionEnded={onActionEnded}
+						insertBefore={ insertBefore }
+						sectionClientId={ clientId }
+						onMouseOver={ () => setButtonIsHovered( true ) }
+						onMouseOut={ () => setButtonIsHovered( false ) }
+						onDropdownOpen={ onOpenDropdown }
+						onDropdownClose={ onCloseDropdown }
+						onActionStarted={ onActionStarted }
+						onActionEnded={ onActionEnded }
 					/>
 				</div>
-			)}
+			) }
 
-			<div ref={nodeInSectionRef}></div>
+			<div ref={ nodeInSectionRef }></div>
 		</>
 	);
 };
+/**
+ * Whether the block toolbar covers the Add section button ( a selected block's toolbar sits over the button
+ * and its menu; the section cog's Add section before / after does the same ). The toolbar is in the editor's document,
+ * the button in the canvas iframe ( maybe scaled ): the button's box is mapped to the editor's document first. Checked
+ * before the first paint ( hidden until then ) and on every frame while the button shows: a selection brings the
+ * toolbar over a button already shown, a slower check let it flicker ( user, 2026-11-20 ). The toolbar's popover takes
+ * a few frames to reach its place, so a selection in the section hides the button until the toolbar settles.
+ *
+ * @param {Object}  ref      The button wrapper's ref.
+ * @param {boolean} isShown  The button shows.
+ * @param {string}  clientId The section's client id.
+ * @return {boolean} The toolbar covers the button.
+ */
+const TOOLBAR_SETTLE_MS = 200;
+const useIsUnderBlockToolbar = ( ref, isShown, clientId ) => {
+	// hidden until measured
+	const [ isUnder, setIsUnder ] = useState( true );
+	const settleUntilRef = useRef( 0 );
+
+	// the selected block when it is the section or inside it
+	const selectedInSection = useSelect(
+		( select ) => {
+			const { getSelectedBlockClientId, getBlockParents } =
+				select( 'core/block-editor' );
+			const selected = getSelectedBlockClientId();
+			return selected &&
+				( selected === clientId ||
+					getBlockParents( selected ).includes( clientId ) )
+				? selected
+				: null;
+		},
+		[ clientId ]
+	);
+
+	useLayoutEffect( () => {
+		if ( selectedInSection ) {
+			settleUntilRef.current = Date.now() + TOOLBAR_SETTLE_MS;
+			setIsUnder( true );
+		}
+	}, [ selectedInSection ] );
+
+	useLayoutEffect( () => {
+		if ( ! isShown ) {
+			setIsUnder( true );
+			return;
+		}
+
+		const check = () => {
+			if ( Date.now() < settleUntilRef.current ) {
+				setIsUnder( true );
+				return;
+			}
+			const button = ref.current?.querySelector(
+				'.kubio-between-sections-inserter'
+			);
+			const frame = button?.ownerDocument?.defaultView?.frameElement;
+			const toolbar = frame?.ownerDocument?.querySelector(
+				'.block-editor-block-contextual-toolbar'
+			);
+			if ( ! button || ! frame || ! toolbar ) {
+				setIsUnder( false );
+				return;
+			}
+
+			const frameRect = frame.getBoundingClientRect();
+			const scale = frame.clientWidth
+				? frameRect.width / frame.clientWidth
+				: 1;
+			const rect = button.getBoundingClientRect();
+			const left = frameRect.left + rect.left * scale;
+			const top = frameRect.top + rect.top * scale;
+			const right = left + rect.width * scale;
+			const bottom = top + rect.height * scale;
+
+			const toolbarRect = toolbar.getBoundingClientRect();
+			setIsUnder(
+				toolbarRect.width > 0 &&
+					left < toolbarRect.right &&
+					right > toolbarRect.left &&
+					top < toolbarRect.bottom &&
+					bottom > toolbarRect.top
+			);
+		};
+
+		let frame;
+		const loop = () => {
+			check();
+			frame = window.requestAnimationFrame( loop );
+		};
+		loop();
+		return () => window.cancelAnimationFrame( frame );
+	}, [ ref, isShown ] );
+
+	return isUnder;
+};
+
 const errorMargin = 0;
-const useDetectionAreaIsHovered = ({
+const EDGE_HOVER_PX = 20;
+const useDetectionAreaIsHovered = ( {
 	nodeInSectionRef,
 	area,
 	sectionIsHovered,
-}) => {
-	const [detectionAreaIsHovered, setDetectionAreaIsHovered] =
-		useState(false);
+} ) => {
+	const [ isAreaHovered, setAreaIsHovered ] = useState( false );
 
 	const timeoutRef = useRef();
-	const onHideArea = useCallback(() => {
-		timeoutRef.current = setTimeout(
-			() => setDetectionAreaIsHovered(false),
-			300
-		);
-	}, [setDetectionAreaIsHovered]);
+	const onHideArea = useCallback( () => {
+		timeoutRef.current = setTimeout( () => setAreaIsHovered( false ), 300 );
+	}, [] );
 
-	useEffect(() => {
-		if (!sectionIsHovered) {
+	useEffect( () => {
+		if ( ! sectionIsHovered ) {
 			onHideArea();
 		}
-	}, [sectionIsHovered]);
+	}, [ onHideArea, sectionIsHovered ] );
+
 	//cleanup timeouts on unmount
-	useEffect(() => {
+	useEffect( () => {
 		return () => {
-			clearTimeout(timeoutRef.current);
+			clearTimeout( timeoutRef.current );
 		};
-	}, []);
+	}, [] );
 
-	const onCheckBottom20Percentage = useCallback(
-		(event) => {
-			const section = nodeInSectionRef.current?.closest('[data-kubio]');
-			if (!section) {
+	const onCheckEdge = useCallback(
+		( event ) => {
+			const section = nodeInSectionRef.current?.closest( '[data-kubio]' );
+			if ( ! section ) {
 				return false;
 			}
 			const sectionRect = section.getBoundingClientRect();
-			if (!sectionRect) {
+			if ( ! sectionRect ) {
 				return;
 			}
-			const mouseYFromBottom = sectionRect.bottom - event.clientY; // Mouse position relative to the section bottom
-			const sectionHeight = sectionRect.height;
-			const bottom20PercentHeight = sectionHeight * 0.02; // Calculate 20% of the section's height
+			const mouseDistanceFromEdge =
+				area === 'top'
+					? event.clientY - sectionRect.top
+					: sectionRect.bottom - event.clientY;
+			// a fixed band: a share of the height was a few px on short sections ( user, 2026-11-20 )
+			const threshold = EDGE_HOVER_PX;
 
-			if (mouseYFromBottom <= bottom20PercentHeight + errorMargin) {
-				if (!detectionAreaIsHovered) {
-					setDetectionAreaIsHovered(true);
+			setAreaIsHovered( ( prevIsHovered ) => {
+				if ( mouseDistanceFromEdge <= threshold + errorMargin ) {
+					if ( ! prevIsHovered ) {
+						return true;
+					}
+				} else if ( prevIsHovered ) {
+					onHideArea();
 				}
-			} else if (detectionAreaIsHovered) {
-				onHideArea();
-			}
+
+				return prevIsHovered;
+			} );
 		},
-		[detectionAreaIsHovered, onHideArea]
+		[ area, nodeInSectionRef, onHideArea ]
 	);
 
-	const onCheckTop20Percentage = useCallback(
-		(event) => {
-			const section = nodeInSectionRef.current?.closest('[data-kubio]');
-			if (!section) {
-				return false;
-			}
-			const sectionRect = section.getBoundingClientRect();
-			if (!sectionRect) {
-				return;
-			}
-			const mouseY = event.clientY - sectionRect.top; // Mouse position relative to the section top
-			const sectionHeight = sectionRect.height;
-			const top20PercentHeight = sectionHeight * 0.02; // Calculate 20% of the section's height
+	const onMouseMove = useThrottle( onCheckEdge, 300 );
 
-			//The error margin is put there to leave enough space for overlap not flicker on off.
-			if (mouseY <= top20PercentHeight + errorMargin) {
-				if (!detectionAreaIsHovered) {
-					setDetectionAreaIsHovered(true);
-				}
-			} else if (detectionAreaIsHovered) {
-				onHideArea();
-			}
-		},
-		[detectionAreaIsHovered, onHideArea]
-	);
+	useEffect( () => {
+		const section = nodeInSectionRef.current?.closest( '[data-kubio]' );
 
-	const onMouseMove = useCallback(
-		(event) => {
-			if (area === 'top') {
-				return onCheckTop20Percentage(event);
+		if ( section ) {
+			if ( sectionIsHovered ) {
+				section?.addEventListener?.( 'mousemove', onMouseMove );
 			}
-			return onCheckBottom20Percentage(event);
-		},
-		[onCheckTop20Percentage, onCheckBottom20Percentage, area]
-	);
-
-	useEffect(() => {
-		const section = nodeInSectionRef.current?.closest('[data-kubio]');
-		if (sectionIsHovered) {
-			section?.addEventListener?.('mousemove', onMouseMove);
+			return () => {
+				section?.removeEventListener?.( 'mousemove', onMouseMove );
+			};
 		}
-		return () => {
-			section?.removeEventListener?.('mousemove', onMouseMove);
-		};
-	}, [onMouseMove, sectionIsHovered, nodeInSectionRef.current]);
+	}, [ nodeInSectionRef, onMouseMove, sectionIsHovered ] );
 
 	return {
-		detectionAreaIsHovered,
-		setDetectionAreaIsHovered,
+		detectionAreaIsHovered: isAreaHovered,
+		setDetectionAreaIsHovered: setAreaIsHovered,
 	};
 };
 

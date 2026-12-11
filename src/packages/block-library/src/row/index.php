@@ -7,6 +7,9 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Layout\LayoutHelper;
 use Kubio\Core\Registry;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class RowBlock extends BlockContainerBase {
 

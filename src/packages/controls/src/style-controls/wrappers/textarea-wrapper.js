@@ -3,7 +3,8 @@ import { BaseControl } from '@wordpress/components';
 import { TextareaControl } from '../../components/textarea-control';
 
 const TextareaControlWithPath_ = ( props ) => {
-	const { value, onChange, ...rest } = props;
+	// styledComponent comes from withColibriPath, not a prop of the textarea: it ended up on the DOM
+	const { value, onChange, styledComponent, ...rest } = props;
 	return (
 		<>
 			<BaseControl className="kubio-control">

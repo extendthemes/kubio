@@ -12,8 +12,11 @@ import {
 } from '@kubio/controls';
 import { useState } from '@wordpress/element';
 
-// eslint-disable-next-line no-undef
-const Panel_ = ( { computed, styledElement = ElementsEnum.INNER } = props ) => {
+const Panel_ = ( {
+	computed,
+	styledElement = ElementsEnum.INNER,
+	withPanel = true,
+} ) => {
 	const { spacing } = computed;
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
@@ -33,11 +36,8 @@ const Panel_ = ( { computed, styledElement = ElementsEnum.INNER } = props ) => {
 		setState( event );
 	};
 
-	return (
-		<KubioPanelBody
-			title={ __( 'Background and border', 'kubio' ) }
-			initialOpen={ false }
-		>
+	const content = (
+		<>
 			<ToggleGroup
 				options={ stateOptions }
 				value={ state }
@@ -74,6 +74,19 @@ const Panel_ = ( { computed, styledElement = ElementsEnum.INNER } = props ) => {
 				{ ...commonOptions }
 				withColor={ false }
 			/>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody
+			title={ __( 'Background and border', 'kubio' ) }
+			initialOpen={ false }
+		>
+			{ content }
 		</KubioPanelBody>
 	);
 };
@@ -96,5 +109,8 @@ const computed = ( dataHelper, ownProps ) => {
 	};
 	return { spacing };
 };
+
+export { computed as useBackgroundAndBorderComputed };
+
 const Panel = withComputedData( computed )( Panel_ );
 export default Panel;

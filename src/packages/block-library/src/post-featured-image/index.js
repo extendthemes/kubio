@@ -14,7 +14,7 @@ const settings = extendBlockMeta( metadata, {
 	),
 	keywords: [ __( 'featured image', 'kubio' ), __( 'cover image', 'kubio' ) ],
 	icon: BlockIcons.PostFeaturedImage,
-	apiVersion: 2,
+	apiVersion: 3,
 	supports: {
 		kubio: {
 			elementsByName,

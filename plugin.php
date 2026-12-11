@@ -7,12 +7,12 @@
  * Author: ExtendThemes
  * Author URI: https://extendthemes.com
  * Version: @@buildversion@@
- * License: GPL3+
- * License URI: https://www.gnu.org/licenses/gpl-2.0.txt
+ * License: GPLv3 or later
+ * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
  * Text Domain: kubio
  * Domain Path: /languages
  * Requires PHP: 7.4
- * Requires at least: 5.8
+ * Requires at least: 7.0
  *
  */
 
@@ -20,6 +20,13 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// Security notice about the compromised remote notification service (December 2026).
+require_once __DIR__ . '/security-incident-notice/class-wporg-security-incident-notice-2026-12.php';
+\WPOrg_Security_Incident_Notice_2026_12::register(
+	'Kubio',
+	array( 'kubio_remote_notifications', 'kubio_pro_remote_notifications' )
+);
 
 // skip loading free version if the Kubio Page Builder PRO is active
 if ( ! function_exists( 'kubio_is_free_and_pro_already_active' ) ) {
@@ -72,13 +79,29 @@ if ( ! defined( 'KUBIO_INCLUDE_TEST_SNIPPETS' ) ) {
 	define( 'KUBIO_INCLUDE_TEST_SNIPPETS', false );
 }
 
+// Build time feature flags, the tokens are replaced by the build script ( see the set_version target in build.xml ).
+// The tokens are kept inside strings so that an unreplaced token is still valid PHP. FILTER_VALIDATE_BOOLEAN
+// resolves them to false, which is what happens when the plugin runs directly from the source folder.
+// Note: wp_validate_boolean() cannot be used here, it returns true for any non empty string.
+if ( ! defined( 'KUBIO_INTERNAL' ) ) {
+	define( 'KUBIO_INTERNAL', filter_var( '@@internal@@', FILTER_VALIDATE_BOOLEAN ) );
+}
 
-if ( ! defined( 'KUBIO_MINIMUM_WP_VERSION' ) ) {
-	define( 'KUBIO_MINIMUM_WP_VERSION', '6.7' );
+if ( ! defined( 'KUBIO_AI_INTERNALS' ) ) {
+	define( 'KUBIO_AI_INTERNALS', filter_var( '@@ai-internals@@', FILTER_VALIDATE_BOOLEAN ) );
+}
+
+if ( ! defined( 'KUBIO_CLOUD_INTERNALS' ) ) {
+	define( 'KUBIO_CLOUD_INTERNALS', filter_var( '@@cloud-internals@@', FILTER_VALIDATE_BOOLEAN ) );
 }
 
 
-define( 'KUBIO_SLUG', str_replace( wp_normalize_path( WP_PLUGIN_DIR ) . '/', '', wp_normalize_path( __DIR__ ) ) );
+if ( ! defined( 'KUBIO_MINIMUM_WP_VERSION' ) ) {
+	define( 'KUBIO_MINIMUM_WP_VERSION', '7.0' );
+}
+
+
+define( 'KUBIO_SLUG', dirname( plugin_basename( __FILE__ ) ) );
 
 if ( ! function_exists( 'kubio_url' ) ) {
 	function kubio_url( $path = '' ) {

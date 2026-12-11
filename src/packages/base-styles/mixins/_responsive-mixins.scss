@@ -1,0 +1,17 @@
+@mixin responsive-mobile-only() {
+	@media (max-width: calc(#{map-get($grid-breakpoints,md)} - 1px)) {
+		@content;
+	}
+}
+
+@mixin responsive-tablet-only() {
+	@media (min-width: #{map-get($grid-breakpoints,md)}) and (max-width: calc(#{map-get($grid-breakpoints,lg)} - 1px)) {
+		@content;
+	}
+}
+
+@mixin responsive-desktop-only() {
+	@media (min-width: #{map-get($grid-breakpoints,lg)}) {
+		@content;
+	}
+}

@@ -1,4 +1,9 @@
+// kubio start: the Kubio build prepends base-styles with @import ( bin/packages/build-worker.js ), so @use can't follow it
+// in an entry file: the 7.2 @use list is loaded with @import, and default-custom-properties is replaced by the
+// wordpress-admin-schemes() include at the end
+// kubio end
 @import "./autocompleters/style.scss";
+@import "./components/background-clip-control/style.scss";
 @import "./components/background-image-control/style.scss";
 @import "./components/block-alignment-control/style.scss";
 @import "./components/block-canvas/style.scss";
@@ -7,6 +12,7 @@
 @import "./components/block-tools/style.scss";
 @import "./components/block-lock/style.scss";
 @import "./components/block-allowed-blocks/style.scss";
+// kubio: the fork keeps the old breadcrumb ( 7.2 moved it to @wordpress/ui and dropped this file )
 @import "./components/block-breadcrumb/style.scss";
 @import "./components/block-card/style.scss";
 @import "./components/block-compare/style.scss";
@@ -14,12 +20,15 @@
 @import "./components/block-manager/style.scss";
 @import "./components/block-mover/style.scss";
 @import "./components/block-navigation/style.scss";
+// kubio: the fork keeps the parent selector styles ( dropped upstream )
 @import "./components/block-parent-selector/style.scss";
 @import "./components/block-patterns-list/style.scss";
 @import "./components/block-patterns-paging/style.scss";
 @import "./components/block-popover/style.scss";
 @import "./components/block-preview/style.scss";
+@import "./components/block-quick-navigation/style.scss";
 @import "./components/block-rename/style.scss";
+// kubio: the fork keeps the settings menu styles ( dropped upstream )
 @import "./components/block-settings-menu/style.scss";
 @import "./components/block-styles/style.scss";
 @import "./components/block-switcher/style.scss";
@@ -28,51 +37,74 @@
 @import "./components/block-variation-transforms/style.scss";
 @import "./components/border-radius-control/style.scss";
 @import "./components/colors-gradients/style.scss";
+// kubio: the fork keeps the contrast checker styles ( dropped upstream )
 @import "./components/contrast-checker/style.scss";
 @import "./components/date-format-picker/style.scss";
+@import "./components/dimension-control/style.scss";
 @import "./components/duotone-control/style.scss";
+@import "./components/fit-text-size-warning/style.scss";
 @import "./components/font-appearance-control/style.scss";
 @import "./components/font-family/style.scss";
 @import "./components/global-styles/style.scss";
+@import "./components/global-styles/inheritance/style.scss";
 @import "./components/grid/style.scss";
 @import "./components/height-control/style.scss";
+@import "./components/iframe/style.scss";
+@import "./components/image-editor/style.scss";
 @import "./components/inserter-list-item/style.scss";
+// kubio: removed the inspector-controls styles import ( Kubio styles its own inspector )
+// @import "./components/inspector-controls/styles.scss";
 @import "./components/inspector-controls-tabs/style.scss";
 @import "./components/inspector-popover-header/style.scss";
 @import "./components/justify-content-control/style.scss";
 @import "./components/link-control/style.scss";
+@import "./components/link-picker/style.scss";
 @import "./components/list-view/style.scss";
 @import "./components/media-placeholder/style.scss";
 @import "./components/media-replace-flow/style.scss";
 @import "./components/multi-selection-inspector/style.scss";
+@import "./components/plain-text/style.scss";
 @import "./components/responsive-block-control/style.scss";
+@import "./components/preset-input-control/style.scss";
 @import "./components/rich-text/style.scss";
 @import "./components/skip-to-selected-block/style.scss";
 @import "./components/tabbed-sidebar/style.scss";
+// kubio start: the fork keeps these styles ( dropped upstream; the fork's components still use the classes )
 @import "./components/text-decoration-control/style.scss";
 @import "./components/text-transform-control/style.scss";
 @import "./components/tool-selector/style.scss";
+// kubio end
 @import "./components/url-input/style.scss";
 @import "./components/url-popover/style.scss";
+// kubio: the fork keeps the anchor control styles ( dropped upstream )
 @import "./hooks/anchor.scss";
-@import "./hooks/block-hooks.scss" ;
-@import "./hooks/block-bindings.scss" ;
-@import "./hooks/background.scss" ;
-@import "./hooks/border.scss" ;
-@import "./hooks/color.scss" ;
-@import "./hooks/dimensions.scss" ;
-@import "./hooks/layout.scss" ;
+@import "./hooks/background.scss";
+@import "./hooks/block-hooks.scss";
+// kubio: removed hooks/block-fields ( the experiment 7.2 dropped, #82531 )
+@import "./hooks/block-bindings.scss";
+@import "./hooks/border.scss";
+@import "./hooks/color.scss";
+@import "./hooks/elements.scss";
+@import "./hooks/dimensions.scss";
+@import "./hooks/layout.scss";
+// kubio start: the fork keeps these hook styles ( dropped upstream; the fork's padding / margin visualizers and rename UI use them )
 @import "./hooks/padding.scss";
-@import "./hooks/position.scss" ;
-@import "./hooks/typography.scss" ;
-@import "./hooks/block-rename-ui.scss" ;
+@import "./hooks/block-rename-ui.scss";
+// kubio end
+@import "./hooks/spacing.scss";
+@import "./hooks/typography.scss";
 
 @import "./components/block-toolbar/style.scss";
 @import "./components/inserter/style.scss";
+// kubio: the fork keeps the preview options styles ( dropped upstream )
 @import "./components/preview-options/style.scss";
 @import "./components/spacing-sizes-control/style.scss";
-
+@import "./components/block-visibility/style.scss";
+@import "./components/writing-flow/style.scss";
+// kubio start: the canvas content styles and Kubio's own editor styles go in the same stylesheet; the admin scheme
+// variables ( 7.2 gets them from default-custom-properties, which the Kubio build doesn't load )
 @import "./content.scss";
 @import "./kubio-extra-style";
 
 @include wordpress-admin-schemes();
+// kubio end

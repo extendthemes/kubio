@@ -1,6 +1,9 @@
 <?php
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 function kubio_is_fluent_booking_plugin_active() {
 	if ( ! class_exists( '\Kubio\PluginsManager' ) ) {
@@ -29,8 +32,8 @@ function kubio_get_fluent_booking_events() {
 	$calendar_slot_table = $wpdb->prefix . $calendar_slot_model->getTable();
 	$calendar_table      = $wpdb->prefix . $calendar_model->getTable();
 
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, 	WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$calendars = $wpdb->get_results( "SELECT * FROM $calendar_table WHERE user_id = 1", ARRAY_A );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fluent Booking's own tables, no WP API for them
+	$calendars = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE user_id = %d', $calendar_table, 1 ), ARRAY_A );
 
 	if ( $calendars === false || ! is_array( $calendars ) || $wpdb->last_error ) {
 		return array();
@@ -41,8 +44,8 @@ function kubio_get_fluent_booking_events() {
 	if ( empty( $calendar_id ) ) {
 		return array();
 	}
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, 	WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$events = $wpdb->get_results( "SELECT * FROM $calendar_slot_table WHERE calendar_id = $calendar_id", ARRAY_A );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fluent Booking's own tables, no WP API for them
+	$events = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE calendar_id = %d', $calendar_slot_table, $calendar_id ), ARRAY_A );
 
 	if ( $events === false || ! is_array( $events ) || $wpdb->last_error ) {
 		return array();
@@ -82,8 +85,8 @@ function kubio_get_fluent_booking_calendar_id() {
 	$calendar_model = new \FluentBooking\App\Models\Calendar();
 	$calendar_table = $wpdb->prefix . $calendar_model->getTable();
 
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, 	WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-	$calendars = $wpdb->get_results( "SELECT * FROM $calendar_table WHERE user_id = 1", OBJECT );
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fluent Booking's own tables, no WP API for them
+	$calendars = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE user_id = %d', $calendar_table, 1 ), OBJECT );
 
 	$calendar_id = 1;
 	if ( count( $calendars ) > 0 ) {

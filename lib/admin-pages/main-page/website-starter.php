@@ -1,11 +1,12 @@
-<style>
-	#kubio-website-starter{
-		background-image: url(<?php echo esc_url( KUBIO_ROOT_URL . '/static/admin-assets/bg-dark.png' ); ?>);
-	}
-</style>
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+?>
 <div id="kubio-website-starter"></div>
 <?php
 
+wp_enqueue_script( 'kubio-editor' );
 wp_add_inline_script(
 	'kubio-admin-area',
 	sprintf(
@@ -16,3 +17,4 @@ wp_add_inline_script(
 	),
 	'after'
 );
+

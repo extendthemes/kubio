@@ -17,16 +17,13 @@ const useBlockWithClientId = ( clientId, outsideProvided = null ) => {
 };
 
 /**
- * @typedef {Object} useKubioDataHelperResponse
- * @property {(ColibriHelper|null)} dataHelper - ColibriHelper
- */
-
-/**
+ *
+ * @typedef {import('../data-wrapper/access').ColibriHelper} ColibriHelper
  *
  * @param {Object}      props
  * @param {string}      props.clientId
  * @param {Object|null} optionsOverwrite
- * @return {useKubioDataHelperResponse} - an object with dataHelper key
+ * @return {{ dataHelper: ColibriHelper }} - an object containing the dataHelper key
  */
 const useKubioDataHelper = ( props = {}, optionsOverwrite = null ) => {
 	let { clientId } = props;

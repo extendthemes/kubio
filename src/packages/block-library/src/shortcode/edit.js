@@ -1,6 +1,5 @@
 import { Shortcode } from './component';
 
-import { withPropsChecker } from '@kubio/core';
 import { Content } from './inspector/content';
 
 function IconEdit( props ) {
@@ -12,4 +11,4 @@ function IconEdit( props ) {
 	);
 }
 
-export default withPropsChecker( IconEdit );
+export default IconEdit;

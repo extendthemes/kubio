@@ -47,8 +47,6 @@
 
 .nestable-item.nestable-is-dragging * {
 	opacity: 1;
-	-ms-filter: 'progid:DXImageTransform.Microsoft.Alpha(Opacity=1)';
-	filter: alpha(opacity=1);
 }
 
 .nestable-is-dragging .nestable-item-name--leaf-link {
@@ -90,7 +88,7 @@
 
 .nestable-is-dragging {
   z-index: 100000000000000000000000;
-  background: #F0F0F0 !important;
+  background: $gray-100 !important;
 
   & > .nestable-list,
   & > .nestable-item-name,
@@ -108,14 +106,14 @@
 }
 
 .nestable-item-container {
-	border: 1px solid #ddd;
+	border: 1px solid $gray-300;
 	position: relative;
 	padding: 10px;
 	height: auto;
 	min-height: 20px;
 	overflow: hidden;
 	word-wrap: break-word;
-	background: #ffffff;
+	background: $white;
 
 	&:hover,
 	&--active {
@@ -160,8 +158,8 @@
 		display: block !important;
 		width: 7px;
 		height: 7px;
-		background: #fff;
-		border: 1px solid #1e1e1e;
+		background: $white;
+		border: 1px solid $gray-900;
 		z-index: 2;
 		border-radius: 50px;
 	}
@@ -174,7 +172,7 @@
 			left: -3px;
 			width: 7px;
 			height: 7px;
-			background: #ffffff;
+			background: $white;
 			border: 1px solid $ui-menu-item;
 			border-radius: 30px;
 

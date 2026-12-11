@@ -1,5 +1,5 @@
 import { Log } from '@kubio/log';
-import _, { toLower } from 'lodash';
+import _ from 'lodash';
 
 import axios from 'axios';
 
@@ -20,46 +20,10 @@ const convertNodeToTemplate = () => {
 };
 
 const {
-	kubioRemoteContentFile,
 	kubioCloudPresetsUrl,
 	kubioCloudPresetCategoriesUrl,
 	kubioCloudPresetTagsUrl,
 } = window.kubioUtilsData;
-
-const getContentByTypeForFile = ( content ) => {
-	const sections = _.filter( content, {
-		type: 'template',
-		component: 'kubio/section',
-	} );
-	const headers = _.filter( content, {
-		type: 'template',
-		component: 'kubio/header',
-	} );
-	const footers = _.filter( content, {
-		type: 'template',
-		component: 'kubio/footer',
-	} );
-	const presets = _.filter( content, ( item ) => {
-		if ( item.type === 'preset' ) {
-			return true;
-		}
-		if ( item.type === 'template' ) {
-			const nodeMetas = _.get( item, 'meta', [] );
-			if (
-				nodeMetas.includes( Metas.IS_PRESET ) &&
-				nodeMetas.includes( Metas.IS_DEFAULT_PRESET )
-			) {
-				return true;
-			}
-		}
-	} );
-	return {
-		sections,
-		headers,
-		footers,
-		presets,
-	};
-};
 
 const getContentByTypeForCloud = ( content ) => {
 	const cloudDefaults = _.filter( content, ( item ) => {
@@ -106,6 +70,7 @@ const getPresetsFromCloud = async () => {
 
 		tags = ( await axios.get( kubioCloudPresetTagsUrl ) )?.data?.body;
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 	}
 
@@ -127,5 +92,3 @@ export {
 	initAdminStore,
 	Metas as ContentMetas,
 };
-
-

@@ -1,13 +1,24 @@
 <?php
 use Kubio\Core\Importer;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 add_action(
 	'init',
 	function () {
 		$recommendation_page_post_type = 'kubio_recommend_page';
 		$args                          = array(
-			'labels'                => __( 'Recommendation pages', 'kubio' ),
-			'public'                => true,
+			'labels'                => array(
+				'name'          => __( 'Recommendation pages', 'kubio' ),
+				'singular_name' => __( 'Recommendation page', 'kubio' ),
+			),
+			// visitors load these pages in the popup iframes ( contact form, subscribe… ) through the
+			// single-kubio_recommend_page template, so they stay viewable; not public, so they stay out of the
+			// sitemap, SEO plugins and post type lists
+			'public'                => false,
+			'publicly_queryable'    => true,
 			'has_archive'           => false,
 			'rewrite'               => false,
 			'show_in_rest'          => true,
@@ -30,7 +41,7 @@ add_action(
 				'type'          => 'string',
 				'single'        => true,
 				'show_in_rest'  => true,
-				'auth_callback' => '__return_true',
+				'auth_callback' => 'kubio_recommendation_page_meta_auth',
 			)
 		);
 
@@ -41,11 +52,31 @@ add_action(
 				'type'          => 'integer',
 				'single'        => true,
 				'show_in_rest'  => true,
-				'auth_callback' => '__return_true',
+				'auth_callback' => 'kubio_recommendation_page_meta_auth',
 			)
 		);
 	}
 );
+/**
+ * Who may change a recommendation page's meta over REST: the users who can edit that page.
+ */
+function kubio_recommendation_page_meta_auth( $allowed, $meta_key, $object_id, $user_id ) {
+	return user_can( $user_id, 'edit_post', $object_id );
+}
+
+// a recommendation page is only shown inside a popup iframe, search engines should not index it on its own
+add_filter(
+	'wp_robots',
+	function ( $robots ) {
+		if ( is_singular( 'kubio_recommend_page' ) ) {
+			$robots['noindex']  = true;
+			$robots['nofollow'] = true;
+		}
+
+		return $robots;
+	}
+);
+
 function kubio_import_recommendation_page_post_type_template( $override = false ) {
 	$single_template = file_get_contents( KUBIO_ROOT_DIR . '/defaults/recommendations-templates/single-kubio_recommend_page.html' );
 
@@ -57,6 +88,7 @@ function kubio_delete_recommend_page_for_plugin( $plugin_slug, $plugin_form_id )
 		array(
 			'post_type'      => 'kubio_recommend_page',
 			'posts_per_page' => -1,
+			// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- the recommendation pages of one plugin form, only when that form's page is deleted
 			'meta_query'     => array(
 				array(
 					'key'     => 'plugin_slug',

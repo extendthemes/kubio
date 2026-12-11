@@ -1,8 +1,8 @@
 import {
 	AIApiError,
+	createSiteStructureAndUpdateMenu,
 	determineSiteMood,
 	generateColorScheme,
-	generateSiteStructure,
 	getFromGenerationSession,
 	getPageHederTemplate,
 	getPageSectionsTemplates,
@@ -11,7 +11,6 @@ import {
 	setInGenerationSession,
 	useAIData,
 	useAIServiceInfo,
-	createSiteStructureAndUpdateMenu,
 } from '@kubio/ai';
 import { getNamesOfBlocks } from '@kubio/block-library';
 import { SITE_MOOD_VALUES, STORE_KEY, colorPalettes } from '@kubio/constants';
@@ -33,9 +32,9 @@ import {
 	usePrimaryMenuBlockEditor,
 } from '@kubio/menu-data';
 import {
+	kubioCloneDeep,
 	scrollIntoView,
 	transformBlockToTemplate,
-	kubioCloneDeep,
 } from '@kubio/utils';
 import { useEntityProp } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
@@ -52,21 +51,19 @@ import {
 	removeFilter,
 } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
-import _, {
+import {
 	castArray,
-	cloneDeep,
 	debounce,
 	delay,
 	findIndex,
 	get,
 	isEmpty,
-	isString,
 	omit,
 	sample,
-	uniq,
+	set,
+	unset,
 } from 'lodash';
 import tinycolor from 'tinycolor2';
-import { STORE_NAME } from '../../../store/constants';
 import { generateNavigationSectionBlocks } from '../filters/section-ai-options/header-generator';
 import { updateOverlappable } from '../filters/section-ai-options/use-replace-callbacks';
 import { setInnerHeader } from '../hooks/set-inner-header';
@@ -74,7 +71,7 @@ import { useIsAIPageGenerating } from '../hooks/use-is-page-generator';
 import { generateSectionBlocks } from '../utils/generate-ai-blocks';
 import { transformTemplateToBlocks } from '../utils/transform-template-to-block';
 import { GenerateOverlay } from './generate-overlay';
-import { SectionsQueue, makeSectionGeneratingText } from './sections-queue';
+import { SectionsQueue } from './sections-queue';
 import { updateHeroImageVariantsData } from './update-hero-image-variation-data';
 const scrollIntoViewDebounced = debounce( scrollIntoView, 300 );
 
@@ -89,6 +86,34 @@ const ONE_PAGE_MENU_SECTION_CATEGORIES = [
 	'team',
 	'contact',
 ];
+
+/**
+ * Regenerating changes the content, not the typography: the new header
+ * pattern's body style replaces the global one, so put the current body
+ * typography ( desktop and each media ) back into it.
+ *
+ * @param {Object} nextBodyStyle    The pattern's body style, changed in place.
+ * @param {Object} currentBodyStyle The body style in the global style now.
+ */
+const keepBodyTypography = ( nextBodyStyle, currentBodyStyle ) => {
+	const medias = new Set( [
+		...Object.keys( nextBodyStyle?.media || {} ),
+		...Object.keys( currentBodyStyle?.media || {} ),
+	] );
+	const paths = [
+		[ 'typography' ],
+		...[ ...medias ].map( ( media ) => [ 'media', media, 'typography' ] ),
+	];
+
+	paths.forEach( ( path ) => {
+		const current = get( currentBodyStyle, path );
+		if ( current === undefined ) {
+			unset( nextBodyStyle, path );
+		} else {
+			set( nextBodyStyle, path, window.structuredClone( current ) );
+		}
+	} );
+};
 
 const setColorLight = ( color, lightenMin, lightMax = null ) => {
 	color = tinycolor( color ).toHsl();
@@ -220,14 +245,14 @@ const AIPageGeneratorBase = () => {
 		removeBlocks,
 	} = useDispatch( 'core/block-editor' );
 
-	const { editEntityRecord, saveEntityRecord } = useDispatch( 'core' );
+	const { editEntityRecord } = useDispatch( 'core' );
 	const { setLogoImage } = useSiteLogoImages();
 
 	const [ isAIGeneratingStarted, setIsAIGeneratingStarted ] =
 		useIsAIPageGenerating();
 
 	const [ aiData, setAIData ] = useAIData();
-	const { globalStyle } = useGlobalDataStyle();
+	const { globalStyle, globalStyleData } = useGlobalDataStyle();
 	const { setPalette } = useGlobalDataColors();
 
 	const [ , setTitle ] = useEntityProp( 'root', 'site', 'title' );
@@ -648,6 +673,13 @@ const AIPageGeneratorBase = () => {
 				}
 			}
 
+			if ( bodyStyle && isRegenerate ) {
+				keepBodyTypography(
+					bodyStyle,
+					get( globalStyleData, [ 'style', 'descendants', 'body' ] )
+				);
+			}
+
 			if ( bodyStyle ) {
 				//If we don't use requestIdle or timeout the setStyle for the globalStyle does not work. The changes are lost
 				top.requestIdleCallback( () => {
@@ -677,6 +709,7 @@ const AIPageGeneratorBase = () => {
 			setHeroBlocks,
 			themeSlug,
 			globalStyle,
+			globalStyleData,
 			setAiFrontPageHeroImageVariantsData,
 		]
 	);
@@ -889,7 +922,7 @@ const AIPageGeneratorBase = () => {
 				Log.error( 'Page generation: JS Error', e );
 				createErrorNotice(
 					__(
-						'KUBIO AI: There was an unknown error. If it persists, please contact support',
+						'Kubio AI: There was an unknown error. If it persists, please contact support',
 						'kubio'
 					),
 					{

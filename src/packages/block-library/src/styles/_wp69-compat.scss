@@ -1,0 +1,38 @@
+// The kubio controls keep the wp 6.9 sizes ( 30px inputs, the 6.9 buttons, 32px kubio controls ) under the wp 7 40px
+// defaults, in both editors ( decided 2026-10-08 ). Only the sizes and the
+// focus: the colors are the editor's ( its theme color; the kubio purple in the kubio editor, editor-style ). The kubio
+// editor page itself is not reset.
+
+// the wp 6.9 input sizes in the kubio controls. The colors are not reset: the default editor uses its own theme color
+// and the kubio editor sets the kubio purple ( editor-style )
+:where(.kubio-popper),
+:where(.kubio-panel-body.kubio-is-default-editor),
+:where(#kubio-editor) {
+	@include wp7-inputs-resetter-css;
+}
+
+/**
+reset buttons style
+ */
+.wp-core-ui {
+
+	:where(.kubio-popper),
+	:where(.kubio-panel-body.kubio-is-default-editor),
+	:where(#kubio-editor) {
+		@include wp7-buttons-resetter-css;
+	}
+}
+
+// the kubio controls are 32px high: the kubio inputs and the core selects / text fields used in kubio panels ( e.g. the
+// query block Order by, Author, Keyword ), not the wp 7 40px default
+.kubio-control input.components-input-control__input:not(.extra-1),
+.kubio-control select.components-select-control__input:not(.extra-1),
+.kubio-control input.components-text-control__input:not(.extra-1) {
+	height: 32px;
+	min-height: 32px;
+}
+
+.kubio-control select.components-select-control__input:not(.extra-1) {
+	padding-top: 0;
+	padding-bottom: 0;
+}

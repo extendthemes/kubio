@@ -1,0 +1,58 @@
+.kubio-nested-sidebar-label {
+    display: block;
+    min-width: unset;
+    width: 100%;
+    text-align: left;
+    height: unset;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-style: solid;
+    border-color: #ddd;
+    position: relative;
+
+    +.kubio-nested-sidebar-label {
+        margin-top: -1px;
+    }
+
+    &:hover {
+        z-index: 1;
+    }
+}
+
+// a titled group of links ( NestedSidebarGroup )
+.kubio-nested-sidebar-group__title {
+    margin: 0;
+    padding: 12px 12px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #757575;
+}
+
+.kubio-nested-sidebar-group__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: none;
+    letter-spacing: normal;
+
+    // the actions of a group title ( the Site panel lists: new, search ); an icon action: gray like the links arrows, the theme color on hover
+    .components-button.is-tertiary {
+        color: #757575;
+
+        &:hover:not(:disabled) {
+            color: var(--wp-admin-theme-color);
+        }
+    }
+}
+
+// a screen with only one card ( Color Scheme, Spacing, Effects, Site Identity… ): no card title, the screen header
+// names it, and so nothing to close ( user, 2026-10-14: like General > Editor > General ). Only an open one: a single
+// card that starts closed keeps its title to open it
+.kubio-nested-sidebar-panel:not(:has(.components-panel__body ~ .components-panel__body)) .components-panel__body.is-opened:has(> .components-panel__body-title) {
+	> .components-panel__body-title {
+		display: none;
+	}
+}

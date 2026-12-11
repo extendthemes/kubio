@@ -8,7 +8,7 @@ import { __ } from '@wordpress/i18n';
 
 const usePageTitle = () => {
 	const isEditorReady = useGetGlobalSessionProp( 'ready', false );
-	const { title, postType, postId } = useSelect(
+	const { title, postType } = useSelect(
 		( select ) => {
 			if ( ! isEditorReady ) {
 				return {

@@ -8,6 +8,7 @@ import styled from '@emotion/styled';
  */
 
 import {
+	// eslint-disable-next-line @wordpress/no-unsafe-wp-apis
 	__experimentalUnitControl as BaseUnitControl,
 	Flex,
 } from '@wordpress/components';

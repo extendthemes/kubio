@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { __ } from '@wordpress/i18n';
-import { addProTagToItems } from '@kubio/pro';
 import { createBlockWithDataHelper } from '@kubio/core';
+import { defaultAssetURL } from '@kubio/utils';
 import {
 	HERO_LAYOUT_VALUES,
 	HERO_TYPES_FREE_VALUES,
@@ -13,9 +13,9 @@ import { COLUMN_TYPE_VALUES, columnTypePath } from '../../../../config';
 import { getPercentageColumn } from '../../../../../column/utils';
 import NamesOfBlocks from '../../../../../blocks-list';
 
-const layoutOptions = addProTagToItems(
-	HERO_LAYOUT_OPTIONS,
-	HERO_TYPES_FREE_VALUES
+// the layouts offered, ( the layout a hero already has is added to them, hero-layout/index.js )
+let layoutOptions = HERO_LAYOUT_OPTIONS.filter( ( option ) =>
+	HERO_TYPES_FREE_VALUES.includes( option.value )
 );
 
 const dummyItem = {
@@ -30,14 +30,16 @@ const dummyItem = {
 	},
 };
 
-const insertDummyItems = ( items ) => {
+// fills the last row of tiles ( `columns` per row ) with empty ones
+const insertDummyItems = ( items, columns = 3 ) => {
 	const newItems = _.cloneDeep( items );
-	const itemsOnLastRow = items.length % 3;
+	const itemsOnLastRow = items.length % columns;
 	let missingItems = 0;
 	if ( itemsOnLastRow ) {
-		missingItems = 3 - itemsOnLastRow;
+		missingItems = columns - itemsOnLastRow;
 	}
 	for ( let i = 0; i < missingItems; i++ ) {
+		// eslint-disable-next-line no-restricted-syntax -- a throwaway value for the filler items, not a DOM id
 		newItems.push( { ...dummyItem, value: Math.random() } );
 	}
 	return newItems;
@@ -48,28 +50,15 @@ const MEDIA_TYPE_VALUES = {
 	IMAGE_SET: NamesOfBlocks.MULTIPLE_IMAGES,
 	CUSTOM: 'custom',
 };
-const MEDIA_TYPE_FREE_VALUES = [
-	MEDIA_TYPE_VALUES.IMAGE,
-	MEDIA_TYPE_VALUES.VIDEO,
-	MEDIA_TYPE_VALUES.CUSTOM,
-];
 let MEDIA_TYPE_OPTIONS = [
 	{ label: __( 'Image', 'kubio' ), value: MEDIA_TYPE_VALUES.IMAGE },
 	{ label: __( 'Video', 'kubio' ), value: MEDIA_TYPE_VALUES.VIDEO },
-	{
-		label: __( 'Image Collage', 'kubio' ),
-		value: MEDIA_TYPE_VALUES.IMAGE_SET,
-	},
 	{ label: __( 'Custom', 'kubio' ), value: MEDIA_TYPE_VALUES.CUSTOM },
 ];
 
-MEDIA_TYPE_OPTIONS = addProTagToItems(
-	MEDIA_TYPE_OPTIONS,
-	MEDIA_TYPE_FREE_VALUES
-);
-
 const layout = {
 	options: layoutOptions,
+	allOptions: HERO_LAYOUT_OPTIONS,
 	values: HERO_LAYOUT_VALUES,
 };
 
@@ -93,7 +82,7 @@ const mediaColumnFactory = ( width = 100 ) => {
 			);
 		}
 	);
-	const image = createBlockWithDataHelper( NamesOfBlocks.IMAGE, _.noop );
+	const image = imageFactory();
 
 	column.innerBlocks = [ image ];
 
@@ -104,9 +93,16 @@ const videoFactory = () => {
 	return createBlockWithDataHelper( NamesOfBlocks.VIDEO );
 };
 
-const imageFactory = () => {
-	return createBlockWithDataHelper( NamesOfBlocks.IMAGE );
-};
+// a picture to show (Kubio's default one), not an empty image block asking for one: what a layout chosen adds draws
+// as a hero
+function imageFactory() {
+	return createBlockWithDataHelper( NamesOfBlocks.IMAGE, ( dataHelper ) => {
+		dataHelper.setAttribute(
+			'url',
+			defaultAssetURL( 'default-image.png' )
+		);
+	} );
+}
 
 const multipleImagesFactory = () => {
 	return createBlockWithDataHelper( NamesOfBlocks.MULTIPLE_IMAGES );

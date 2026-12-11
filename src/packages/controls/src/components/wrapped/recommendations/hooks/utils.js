@@ -1,8 +1,6 @@
 import { useDispatch, useSelect } from '@wordpress/data';
 import _, { noop } from 'lodash';
 
-const EMPTY_OBJECT = Object.freeze( {} );
-
 const usePluginData = ( pluginPath ) => {
 	const recommendationSettings = useSelect( ( select ) => {
 		const { getRecommendationSettings = () => {} } =

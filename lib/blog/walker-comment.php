@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class Kubio_Walker_Comment extends Walker_Comment {
 
 	private function printAvatar( $comment, $depth, $args ) {
@@ -9,30 +13,25 @@ class Kubio_Walker_Comment extends Walker_Comment {
 	}
 
 	private function printAuthor( $comment, $depth, $args ) {
-		$comment_author = get_comment_author_link( $comment );
-
 		if ( '0' == $comment->comment_approved ) {
-			$comment_author = get_comment_author( $comment );
+			// a comment awaiting moderation shows the name only, without the link
+			printf( '<b class="fn">%s</b>', esc_html( get_comment_author( $comment ) ) );
+			return;
 		}
 
-		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		printf( '<b class="fn">%s</b>', $comment_author );
+		printf( '<b class="fn">%s</b>', wp_kses_post( get_comment_author_link( $comment ) ) );
 	}
 
 	private function printMetadata( $comment, $depth, $args ) {
 		printf(
 			'<a href="%s"><time datetime="%s">%s</time></a>',
 			esc_url( get_comment_link( $comment, $args ) ),
-			//  phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			get_comment_time( 'c' ),
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			esc_attr( get_comment_time( 'c' ) ),
 			sprintf(
 				/* translators: 1: Comment date, 2: Comment time. */
 				esc_html__( '%1$s at %2$s', 'kubio' ),
-				//  phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				get_comment_date( '', $comment ),
-				//  phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				get_comment_time()
+				esc_html( get_comment_date( '', $comment ) ),
+				esc_html( get_comment_time() )
 			)
 		);
 
@@ -73,7 +72,7 @@ class Kubio_Walker_Comment extends Walker_Comment {
 
 		// phpcs:disable
 		?>
-		<<?php echo $tag; ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( $this->has_children ? 'parent' : '', $comment ); ?>>
+		<<?php echo tag_escape( $tag ); ?> id="comment-<?php comment_ID(); ?>" <?php comment_class( $this->has_children ? 'parent' : '', $comment ); ?>>
 			<article id="div-comment-<?php comment_ID(); ?>" class="comment-body">
 				<footer class="comment-meta">
 					<div class="comment-author vcard">

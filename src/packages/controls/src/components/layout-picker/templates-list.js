@@ -1,11 +1,16 @@
+import { __ } from '@wordpress/i18n';
 import { find, noop } from 'lodash';
 import { store as blocksStore } from '@wordpress/blocks';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { Button, Tooltip } from '@wordpress/components';
 import { convertTemplateFormatToBlock } from '@kubio/core';
 import { columnWidth, LayoutHelper } from '@kubio/style-manager';
-import { addProTagToItems, ProItem } from '@kubio/pro';
-import { HERO_TYPES_FREE_VALUES, HERO_LAYOUT_OPTIONS } from '@kubio/constants';
+import { ProMoreOptions } from '@kubio/pro';
+import {
+	HERO_TYPES_FREE_VALUES,
+	HERO_LAYOUT_OPTIONS,
+	HERO_LAYOUT_VALUES,
+} from '@kubio/constants';
 import { refreshBlockStyleRefs } from '@kubio/utils';
 
 const { columnWidthGroup, ColumnWidthTypes } = columnWidth;
@@ -124,11 +129,12 @@ const TemplatesList = ( props ) => {
 	return layouts;
 };
 
-HERO_LAYOUT_OPTIONS.pop();
-
-const layoutOptions = addProTagToItems(
-	HERO_LAYOUT_OPTIONS,
-	HERO_TYPES_FREE_VALUES
+// The empty hero's layouts: all but "Custom" — a copy, so the hero's own layout control (hero-layout/config.js) still
+// has it (a pop() here took it out of the shared list, and a hero none of the layouts holds showed none selected)
+let layoutOptions = HERO_LAYOUT_OPTIONS.filter(
+	( option ) =>
+		option.value !== HERO_LAYOUT_VALUES.CUSTOM &&
+		HERO_TYPES_FREE_VALUES.includes( option.value )
 );
 
 const HeroTemplatesList = ( props ) => {
@@ -170,16 +176,10 @@ const HeroTemplatesList = ( props ) => {
 			>
 				<Tooltip
 					text={ heroLayout.label }
-					position={ 'top center' }
+					placement="top"
 					key={ 'hero-layout-picker-tooltip' + heroLayout.value }
 				>
-					<ProItem
-						tag={ Button }
-						item={ heroLayout }
-						urlArgs={ {
-							source: 'hero-layout',
-							content: heroLayout.value,
-						} }
+					<Button
 						icon={ heroLayout.icon }
 						onClick={ onClick }
 						key={
@@ -190,6 +190,18 @@ const HeroTemplatesList = ( props ) => {
 			</span>
 		);
 	}
+
+	layouts.push(
+		<span
+			key="hero-layout-more-options"
+			className="hero-layout-more-options"
+		>
+			<ProMoreOptions
+				label={ __( 'More layouts in PRO', 'kubio' ) }
+				urlArgs={ { source: 'hero-layout', content: 'layouts' } }
+			/>
+		</span>
+	);
 
 	return layouts;
 };

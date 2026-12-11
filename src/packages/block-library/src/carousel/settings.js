@@ -11,6 +11,6 @@ const settings = extendBlockMeta( mergedMeta, {
 	icon: BlockIcons.Carousel,
 	isPro: true,
 	keywords: [],
-	apiVersion: 2,
+	apiVersion: 3,
 } );
 export { metadata, settings };

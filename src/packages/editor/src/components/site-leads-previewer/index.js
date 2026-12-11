@@ -1,29 +1,18 @@
-import { getBackendData, sleep } from '@kubio/utils';
-import {
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-	Fragment,
-} from '@wordpress/element';
-import classnames from 'classnames';
-import _ from 'lodash';
-import {
-	useGlobalSessionProp,
-	useSetGlobalSessionProp,
-} from '@kubio/editor-data';
-import { useDispatch } from '@wordpress/data';
-import { useSelect } from '@wordpress/data';
-import generateShortID from 'shortid';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useActiveMedia } from '@kubio/core';
-import { STORE_KEY } from '@kubio/constants';
-import { useSiteLeadsFrontendWidgetRetriever } from './use-siteleads-frontend-widget-retriever';
-import { SiteLeadsPreviewerNonFse } from './site-leads-previewer-non-fse';
+import { useGlobalSessionProp } from '@kubio/editor-data';
+import { getBackendData } from '@kubio/utils';
+import { Fragment, useEffect, useState } from '@wordpress/element';
+import { useSelect } from '@wordpress/data';
+import _ from 'lodash';
+import { ErrorBoundary } from 'react-error-boundary';
 import { SiteLeadsPreviewerFse } from './site-leads-previewer-fse';
+import { SiteLeadsPreviewerNonFse } from './site-leads-previewer-non-fse';
+import { useSiteLeadsFrontendWidgetRetriever } from './use-siteleads-frontend-widget-retriever';
 
-const pluginUrlString = 'siteleads';
-const pluginIdString = 'siteleads';
+export const CONTACTS_SIDEBAR_NAME = 'contact-settings';
+// the contact settings are in the site settings panel
+export const CONTACTS_SIDEBAR_NAMESPACE = 'site-settings';
+
 const SiteLeadsPreviewer = () => {
 	return (
 		<ErrorBoundary
@@ -52,14 +41,9 @@ const SiteLeadsPreviewer_ = () => {
 		return getRecommendationSettings?.();
 	}, [] );
 
-	const { isCurrentTemplateFSE } = useSelect( ( select ) => {
+	const isCurrentTemplateFSE = useSelect( ( select ) => {
 		const { currentPageHasFSETemplate } = select( 'kubio/edit-site' );
-
-		const isCurrentTemplateFSE = currentPageHasFSETemplate();
-
-		return {
-			isCurrentTemplateFSE,
-		};
+		return currentPageHasFSETemplate();
 	}, [] );
 	const activeMedia = useActiveMedia();
 	useSiteLeadsFrontendWidgetRetriever();
@@ -72,12 +56,20 @@ const SiteLeadsPreviewer_ = () => {
 	const widgetCurrentPageIsEnabled = _.get( widgetCurrentPage, 'isEnabled' );
 	const isDesktop = activeMedia === 'desktop';
 	const isMobile = activeMedia === 'mobile';
+
 	useEffect( () => {
 		if ( ! isMounted || ! isSiteLeadsActive ) {
 			return;
 		}
+		// eslint-disable-next-line no-restricted-syntax -- a random key that reloads the preview, not an id
 		setRefreshKey( Math.random() );
-	}, [ refreshSiteLeadsPreview, isMobile, widgetIdCurrentPage ] );
+	}, [
+		refreshSiteLeadsPreview,
+		isMobile,
+		widgetIdCurrentPage,
+		isMounted,
+		isSiteLeadsActive,
+	] );
 	useEffect( () => {
 		setIsMounted( true );
 	}, [] );

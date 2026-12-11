@@ -4,16 +4,28 @@ import { types } from '../types';
 
 const defaultValue = types.props.boxShadow.default;
 
+const defaultLayer = ( defaultValue.layers && defaultValue.layers[ 0 ] ) || {};
+
+// Every layer, in order (a CSS box-shadow list) — BoxShadow.php's twin.
 const getBoxShadowCss = function ( computedStyle, value ) {
-	const boxShadowOptions = value.layers[ 0 ];
 	const enabled = value.enabled;
 	if ( ! enabled ) {
 		return {
 			boxShadow: 'none',
 		};
 	}
-	if ( areAllNonEmpty( LodashBasic.omit( value, 'inset' ) ) ) {
-		computedStyle.boxShadow = `${ boxShadowOptions.x }px ${ boxShadowOptions.y }px ${ boxShadowOptions.blur }px ${ boxShadowOptions.spread }px ${ boxShadowOptions.color } ${ boxShadowOptions.inset }`;
+	// no layers ( the release's switch wrote `enabled` alone ): the default layer, as the release drew it
+	const layers = value.layers?.length ? value.layers : [ {} ];
+	const shadows = layers
+		.map( ( raw ) => LodashBasic.merge( {}, defaultLayer, raw ) )
+		.filter( ( layer ) =>
+			areAllNonEmpty( LodashBasic.omit( layer, 'inset' ) )
+		)
+		.map( ( layer ) =>
+			`${ layer.x }px ${ layer.y }px ${ layer.blur }px ${ layer.spread }px ${ layer.color } ${ layer.inset }`.trim()
+		);
+	if ( shadows.length ) {
+		computedStyle.boxShadow = shadows.join( ', ' );
 	}
 	return computedStyle;
 };

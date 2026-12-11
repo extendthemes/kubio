@@ -189,7 +189,7 @@
 		}
 
 		th.kubio-comparison-header-free {
-			background: #5246f1;
+			background: var(--wp-admin-theme-color);
 			color: #fff;
 			letter-spacing: 0.1px;
 			font-weight: 500;
@@ -197,7 +197,7 @@
 		}
 
 		th.kubio-comparison-header-pro {
-			background: #eb7442;
+			background: $kubio-special;
 			color: #fff;
 			letter-spacing: 0.1px;
 			font-weight: 500;

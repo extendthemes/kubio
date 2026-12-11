@@ -1,7 +1,5 @@
-import _ from 'lodash';
 import { __ } from '@wordpress/i18n';
-import { InlineLabeledControl, PopoverOptionsButton } from '../../components';
-import { Button, FormToggle } from '@wordpress/components';
+import { PopoverOptionsButton } from '../../components';
 import { BoxShadowContent, useGetMergedValue } from './index';
 
 const BoxShadowPopup = ( props ) => {

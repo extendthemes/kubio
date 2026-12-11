@@ -23,8 +23,9 @@ import _, { map } from 'lodash';
 import { getterSetterGenerator } from '../utils/control-getter-setter-generator';
 import { withStepWrapper } from '../with-step-wrapper';
 
+import { EMPTY_ARRAY, EMPTY_OBJECT } from '@kubio/constants';
 import { RoundedDeleteIcon } from '@kubio/icons';
-import { defaultAssetURL, getBackendData } from '@kubio/utils';
+import { defaultAssetURL } from '@kubio/utils';
 import {
 	BaseControl,
 	Button,
@@ -40,11 +41,11 @@ import {
 import { useSelect } from '@wordpress/data';
 import { plus } from '@wordpress/icons';
 import classnames from 'classnames';
-import { Label } from './general-info-step';
 import {
 	getContentLanguageStyles,
 	getContentLanguages,
 } from '../../../languages';
+import { Label } from './general-info-step';
 
 const popularLanguages = [
 	'en_US',
@@ -138,13 +139,13 @@ const ContactInfoStep = withStepWrapper(
 			[ data, updateData ]
 		);
 
-		const email = generateGetterSetter( 'contact.email' );
 		const websiteLogoGetterSetter = generateGetterSetter( 'website_logo' );
 
 		const { cloudTags } = useSelect( ( select ) => {
-			const { getSettings = _.noop } = select( 'kubio/edit-site' ) || {};
-			const settings = getSettings() || {};
-			const tags = settings?.kubioBlockTags || [];
+			const { getSettings = _.noop } =
+				select( 'kubio/edit-site' ) || EMPTY_OBJECT;
+			const settings = getSettings() || EMPTY_OBJECT;
+			const tags = settings?.kubioBlockTags || EMPTY_ARRAY;
 			return {
 				cloudTags: tags,
 			};
@@ -275,7 +276,12 @@ const ContactInfoStep = withStepWrapper(
 										'components-base-control__label__appendix'
 									}
 								>
-									({ __( 'Optional', 'kubio' ) })
+									(
+									{
+										// translators: the field can be left empty, as opposed to required ( after a field label, and a checkout field option: Hidden / Optional / Required )
+										__( 'Optional', 'kubio' )
+									}
+									)
 								</span>
 							</span>
 						}
@@ -431,12 +437,6 @@ const WebsiteLogoUpload = ( { websiteLogo } ) => {
 	};
 
 	const onFileChange = ( files, inputElement ) => {
-		// First call is with blob. Ignore it
-		if ( ! onFileChange?.calledOnce ) {
-			onFileChange.calledOnce = true;
-			return;
-		}
-
 		setFile( files[ 0 ] );
 		websiteLogo.onChange( {
 			id: files[ 0 ].id,

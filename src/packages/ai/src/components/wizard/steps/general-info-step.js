@@ -1,7 +1,6 @@
 import {
 	GutentagSelectControl,
 	InputControl,
-	SuggestionsInput,
 	TextareaControl,
 } from '@kubio/controls';
 import { useDebounce } from '@kubio/core';
@@ -105,7 +104,7 @@ const GeneralInfoStep = withStepWrapper(
 	} ) => {
 		const { title: defaultBusinessName } = useSiteLogoImages();
 
-		const businessTypes = useMemo(
+		useMemo(
 			() =>
 				map(
 					getBusinessTypes(),
@@ -276,6 +275,7 @@ const GeneralInfoStep = withStepWrapper(
 								label={ __( 'Website structure', 'kubio' ) }
 								inlineLabel={ false }
 								options={ siteTypeOptions }
+								className="kubio-ai-wizard__website-structure-select"
 								popoverClassName={
 									'kubio-ai-wizard__select-control-dropdown'
 								}

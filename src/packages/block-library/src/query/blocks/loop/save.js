@@ -1,6 +1,6 @@
 import { InnerBlocks } from '@wordpress/block-editor';
 
-const LoopSave = ( { attributes, innerBlocks } ) => {
+const LoopSave = () => {
 	return <InnerBlocks.Content />;
 };
 

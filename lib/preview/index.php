@@ -1,7 +1,7 @@
 <?php
 
 
-use IlluminateAgnostic\Arr\Support\Arr;
+use Kubio\Core\Arr;
 
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -223,21 +223,36 @@ require_once __DIR__ . '/site-data-preview.php';
 
 
 function kubio_get_preview_uuid() {
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	$uuid = sanitize_text_field( Arr::get( $_REQUEST, 'kubio-preview', false ) );
+	if ( ! kubio_is_page_preview() ) {
+		return false;
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only shows the page, to a user who can use the Kubio editor
+	$uuid = isset( $_REQUEST['kubio-preview'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['kubio-preview'] ) ) : false;
 	$uuid = $uuid === 'saved' ? false : $uuid;
 
 	return $uuid;
 }
 
+/**
+ * A preview from the Kubio editor: shows the unsaved changes, so only to users who can use the editor.
+ */
 function kubio_is_page_preview() {
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	return Arr::has( $_REQUEST, 'kubio-preview' );
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only shows the page, to a user who can use the Kubio editor
+	return isset( $_REQUEST['kubio-preview'] ) && current_user_can( 'edit_theme_options' );
 }
 
 add_action(
 	'init',
 	function () {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only shows the page, to a user who can use the Kubio editor
+		$requested = isset( $_REQUEST['kubio-preview'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['kubio-preview'] ) ) : '';
+
+		// unsaved changes ( a changeset UUID ) are for the users who can use the Kubio editor; the saved page is public anyway
+		if ( '' !== $requested && 'saved' !== $requested && ! current_user_can( 'edit_theme_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to see this preview.', 'kubio' ), '', array( 'response' => 403 ) );
+		}
+
 		$uuid = kubio_get_preview_uuid();
 
 		if ( kubio_is_page_preview() ) {
@@ -272,7 +287,7 @@ add_action(
 function kubio_enqueue_preview_url_maintainer() {
 	if ( is_user_logged_in() ) {
 		wp_enqueue_script( 'kubio-maintain-preview-url', kubio_url( '/static/maintain-preview-url.js' ), array( 'wp-url' ), KUBIO_VERSION, true );
-		wp_add_inline_script( 'kubio-maintain-preview-url', 'kubioMaintainPreviewURLBase="' . site_url() . '"', 'before' );
+		wp_add_inline_script( 'kubio-maintain-preview-url', 'kubioMaintainPreviewURLBase = ' . wp_json_encode( site_url() ) . ';', 'before' );
 	}
 }
 
@@ -301,8 +316,24 @@ add_action(
 			$content = sprintf( '<iframe allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" src="%s"></iframe>', esc_url( $url ) );
 		}
 
-		// create a fullscreen iframe with the url
-		ob_start();
+		$allowed_html = array_merge(
+			kubio_iframe_loader_allowed_html(),
+			array(
+				'iframe' => array(
+					'style'             => true,
+					'allowtransparency' => true,
+					'width'             => true,
+					'height'            => true,
+					'src'               => true,
+					'allowfullscreen'   => true,
+					'allow'             => true,
+					'referrerpolicy'    => true,
+				),
+			)
+		);
+
+		// a fullscreen iframe with the url. Its own minimal HTML page ( no wp_head / wp_footer, it ends with exit ), so the
+		// style is printed in its <head>: there is no enqueue queue that would print it
 		?>
 		<!DOCTYPE html>
 			<html lang="en">
@@ -323,11 +354,10 @@ add_action(
 				</style>
 			</head>
 			<body style="margin:0; padding:0; overflow:hidden;">
-				<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo wp_kses( $content, $allowed_html ); ?>
 			</body>
 		</html>
 		<?php
-		$html = ob_get_clean();
-		die( $html );
+		exit;
 	}
 );

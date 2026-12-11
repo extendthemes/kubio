@@ -5,7 +5,7 @@ import {
 	useRef,
 	useState,
 } from '@wordpress/element';
-import { omit } from 'lodash';
+import { debounce } from 'lodash';
 
 const getPreviewElementByModelId = function (
 	clientId,
@@ -17,6 +17,7 @@ const getPreviewElementByModelId = function (
 			`[data-block="${ clientId }"]:not(.block-editor-list-view-leaf)`
 		);
 	} catch ( e ) {
+		// eslint-disable-next-line no-console
 		console.error( e );
 		return null;
 	}
@@ -31,38 +32,38 @@ const getBrowser = () => {
 
 	// In Opera 15+, the true version is after "OPR/"
 
-	if ( ( verOffset = nAgt.indexOf( 'OPR/' ) ) != -1 ) {
+	if ( ( verOffset = nAgt.indexOf( 'OPR/' ) ) !== -1 ) {
 		browserName = 'Opera';
 		fullVersion = nAgt.substring( verOffset + 4 );
 	}
 	// In older Opera, the true version is after "Opera" or after "Version"
-	else if ( ( verOffset = nAgt.indexOf( 'Opera' ) ) != -1 ) {
+	else if ( ( verOffset = nAgt.indexOf( 'Opera' ) ) !== -1 ) {
 		browserName = 'Opera';
 		fullVersion = nAgt.substring( verOffset + 6 );
-		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) != -1 ) {
+		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) !== -1 ) {
 			fullVersion = nAgt.substring( verOffset + 8 );
 		}
 	}
 	// In MSIE, the true version is after "MSIE" in userAgent
-	else if ( ( verOffset = nAgt.indexOf( 'MSIE' ) ) != -1 ) {
+	else if ( ( verOffset = nAgt.indexOf( 'MSIE' ) ) !== -1 ) {
 		browserName = 'Microsoft Internet Explorer';
 		fullVersion = nAgt.substring( verOffset + 5 );
 	}
 	// In Chrome, the true version is after "Chrome"
-	else if ( ( verOffset = nAgt.indexOf( 'Chrome' ) ) != -1 ) {
+	else if ( ( verOffset = nAgt.indexOf( 'Chrome' ) ) !== -1 ) {
 		browserName = 'Google Chrome';
 		fullVersion = nAgt.substring( verOffset + 7 );
 	}
 	// In Safari, the true version is after "Safari" or after "Version"
-	else if ( ( verOffset = nAgt.indexOf( 'Safari' ) ) != -1 ) {
+	else if ( ( verOffset = nAgt.indexOf( 'Safari' ) ) !== -1 ) {
 		browserName = 'Safari';
 		fullVersion = nAgt.substring( verOffset + 7 );
-		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) != -1 ) {
+		if ( ( verOffset = nAgt.indexOf( 'Version' ) ) !== -1 ) {
 			fullVersion = nAgt.substring( verOffset + 8 );
 		}
 	}
 	// In Firefox, the true version is after "Firefox"
-	else if ( ( verOffset = nAgt.indexOf( 'Firefox' ) ) != -1 ) {
+	else if ( ( verOffset = nAgt.indexOf( 'Firefox' ) ) !== -1 ) {
 		browserName = 'Mozilla Firefox';
 		fullVersion = nAgt.substring( verOffset + 8 );
 	}
@@ -111,22 +112,13 @@ const scrollIntoView = (
 
 	const win = element.ownerDocument.defaultView;
 
-	const monitor = ( entries, observer ) => {
-		entries.forEach( ( entry ) => {
-			if (
-				entry.target === element &&
-				entry.intersectionRatio >= threshold
-			) {
-				// Stop listening for intersection changes
-				observer.disconnect();
-				win.requestIdleCallback( () =>
-					setTimeout( () => {
-						options.onScrollEnd?.();
-					}, 100 )
-				);
-			}
-		} );
-	};
+	const monitor = debounce( ( entries, observer ) => {
+		const entry = entries[ 0 ];
+		if ( entry.intersectionRatio >= threshold ) {
+			options.onScrollEnd?.();
+			observer?.disconnect?.();
+		}
+	}, 200 );
 
 	const observer = new win.IntersectionObserver( monitor, {
 		root: null,
@@ -134,7 +126,10 @@ const scrollIntoView = (
 		threshold,
 	} );
 
-	element.scrollIntoView( omit( options, 'onScrollEnd' ) );
+	element.scrollIntoView( {
+		behavior: options.smooth ? 'smooth' : 'auto',
+		block: options.block || 'start',
+	} );
 	observer.observe( element );
 };
 
@@ -180,8 +175,25 @@ const useResizeObserver = ( element ) => {
 	return size;
 };
 
+/**
+ * The scale an element's iframe is shown at in the page ( the Kubio desktop canvas is scaled down on narrow screens,
+ * use-canvas-scale.js ): a size measured inside the iframe times this is its size in the page. 1 outside an iframe.
+ *
+ * @param {Element} element An element, in an iframe or not
+ * @return {number} The scale
+ */
+const getFrameScale = ( element ) => {
+	const frame = element?.ownerDocument?.defaultView?.frameElement;
+	if ( ! frame?.offsetWidth ) {
+		return 1;
+	}
+
+	return frame.getBoundingClientRect().width / frame.offsetWidth || 1;
+};
+
 export {
 	getBrowser,
+	getFrameScale,
 	getPreviewElementByModelId,
 	scrollIntoView,
 	useResizeObserver,

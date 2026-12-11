@@ -1,0 +1,46 @@
+// The kubio editor soft values ( the controls look is the globals/ library )
+
+@mixin kubio-soft-vars {
+	--kubio-soft-fill: #{$white};
+	--kubio-soft-fill-hover: #f5f5f8;
+	--kubio-soft-active: #efeff3;
+	--kubio-soft-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+	--kubio-soft-popover-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.12);
+	--kubio-soft-line: #e6e6ec;
+	--kubio-soft-radius: 12px;
+	--kubio-soft-inner-radius: 8px;
+	--kubio-soft-gap: 12px;
+
+	// the selected options ( tiles, swatches, rows ) get a light theme color fill next to the core ring
+	--kubio-option-selected-background: rgba(var(--wp-admin-theme-color--rgb), 0.08);
+}
+
+// the upgrade to PRO buttons: tinted like the notices, Upgrade with the theme color, Try PRO Online keeps its orange
+// ( pro/src/style.scss ) ( the upgrade box in the panels, the PRO popup )
+@mixin kubio-soft-upgrade-buttons {
+	button.components-button.btn-upgrade,
+	button.components-button.btn-try {
+		--kubio-upgrade-button-rgb: var(--wp-admin-theme-color--rgb, 0, 124, 186);
+		height: 32px;
+		padding: 0 14px;
+		border: none;
+		border-radius: var(--kubio-soft-inner-radius);
+		background: rgba(var(--kubio-upgrade-button-rgb), 0.1);
+		color: rgb(var(--kubio-upgrade-button-rgb));
+		box-shadow: none;
+		white-space: nowrap;
+
+		&:hover:not(:disabled) {
+			background: rgba(var(--kubio-upgrade-button-rgb), 0.16);
+			color: rgb(var(--kubio-upgrade-button-rgb));
+		}
+
+		&:focus-visible {
+			box-shadow: 0 0 0 1.5px rgb(var(--kubio-upgrade-button-rgb));
+		}
+	}
+
+	button.components-button.btn-try {
+		--kubio-upgrade-button-rgb: 235, 116, 66;
+	}
+}

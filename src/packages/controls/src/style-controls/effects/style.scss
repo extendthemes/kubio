@@ -1,0 +1,64 @@
+// the effect previews in the preset tiles ( style-controls/effects ): each draws its preset with the CSS the renderer writes
+.kubio-effect-preview {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	border-radius: 4px;
+
+	// a colorful sample: glass only shows over something
+	&--photo {
+		background:
+			radial-gradient(circle at 25% 30%, #ffb37a 0, transparent 40%),
+			radial-gradient(circle at 80% 25%, #7d73ff 0, transparent 45%),
+			radial-gradient(circle at 60% 85%, #27c7b5 0, transparent 40%),
+			linear-gradient(160deg, #2a2150, #141127);
+	}
+
+	&__glass {
+		position: absolute;
+		inset: 26% 18%;
+		border: 1px solid rgba(255, 255, 255, 0.4);
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.14);
+	}
+
+	// a small landscape: the sky, the sun, two hills
+	&--landscape {
+		background:
+			radial-gradient(circle at 68% 34%, #fff3c4 0 11%, transparent 12%),
+			linear-gradient(180deg, #8ec5ff 0%, #ffd1a1 70%, #ffb07a 100%);
+
+		&::before,
+		&::after {
+			content: "";
+			position: absolute;
+			inset: auto 0 0;
+		}
+
+		&::before {
+			height: 55%;
+			background: #5a7f6b;
+			clip-path: polygon(0 60%, 20% 25%, 40% 55%, 60% 15%, 80% 50%, 100% 30%, 100% 100%, 0 100%);
+		}
+
+		&::after {
+			height: 32%;
+			background: #2f5245;
+			clip-path: polygon(0 40%, 30% 10%, 60% 50%, 100% 20%, 100% 100%, 0 100%);
+		}
+	}
+
+	// the fade: the block in the theme color, faded by the tile's mask
+	&--fade {
+		background: currentColor;
+		opacity: 0.85;
+	}
+}
+
+.kubio-effect-presets {
+	.h-select-with-icon {
+		margin-top: 4px;
+	}
+}

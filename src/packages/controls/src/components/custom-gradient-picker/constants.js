@@ -16,8 +16,10 @@ export const MINIMUM_SIGNIFICANT_MOVE = 5;
 export const DEFAULT_GRADIENT =
 	'linear-gradient(135deg, rgba(6, 147, 227, 1) 0%, rgb(155, 81, 224) 100%)';
 export const COLOR_POPOVER_PROPS = {
+	// the look and the width of a small KubioPopover ( the content is wrapped in kubio-popover__content ) and the
+	// classes of the color popover ( ColorIndicatorPopover ): the same picker as the other colors
 	className:
-		'components-custom-gradient-picker__color-picker-popover kubio-popup',
+		'components-custom-gradient-picker__color-picker-popover kubio-popup kubio-popover kubio-popover--small kubio-color-popover kubio-control',
 	position: 'top center',
 };
 export const DEFAULT_LINEAR_GRADIENT_ANGLE = 180;

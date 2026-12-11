@@ -5,6 +5,10 @@ namespace Kubio\Core\StyleManager;
 use Kubio\Config;
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BlockStyleRender extends StyleRender {
 	protected $block;
 	private $styleRef;

@@ -4,6 +4,7 @@ import { withComputedData } from '@kubio/core';
 import _ from 'lodash';
 
 import { useDispatch, useSelect } from '@wordpress/data';
+import { useMemo } from '@wordpress/element';
 import { AddItemIcon } from '@kubio/icons';
 import { __ } from '@wordpress/i18n';
 import { SortableAccordion } from '../../sortable-accordion';
@@ -58,7 +59,7 @@ const SortableCollapseGroup_ = ( { computed, ...props } ) => {
 
 const useComputed = ( dataHelper, ownProps ) => {
 	const {
-		activeItems = [],
+		activeItems: ownActiveItems = null,
 		afterAddHook = _.noop,
 		afterDuplicateHook = _.noop,
 		afterDeleteHook = null,
@@ -82,6 +83,18 @@ const useComputed = ( dataHelper, ownProps ) => {
 		selectedBlock: select( 'core/block-editor' ).getSelectedBlock(),
 	} ) );
 
+	// one of the items selected in the canvas: it is the one open in the list ( the list follows the canvas selection;
+	// opening another item in the list keeps the selection, like the group's own selection )
+	const selectedChildId = children.find(
+		( child ) => child.clientId === selectedBlock?.clientId
+	)?.clientId;
+	const openItems = useMemo( () => {
+		if ( ownActiveItems ) {
+			return ownActiveItems;
+		}
+		return selectedChildId ? [ selectedChildId ] : null;
+	}, [ ownActiveItems, selectedChildId ] );
+
 	const items = children.map( ( child, index ) => {
 		let title = null;
 		if ( titleGetter && typeof titleGetter === 'function' ) {
@@ -97,7 +110,7 @@ const useComputed = ( dataHelper, ownProps ) => {
 			slug: child.localData.slug,
 			isSelected:
 				child.clientId === selectedBlock?.clientId ||
-				-1 !== activeItems.indexOf( index ),
+				-1 !== ( ownActiveItems || [] ).indexOf( index ),
 			index,
 		};
 
@@ -174,7 +187,7 @@ const useComputed = ( dataHelper, ownProps ) => {
 	};
 
 	return {
-		activeItems,
+		activeItems: openItems,
 		items,
 		onSelect,
 		onDuplicate,

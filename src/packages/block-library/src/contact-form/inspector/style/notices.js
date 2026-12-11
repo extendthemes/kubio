@@ -1,6 +1,6 @@
-import { PanelBody } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { ElementsEnum } from '../../elements';
+
+import { PanelWrapper } from '../../../common/components/panel-wrapper';
 import { withComputedData, WithDataPathTypes } from '@kubio/core';
 import {
 	ColorWithPath,
@@ -16,19 +16,22 @@ import {
 import { setSidesData } from '@kubio/utils';
 import { getFormType, getFormIs, properties } from '../../config';
 import { useMemo } from '@wordpress/element';
+import FieldErrors from './validation-errors';
 
 const currentNoticeMapperToStyledElements = {
 	info: 'infoNotice',
 	error: 'errorNotice',
 	success: 'successNotice',
+	fieldErrors: 'validationErrors',
 };
 
-const Panel_ = ( { computed } ) => {
+const Panel_ = ( { computed, withPanel = true, colorsAndAlign = false } ) => {
 	const {
 		borderColor,
 		currentNoticeState,
 		onChangeCurrentNoticeState,
 		showCFUnsupportedNotice,
+		noticesOptions,
 	} = computed;
 
 	const commonOptions = {
@@ -37,7 +40,9 @@ const Panel_ = ( { computed } ) => {
 	};
 
 	let controls;
-	if ( ! showCFUnsupportedNotice ) {
+	if ( currentNoticeState === properties.notices.values.FIELD_ERRORS ) {
+		controls = <FieldErrors colorsAndAlign={ colorsAndAlign } />;
+	} else if ( ! showCFUnsupportedNotice ) {
 		controls = (
 			<>
 				<ColorWithPath
@@ -63,29 +68,33 @@ const Panel_ = ( { computed } ) => {
 					{ ...commonOptions }
 				/>
 
-				<SeparatorHorizontalLine />
+				{ ! colorsAndAlign && (
+					<>
+						<SeparatorHorizontalLine />
 
-				<BoxUnitValueControlWithPath
-					label={ __( 'Padding', 'kubio' ) }
-					path={ 'padding' }
-					capMin={ true }
-					min={ 0 }
-					{ ...commonOptions }
-				/>
+						<BoxUnitValueControlWithPath
+							label={ __( 'Padding', 'kubio' ) }
+							path={ 'padding' }
+							capMin={ true }
+							min={ 0 }
+							{ ...commonOptions }
+						/>
 
-				<BoxUnitValueControlWithPath
-					label={ __( 'Margin', 'kubio' ) }
-					path={ 'margin' }
-					{ ...commonOptions }
-				/>
+						<BoxUnitValueControlWithPath
+							label={ __( 'Margin', 'kubio' ) }
+							path={ 'margin' }
+							{ ...commonOptions }
+						/>
 
-				<SeparatorHorizontalLine />
+						<SeparatorHorizontalLine />
 
-				<BordersAndRadiusWithPath
-					path={ 'border' }
-					withColor={ false }
-					{ ...commonOptions }
-				/>
+						<BordersAndRadiusWithPath
+							path={ 'border' }
+							withColor={ false }
+							{ ...commonOptions }
+						/>
+					</>
+				) }
 			</>
 		);
 	} else {
@@ -100,30 +109,26 @@ const Panel_ = ( { computed } ) => {
 	}
 
 	return (
-		<KubioPanelBody
+		<PanelWrapper
+			as={ KubioPanelBody }
+			withPanel={ withPanel }
 			title={ __( 'Notices', 'kubio' ) }
 			initialOpen={ false }
 		>
 			<ToggleGroup
-				options={ properties.notices.options }
+				options={ noticesOptions }
 				value={ currentNoticeState }
 				onChange={ onChangeCurrentNoticeState }
 			/>
 			{ controls }
-		</KubioPanelBody>
+		</PanelWrapper>
 	);
 };
 
 const useComputed = ( dataHelper ) => {
-	const currentNoticeState = dataHelper.getContextProp(
-		'currentState.notice'
-	);
+	const savedNoticeState = dataHelper.getContextProp( 'currentState.notice' );
 	const setCurrentNoticeState = ( newValue ) => {
 		dataHelper.setContextProp( 'currentState.notice', newValue );
-	};
-	const storeOptions = {
-		styledComponent:
-			currentNoticeMapperToStyledElements[ currentNoticeState ],
 	};
 	const shortcode = dataHelper.getAttribute( 'shortcode', '' );
 	const formType = useMemo( () => {
@@ -133,6 +138,30 @@ const useComputed = ( dataHelper ) => {
 	const formIs = useMemo( () => {
 		return getFormIs( formType );
 	}, [ formType ] );
+
+	// the field errors are styled for Contact Form 7 and Forminator only ( the validationErrors selector )
+	const hasFieldErrors = formIs.forminator || formIs.contactForm;
+	const noticesOptions = useMemo(
+		() =>
+			properties.notices.options.filter(
+				( option ) =>
+					hasFieldErrors ||
+					option.value !== properties.notices.values.FIELD_ERRORS
+			),
+		[ hasFieldErrors ]
+	);
+
+	// the field errors picked, then the form changed to one without them
+	const currentNoticeState =
+		savedNoticeState === properties.notices.values.FIELD_ERRORS &&
+		! hasFieldErrors
+			? properties.notices.values.INFO
+			: savedNoticeState;
+
+	const storeOptions = {
+		styledComponent:
+			currentNoticeMapperToStyledElements[ currentNoticeState ],
+	};
 
 	const showCFUnsupportedNotice =
 		formIs.wpForm && currentNoticeState !== 'success';
@@ -154,6 +183,7 @@ const useComputed = ( dataHelper ) => {
 		onChangeCurrentNoticeState: setCurrentNoticeState,
 		borderColor,
 		showCFUnsupportedNotice,
+		noticesOptions,
 	};
 };
 

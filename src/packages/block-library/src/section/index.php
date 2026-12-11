@@ -6,6 +6,10 @@ use Kubio\Core\Blocks\BlockContainerBase;
 use Kubio\Core\Registry;
 use Kubio\Core\Styles\FlexAlign;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class SectionBlock extends BlockContainerBase {
 
 
@@ -26,6 +30,21 @@ class SectionBlock extends BlockContainerBase {
 		);
 		$map['inner']         = array( 'className' => isset( self::$WidthTypesClasses[ $width ] ) ? self::$WidthTypesClasses[ $width ] : '' );
 		return $map;
+	}
+
+	public function isPlaceholder() {
+		return ! ! $this->getAttribute( 'attrs.isPlaceholder', false );
+	}
+
+	public function render( $wp_block ) {
+
+		if ( $this->isPlaceholder() ) {
+			// a PRO section added in the free version: only the editor shows it ( a card with its screenshot ), nothing
+			// on the site or in its preview
+			return '';
+		}
+
+		return parent::render( $wp_block );
 	}
 }
 

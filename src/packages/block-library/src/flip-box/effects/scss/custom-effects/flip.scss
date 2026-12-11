@@ -1,0 +1,37 @@
+@import './animations/flip';
+
+.flip-container {
+  perspective: 1000px;
+  //transform-style: preserve-3d;
+  .flipper {
+    transform-style: preserve-3d;
+    position: relative;
+	overflow: visible !important;
+    .front, .back {
+      //this is needed for chrome
+      transform-style: preserve-3d;
+    }
+  }
+  .back {
+    z-index: 9;
+  }
+  .front {
+    z-index: 10;
+  }
+  //.cs-block-animation {
+  //  animation-duration: 1ms !important;
+  //}
+}
+.front, .back {
+  // position: absolute;
+  // top: 0;
+  // left: 0;
+  backface-visibility: hidden;
+  /* backface-visibility does not work on safari, this is a workaround for it */
+  //transform: translate3d(0,0,0);
+  //perspective: 0;
+  /*end backface-visibility workaround*/
+}
+
+
+

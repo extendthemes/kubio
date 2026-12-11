@@ -1,9 +1,15 @@
 ul.products {
 	display: flex;
 	flex-wrap: wrap;
+	gap: 2rem;
 
-	> li.product-category,
-	> li.product {
+	&::before,
+	&::after {
+		display: none;
+	}
+
+	>li.product-category,
+	>li.product {
 		float: none;
 		clear: both;
 		text-align: center;
@@ -34,47 +40,36 @@ ul.products {
 		}
 	}
 
-	@for $i from 1 through 8 {
+	&[class*='columns-'] {
+		>li {
+			--columns-per-row: 3;
+			--columns-space: calc(100% - 2rem * (var(--columns-per-row) - 1));
+			--column-width: calc(var(--columns-space) / var(--columns-per-row));
+			width: var(--column-width);
+			max-width: var(--column-width);
+			flex-basis: var(--column-width);
+			margin: 0;
+		}
+	}
+
+	@for $i from 1 through 5 {
 		&.columns-#{$i} {
-			$product-column-width: #{math.div(100, $i)};
-
-			> li.product-category,
-			> li.product {
-				width: calc(#{$product-column-width + '%'} - 2rem);
-				max-width: calc(#{$product-column-width + '%'} - 2rem);
-				flex-basis: calc(#{$product-column-width + '%'} - 2rem);
-				flex-grow: 1;
-				margin: 0 2rem 2rem 0;
-
-				&:nth-of-type(#{$i}n) {
-					margin-right: 0;
-				}
+			>li {
+				--columns-per-row: #{$i};
 			}
 		}
 	}
 
 	&[class*='columns-'] {
 		@media (min-width: 768px) and (max-width: 1200px) {
-			> li.product-category,
-			> li.product {
-				width: calc(50% - 2rem);
-				max-width: calc(50% - 2rem);
-				flex-basis: calc(50% - 2rem);
-				margin: 0 2rem 2rem 0;
-
-				&:nth-of-type(2n) {
-					margin-right: 0;
-				}
+			>li {
+				--columns-per-row: 2;
 			}
 		}
 
 		@media (max-width: 767px) {
-			> li.product-category,
-			> li.product {
-				width: 100%;
-				max-width: 100%;
-				flex-basis: 100%;
-				margin: 0 0 2rem 0;
+			>li {
+				--columns-per-row: 1;
 			}
 		}
 	}

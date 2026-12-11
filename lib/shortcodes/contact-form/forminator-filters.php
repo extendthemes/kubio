@@ -1,7 +1,10 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
-function shortcode_render_can_apply_forminator_filters( $shortcode ) {
+function kubio_shortcode_render_can_apply_forminator_filters( $shortcode ) {
 	if ( ! class_exists( 'Forminator_Render_Form' ) ) {
 		return false;
 	}
@@ -20,7 +23,7 @@ add_filter(
 		if ( kubio_shortcode_is_kubio_contact_form( $shortcode ) ) {
 			$shortcode = kubio_get_kubio_contact_form_shortcode( $shortcode );
 		}
-		if ( shortcode_render_can_apply_forminator_filters( $shortcode ) ) {
+		if ( kubio_shortcode_render_can_apply_forminator_filters( $shortcode ) ) {
 			$id_found = preg_match( '/id="(\d+)"/', $shortcode, $matches );
 			if ( ! $id_found ) {
 				return $content;

@@ -3,6 +3,10 @@
 
 namespace Kubio\Core\StyleManager\Props;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class CustomSize extends Property {
 	public $properties = array(
 		'x' => array(

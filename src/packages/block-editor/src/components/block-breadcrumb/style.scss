@@ -7,6 +7,7 @@
 	li {
 		display: inline-flex;
 		margin: 0;
+		white-space: nowrap;
 
 		.block-editor-block-breadcrumb__separator {
 			fill: currentColor;
@@ -32,4 +33,34 @@
 	color: $gray-900;
 	padding: 0 $grid-unit-10;
 	font-size: inherit;
+}
+
+// kubio: a block selected with its parent: greyed out, not clickable, its tooltip tells why
+.block-editor-block-breadcrumb__button.block-editor-block-breadcrumb__button[aria-disabled="true"] {
+	color: $gray-600;
+	cursor: default;
+
+	&:hover {
+		color: $gray-600;
+		text-decoration: none;
+	}
+}
+
+// its tooltip
+.components-tooltip.kubio-breadcrumb-selected-with-parent__tooltip {
+	text-align: left;
+}
+
+// kubio: the lock icon of a locked block, before its name
+.kubio-breadcrumb-lock {
+	display: inline-flex;
+	align-items: center;
+	margin-right: 2px;
+	color: currentColor;
+	// a quiet hint, lighter than the block name
+	opacity: 0.5;
+
+	svg {
+		fill: currentColor;
+	}
 }

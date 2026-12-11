@@ -30,11 +30,11 @@ export function getCropSize(
 /**
  * Ensure a new media position stays in the crop area.
  *
- * @param position
- * @param mediaSize
- * @param cropSize
- * @param zoom
- * @param rotation
+ * @param {Object} position  The media position ( x, y ).
+ * @param {Object} mediaSize The media size.
+ * @param {Object} cropSize  The crop area size.
+ * @param {number} zoom      The zoom.
+ * @param {number} rotation  The rotation, in degrees.
  */
 export function restrictPosition(
 	position,
@@ -77,13 +77,13 @@ export function getRotationBetweenPoints( pointA, pointB ) {
  * Compute the output cropped area of the media in percentages and pixels.
  * x/y are the top-left coordinates on the src media
  *
- * @param crop
- * @param mediaSize
- * @param cropSize
- * @param aspect
- * @param zoom
- * @param rotation
- * @param restrictPosition
+ * @param {Object}  crop                   The crop position ( x, y ).
+ * @param {Object}  mediaSize              The media size.
+ * @param {Object}  cropSize               The crop area size.
+ * @param {number}  aspect                 The crop aspect ratio.
+ * @param {number}  zoom                   The zoom.
+ * @param {number}  rotation               The rotation, in degrees.
+ * @param {boolean} shouldRestrictPosition Whether to keep the area inside the media.
  */
 export function computeCroppedArea(
 	crop,
@@ -92,11 +92,12 @@ export function computeCroppedArea(
 	aspect,
 	zoom,
 	rotation = 0,
-	restrictPosition = true
+	shouldRestrictPosition = true
 ) {
 	// if the media is rotated by the user, we cannot limit the position anymore
 	// as it might need to be negative.
-	const limitAreaFn = restrictPosition && rotation === 0 ? limitArea : noOp;
+	const limitAreaFn =
+		shouldRestrictPosition && rotation === 0 ? limitArea : noOp;
 	const croppedAreaPercentages = {
 		x: limitAreaFn(
 			100,
@@ -172,8 +173,9 @@ export function computeCroppedArea(
 /**
  * Ensure the returned value is between 0 and max
  *
- * @param max
- * @param value
+ * @param {number} max   The maximum.
+ * @param {number} value The value.
+ * @return {number} The limited value.
  */
 function limitArea( max, value ) {
 	return Math.min( max, Math.max( 0, value ) );
@@ -186,9 +188,9 @@ function noOp( _max, value ) {
 /**
  * Compute the crop and zoom from the croppedAreaPixels
  *
- * @param croppedAreaPixels
- * @param mediaSize
- * @param cropSize
+ * @param {Object} croppedAreaPixels The cropped area, in pixels.
+ * @param {Object} mediaSize         The media size.
+ * @param {Object} cropSize          The crop area size.
  */
 function getZoomFromCroppedAreaPixels(
 	croppedAreaPixels,
@@ -215,9 +217,9 @@ function getZoomFromCroppedAreaPixels(
 /**
  * Compute the crop and zoom from the croppedAreaPixels
  *
- * @param croppedAreaPixels
- * @param mediaSize
- * @param cropSize
+ * @param {Object} croppedAreaPixels The cropped area, in pixels.
+ * @param {Object} mediaSize         The media size.
+ * @param {Object} cropSize          The crop area size.
  */
 export function getInitialCropFromCroppedAreaPixels(
 	croppedAreaPixels,
@@ -250,8 +252,8 @@ export function getInitialCropFromCroppedAreaPixels(
 /**
  * Return the point that is the center of point a and b
  *
- * @param a
- * @param b
+ * @param {Object} a The first point.
+ * @param {Object} b The second point.
  */
 export function getCenter( a, b ) {
 	return {
@@ -263,11 +265,11 @@ export function getCenter( a, b ) {
 /**
  * Returns an x,y point once rotated around xMid,yMid
  *
- * @param x
- * @param y
- * @param xMid
- * @param yMid
- * @param degrees
+ * @param {number} x       The x coordinate.
+ * @param {number} y       The y coordinate.
+ * @param {number} xMid    The x of the rotation center.
+ * @param {number} yMid    The y of the rotation center.
+ * @param {number} degrees The rotation, in degrees.
  */
 export function rotateAroundMidPoint( x, y, xMid, yMid, degrees ) {
 	const cos = Math.cos;
@@ -286,9 +288,9 @@ export function rotateAroundMidPoint( x, y, xMid, yMid, degrees ) {
 /**
  * Returns the new bounding area of a rotated rectangle.
  *
- * @param width
- * @param height
- * @param rotation
+ * @param {number} width    The width.
+ * @param {number} height   The height.
+ * @param {number} rotation The rotation, in degrees.
  */
 export function translateSize( width, height, rotation ) {
 	const centerX = width / 2;

@@ -15,7 +15,6 @@ import _ from 'lodash';
 import { getStringValueWithId } from './strings-by-id';
 import { UpgradeToPro } from './upgrade-to-pro';
 import { useInstanceId } from '@wordpress/compose';
-import { wpVersionCompare } from '@kubio/utils';
 
 const ProModalTextContext = createContext(
 	getStringValueWithId( 'pro.popup.option' )
@@ -51,9 +50,9 @@ const useProModal_ = () => {
 };
 
 const useProModal = () => {
+	// eslint-disable-next-line no-unreachable -- the pro build drops this code ( conditional compilation )
 	return useProModal_();
 };
-const isBelowWp6_3 = wpVersionCompare( '6.3.1', '<' );
 const preventDefault = ( event ) => {
 	// this prevents the popop from closing when other components as block patterns list listen to outside clicks
 	event.preventDefault();
@@ -126,18 +125,11 @@ const ProModal = forwardRef( ( props = {} ) => {
 		if ( ! anchorRef ) {
 			return;
 		}
-		const extraProps = {};
-
-		// eslint-disable-next-line camelcase, prettier/prettier
-		if (isBelowWp6_3) {
-			extraProps.ownerDocument = selectedElement.ownerDocument;
-		}
 		return {
 			getBoundingClientRect() {
 				return selectedElement.getBoundingClientRect();
 			},
 			contextElement: selectedElement,
-			...extraProps,
 		};
 	}, [ anchorRef ] );
 
@@ -161,6 +153,7 @@ const ProModal = forwardRef( ( props = {} ) => {
 				__unstableSlotName={ `kubio-upgrade-to-pro-popup-${ popoverID }` }
 				focusOnMount={ false }
 			>
+				{ /* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- only stops the clicks from closing the popover */ }
 				<div
 					ref={ popperRef }
 					onClick={ preventDefault }

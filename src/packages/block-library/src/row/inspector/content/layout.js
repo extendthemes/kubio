@@ -1,20 +1,16 @@
-import { PanelBody } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
 import {
 	ToggleControl,
 	ToggleControlWithPath,
 	ToggleGroupWithPath,
 	UIUtils,
+	KubioPanelBody,
 } from '@kubio/controls';
+import { __ } from '@wordpress/i18n';
 
-import { ColumnElementsEnum } from '../../../column/elements';
+import { silentDispatch, withComputedData } from '@kubio/core';
 import { compose } from '@wordpress/compose';
+import { ColumnElementsEnum } from '../../../column/elements';
 import { getConvertedColumnWidthByMedia } from '../../../column/utils';
-import {
-	silentDispatch,
-	useGroupDispatch,
-	withComputedData,
-} from '@kubio/core';
 
 const LayoutSection_ = ( {
 	computed,
@@ -23,7 +19,8 @@ const LayoutSection_ = ( {
 	afterLayoutAndSpacing,
 } ) => {
 	return (
-		<PanelBody title={ __( 'Layout', 'kubio' ) }>
+		// translators: layout as the arrangement of the content: the layout options of a block, and the category of structural blocks ( sections, rows, columns )
+		<KubioPanelBody title={ __( 'Layout', 'kubio' ) }>
 			{ ! onlyEqualWidth && (
 				<ToggleControl
 					label={ __( 'Equal width columns', 'kubio' ) }
@@ -50,13 +47,12 @@ const LayoutSection_ = ( {
 				/>
 			) }
 			{ afterLayoutAndSpacing }
-		</PanelBody>
+		</KubioPanelBody>
 	);
 };
 
 const LayoutSection = compose( [
 	withComputedData( ( dataHelper ) => {
-		const applyGroupDispatch = useGroupDispatch();
 		return {
 			equalWidth: {
 				value: dataHelper.getProp( 'layout.equalWidth' ),
@@ -65,7 +61,7 @@ const LayoutSection = compose( [
 						dataHelper.getPropByMedia( 'layout' ),
 						newValue
 					);
-					applyGroupDispatch( async () => {
+					dataHelper.group( async () => {
 						dataHelper
 							.withChildren()
 							.forEach( ( childDataHelper ) => {

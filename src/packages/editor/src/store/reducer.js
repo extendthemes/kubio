@@ -4,16 +4,15 @@
 import apiFetch from '@wordpress/api-fetch';
 import { combineReducers } from '@wordpress/data';
 import { addQueryArgs } from '@wordpress/url';
-import _ from 'lodash';
+import _, { get, cloneDeep, merge } from 'lodash';
 
 /**
  * Internal dependencies
  */
-import { cloneDeep, merge } from 'lodash';
+import { mergeNoArrays } from '@kubio/utils';
 import isEqual from 'react-fast-compare';
 import { MENU_ROOT } from '../components/navigation-sidebar/navigation-panel/constants';
 import { PREFERENCES_DEFAULTS } from './defaults';
-import { mergeNoArrays } from '@kubio/utils';
 
 /**
  * Reducer returning the user preferences.
@@ -99,23 +98,6 @@ export function settings( state = {}, action ) {
 				kubioGlobalSettings: {
 					...( state.kubioGlobalSettings || {} ),
 					enableAICapabilities: action.value,
-				},
-			};
-
-		case 'UPDATE_EDITOR_MODE':
-			apiFetch( {
-				path: '/kubio/v1/update-editor-mode',
-				method: 'POST',
-				data: {
-					value: action.value,
-				},
-			} );
-
-			return {
-				...state,
-				kubioGlobalSettings: {
-					...( state.kubioGlobalSettings || {} ),
-					editorMode: action.value,
 				},
 			};
 
@@ -261,6 +243,14 @@ export function navigationPanel(
 				menu: state.isOpen && action.isOpen ? MENU_ROOT : state.menu, // Set menu to root when closing panel.
 				isOpen: action.isOpen ? false : state.isOpen,
 			};
+		case 'SET_NAVIGATION_ACTIVE_BUTTON':
+			if ( action.name === 'page' ) {
+				return {
+					...state,
+					menu: MENU_ROOT,
+					isOpen: true,
+				};
+			}
 	}
 	return state;
 }
@@ -427,28 +417,6 @@ export function showOnFront( state ) {
 	return state;
 }
 
-export function subSidebars( state = {}, action ) {
-	switch ( action.type ) {
-		case 'ADD_SUBSIDEBAR':
-			if ( state[ action.areaIdentifier ] ) {
-				return state;
-			}
-
-			return {
-				...state,
-				[ action.areaIdentifier ]: action.sidebar,
-			};
-
-		case 'REMOVE_SUBSIDEBAR':
-			return {
-				...state,
-				[ action.areaIdentifier ]: false,
-			};
-	}
-
-	return state;
-}
-
 export function globalStyleEditing(
 	state = { value: undefined, previousEntity: null },
 	action
@@ -479,6 +447,16 @@ export function openedInserter( state = false, action ) {
 				clientId: action?.rootClientId,
 				options: action?.options || {},
 			};
+
+		case 'SET_NAVIGATION_ACTIVE_BUTTON':
+			if ( action.name !== 'add-element' ) {
+				return {
+					value: false,
+					clientId: false,
+					options: {},
+				};
+			}
+			break;
 	}
 
 	return state;
@@ -554,6 +532,142 @@ export function isChangingPage( state = false, action ) {
 	return state;
 }
 
+export function blockScreenshots( state = {}, action ) {
+	switch ( action.type ) {
+		case 'SET_BLOCK_SCREENSHOTS':
+			return {
+				...state,
+				[ action.clientId ]: action.screenshot,
+			};
+	}
+
+	return state;
+}
+
+const DEFAULT_KUBIO_NAVIGATION_ACTIVE_BUTTON = 'structure';
+const KUBIO_NAVIGATION_INSERTER_BUTTON = 'add-element';
+export function kubioNavigationActiveButton(
+	state = {
+		structureWasClosed: false,
+		keepOnNodeChange: false,
+		value: DEFAULT_KUBIO_NAVIGATION_ACTIVE_BUTTON,
+	},
+	action
+) {
+	let nextAction = false;
+	const triggerButton = get( action, 'options.triggerButton', null );
+	const keepOnBlockChange = get( action, 'options.keepOnBlockChange', false );
+
+	switch ( action.type ) {
+		case 'SET_NAVIGATION_ACTIVE_BUTTON':
+			nextAction = action.name;
+			break;
+		case 'OPEN_NESTED_SIDEBAR':
+			nextAction = action.namespace ? action.namespace : null;
+			break;
+		// the edited entity changed ( page, post, template, template part ): show its structure
+		case 'SET_PAGE':
+		case 'SET_PAGE_CONTENT':
+		case 'SET_TEMPLATE':
+		case 'SET_TEMPLATE_PART':
+			nextAction = DEFAULT_KUBIO_NAVIGATION_ACTIVE_BUTTON;
+			break;
+		case 'TOGGLE_IS_INSERTER_OPEN':
+			const isOpeningInserter = !! action?.value;
+
+			if ( isOpeningInserter ) {
+				nextAction = KUBIO_NAVIGATION_INSERTER_BUTTON;
+				// if the inserter is being closed and the inserter button was active, close the inserter and open the structure panel
+			} else if ( state.value === KUBIO_NAVIGATION_INSERTER_BUTTON ) {
+				nextAction = null;
+			}
+
+			break;
+	}
+
+	if ( nextAction !== false ) {
+		// revert to default if the active button is not provided (null/undefined)
+		if ( nextAction === null ) {
+			if (
+				state.value === 'structure' &&
+				triggerButton === 'structure'
+			) {
+				return {
+					structureWasClosed: true,
+					value: null,
+					keepOnBlockChange,
+				};
+			}
+
+			return {
+				...state,
+				value: state.structureWasClosed ? null : 'structure',
+				keepOnBlockChange,
+			};
+		}
+
+		return {
+			structureWasClosed:
+				nextAction === 'structure' ? false : state.structureWasClosed,
+			value: nextAction,
+			keepOnBlockChange,
+		};
+	}
+
+	return state;
+}
+
+export function nestedSidebars( state = {}, action ) {
+	switch ( action.type ) {
+		case 'OPEN_NESTED_SIDEBAR':
+			return {
+				...state,
+				[ action.namespace ]: action.name,
+			};
+		// a dark sidebar button opens its panel on the main screen ( the nested sidebars namespace is the button name )
+		case 'SET_NAVIGATION_ACTIVE_BUTTON':
+			if (
+				action.options?.resetNestedSidebar &&
+				state[ action.name ] !== undefined
+			) {
+				return _.omit( state, action.name );
+			}
+	}
+	return state;
+}
+
+export function additionalNestedSidebars( state = {}, action ) {
+	switch ( action.type ) {
+		case 'ADD_NESTED_SIDEBAR':
+			const existingSidebars = state[ action.namespace ] || [];
+			const nextSidebar = action.sidebar;
+			if (
+				existingSidebars.find( ( sb ) => sb.name === nextSidebar.name )
+			) {
+				return state;
+			}
+			return {
+				...state,
+				[ action.namespace ]: [ ...existingSidebars, nextSidebar ],
+			};
+	}
+	return state;
+}
+
+export function blockInspectorTab( state = 'content', action ) {
+	switch ( action.type ) {
+		// the action sends the tab as name ( it stored undefined, the tab was lost when the panel opened again )
+		case 'SET_BLOCK_INSPECTOR_TAB':
+			return action.name ?? action.tab;
+		case 'SET_NAVIGATION_ACTIVE_BUTTON':
+			if ( action.name === 'block-settings' ) {
+				return action.options?.tab || 'content';
+			}
+	}
+
+	return state;
+}
+
 export default combineReducers( {
 	preferences,
 	deviceType,
@@ -571,7 +685,6 @@ export default combineReducers( {
 	page,
 	entity,
 	showOnFront,
-	subSidebars,
 	globalStyleEditing,
 	openedInserter,
 	isGutentagDebug,
@@ -579,4 +692,9 @@ export default combineReducers( {
 	listViewPanel,
 	aiInfo,
 	isChangingPage,
+	blockScreenshots,
+	kubioNavigationActiveButton,
+	nestedSidebars,
+	additionalNestedSidebars,
+	blockInspectorTab,
 } );

@@ -1,11 +1,8 @@
 import { addAction, removeAction } from '@wordpress/hooks';
-import { generate as generateShortId } from 'shortid';
+import { generateId } from '@kubio/utils';
 
 const onBlockVariationRegistered = ( blockName, callback ) => {
-	const key = `${ generateShortId() }.${ generateShortId() }`.replace(
-		/\W/g,
-		''
-	);
+	const key = `${ generateId() }.${ generateId() }`.replace( /\W/g, '' );
 	addAction(
 		'kubio.variation-added',
 		`kubio.variation-added.${ key }`,

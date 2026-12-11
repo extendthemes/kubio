@@ -44,6 +44,7 @@ const Component = ( props ) => {
 		isEditingTemplate,
 		toggleIsEditingTemplate,
 		selectLoopBlock,
+		loopLayoutByMedia,
 	} = useQueryContext();
 
 	const registry = useRegistry();
@@ -117,6 +118,8 @@ const Component = ( props ) => {
 				) }
 				<Column
 					{ ...props }
+					// the loop's layout: the column classes follow the loop's items per row and equal width
+					rowLayoutByMedia={ loopLayoutByMedia }
 					containerClass={ containerClass }
 					afterInnerBlocks={ afterInnerBlocks }
 				/>

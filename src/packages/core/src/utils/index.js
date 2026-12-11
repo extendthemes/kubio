@@ -2,24 +2,24 @@ import { ParserUtils } from '@kubio/style-manager';
 import { getBlockSupport, getBlockType } from '@wordpress/blocks';
 import _, { findIndex, get, map, merge } from 'lodash';
 import memize from 'memize';
-import shortid from 'shortid';
 import {
 	asyncSilentDispatch,
 	markLastChangeAsAutomatic,
 	markLastChangeAsPersistent,
 	markNextChangeAsNotPersistent,
 	silentDispatch,
-	useGroupDispatch,
 	useResetUndoStack,
 	useUndoTrapDispatch,
 	useUnloadStoreEntities,
 	waitStoreChanges,
 } from './dispatch-marks';
+// eslint-disable-next-line import/no-unresolved -- webpack external ( window.jQuery )
 import * as $ from 'jquery';
 import { fetchLinkSuggestions } from './fetch-link-suggestions';
 import { onBlockVariationRegistered } from './on-block-variation-registerd';
 import { addQueryArgs } from '@wordpress/url';
 import { doAction } from '@wordpress/hooks';
+import { ensureBlockStyleRefs, generateId } from '@kubio/utils';
 
 const getBlockAncestor = ( name ) => {
 	const styles = getBlockStyledElements( name );
@@ -188,10 +188,10 @@ const getUnlinkedBlocks = ( blocks ) => {
 			innerBlocks,
 		};
 		if ( _.get( newBlock, 'attributes.kubio.id' ) ) {
-			_.set( newBlock, 'attributes.kubio.id', shortid.generate() );
+			_.set( newBlock, 'attributes.kubio.id', generateId() );
 		}
 		if ( _.get( newBlock, 'attributes.kubio.styleRef' ) ) {
-			_.set( newBlock, 'attributes.kubio.styleRef', shortid.generate() );
+			_.set( newBlock, 'attributes.kubio.styleRef', generateId() );
 		}
 
 		return newBlock;
@@ -214,7 +214,7 @@ const generateNewStyleRefsForBlocks = ( blocks, prefix ) => {
 			innerBlocks,
 		};
 		if ( _.get( newBlock, 'attributes.kubio.id' ) ) {
-			_.set( newBlock, 'attributes.kubio.id', shortid.generate() );
+			_.set( newBlock, 'attributes.kubio.id', generateId() );
 		}
 		const styleRef = _.get( newBlock, 'attributes.kubio.styleRef' );
 
@@ -233,8 +233,11 @@ const generateNewStyleRefsForBlocks = ( blocks, prefix ) => {
 
 const getBlocksWithNewRefs = ( blocks ) => {
 	//generate a short prefix to add to style the style refs
-	const prefix = shortid.generate().substring( 3 );
-	return generateNewStyleRefsForBlocks( blocks, prefix );
+	const prefix = generateId().substring( 3 );
+	// the imported content can have Kubio blocks without a styleRef or a hash
+	return ensureBlockStyleRefs(
+		generateNewStyleRefsForBlocks( blocks, prefix )
+	);
 };
 
 const installPlugin = async ( slug ) =>
@@ -265,18 +268,19 @@ const installAndActivatePlugin = async ( slug, onlyActivate = false ) => {
 };
 
 const ajaxCall = ( data ) => {
-	const { demo_site_ajax_nonce, ajax_url } = window.kubioUtilsData;
+	const { demo_site_ajax_nonce: demoSiteAjaxNonce, ajax_url: ajaxUrl } =
+		window.kubioUtilsData;
 	return new Promise( ( resolve, reject ) => {
 		const formData =
 			data instanceof window.FormData ? data : new window.FormData();
 
-		formData.append( 'nonce', demo_site_ajax_nonce );
+		formData.append( 'nonce', demoSiteAjaxNonce );
 		_.each( data, ( value, key ) => formData.append( key, value ) );
 
 		$.ajax( {
 			method: 'POST',
-			url: addQueryArgs( ajax_url, {
-				nonce: demo_site_ajax_nonce,
+			url: addQueryArgs( ajaxUrl, {
+				nonce: demoSiteAjaxNonce,
 				action: formData.get( 'action' ),
 			} ),
 			data: formData,
@@ -318,7 +322,6 @@ export {
 	useUndoTrapDispatch,
 	silentDispatch,
 	asyncSilentDispatch,
-	useGroupDispatch,
 	installAndActivatePlugin,
 	installPlugin,
 	activatePlugin,

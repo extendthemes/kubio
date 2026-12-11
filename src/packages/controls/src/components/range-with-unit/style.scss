@@ -1,5 +1,5 @@
+// the slider, the number and the reset under the label: no top margin of their own ( the spacing system )
 .kubio-range-with-unit-flex-container {
-	margin-top: 3px;
 	align-items: flex-start !important;
 
 	.components-button.kubio-popover-options-icon.is-small.has-icon {
@@ -24,9 +24,6 @@
 	}
 }
 
-.kubio-sidebar .kubio-range-with-unit {
-	min-width: 240px;
-}
 
 .kubio-range-with-unit {
 	.components-range-control__wrapper {
@@ -53,56 +50,62 @@
 		}
 	}
 
+	// the value next to the range: no browser spinner ( it covers the value, mostly in firefox ), the arrow keys still
+	// change it
+	input[type="number"] {
+		-moz-appearance: textfield;
+		appearance: textfield;
+
+		&::-webkit-outer-spin-button,
+		&::-webkit-inner-spin-button {
+			-webkit-appearance: none;
+			margin: 0;
+		}
+
+		// an empty field's word ( letter spacing: Normal ) fits: the 12px sides left it 40px of the 44 it needs
+		&:placeholder-shown {
+			padding-left: 6px;
+			padding-right: 6px;
+		}
+	}
+
+	// the slider row 4px under the label and the units ( the user, 2026-12-03: the units sat on the number field )
+	> .components-base-control__field > .kubio-range-with-unit {
+		margin-top: 4px;
+	}
+
+	// the label right above the row, 8px from it ( with the row margin ), like the other controls ( user: the ranges
+	// had more space than the rest )
 	&.kubio-control {
 		.kubio-range-with-unit-label {
-			margin-top: 5px;
-			margin-bottom: 3px;
+			margin-top: 0;
+			margin-bottom: 5px;
 			pointer-events: none;
 			display: flex;
 		}
 	}
 }
 
-.c-components-units-list {
-	float: right;
-	text-transform: uppercase;
-	font-size: 11px;
-	cursor: pointer;
-	padding-bottom: 0;
-
-	.c-components-units-list__item {
-		margin-left: 5px;
-		color: $ui-medium-gray;
-
-		&.is-selected {
-			font-weight: 500;
-			text-decoration: underline;
-			color: $ui-menu-active;
-		}
-
-		&:hover {
-			color: $ui-menu-active;
-		}
-	}
+// the range as tall as the value field next to it ( core makes it 40px around the 30px slider, the row was taller )
+.kubio-range-with-unit-range-control .components-range-control__root {
+	min-height: 32px;
 }
 
-.kubio-is-default-editor {
+// the range thumb fits at the ends of the track
+.kubio-range-with-unit-range-control,
+.kubio-range-control {
+	margin-left: 5px;
 
-	.kubio-range-with-unit-range-control,
-	.kubio-range-control {
-		margin-left: 5px;
+	.components-range-control__wrapper {
+		span {
+			&:nth-child(3) {
+				margin-left: -5px;
+				border-right: 5px solid;
+				box-sizing: content-box;
+			}
 
-		.components-range-control__wrapper {
-			span {
-				&:nth-child(3) {
-					margin-left: -5px;
-					border-right: 5px solid;
-					box-sizing: content-box;
-				}
-
-				&:nth-child(4) {
-					margin-left: -10px;
-				}
+			&:nth-child(4) {
+				margin-left: -10px;
 			}
 		}
 	}

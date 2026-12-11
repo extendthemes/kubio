@@ -2,6 +2,17 @@
 
 @include columnStyleGenerator(column);
 
+// A column sticking (its position prop, on its container: block.json marks it) is as tall as what it holds, at the
+// devices where it sticks: its row stretches its columns to the tallest (equal height, or the row's own vertical
+// align), which leaves a sticky column no room to move in. Above the row's `align-self-*` utilities (`!important`).
+@each $media, $query in (mobile: '(max-width: 767px)', tablet: '(min-width: 768px) and (max-width: 1023px)', desktop: '(min-width: 1024px)') {
+	@media #{$query} {
+		.wp-block-kubio-column__container.kubio-position-sticky-on-#{$media} {
+			align-self: flex-start !important;
+		}
+	}
+}
+
 @include o(y-container) {
 	.h-heading,
 	.h-text {

@@ -1,4 +1,5 @@
 {
+	"apiVersion": 3,
 	"name": "kubio/search-form",
 	"category": "kubio-site-data",
 	"attributes": {

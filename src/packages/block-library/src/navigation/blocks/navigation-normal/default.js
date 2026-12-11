@@ -1,6 +1,6 @@
 import { composeBlockWithStyle, getBlockDefaultVariation } from '@kubio/core';
 import NamesOfBlocks from '../../../blocks-list';
-import { RowTemplates } from '../../../row/variations';
+
 import { RowFactory } from '../../../row/default';
 import { ColumnFactory } from '../../../column/generators/default';
 import {

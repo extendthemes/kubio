@@ -2,9 +2,10 @@ import { isEmpty, isObject, set, unset } from 'lodash';
 import memize from 'memize';
 import { Utils } from './core/utils';
 import { dynamicStylesTransforms } from './dynamic-styles';
-import { styleManagerInstance } from './manager';
+import { HeadlessStyleManager } from './manager';
 import { StyleRender } from './style-render';
 import { getFilteredTypes } from './types';
+import { createWorkerPromise } from './worker';
 
 const BODY_SELECTOR = '';
 
@@ -86,33 +87,42 @@ const prefixElementSelectors = ( selector, prefix ) => {
 	return response;
 };
 
+// Adds `exclude( part )` to every comma part of each state's selector.
+const excludeFromSelector = ( selector, exclude ) =>
+	isObject( selector )
+		? Object.fromEntries(
+				Object.entries( selector ).map( ( [ state, value ] ) => [
+					state,
+					value
+						.split( ',' )
+						.map( ( sel ) => sel.trim() )
+						.map( ( sel ) => `${ sel }${ exclude( sel ) }` )
+						.join( ',' ),
+				] )
+		  )
+		: selector;
+
+// The editor's own UI buttons ( WP components: placeholders, the embed form, appenders ) are buttons too.
+const EDITOR_UI_BUTTON = ':not(.components-button)';
+
+// The offscreen menu icon as well, only on the `button` parts ( as before, so the input parts keep their specificity ).
+const editorFormButtonExcluded = ( sel ) =>
+	sel.indexOf( 'button' ) === 0
+		? `${ EDITOR_UI_BUTTON }:not(.kubio-offscreen-icon-wrapper)`
+		: EDITOR_UI_BUTTON;
+
+// The types.json selectors ( what PHP prints on the frontend, with its core / WooCommerce exclusions ) plus the
+// editor-only exclusions, so the editor and the frontend skip the same buttons.
 const mapSelector = ( selector, styledElement ) => {
 	const { elementsEnum: styledElementsEnum } =
 		getFilteredTypes().definitions.globalStyle;
 
 	switch ( styledElement ) {
 		case styledElementsEnum.FORM_BUTTON:
-			selector = {
-				normal: [
-					"input[type='button']:not(.components-button)",
-					'button:not(.components-button)',
-				].join( ' ' ),
-				hover: [
-					"input[type='button']:not(.components-button):hover",
-					'button:not(.components-button):hover',
-				].join( ' ' ),
-				focus: [
-					"input[type='button']:not(.components-button):focus",
-					'button:not(.components-button):focus',
-				].join( ',' ),
-				disabled: [
-					"input[type='button']:not(.components-button):disabled",
-					'button:not(.components-button):disabled',
-					"input[type='button'][disabled]:not(.components-button)",
-					'button[disabled]:not(.components-button)',
-				].join( ',' ),
-			};
-			break;
+			return excludeFromSelector( selector, editorFormButtonExcluded );
+		case styledElementsEnum.FORM_SUBMIT_BUTTON:
+		case styledElementsEnum.FORM_RESET_BUTTON:
+			return excludeFromSelector( selector, () => EDITOR_UI_BUTTON );
 	}
 
 	return selector;
@@ -130,10 +140,6 @@ const prefixStyledElements = ( styledElements ) => {
 			};
 		} else {
 			let prefix = BODY_SELECTOR;
-
-			// if (data.withGlobalPrefix) {
-			// 	prefix = `#kubio ${BODY_SELECTOR}`;
-			// }
 
 			if ( data.withKubioBlockPrefix ) {
 				prefix = `[data-kubio]`;
@@ -154,13 +160,15 @@ const prefixStyledElements = ( styledElements ) => {
 	return result;
 };
 
+const styleManager = new HeadlessStyleManager( {
+	availableSheets: [ 'global', 'dynamic' ],
+} );
+
 class GlobalStyleRender extends StyleRender {
 	constructor( options ) {
-		const { document, ...rest } = options;
-
 		const mainAttribute = {
-			...rest,
-			style: removeDisabledRules( rest?.style ),
+			...options,
+			style: removeDisabledRules( options?.style ),
 		};
 
 		let {
@@ -184,7 +192,6 @@ class GlobalStyleRender extends StyleRender {
 				...( normalized?.model || {} ),
 				globalStyle: true,
 			},
-			document,
 		} );
 	}
 
@@ -231,18 +238,43 @@ class GlobalStyleRender extends StyleRender {
 		return css;
 	}
 
-	render( dynamicStyle ) {
-		const styleManager = styleManagerInstance( this.document );
-		if ( ! styleManager ) {
-			return;
-		}
-
-		const cssByType = this.export( dynamicStyle, '' );
-
-		styleManager.updateGlobalRules( `global`, cssByType?.global );
-		styleManager.updateDynamicRules( `global`, cssByType?.dynamic );
-		styleManager.updateRules();
+	render( dynamicStyle, onFinish ) {
+		applyGlobalCss( this.export( dynamicStyle, '' ), onFinish );
 	}
 }
 
-export { GlobalStyleRender };
+const applyGlobalCss = ( cssByType, onFinish ) => {
+	styleManager.updateGlobalRules( `global`, cssByType?.global );
+	styleManager.updateDynamicRules( `global`, cssByType?.dynamic );
+	styleManager.updateRules( { callback: onFinish } );
+};
+
+// the block styles worker: the global request goes before the blocks' on the load, so it comes back first
+const worker = createWorkerPromise( 'block-style-renderer' );
+
+/**
+ * Renders the global style CSS in the styles worker once it has loaded ( a render is ~35ms on the main thread, the
+ * global style edits ), the main thread only applies it. Before the worker loads, without one, or when it fails,
+ * renders on the main thread.
+ *
+ * @param {Object}                data         The global style data ( GlobalStyleRender options ).
+ * @param {Object}                dynamicStyle { vSpaceByMedia, hSpaceByMedia }.
+ * @param {(css: string) => void} onFinish     Called with the global CSS, after the rules are applied.
+ */
+const renderGlobalStyle = ( data, dynamicStyle, onFinish ) => {
+	const renderOnMainThread = () =>
+		new GlobalStyleRender( data ).render( dynamicStyle, onFinish );
+
+	// a worker still loading its scripts answers seconds later in Firefox ( the global CSS came ~4s after the
+	// editor was ready ): the first render does not wait for it
+	if ( ! worker || ! worker.isLoaded() ) {
+		renderOnMainThread();
+		return;
+	}
+
+	worker( 'EXPORT_GLOBAL_CSS', { data, dynamicStyle } )
+		.then( ( cssByType ) => applyGlobalCss( cssByType, onFinish ) )
+		.catch( renderOnMainThread );
+};
+
+export { GlobalStyleRender, renderGlobalStyle };

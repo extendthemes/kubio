@@ -1,11 +1,4 @@
-import {
-	memo,
-	useEffect,
-	useCallback,
-	useMemo,
-	createPortal,
-} from '@wordpress/element';
-import _ from 'lodash';
+import { memo, useCallback } from '@wordpress/element';
 
 const FontLoader = memo( ( { fontsToLoad } ) => {
 	const onStyleLoaded = useCallback(
@@ -29,6 +22,7 @@ const FontLoader = memo( ( { fontsToLoad } ) => {
 					rel="preload"
 					as="style"
 					onLoad={ onStyleLoaded }
+					crossOrigin="anonymous"
 				/>
 			) ) }
 		</>

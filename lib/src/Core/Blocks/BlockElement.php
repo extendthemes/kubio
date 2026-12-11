@@ -7,6 +7,10 @@ use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
 use function str_replace;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class BlockElement extends Element {
 
 	public $config;

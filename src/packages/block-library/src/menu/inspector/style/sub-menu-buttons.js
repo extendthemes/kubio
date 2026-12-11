@@ -51,18 +51,6 @@ const SubMenuButtonsStyle_ = ( {
 		'normal'
 	);
 
-	const subMenuLiOptions = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.SUB_MENU_LI,
-		state: buttonState === 'normal' ? undefined : buttonState,
-	};
-
-	const subMenuLiOptionsStateless = {
-		type: WithDataPathTypes.STYLE,
-		style: ElementsEnum.SUB_MENU_LI,
-		state: 'normal',
-	};
-
 	const subMenuAOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: ElementsEnum.SUB_MENU_A,

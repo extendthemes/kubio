@@ -93,10 +93,16 @@ const syncColumn = ( columnHelper, { block, options } ) => {
 	const columnAsTemplate = columnHelper.exportAsTemplate();
 	const columnExistingChildren = columnAsTemplate[ 2 ];
 
+	// what the column holds at any depth: a button group in a row of its own inside the column (a column holding the
+	// button beside something else, the Universall export's) is the column's button — looked for among its children
+	// only, the layout's default one ("BUTTON TEXT") was added beside it on each layout change
 	const childrenByName = {};
-	columnHelper.withChildren().forEach( ( child ) => {
-		childrenByName[ child.blockName ] = true;
-	} );
+	const collectNames = ( helper ) =>
+		helper.withChildren().forEach( ( child ) => {
+			childrenByName[ child.blockName ] = true;
+			collectNames( child );
+		} );
+	collectNames( columnHelper );
 
 	_.each( block[ 2 ], ( child ) => {
 		if ( ! _.has( childrenByName, child[ 0 ] ) ) {
@@ -125,7 +131,7 @@ const syncColumn = ( columnHelper, { block, options } ) => {
 
 function updateSameStickyLayout( navigationDataHelper ) {
 	const rowsHelpers = getNormalStateRows( navigationDataHelper );
-	_.each( rowsHelpers, ( rowHelper, index ) => {
+	_.each( rowsHelpers, ( rowHelper ) => {
 		const rowChildren = rowHelper.withChildren();
 		_.each( rowChildren, ( columnHelper ) => {
 			const storeOptions = {
@@ -153,8 +159,8 @@ function updateSameStickyLayout( navigationDataHelper ) {
 	} );
 }
 
-const updateLayoutType = async ( type, navigationDataHelper, hooks = {} ) => {
-	navigationDataHelper.group( async () => {
+const updateLayoutType = ( type, navigationDataHelper, hooks = {} ) => {
+	navigationDataHelper.group( () => {
 		const { replaceInnerBlocks } = hooks;
 
 		// navigationDataHelper.setContextProp('isChangingLayout', true);
@@ -171,14 +177,14 @@ const updateLayoutType = async ( type, navigationDataHelper, hooks = {} ) => {
 			const templateRows = layout.rows;
 
 			//update normal layout
-			await _updateLayoutType( type, navigationDataHelper, {
+			_updateLayoutType( type, navigationDataHelper, {
 				existingRows,
 				replaceInnerBlocks,
 				itemsBlock,
 				templateRows,
 			} );
 			//update sticky layout
-			await updateStickyLayoutType(
+			updateStickyLayoutType(
 				stickyType,
 				navigationDataHelper,
 				hooks,
@@ -199,7 +205,7 @@ const updateLayoutType = async ( type, navigationDataHelper, hooks = {} ) => {
 	} );
 };
 
-const updateStickyLayoutType = async (
+const updateStickyLayoutType = (
 	type,
 	navigationDataHelper,
 	{ replaceInnerBlocks, removeBlock, insertBlock } = {},
@@ -208,7 +214,7 @@ const updateStickyLayoutType = async (
 	if ( type === NavLayoutsEnum.SAME ) {
 		const stickyBlock = getStickyStateBlock( navigationDataHelper );
 		if ( stickyBlock?.clientId ) {
-			await removeBlock( stickyBlock?.clientId );
+			removeBlock( stickyBlock?.clientId );
 		}
 		updateSameStickyLayout( navigationDataHelper );
 		const modsByBlock = modificationsByLayoutType[ normalLayoutType ];
@@ -236,11 +242,11 @@ const updateStickyLayoutType = async (
 		] );
 		const navigationClientId =
 			getNavigationContainer( navigationDataHelper )?.clientId;
-		await insertBlock( navigationBlock[ 0 ], 0, navigationClientId, false );
+		insertBlock( navigationBlock[ 0 ], 0, navigationClientId, false );
 	}
 	itemsBlock = getStickyStateBlock( navigationDataHelper );
 	const existingRows = getStickyStateRows( navigationDataHelper );
-	await _updateLayoutType( type, navigationDataHelper, {
+	_updateLayoutType( type, navigationDataHelper, {
 		existingRows,
 		replaceInnerBlocks,
 		state: 'sticky',
@@ -301,7 +307,7 @@ const composeNavigationRows = ( templateRows, existingRows = [] ) => {
 	return newRows;
 };
 
-const _updateLayoutType = async (
+const _updateLayoutType = (
 	type,
 	navigationDataHelper,
 	{
@@ -320,8 +326,8 @@ const _updateLayoutType = async (
 			? getNormalStateBlock( navigationDataHelper )
 			: getStickyStateBlock( navigationDataHelper );
 
-	dataHelper.group( async () => {
-		await replaceInnerBlocks(
+	dataHelper.group( () => {
+		replaceInnerBlocks(
 			itemsBlock?.clientId,
 			createBlocksFromInnerBlocksTemplate( newRows )
 		);

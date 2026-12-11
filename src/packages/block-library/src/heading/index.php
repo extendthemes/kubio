@@ -3,10 +3,13 @@
 
 namespace Kubio\Blocks;
 
-use Kubio\AssetsDependencyInjector;
 use Kubio\Core\Blocks\BlockBase;
 use Kubio\Core\LodashBasic;
 use Kubio\Core\Registry;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 class HeadingBlock extends BlockBase {
 
@@ -54,10 +57,6 @@ class HeadingBlock extends BlockBase {
 		$fancyRegex  = sprintf( '/%s/i', preg_quote( $fancyWord ) );
 		$htmlContent = preg_replace( $fancyRegex, $fancyHtml, $content );
 
-		if ( $typeAnimation === 'type' ) {
-			AssetsDependencyInjector::injectKubioScriptDependencies( 'typed' );
-		}
-
 		return $htmlContent;
 	}
 
@@ -88,8 +87,7 @@ class HeadingBlock extends BlockBase {
 					<?php echo wp_kses_post( $fancy_word ); ?>
 				</span>
 				<?php
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				echo $svg;
+				echo wp_kses_post( $svg );
 				?>
 			</span>
 		</span>

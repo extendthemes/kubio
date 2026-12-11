@@ -13,15 +13,16 @@ import {
 
 // the styledElement prop was added to allow the panel to be used in other contexts e.g. Offscreen panel
 
-const Panel_ = ( { computed, styledElement } ) => {
+const Panel_ = ( { computed, styledElement, withPanel = true } ) => {
 	const commonOptions = {
 		type: WithDataPathTypes.STYLE,
 		style: styledElement,
 	};
 
 	const { rotateZ, size } = computed;
-	return (
-		<KubioPanelBody title={ __( 'Icon', 'kubio' ) }>
+
+	const content = (
+		<>
 			<ColorWithPath
 				label={ __( 'Icon color', 'kubio' ) }
 				path={ 'fill' }
@@ -54,6 +55,16 @@ const Panel_ = ( { computed, styledElement } ) => {
 				defaultUnit={ 'deg' }
 				{ ...rotateZ }
 			/>
+		</>
+	);
+
+	if ( ! withPanel ) {
+		return content;
+	}
+
+	return (
+		<KubioPanelBody title={ __( 'Icon', 'kubio' ) }>
+			{ content }
 		</KubioPanelBody>
 	);
 };
@@ -87,5 +98,8 @@ const useComputed = ( dataHelper, ownProps ) => {
 		size,
 	};
 };
+
+export { useComputed as useIconComputed };
+
 const Panel = withComputedData( useComputed )( Panel_ );
 export default Panel;

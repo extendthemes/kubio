@@ -1,7 +1,7 @@
 import { findPattern, getPageHederTemplate } from '@kubio/ai';
 import { getNamesOfBlocks } from '@kubio/block-library';
 import { transformBlockToTemplate, kubioCloneDeep } from '@kubio/utils';
-import _, { cloneDeep, merge, noop } from 'lodash';
+import _, { noop } from 'lodash';
 
 import {
 	generateSectionBlocks,
@@ -272,6 +272,8 @@ const headerInnerBlocksReplaceContent = async ( {
 			sectionParams,
 			pregeneratedStructure,
 			shouldUpdateAnchorAndName,
+			// the user's own section: keep its styling, fonts included
+			keepStyles: true,
 		} );
 		replaceBlocks( block.clientId, nextBlock, 0 );
 	} catch ( e ) {

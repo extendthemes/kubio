@@ -1,5 +1,3 @@
-@import './controls/style';
-
 .kubio-placeholder-container {
 	display: flex;
 	align-items: center;
@@ -31,11 +29,9 @@ ul.h-select-control__menu {
 
 		&.is-highlighted.is-clickable {
 			cursor: pointer !important;
-
 		}
 
 		&.is-highlighted:not(.is-active) {
-
 			.kubio-recommendation-control__item {
 				background-color: var(--control-secondary-color);
 
@@ -74,12 +70,11 @@ ul.h-select-control__menu {
 
 .kubio-recommendation-control__item {
 	--control-primary-color: var(--wp-admin-theme-color);
-	--control-secondary-color: rgb(230, 242, 249);
+	--control-secondary-color: rgba(var(--wp-admin-theme-color--rgb), 0.08);
 	--control-text-color: rgba(69, 69, 69, 1);
 	--control-text-color-50: rgba(69, 69, 69, 0.5);
 	--control-border-color: rgba(240, 240, 240, 1);
 	--control-icon-bg: rgb(243, 246, 249);
-
 
 	display: flex;
 	flex-direction: row;
@@ -93,7 +88,6 @@ ul.h-select-control__menu {
 		width: max-content;
 		margin: 0;
 	}
-
 
 	&__icon-container {
 		padding: 10px 8px;
@@ -127,17 +121,17 @@ ul.h-select-control__menu {
 		font-weight: 500;
 		line-height: 1.4;
 	}
-
 }
 
-.kubio-recommendation-control__dropdown-icon-prefix:not(#extra-1) {
+// in its container, over the custom select button svg rule
+.kubio-recommendation-control__item__icon-container .kubio-recommendation-control__dropdown-icon-prefix {
 	transform: none;
 	padding: 0;
 	top: unset;
 	width: 14px;
 	height: 14px;
 	margin-right: 8px;
-	fill: #007cba;
+	fill: var(--wp-admin-theme-color);
 }
 
 .kubio-recommendation-loader__container {
@@ -145,6 +139,12 @@ ul.h-select-control__menu {
 }
 
 .kubio-recommendation-control__button-group {
+	// Edit design / Edit settings keep their outline in the inspector as in the toolbar: the
+	// inspector is a .kubio-control, whose secondary buttons are borderless ( block-library styles/editor.scss )
+	.components-button.is-secondary {
+		border-color: var(--wp-components-color-accent, var(--wp-admin-theme-color, #3858e9));
+	}
+
 	.components-base-control__field {
 		display: flex;
 		gap: 10px;
@@ -155,19 +155,6 @@ ul.h-select-control__menu {
 			justify-content: center;
 			align-items: center;
 		}
-	}
-
-}
-
-.kubio-recommendation-control__edit-design-button:not(#extra-1) {
-	background: rgba(0, 124, 186, 0.1);
-	color: var(--wp-admin-theme-color, #3858e9);
-	border: 1px solid var(--wp-admin-theme-color, #3858e9);
-	font-weight: 400;
-
-	&:hover {
-		background-color: #006BA1;
-		color: white;
 	}
 }
 
@@ -182,7 +169,7 @@ ul.h-select-control__menu {
 		}
 
 		.kubio-recommendation-control__item__icon-container {
-			background-color: rgba(0, 124, 186, 0.1);
+			background-color: rgba(var(--wp-admin-theme-color--rgb), 0.1);
 
 			svg {
 				fill: var(--wp-admin-theme-color) !important;
@@ -197,10 +184,6 @@ ul.h-select-control__menu {
 		position: absolute;
 		z-index: 9 !important;
 
-		.kubio-sections-options-container {
-			display: none;
-		}
-
 		.kubio-recommendation-page-iframe__content {
 			overflow: visible;
 			max-height: unset;
@@ -214,8 +197,4 @@ ul.h-select-control__menu {
 	overflow: auto;
 	max-height: 100vh;
 	overflow-x: hidden;
-
-	.kubio-sections-options-container {
-		display: none !important;
-	}
 }

@@ -1,54 +1,18 @@
-/**
- * WordPress dependencies
- */
-import { useSelect } from '@wordpress/data';
+import { useEffect, useRef } from '@wordpress/element';
 import {
 	focus,
 	isFormElement,
 	isTextField,
 	placeCaretAtHorizontalEdge,
 } from '@wordpress/dom';
-import { useEffect, useRef } from '@wordpress/element';
-
-/**
- * Internal dependencies
- */
-import { store as blockEditorStore } from '../../../store';
+import { useSelect } from '@wordpress/data';
+// kubio: the blocks shown through a part fixed on the screen
+import { isInFixedOnScreen } from '@kubio/core-hooks';
 import { isInsideRootBlock } from '../../../utils/dom';
+import { store as blockEditorStore } from '../../../store';
+import { unlock } from '../../../lock-unlock';
 
 /** @typedef {import('@wordpress/element').RefObject} RefObject */
-
-/**
- * Returns the initial position if the block needs to be focussed, `undefined`
- * otherwise. The initial position is either 0 (start) or -1 (end).
- *
- * @param {string} clientId Block client ID.
- *
- * @return {number} The initial position, either 0 (start) or -1 (end).
- */
-function useInitialPosition( clientId ) {
-	return useSelect(
-		( select ) => {
-			const {
-				getSelectedBlocksInitialCaretPosition,
-				__unstableGetEditorMode,
-				isBlockSelected,
-			} = select( blockEditorStore );
-
-			if ( ! isBlockSelected( clientId ) ) {
-				return;
-			}
-
-			if ( __unstableGetEditorMode() !== 'edit' ) {
-				return;
-			}
-
-			// If there's no initial position, return 0 to focus the start.
-			return getSelectedBlocksInitialCaretPosition();
-		},
-		[ clientId ]
-	);
-}
 
 /**
  * Transitions focus to the block or inner tabbable when the block becomes
@@ -60,12 +24,16 @@ function useInitialPosition( clientId ) {
  */
 export function useFocusFirstElement( { clientId, initialPosition } ) {
 	const ref = useRef();
-
-	const { isBlockSelected, isMultiSelecting } = useSelect( blockEditorStore );
+	const { isBlockSelected, isMultiSelecting, isZoomOut, getSelectionStart } =
+		unlock( useSelect( blockEditorStore ) );
 
 	useEffect( () => {
 		// Check if the block is still selected at the time this effect runs.
-		if ( ! isBlockSelected( clientId ) || isMultiSelecting() ) {
+		if (
+			! isBlockSelected( clientId ) ||
+			isMultiSelecting() ||
+			isZoomOut()
+		) {
 			return;
 		}
 
@@ -83,6 +51,20 @@ export function useFocusFirstElement( { clientId, initialPosition } ) {
 		if ( isInsideRootBlock( ref.current, ownerDocument.activeElement ) ) {
 			return;
 		}
+
+		if ( initialPosition === true ) {
+			ref.current.focus();
+			return;
+		}
+
+		// kubio start: a block that shows on the screen through a fixed part ( the navigation in its sticky state, a
+		// block in it ) gets the focus without scrolling the canvas to its place in the page: that would end the sticky
+		// state ( 62306 )
+		if ( isInFixedOnScreen( ref.current ) ) {
+			ref.current.focus( { preventScroll: true } );
+			return;
+		}
+		// kubio end
 
 		// Find all tabbables within node.
 		const textInputs = focus.tabbable
@@ -110,11 +92,31 @@ export function useFocusFirstElement( { clientId, initialPosition } ) {
 				isFormElement( focusElement )
 			) {
 				focusElement.focus();
-				// return;
+				// kubio: removed the return, the caret is placed too ( 0045264: the page scrolled while blocks were
+				// dragged and moved )
 			}
 		}
+		// Do not place a caret when the target already contains one:
+		// while a focused editing host contains the target (the block
+		// supports `editableRoot`), the caret can be inside it without the
+		// target holding focus. Only a caret the rich text synchronized to
+		// the store (offsets present) is deliberate; a leftover one yields
+		// to an explicitly requested edge position (initialPosition -1).
+		const { activeElement } = ownerDocument;
+		const selection = ownerDocument.defaultView.getSelection();
+		const { clientId: selectionClientId, offset } = getSelectionStart();
+		const hasCaret =
+			activeElement?.isContentEditable &&
+			activeElement.contains( target ) &&
+			!! selection.anchorNode &&
+			target.contains( selection.anchorNode );
+		const isDeliberate =
+			initialPosition === 0 ||
+			( offset !== undefined && selectionClientId === clientId );
 
-		placeCaretAtHorizontalEdge( target, isReverse );
+		if ( ! ( hasCaret && isDeliberate ) ) {
+			placeCaretAtHorizontalEdge( target, isReverse );
+		}
 	}, [ initialPosition, clientId ] );
 
 	return ref;

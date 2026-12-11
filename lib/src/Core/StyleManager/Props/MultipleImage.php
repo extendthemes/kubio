@@ -4,6 +4,10 @@ namespace Kubio\Core\StyleManager\Props;
 
 use Kubio\Core\LodashBasic;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 class MultipleImage extends PropertyBase {
 	public function parse( $value, $options ) {
 

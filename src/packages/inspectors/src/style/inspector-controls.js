@@ -1,5 +1,5 @@
 import { ControlNotice } from '@kubio/controls';
-import { useSlotHasFills } from '@kubio/core';
+import { useIsBlockPreview, useSlotHasFills } from '@kubio/core';
 import { useBlockEditContext } from '@wordpress/block-editor';
 import {
 	createSlotFill,
@@ -24,13 +24,24 @@ const ifBlockEditSelectedStyleInspectorControls = createHigherOrderComponent(
 					</StyleProvider>
 				);
 			}
-			return null;
+			return <></>;
 		};
 	},
 	'ifBlockEditSelectedStyleInspectorControls'
 );
 
+const ifNotBlockPreview = createHigherOrderComponent( ( OriginalComponent ) => {
+	return ( props ) => {
+		const isPreviewMode = useIsBlockPreview();
+		if ( ! isPreviewMode ) {
+			return <OriginalComponent { ...props } />;
+		}
+		return <></>;
+	};
+}, 'ifNotBlockPreview' );
+
 const StyleInspectorControls = compose( [
+	ifNotBlockPreview,
 	ifBlockEditSelectedStyleInspectorControls,
 ] )( Fill );
 

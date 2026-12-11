@@ -11,10 +11,6 @@ $color-palette-circle-spacing: 10px;
 		justify-content: flex-end;
 	}
 
-	// WP 6.4 fix
-	.components-circular-option-picker__swatches:has(> .components-circular-option-picker__swatches) {
-		display: block;
-	}
 
 	// Effectively negates the end swatch spacing to keep the swatches
 	// from wrapping before necessary.
@@ -46,28 +42,6 @@ $color-palette-circle-spacing: 10px;
 	}
 }
 
-// .components-circular-option-picker__option-wrapper {
-// 	display: inline-block;
-// 	height: $color-palette-circle-size;
-// 	width: $color-palette-circle-size;
-// 	margin-right: $color-palette-circle-spacing;
-// 	margin-bottom: $color-palette-circle-spacing;
-// 	vertical-align: top;
-// 	transform: scale(1);
-// 	transition: 100ms transform ease;
-// 	@include reduce-motion('transition');
-
-// 	&:hover {
-// 		transform: scale(1.2);
-// 	}
-
-// 	// Ensure that the <div> that <Dropdown> wraps our toggle button with is full height
-// 	& > div {
-// 		height: 100%;
-// 		width: 100%;
-// 	}
-// }
-
 .components-circular-option-picker__option-wrapper::before {
 	content: "";
 	position: absolute;
@@ -77,9 +51,7 @@ $color-palette-circle-spacing: 10px;
 	right: 1px;
 	border-radius: $radius-round;
 	// Show a thin circular outline in Windows high contrast mode, otherwise the button is invisible.
-	z-index: z-index(
-		".components-circular-option-picker__option-wrapper::before"
-	);
+	z-index: -1; // z-index(".components-circular-option-picker__option-wrapper::before"), gone from base-styles 14
 	// Need to disable the lint rule because given that we are in the presence of a data URL that needs quotes we need to wrap it with single quotes.
 	/* stylelint-disable-next-line function-url-quotes */
 	background: transparent;
@@ -107,9 +79,7 @@ $color-palette-circle-spacing: 10px;
 	&.is-pressed, &[aria-selected="true"] {
 		box-shadow: $item-box-shadow;
 		position: relative;
-		z-index: z-index(
-			".components-circular-option-picker__option.is-pressed"
-		);
+		z-index: 1; // z-index(".components-circular-option-picker__option.is-pressed"), gone from base-styles 14
 		overflow: visible;
 
 		& + svg {
@@ -117,9 +87,7 @@ $color-palette-circle-spacing: 10px;
 			left: 2px;
 			top: 5px;
 			border-radius: 50%;
-			z-index: z-index(
-				".components-circular-option-picker__option.is-pressed + svg"
-			);
+			z-index: 2; // z-index(".components-circular-option-picker__option.is-pressed + svg"), gone from base-styles 14
 			pointer-events: none;
 			height: 17px;
 		}
@@ -160,7 +128,7 @@ $color-palette-circle-spacing: 10px;
 	}
 
 	&.gradient-type-active {
-		border: 1px solid #007cba;
+		border: 1px solid var(--wp-admin-theme-color);
 	}
 }
 

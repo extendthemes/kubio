@@ -8,6 +8,7 @@ import {
 } from '@wordpress/element';
 import { useFavoritesData } from '../../contexts';
 import _ from 'lodash';
+import { Button } from '@wordpress/components';
 
 const FavoriteComponent = memo( ( { type, id, relatedFavoriteId } ) => {
 	const { favoritesDataByType, onAddToFavorites } = useFavoritesData();
@@ -38,14 +39,15 @@ const FavoriteComponent = memo( ( { type, id, relatedFavoriteId } ) => {
 				onAddToFavorites( type, [ id, relatedFavoriteId ], newValue );
 			}
 		},
-		[ internalValue, onAddToFavorites, setInternalValue, relatedFavoriteId ]
+		[ internalValue, relatedFavoriteId, onAddToFavorites, type, id ]
 	);
 
 	return (
-		<CanvasIcon
-			onClick={ onClick }
+		<Button
+			isSmall
 			className="kubio-predefined-layouts__favorite-button"
-			name={ iconName }
+			onClick={ onClick }
+			icon={ <CanvasIcon name={ iconName } /> }
 		/>
 	);
 } );

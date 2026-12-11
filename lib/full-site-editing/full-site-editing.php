@@ -1,5 +1,9 @@
 <?php
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 function kubio_maybe_transform_slug_to_title( $slug ) {
 
 	$slug_parts = explode(
@@ -107,17 +111,3 @@ function kubio_add_page_top_div() {
 
 add_action( 'wp_body_open', 'kubio_add_page_top_div' );
 
-
-add_filter(
-	'wp_list_table_class_name',
-	function ( $class ) {
-		global $post_type;
-
-		if ( $post_type === 'wp_template_part' || $post_type === 'wp_template' ) {
-			require_once __DIR__ . '/class-templates-list-table.php';
-			$class = 'KubioWPTemplateListTable';
-		}
-
-		return $class;
-	}
-);
