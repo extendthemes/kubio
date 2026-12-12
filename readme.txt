@@ -59,6 +59,9 @@ The Kubio blocks are structured as seen below:
 -   **Icon list** - Create stylish lists of items and their icons. Customize their spacing, borders, shadows, color, and typography.
 -   **Dropdown Menu** - Add your main web pages and products to a stylish dropdown menu with this Gutenberg block.
 -   **Accordion Menu** - Add your main web pages to a stylish accordion menu that will help your visitors find the content they need.
+-   **Map** - Embed Google Maps, insert your desired address, and adjust zoom, height, and hover behavior.
+-   **Tabs** - Make use of tabs to improve navigation and user experience. Style your tabs in the normal, hover, and active state.
+-   **Accordion** - Display creative collapsible texts in a dropdown manner. Stylize them according to your vision.
 
 = Site-related blocks =
 
@@ -125,9 +128,6 @@ Because Kubio allows full-site editing, you can create various headers, footers,
 
 
 == Blocks available with the PRO version ==
--   **Map** - Embed Google Maps, insert your desired address, and adjust zoom, height, and hover behavior.
--   **Tabs** - Make use of tabs to improve navigation and user experience. Style your tabs in the normal, hover, and active state.
--   **Accordion** - Display creative collapsible texts in a dropdown manner. Stylize them according to your vision.
 -   **Breadcrumb** - Use this block to improve website navigation and to give users an overview of where they are on your site.
 -   **Image Collage** - Create visually appealing image collages using frames, overlays, shadows, borders, and other styling options.
 -   **Flip box** - Add flip effects to various elements on your website. Make edits to effect duration and direction.
@@ -161,6 +161,9 @@ Kubio uses the services below for the features that need them. It sends no analy
 -   **Business types search** ( business-types-search.espressowp.com ), by EspressoWP: the business type suggestions in the Kubio AI site wizard, while you type one. Sends the typed text and the site language. EspressoWP's [Terms of Use](https://espressowp.com/terms-of-use/) and [Privacy Policy](https://espressowp.com/privacy-policy-2/) apply.
 -   **Google Fonts**, by Google: in the editor, Google Fonts are always loaded from Google, also when "Serve Google Fonts locally" is on ( the font list itself shows previews from WordPress.org's font collection ). On your site they load from Google too, unless you turn on "Serve Google Fonts locally" ( Site design, Typography ): then your server downloads them once and serves them itself. Google's [Terms of Service](https://policies.google.com/terms) and [Privacy Policy](https://policies.google.com/privacy) apply.
 -   **Google Maps**, by Google: the Map block shows a Google Maps embed of the address you set, with your Google Maps API key if you added one. Google Maps' [Terms of Service](https://maps.google.com/help/terms_maps/) and Google's [Privacy Policy](https://policies.google.com/privacy) apply.
+-   **YouTube**, by Google: a Video block, or a video background, set to a YouTube video shows YouTube's player, loaded by the visitor's browser from youtube.com ( or youtube-nocookie.com, with the Video block's Privacy mode on ) when the page shows. YouTube's [Terms of Service](https://www.youtube.com/t/terms) and Google's [Privacy Policy](https://policies.google.com/privacy) apply.
+-   **Vimeo**: a Video block set to a Vimeo video shows Vimeo's player, loaded by the visitor's browser from player.vimeo.com when the page shows. The Kubio introduction video on the Get Started page loads from Vimeo only when you click it. Vimeo's [Terms of Service](https://vimeo.com/terms) and [Privacy Policy](https://vimeo.com/privacy) apply.
+-   **Pexels**: the image search of Kubio AI ( the image editor, and the images of the pages and sites Kubio AI makes ) finds photos on Pexels through the Kubio Cloud. The editor shows the results from images.pexels.com, and the images you choose are downloaded from images.pexels.com into your media library. The search sends your search text to the Kubio Cloud, not to Pexels. Pexels' [Terms of Use](https://www.pexels.com/terms-of-service/) and [Privacy Policy](https://www.pexels.com/privacy-policy/) apply.
 
 == Frequently Asked Questions ==
 
@@ -170,8 +173,22 @@ Kubio uses the services below for the features that need them. It sends no analy
 == Changelog ==
 
 = 3.0.0 and 3.0.0-pro =
+- Now free: the Map, Tabs and Accordion blocks, every gradient preset, the Gradient and Image text fill on every text block, the Posts block for every post type, the gallery's masonry layout, the Display icon option of buttons and links, and styling or removing the footer copyright ( locked by default, it can be unlocked ).
+- Changed: the free plugin no longer shows options locked behind Kubio PRO. Those that are only in Kubio PRO are left out of the free plugin, with one "More … in PRO" link where they were ( e.g. video and slideshow backgrounds outside the hero, the sticky navigation, creating headers, footers and templates, Adobe Fonts ).
+- Security: the requests that change the site check the user's permissions ( and a nonce where they need one ), request data is sanitized, and everything printed is escaped.
+- Security: Additional CSS follows WordPress's rules: only users allowed to edit CSS can save it, and CSS with HTML tags is refused.
+- Security: a draft preview link of the Kubio editor needs a user who can edit the site's design.
+- Privacy: Kubio's admin styles and scripts load only on Kubio's own screens, the starter sites list is requested only when it is used, the Get Started video loads from Vimeo only on a click, and the cloud requests send only the Kubio version. The External services section of this readme lists every service Kubio uses.
+- The starter site import file, the deactivation backup and the design export are stored in a protected uploads folder under a random name. Kubio no longer writes log files; the Kubio AI Logs tab is removed.
+- Deactivating Kubio free backs up and removes its templates again, and activating it restores them.
+- The default images and the default video are bundled with the plugin and credited in LICENSE.txt.
+- The plugin header's license is GPLv3 or later, as in this readme.
+- Fix: links added to text before 2.9.6 can be edited again.
+- Fix: the Posts block with its own query pages through its own page links, and no longer links an empty last page ( also with an offset ).
+- Fix: a Kubio theme's design imported without a logged-in user ( e.g. WP-CLI ) is recognized as the theme's templates, so choosing a header design and applying it to all pages works.
 - Fix: the button action "Open an Email Capture Form" recognizes iConvert Promoter PRO and no longer asks to install the free plugin.
 - Fix: the menu item "Open in new tab" switch is saved when the popup is closed.
+- Translations: the new texts are translated in every included language.
 - General bug fixes
 
 = 2.9.6 and 2.9.6-pro =

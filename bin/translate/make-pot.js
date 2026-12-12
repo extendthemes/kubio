@@ -32,8 +32,10 @@ const excludeFiles = [
 	...( ENV.free || process.env.FREE === 'true' ? [ '/lib/pro/**/*' ] : [] ),
 ];
 
+// no @@buildversion@@ token: the .po and .mo files made from the POT ship as they are ( build.xml's set-version
+// replaces tokens only in plugin.php and readme.txt, and a .mo can't be token-replaced )
 const headers = {
-	'Project-Id-Version': 'Kubio @@buildversion@@',
+	'Project-Id-Version': 'Kubio',
 	'Report-Msgid-Bugs-To': 'support@kubiobuilder.com',
 	'Last-Translator': 'Kubio <support@kubiobuilder.com>',
 };
@@ -59,3 +61,16 @@ spawnSync(
 		stdio: [ 'inherit', 'inherit', 'inherit' ],
 	}
 );
+
+// plugin.php's "Plugin Name: @@plugin-name@@" header ( build.xml sets the name per build ): make-pot has no option to
+// skip a plugin header, so its entry is taken out here, or the token reaches every .po and .mo
+if ( fs.existsSync( potOutputFile ) ) {
+	const pot = fs.readFileSync( potOutputFile, 'utf8' );
+	fs.writeFileSync(
+		potOutputFile,
+		pot.replace(
+			/#\. Plugin Name of the plugin\n(?:#[^\n]*\n)*msgid "@@[a-z-]+@@"\nmsgstr "[^\n]*"\n\n/,
+			''
+		)
+	);
+}

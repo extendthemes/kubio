@@ -101,10 +101,20 @@ class QueryPagination {
 
 	/**
 	 * The number of pages: the query's own, at most the block's "pages" setting when it has one ( as core does ).
+	 *
+	 * With an offset, WP_Query's max_num_pages counts the skipped posts too ( found_posts ignores the offset ), which
+	 * links an empty last page: the pages are counted from the posts after the offset.
 	 */
 	public static function totalPages( $block_context ) {
 		$max_pages   = (int) Arr::get( (array) $block_context, 'query.pages', 0 );
-		$query_pages = (int) static::query( $block_context )->max_num_pages;
+		$query       = static::query( $block_context );
+		$query_pages = (int) $query->max_num_pages;
+
+		$offset   = absint( Arr::get( static::queryContext( $block_context ), 'query.offset', 0 ) );
+		$per_page = (int) $query->get( 'posts_per_page' );
+		if ( $offset && $per_page > 0 ) {
+			$query_pages = (int) ceil( max( 0, (int) $query->found_posts - $offset ) / $per_page );
+		}
 
 		return ( ! $max_pages || $max_pages > $query_pages ) ? $query_pages : $max_pages;
 	}

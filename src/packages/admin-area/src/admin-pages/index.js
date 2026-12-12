@@ -1,6 +1,5 @@
 // eslint-disable-next-line import/no-unresolved -- webpack external ( window.jQuery )
 import * as $ from 'jquery';
-export * from './forms';
 export * from './ai-info';
 export * from './starter';
 

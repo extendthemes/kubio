@@ -8,7 +8,8 @@ const REMOVE_LOCK = {
 	remove: true,
 };
 
-// a guard against deleting the footer's copyright line by mistake
+// a guard against deleting the footer's copyright line by mistake: a lock by default only, the block's own lock wins (
+// unlocked in its lock settings, the copyright and the blocks that hold it can be removed )
 addFilter(
 	'kubio.is_block_locked',
 	'kubio.copyright_remove_guard',

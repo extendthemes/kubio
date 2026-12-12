@@ -198,12 +198,14 @@ export const getBlockAttributes = createRegistrySelector(
 			select
 		);
 
+		// a lock by default, like the default locked blocks: a lock of the block's own ( the user's choice in the
+		// block's lock settings, or saved with it ) wins, so a block locked this way can be unlocked
 		if ( !! isLockedByFilter ) {
-			if ( isObject( isLockedByFilter ) ) {
-				attrs.lock = isLockedByFilter;
-			} else {
-				attrs.lock = KUBIO_DEFAULT_LOCKED_PROPS;
-			}
+			attrs.lock =
+				attrs.lock ||
+				( isObject( isLockedByFilter )
+					? isLockedByFilter
+					: KUBIO_DEFAULT_LOCKED_PROPS );
 		} else if ( defaultLocked.includes( blockName ) ) {
 			attrs.lock = attrs.lock || KUBIO_DEFAULT_LOCKED_PROPS;
 		}
